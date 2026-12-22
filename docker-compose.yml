@@ -1,0 +1,83 @@
+# TicketNhịp — 3 dịch vụ tương ứng 3 máy ảo: db (PostgreSQL + volume lưu trữ), backend (FastAPI), frontend (nginx).
+#   Chạy cả 3 trên một máy:   cp .env.example .env  &&  docker compose up -d --build
+#   Tách 3 máy ảo:            xem docs/TRIEN_KHAI_DOCKER.md (mỗi máy chạy 1 dịch vụ với --no-deps)
+name: ticketnhip
+
+services:
+  db:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-ticketnhip}
+      POSTGRES_USER: ${POSTGRES_USER:-ticketnhip}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Đặt POSTGRES_PASSWORD trong .env}
+    volumes:
+      - db-data:/var/lib/postgresql          # dữ liệu CSDL (PostgreSQL 18 lưu ở /var/lib/postgresql/18/docker)
+      - ./.data/backups:/backups             # nơi lưu bản sao lưu pg_dump (máy ảo lưu trữ)
+    ports:
+      - "${DB_PORT:-5433}:5432"              # 5433 để không đụng PostgreSQL cài sẵn trên máy (5432)
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-ticketnhip}:${POSTGRES_PASSWORD}@${DB_HOST:-db}:${DB_HOST_PORT:-5432}/${POSTGRES_DB:-ticketnhip}
+      ENV: ${APP_ENV:-prod}
+      PUBLIC_URL: ${PUBLIC_URL:-}
+      SMTP_HOST: ${SMTP_HOST:-}                # gửi email đặt lại mật khẩu; để trống = không gửi
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM: ${SMTP_FROM:-}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@ticketnhip.vn}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Đặt ADMIN_PASSWORD trong .env}
+      SEED_CATALOG: ${SEED_CATALOG:-1}
+      UVICORN_WORKERS: ${UVICORN_WORKERS:-2}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}   # chatbot AI; để trống = bộ luật dự phòng. Chỉ backend nhận, frontend thì không
+      UPLOAD_DIR: /data/uploads                # ảnh poster / banner (wizard tạo sự kiện, migration 0009)
+    volumes:
+      - uploads-data:/data/uploads             # máy ảo lưu trữ: ảnh do Ban tổ chức upload
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "${BACKEND_PORT:-8000}:8000"
+
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    environment:
+      BACKEND_URL: ${BACKEND_URL:-http://backend:8000}
+      HTTPS_DOMAIN: ${HTTPS_DOMAIN:-}          # ten.duckdns.org; để trống = chỉ HTTP
+    volumes:
+      - certs:/etc/nginx/certs:ro
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "${FRONTEND_PORT:-8080}:80"
+      - "${HTTPS_PORT:-8443}:443"
+
+  # Lấy và tự gia hạn chứng chỉ Let's Encrypt qua DuckDNS. Chỉ chạy khi gọi scripts/duckdns_https.sh (profile https)
+  acme:
+    image: neilpang/acme.sh:latest
+    profiles: ["https"]
+    restart: unless-stopped
+    command: daemon
+    environment:
+      DuckDNS_Token: ${DUCKDNS_TOKEN:-}
+    volumes:
+      - acme-data:/acme.sh
+      - certs:/certs
+
+volumes:
+  certs:
+  acme-data:
+  db-data:
+  uploads-data:

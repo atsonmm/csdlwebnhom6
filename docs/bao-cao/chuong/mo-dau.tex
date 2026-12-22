@@ -1,0 +1,69 @@
+% =====================================================================
+\chapter*{MỞ ĐẦU}
+\addcontentsline{toc}{chapter}{Mở đầu}
+
+\section*{1. Tính cấp thiết của đề tài}
+Bán vé sự kiện (hòa nhạc, kịch, hội thảo, thể thao) là loại hệ thống mà lỗi dữ liệu gây thiệt hại trực tiếp: bán một ghế cho hai người,
+bán quá sức chứa của khu, hoàn tiền hai lần cho một đơn, hay để Ban tổ chức rút số tiền lớn hơn số mình thực có. Những lỗi này
+thường xuất hiện đúng lúc tải cao nhất, khi hàng trăm người cùng bấm mua những vé cuối cùng. Vì vậy, một hệ thống bán vé buộc phải
+dựa vào các cơ chế của hệ quản trị CSDL quan hệ: ràng buộc toàn vẹn, transaction, khoá dòng và chỉ mục. Giao diện đẹp không thay được
+những cơ chế này.
+
+Đề tài vì thế đi đúng trọng tâm của học phần \textbf{Cơ sở dữ liệu Web và Hệ thống thông tin (MAT3385)}: thiết kế lược đồ có ràng buộc
+chặt, viết truy vấn báo cáo bằng SQL, xử lý đồng thời có chứng minh bằng hai kết nối thật, đo hiệu năng bằng
+\code{EXPLAIN (ANALYZE, BUFFERS)} trên dữ liệu đủ lớn, và vận hành CSDL (migration, sao lưu, khôi phục).
+
+\section*{2. Bài toán}
+\begin{center}
+\fbox{\parbox{0.95\linewidth}{\textbf{Xây dựng hệ thống thông tin Web TicketNow cho phép khách tìm và mua vé sự kiện theo hạng vé,
+khu đứng hoặc từng ghế, có giữ chỗ trong thời hạn; Ban tổ chức tạo sự kiện, dựng sơ đồ chỗ, theo dõi doanh thu, soát vé và rút tiền;
+Quản trị duyệt sự kiện và xử lý tài chính; người mua bán lại vé chưa dùng qua chợ vé có giữ tiền (escrow). Mọi số liệu trên giao diện
+lấy từ PostgreSQL; không bán quá sức chứa, không bán trùng ghế, không hoàn hoặc rút tiền hai lần kể cả khi nhiều người thao tác cùng
+lúc.}}}
+\end{center}
+
+\section*{3. Mục tiêu và phạm vi}
+Thông báo Project yêu cầu tối thiểu 3 luồng nghiệp vụ hoàn chỉnh, 2 nhóm quyền và 2 báo cáo lấy từ CSDL. Nhóm đặt năm mục tiêu cụ
+thể, được đánh giá lại ở mục~\ref{sec:danhgia}:
+\begin{enumerate}[label=(M\arabic*)]
+\item \textbf{Nghiệp vụ}: ba luồng hoàn chỉnh (đặt vé có giữ chỗ; vòng đời sự kiện và rút tiền của Ban tổ chức; chợ vé bán lại),
+      ba nhóm quyền (khách, Ban tổ chức, Quản trị) kiểm soát ở backend, hai báo cáo hiển thị trên giao diện.
+\item \textbf{Thiết kế CSDL}: quy tắc nghiệp vụ quan trọng được bảo vệ ngay trong CSDL (khoá ngoại, \code{CHECK}, \code{UNIQUE}),
+      lược đồ quản lý bằng migration có phiên bản.
+\item \textbf{Dữ liệu và truy vấn}: ít nhất 3 bảng trên 10\,000 dòng và 1 bảng trên 100\,000 dòng sinh bằng script; ít nhất 8 truy vấn
+      khác nhau (JOIN, tổng hợp, \code{EXISTS}, CTE, hàm cửa sổ, lọc và phân trang) phục vụ API; ít nhất một view được dùng.
+\item \textbf{Transaction, đồng thời, hiệu năng}: nghiệp vụ ghi nhiều bảng chạy trong một transaction, có kiểm thử rollback và kiểm thử
+      tranh chấp bằng hai kết nối; chỉ mục được chứng minh bằng kế hoạch thực thi trước và sau.
+\item \textbf{Vận hành}: kiểm thử tự động, migration trên CSDL đã có dữ liệu, sao lưu và khôi phục đã chạy thử, đóng gói Docker cho
+      kiến trúc ba máy (Frontend / Backend / CSDL và lưu trữ).
+\end{enumerate}
+\textbf{Phạm vi:} thanh toán là mô phỏng (không nối cổng thanh toán thật), email đặt lại mật khẩu ghi vào log máy chủ; dữ liệu khách hàng
+trong bộ lớn là dữ liệu sinh ngẫu nhiên, không dùng thông tin cá nhân thật.
+
+\section*{4. Công nghệ và phương pháp}
+Công nghệ theo đúng mục I.3 của Thông báo: \textbf{PostgreSQL 18} (quan sát bằng pgAdmin~4), backend \textbf{Python/FastAPI} với
+SQLAlchemy~2 và \textbf{Alembic}, giao diện \textbf{React~19} (Vite, Tailwind CSS), kiểm thử bằng pytest, Vitest và Postman, đóng gói bằng
+Docker. Truy vấn báo cáo viết bằng SQL thuần có tham số bind; nghiệp vụ ghi dùng ORM nhưng các câu lệnh quyết định (khoá dòng,
+\code{UPDATE} có điều kiện) được viết tường minh để giải thích được SQL tương ứng.
+
+Phương pháp: phân tích nghiệp vụ thành quy tắc, đặt mỗi quy tắc vào nơi bảo vệ chắc nhất (CSDL trước, backend sau); mỗi tính năng có
+kiểm thử tự động chạy trên PostgreSQL thật; mọi số liệu trong báo cáo đều do lệnh thật sinh ra và được ghi lại trong
+\code{database/docs} (chép ở Phụ lục~\ref{pl:minhchung}).
+
+\section*{5. Nguồn tham khảo và phần nhóm tự thực hiện}
+Nhóm tham khảo tài liệu thực hành của học phần, tài liệu chính thức của PostgreSQL, FastAPI, SQLAlchemy, Alembic và React
+\cite{thongbao,pgdocs,pgtrgm,fastapi,sqlalchemy,alembic,react}. Cách tổ chức trang báo cáo LaTeX theo khuôn báo cáo môn học trước của
+nhóm. Nhóm \textbf{tự thực hiện}: phân tích nghiệp vụ, thiết kế lược đồ và 25 migration, toàn bộ mã backend và frontend, 9 truy vấn
+báo cáo, script sinh dữ liệu lớn, các kiểm thử đồng thời và rollback, đo hiệu năng và mọi biên bản minh chứng. Phạm vi hỗ trợ của công
+cụ AI được ghi ở Phụ lục~\ref{pl:ai}.
+
+\section*{6. Bố cục báo cáo}
+Ngoài Mở đầu, Kết luận và Phụ lục, báo cáo gồm năm chương, sắp theo các tiêu chí chấm của Thông báo:
+\begin{itemize}
+\item \textbf{Chương~\ref{ch:yeucau} -- Phân tích yêu cầu và kiến trúc}: người dùng, phân quyền, ba luồng nghiệp vụ, kiến trúc và API.
+\item \textbf{Chương~\ref{ch:csdl} -- Thiết kế cơ sở dữ liệu}: ERD, các bảng, quy tắc được bảo vệ trong CSDL, view, lịch sử migration.
+\item \textbf{Chương~\ref{ch:truyvan} -- Dữ liệu, truy vấn và báo cáo}: hai bộ dữ liệu, 9 truy vấn nghiệp vụ, hai báo cáo trên giao diện.
+\item \textbf{Chương~\ref{ch:giaodich} -- Transaction, đồng thời và hiệu năng}: đặt vé trong một transaction, tranh chấp hai kết nối, chỉ mục và EXPLAIN.
+\item \textbf{Chương~\ref{ch:vanhanh} -- Kiểm thử, triển khai và vận hành}: kiểm thử, migration có dữ liệu, sao lưu, Docker, chatbot và bảng đánh giá mức đạt yêu cầu.
+\end{itemize}
+Phụ lục~A ghi phạm vi sử dụng AI; Phụ lục~B chép nguyên văn các biên bản kiểm chứng để người đọc đối chiếu số liệu.

@@ -1,0 +1,23 @@
+\chapter{Kiến trúc và công nghệ}
+
+\section{Công nghệ}
+\begin{itemize}
+\item \textbf{Cơ sở dữ liệu}: PostgreSQL 18, lược đồ quản lý bằng \textbf{Alembic} (25 migration, 0001--0025), quan sát bằng pgAdmin 4.
+\item \textbf{Backend}: Python, \textbf{FastAPI}, SQLAlchemy 2 (ORM). Truy vấn báo cáo viết bằng SQL thuần, tham số hoá (\texttt{:ten}), nạp từ \texttt{backend/sql/queries}.
+\item \textbf{Giao diện}: React 19, Vite, Tailwind CSS v4.
+\item \textbf{Kiểm thử}: pytest (API và CSDL thật), Vitest và Testing Library (giao diện), Postman.
+\item \textbf{Đóng gói}: Docker và \texttt{docker-compose.yml} (frontend, backend, CSDL).
+\end{itemize}
+
+\section{Phân lớp backend}
+Mỗi API đi qua bốn lớp để tách trách nhiệm:
+\begin{enumerate}
+\item \textbf{Router} (\texttt{app/routers}): khai báo đường dẫn và quyền (\texttt{require\_user}, \texttt{require\_role}).
+\item \textbf{Controller} (\texttt{app/controllers}): điều phối, mở và kết thúc transaction (commit / rollback).
+\item \textbf{Service} (\texttt{app/services}): quy tắc nghiệp vụ (đặt vé, giữ chỗ, bán lại, rút tiền, báo cáo).
+\item \textbf{Model} (\texttt{app/models}): ánh xạ bảng; ràng buộc quan trọng nằm \emph{trong CSDL} (khoá ngoại, \texttt{CHECK}, \texttt{UNIQUE}) chứ không chỉ trong mã.
+\end{enumerate}
+Lỗi luôn trả về dạng \texttt{\{"error": "..."\}} bằng tiếng Việt; phiên đăng nhập là cookie \texttt{httpOnly}, mật khẩu băm scrypt, token phiên chỉ lưu dạng SHA-256 trong CSDL.
+
+\section{Tài liệu API}
+Mô tả API (OpenAPI 3) được xuất thẳng từ mã bằng \texttt{backend/scripts/export\_openapi.py} vào \texttt{docs/openapi.json}: 69 đường dẫn, 77 thao tác, nhóm theo nghiệp vụ (đặt vé, bán lại, Ban tổ chức, Quản trị, chatbot...). Một test tự động báo lỗi nếu file này lệch với mã. Ngoài ra có tài liệu tự sinh tại \texttt{/docs} và bộ sưu tập Postman.

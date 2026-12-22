@@ -1,0 +1,44 @@
+"""Cấu hình đọc từ biến môi trường / backend/.env"""
+from pathlib import Path
+from typing import Literal
+
+from pydantic import SecretStr
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+BACKEND_DIR = Path(__file__).resolve().parents[2]  # backend/
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=BACKEND_DIR / ".env", env_file_encoding="utf-8", extra="ignore")
+
+    database_url: str = "postgresql+psycopg://ticketnhip:ticketnhip@localhost:5432/ticketnhip"
+    test_database_url: str = "postgresql+psycopg://ticketnhip:ticketnhip@localhost:5432/ticketnhip_test"
+    # Mặc định "prod" (an toàn khi quên cấu hình): cookie Secure, không in SQL, không trả devResetUrl.
+    # Máy phát triển đặt ENV=dev trong backend/.env (xem .env.example).
+    env: Literal["dev", "prod"] = "prod"
+    # Cờ Secure của cookie phiên: None = theo ENV (prod → Secure). Đặt COOKIE_SECURE=false khi chạy qua HTTP thuần
+    # (máy ảo chưa có HTTPS) — nếu không trình duyệt sẽ không gửi cookie và mọi trang cần đăng nhập đều lỗi.
+    cookie_secure: bool | None = None
+    # Địa chỉ web công khai, vd. https://ve.example.vn: dựng liên kết đặt lại mật khẩu. Để trống → lấy theo header Host của request,
+    # kẻ tấn công tự đổi Host được nên PHẢI đặt khi chạy thật.
+    public_url: str = ""
+    # Gửi email (liên kết đặt lại mật khẩu). Để trống SMTP_HOST → không gửi; khi dev liên kết hiện trên web, khi chạy thật thì không hiện ở đâu cả.
+    # Gmail: SMTP_HOST=smtp.gmail.com, SMTP_PORT=587, SMTP_PASSWORD là "mật khẩu ứng dụng", không phải mật khẩu Gmail.
+    smtp_host: str = ""
+    smtp_port: int = 587
+    smtp_user: str = ""
+    smtp_password: SecretStr = SecretStr("")
+    smtp_from: str = ""  # để trống = SMTP_USER
+    admin_email: str = "admin@ticketnhip.vn"
+    admin_password: str | None = None
+    # Ảnh sự kiện do BTC upload (migration 0009) — ngoài mã nguồn; Docker đặt UPLOAD_DIR=/data/uploads (volume)
+    # Giữ vé khi đặt (migration 0018): số phút một đơn 'pending' được giữ chỗ; vòng dọn nền chạy mỗi sweeper_seconds giây (0 = tắt)
+    hold_minutes: int = 15
+    hold_sweeper_seconds: float = 60.0
+    # Chatbot AI (Claude): khoá chỉ đọc từ biến môi trường ANTHROPIC_API_KEY (backend/.env), KHÔNG ghi vào mã. Để trống → chatbot dùng bộ luật dự phòng.
+    anthropic_api_key: SecretStr = SecretStr("")  # SecretStr: repr / log / model_dump đều hiện ********, không lộ khoá
+    chatbot_model: str = "claude-opus-5-5"  # đổi sang "claude-haiku-5-5" nếu muốn rẻ hơn
+    upload_dir: Path = BACKEND_DIR.parent / ".data" / "uploads"
+
+
+settings = Settings()

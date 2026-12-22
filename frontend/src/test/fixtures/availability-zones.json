@@ -1,0 +1,73 @@
+{
+  "show": "20261115-1900",
+  "tiers": [
+    {
+      "id": "fanzone-a",
+      "remaining": 354
+    },
+    {
+      "id": "fanzone-b",
+      "remaining": 233
+    },
+    {
+      "id": "ga-1a",
+      "remaining": 531
+    },
+    {
+      "id": "ga-1b",
+      "remaining": 349
+    },
+    {
+      "id": "ga-2a",
+      "remaining": 184
+    },
+    {
+      "id": "ga-2b",
+      "remaining": 378
+    },
+    {
+      "id": "cat-3a",
+      "remaining": 67
+    },
+    {
+      "id": "cat-3b",
+      "remaining": 78
+    },
+    {
+      "id": "cat-2a",
+      "remaining": 338
+    },
+    {
+      "id": "cat-2b",
+      "remaining": 482
+    },
+    {
+      "id": "vip-a",
+      "remaining": 185
+    },
+    {
+      "id": "vip-b",
+      "remaining": 134
+    },
+    {
+      "id": "svip-a",
+      "remaining": 0
+    },
+    {
+      "id": "svip-b",
+      "remaining": 41
+    },
+    {
+      "id": "sky",
+      "remaining": 14
+    },
+    {
+      "id": "cat-1a",
+      "remaining": 646
+    },
+    {
+      "id": "cat-1b",
+      "remaining": 355
+    }
+  ]
+}

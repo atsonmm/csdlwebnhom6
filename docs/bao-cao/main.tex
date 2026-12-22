@@ -1,0 +1,52 @@
+% !TEX program = xelatex
+% =====================================================================
+%  Báo cáo Project cuối kỳ — TicketNow (Cơ sở dữ liệu Web và Hệ thống thông tin, MAT3385)
+%  Biên dịch: latexmk -xelatex main.tex   (hoặc: xelatex main.tex hai lần). Overleaf: chọn compiler XeLaTeX.
+%  - Thân bài viết tay: chuong/mo-dau.tex, c1..c5, ket-luan.tex.
+%  - Phụ lục A, B sinh tự động từ tài liệu Markdown (database/docs, docs/, AI_USAGE.md) bằng build_report.py —
+%    KHÔNG sửa tay các file chuong/auto-*.tex; sửa tài liệu gốc rồi chạy lại: python build_report.py
+% =====================================================================
+\documentclass[a4paper,12pt]{report}
+\input{preamble}
+
+\begin{document}
+
+\input{chuong/00-bia}
+\setcounter{page}{1}
+\input{chuong/00-phan-cong}
+
+\clearpage
+\tableofcontents
+\clearpage
+\begingroup\setstretch{1.0}\setlength{\cftbeforeloftitleskip}{0pt}\setlength{\cftafterloftitleskip}{8pt}\setlength{\cftbeforelottitleskip}{6pt}\setlength{\cftafterlottitleskip}{8pt}
+\listoffigures
+\vspace{6pt}
+{\let\clearpage\relax\let\cleardoublepage\relax\listoftables}
+\endgroup
+
+\input{chuong/mo-dau}
+\input{chuong/c1-yeu-cau-kien-truc}
+\input{chuong/c2-thiet-ke-csdl}
+\input{chuong/c3-du-lieu-truy-van}
+\input{chuong/c4-giao-dich-hieu-nang}
+\input{chuong/c5-kiem-thu-trien-khai}
+\input{chuong/ket-luan}
+\input{chuong/tai-lieu}
+
+\appendix
+\addtocontents{toc}{\protect\renewcommand{\protect\cftchappresnum}{\appendixname\ }}
+\addtocontents{toc}{\protect\setcounter{tocdepth}{1}}
+\input{chuong/auto-ai-usage}
+\chapter{Minh chứng chi tiết}\label{pl:minhchung}
+Phụ lục này chép nguyên văn các biên bản kiểm chứng trong thư mục \code{database/docs} và \code{docs/} của repository
+(được chuyển tự động từ Markdown bằng \code{docs/bao-cao/build\_report.py}, nên số liệu trùng với tài liệu gốc). Thân báo cáo
+chỉ trích số liệu chính và dẫn về các mục dưới đây.
+\input{chuong/auto-du-lieu-lon}
+\input{chuong/auto-truy-van}
+\input{chuong/auto-giao-dich}
+\input{chuong/auto-hieu-nang}
+\input{chuong/auto-migration-sao-luu}
+\input{chuong/auto-trien-khai}
+\input{chuong/auto-chatbot}
+
+\end{document}

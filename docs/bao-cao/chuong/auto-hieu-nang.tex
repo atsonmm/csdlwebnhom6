@@ -1,0 +1,140 @@
+\section{Chỉ mục và hiệu năng}
+\label{pl:hieunang}
+Hai chỉ mục mới (ngoài khoá chính / UNIQUE), mỗi cái phục vụ \textbf{một truy vấn thật đang chạy trong API}. Cả hai được thêm bằng migration có phiên bản \texttt{backend/\allowbreak{}alembic/\allowbreak{}versions/\allowbreak{}0008\_\allowbreak{}perf\_\allowbreak{}indexes.py}.
+
+{\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}p{0.129\linewidth}p{0.421\linewidth}p{0.421\linewidth}@{}}
+\toprule
+\textbf{Chỉ mục} & \textbf{Định nghĩa} & \textbf{Phục vụ} \\ \midrule \endhead
+\texttt{ix\_\allowbreak{}orders\_\allowbreak{}buyer\_\allowbreak{}trgm} & \texttt{GIN (lower(id \textbackslash{}|\textbackslash{}| ' ' \textbackslash{}|\textbackslash{}| buyer\_\allowbreak{}name \textbackslash{}|\textbackslash{}| ' ' \textbackslash{}|\textbackslash{}| buyer\_\allowbreak{}email \textbackslash{}|\textbackslash{}| ' ' \textbackslash{}|\textbackslash{}| buyer\_\allowbreak{}phone) gin\_\allowbreak{}trgm\_\allowbreak{}ops)} — extension \texttt{pg\_\allowbreak{}trgm} & Ô tìm của sổ đơn \texttt{GET /\allowbreak{}api/\allowbreak{}organizer/\allowbreak{}orders?q=}, \texttt{GET /\allowbreak{}api/\allowbreak{}admin/\allowbreak{}orders?q=} (Task A1/A3, truy vấn Q1) \\
+\texttt{ix\_\allowbreak{}orders\_\allowbreak{}status\_\allowbreak{}created} & \texttt{B-tree (status, created\_\allowbreak{}at) INCLUDE (event\_\allowbreak{}id, total)} & Báo cáo doanh thu theo khoảng ngày \texttt{GET /\allowbreak{}api/\allowbreak{}organizer/\allowbreak{}reports}, \texttt{GET /\allowbreak{}api/\allowbreak{}admin/\allowbreak{}reports} (Task B1/B3, Q2–Q4), view \texttt{v\_\allowbreak{}daily\_\allowbreak{}revenue} \\
+\bottomrule
+\end{longtable}}
+\subsection{Vì sao chọn hai chỉ mục này}
+\begin{itemize}[nosep]
+\item \textbf{Tìm đơn} dùng \texttt{LIKE '\%...\%'} (khách gõ một đoạn tên, email hay số điện thoại ở bất kỳ vị trí nào). B-tree chỉ giúp được khi tìm theo tiền tố. Vì vậy trước khi có chỉ mục, PostgreSQL phải \textbf{quét toàn bảng} \texttt{orders} và tính chuỗi \texttt{lower(...)} cho từng dòng. Chỉ mục trigram tách chuỗi thành các cụm 3 ký tự, nên tìm được \textquotedbl{}chứa chuỗi con\textquotedbl{} bằng chỉ mục.
+\begin{itemize}[nosep]
+\item Truy vấn trong ứng dụng gồm hai điều kiện ghép \texttt{AND}:
+\begin{enumerate}[nosep]
+\item biểu thức \textbf{trùng khớp} biểu thức của chỉ mục — planner dùng điều kiện này để thu hẹp;
+\item điều kiện chính xác như cũ: mã đơn khớp \textbf{tiền tố}, các cột khác \textquotedbl{}chứa\textquotedbl{}.
+\end{enumerate}
+\item Nhờ vậy kết quả API không đổi. Test \texttt{test\_\allowbreak{}search\_\allowbreak{}results\_\allowbreak{}unchanged} so sánh với cách tính cũ trên 12 từ khoá, gồm cả \texttt{\%}, \texttt{\_\allowbreak{}}, \texttt{'}, \texttt{\textbackslash{}} và chuỗi 500 ký tự.
+\end{itemize}
+\item \textbf{Báo cáo doanh thu} chỉ lấy đơn \texttt{status = 'paid'} trong một khoảng ngày.
+\begin{itemize}[nosep]
+\item Trước đây chỉ có \texttt{ix\_\allowbreak{}orders\_\allowbreak{}event\_\allowbreak{}created (event\_\allowbreak{}id, created\_\allowbreak{}at)}. Cột đầu là \texttt{event\_\allowbreak{}id}, nên planner phải đọc toàn bộ chỉ mục (2 834 block).
+\item Chỉ mục mới đặt \texttt{status} trước, \texttt{created\_\allowbreak{}at} sau, nên chỉ quét đúng một khoảng liên tục.
+\item Phần \texttt{INCLUDE (event\_\allowbreak{}id, total)} chứa sẵn mọi cột truy vấn cần, nên đọc thẳng trên chỉ mục mà không phải vào bảng (\textbf{Index Only Scan}).
+\end{itemize}
+\end{itemize}
+\subsection{Cách đo}
+\begin{itemize}[nosep]
+\item \textbf{Truy vấn:} \texttt{backend/\allowbreak{}perf/\allowbreak{}q1\_\allowbreak{}order\_\allowbreak{}search.sql} và \texttt{backend/\allowbreak{}perf/\allowbreak{}q2\_\allowbreak{}revenue\_\allowbreak{}report.sql}. Tham số cố định ghi ở đầu file:
+\begin{itemize}[nosep]
+\item Q1 tìm số điện thoại \texttt{0309772046} (có đúng một khách mang số này);
+\item Q2 lấy doanh thu toàn sàn theo ngày trong 7 ngày gần nhất.
+\end{itemize}
+\item \textbf{Công cụ:} \texttt{backend/\allowbreak{}scripts/\allowbreak{}explain\_\allowbreak{}bench.py --database-url ... --runs 5} (logic trong \texttt{app/\allowbreak{}perf\_\allowbreak{}bench.py}). Trên cùng một CSDL và cùng dữ liệu, công cụ làm các bước:
+\begin{enumerate}[nosep]
+\item đọc định nghĩa chỉ mục từ \texttt{pg\_\allowbreak{}indexes};
+\item \texttt{DROP INDEX}, rồi \texttt{VACUUM ANALYZE orders};
+\item chạy \texttt{EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON)} 5 lần $\rightarrow$ đợt \textbf{trước};
+\item tạo lại chỉ mục bằng đúng định nghĩa đã đọc, rồi \texttt{VACUUM ANALYZE};
+\item chạy lại 5 lần $\rightarrow$ đợt \textbf{sau}.
+Kết quả gồm trung vị, min và max thời gian thực thi, node của kế hoạch, shared hit/read. Kế hoạch đầy đủ (JSON) lưu ở \texttt{database/\allowbreak{}docs/\allowbreak{}plans/\allowbreak{}}.
+\end{enumerate}
+\item \textbf{Kiểm thử tự động} (\texttt{backend/\allowbreak{}tests/\allowbreak{}test\_\allowbreak{}perf\_\allowbreak{}indexes.py}):
+\begin{itemize}[nosep]
+\item \texttt{test\_\allowbreak{}plans\_\allowbreak{}use\_\allowbreak{}new\_\allowbreak{}indexes}: kế hoạch Q1 có \texttt{Bitmap Index Scan on ix\_\allowbreak{}orders\_\allowbreak{}buyer\_\allowbreak{}trgm}, kế hoạch Q2 dùng \texttt{ix\_\allowbreak{}orders\_\allowbreak{}status\_\allowbreak{}created}. Planner tự chọn, không ép bằng \texttt{enable\_\allowbreak{}seqscan = off}.
+\item \texttt{test\_\allowbreak{}migration\_\allowbreak{}0008\_\allowbreak{}up\_\allowbreak{}down};
+\item \texttt{test\_\allowbreak{}bench\_\allowbreak{}measures\_\allowbreak{}before\_\allowbreak{}and\_\allowbreak{}after}.
+\end{itemize}
+\item \textbf{Máy đo:} Intel Core i5-12500H, RAM 15,6 GB, Windows 11, PostgreSQL 18.6 (x86\_64-windows), cấu hình mặc định.
+\end{itemize}
+\subsection{Kết quả chính thức — \texttt{ticketnhip\_\allowbreak{}large} (100 000 đơn, 255 908 vé; 2026-11-08)}
+\begin{itemize}[nosep]
+\item Dữ liệu: \texttt{seed\_\allowbreak{}large --scale 1.0 --seed 42}, xem \texttt{du-lieu-lon.md}.
+\item Lệnh đo:
+\end{itemize}
+\begin{Verbatim}[breaklines=true,breakanywhere=true,fontsize=\scriptsize,frame=single,framesep=2mm]
+  cd backend
+  .venv/Scripts/python.exe scripts/explain_bench.py --database-url postgresql+psycopg://ticketnhip:ticketnhip@localhost:5432/ticketnhip_large --runs 5
+\end{Verbatim}
+\begin{itemize}[nosep]
+\item Kích thước: bảng \texttt{orders} 15 MB; \texttt{ix\_\allowbreak{}orders\_\allowbreak{}buyer\_\allowbreak{}trgm} 17 MB; \texttt{ix\_\allowbreak{}orders\_\allowbreak{}status\_\allowbreak{}created} 5 MB.
+\item Kế hoạch đầy đủ: \texttt{database/\allowbreak{}docs/\allowbreak{}plans/\allowbreak{}q1\_\allowbreak{}order\_\allowbreak{}search\_\allowbreak{}\{before,after\}.json}, \texttt{q2\_\allowbreak{}revenue\_\allowbreak{}report\_\allowbreak{}\{before,after\}.json}.
+\end{itemize}
+{\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}p{0.134\linewidth}p{0.061\linewidth}p{0.086\linewidth}p{0.061\linewidth}p{0.061\linewidth}p{0.444\linewidth}p{0.061\linewidth}p{0.061\linewidth}@{}}
+\toprule
+\textbf{Truy vấn} & \textbf{Đợt} & \textbf{Trung vị (ms)} & \textbf{Min} & \textbf{Max} & \textbf{Node chính trên \texttt{orders}} & \textbf{Shared hit} & \textbf{Shared read} \\ \midrule \endhead
+Q1 tìm đơn & trước & 59,771 & 59,082 & 139,721 & Seq Scan & 2 036 & 0 \\
+Q1 tìm đơn & \textbf{sau} & \textbf{0,380} & 0,329 & 0,490 & Bitmap Index Scan (\texttt{ix\_\allowbreak{}orders\_\allowbreak{}buyer\_\allowbreak{}trgm}) $\rightarrow$ Bitmap Heap Scan & 59 & 0 \\
+Q2 doanh thu 7 ngày & trước & 7,540 & 7,339 & 8,393 & Bitmap Index Scan (\texttt{ix\_\allowbreak{}orders\_\allowbreak{}event\_\allowbreak{}created}, đọc hết chỉ mục) $\rightarrow$ Bitmap Heap Scan & 2 834 & 0 \\
+Q2 doanh thu 7 ngày & \textbf{sau} & \textbf{4,040} & 3,692 & 4,211 & Index Only Scan (\texttt{ix\_\allowbreak{}orders\_\allowbreak{}status\_\allowbreak{}created}) & 42 & 0 \\
+\bottomrule
+\end{longtable}}
+Max 139,7 ms ở đợt trước của Q1 là lần chạy đầu tiên, ngay sau \texttt{VACUUM}, khi bộ nhớ đệm còn nguội. Vì vậy bảng dùng trung vị.
+
+\subsubsection{Lần chạy thử trước đó (CSDL test, cùng dữ liệu, 2026-11-08)}
+Kết quả cùng chiều: Q1 82,8 $\rightarrow$ 0,52 ms; Q2 17,4 $\rightarrow$ 5,9 ms. Kế hoạch lưu ở \texttt{database/\allowbreak{}docs/\allowbreak{}plans/\allowbreak{}thu-csdl-test/\allowbreak{}}.
+
+\subsection{Đo lại trên migration 0025 — \texttt{ticketnhip\_\allowbreak{}large} (2026-11-23)}
+\begin{itemize}[nosep]
+\item \texttt{ticketnhip\_\allowbreak{}large} đã nâng 0008 $\rightarrow$ \textbf{0025} (sao lưu trước: \texttt{\_\allowbreak{}backup\_\allowbreak{}db/\allowbreak{}ticketnhip\_\allowbreak{}large\_\allowbreak{}truoc\_\allowbreak{}0025\_\allowbreak{}2026-11-23.dump}), chạy lại \texttt{seed\_\allowbreak{}large --scale 1.0 --seed 42}; số dòng giữ nguyên (xem \texttt{du-lieu-lon.md}).
+\item Lệnh: \texttt{explain\_\allowbreak{}bench.py --database-url .../\allowbreak{}ticketnhip\_\allowbreak{}large --runs 5 --out database/\allowbreak{}docs/\allowbreak{}plans/\allowbreak{}lan-do-2026-11-23}. Kế hoạch đầy đủ ở thư mục đó.
+\end{itemize}
+{\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}p{0.163\linewidth}p{0.074\linewidth}p{0.109\linewidth}p{0.074\linewidth}p{0.074\linewidth}p{0.402\linewidth}p{0.074\linewidth}@{}}
+\toprule
+\textbf{Truy vấn} & \textbf{Đợt} & \textbf{Trung vị (ms)} & \textbf{Min} & \textbf{Max} & \textbf{Node chính trên \texttt{orders}} & \textbf{Shared hit} \\ \midrule \endhead
+Q1 tìm đơn & trước & 116,754 & 103,864 & 120,739 & Seq Scan & 4 070 \\
+Q1 tìm đơn & \textbf{sau} & \textbf{0,647} & 0,483 & 0,766 & Bitmap Index Scan (\texttt{ix\_\allowbreak{}orders\_\allowbreak{}buyer\_\allowbreak{}trgm}) & 51 \\
+Q2 doanh thu 7 ngày & trước & 18,262 & 17,493 & 30,681 & Bitmap Index Scan (\texttt{ix\_\allowbreak{}orders\_\allowbreak{}event\_\allowbreak{}created}) & 2 858 \\
+Q2 doanh thu 7 ngày & \textbf{sau} & \textbf{7,259} & 6,295 & 8,645 & Index Only Scan (\texttt{ix\_\allowbreak{}orders\_\allowbreak{}status\_\allowbreak{}created}) & 44 \\
+\bottomrule
+\end{longtable}}
+\begin{itemize}[nosep]
+\item Cùng chiều với lần đo 2026-11-08: Q1 nhanh khoảng \textbf{180 lần} (116,8 $\rightarrow$ 0,65 ms), Q2 khoảng \textbf{2,5 lần}. Thời gian tuyệt đối chậm hơn lần trước vì máy đo lần này đang thiếu bộ nhớ; so sánh trước/sau trong cùng một lần đo vẫn có giá trị.
+\item \textbf{Chỉ mục chợ vé bán lại \texttt{ix\_\allowbreak{}resale\_\allowbreak{}listings\_\allowbreak{}browse} (0016) đã đo trên bộ lớn} sau khi \texttt{seed\_\allowbreak{}large} sinh 7 983 tin (6 760 đang bán) và 15 307 vé trong tin, trải trên 80 sự kiện. Truy vấn: duyệt tin của sự kiện nhiều tin nhất (id 845, 405 tin đang bán) — \texttt{resale.event\_\allowbreak{}listings}: lọc \texttt{status = 'listed'}, suất chưa diễn, \texttt{EXISTS} vé còn \texttt{listed}, sắp theo giá. Đo 7 lần, trung vị; kế hoạch đầy đủ ở \texttt{plans/\allowbreak{}lan-do-2026-11-23/\allowbreak{}q3\_\allowbreak{}resale\_\allowbreak{}browse\_\allowbreak{}\{before,after\}.json}; \textquotedbl{}trước\textquotedbl{} = bỏ chỉ mục trong một transaction rồi rollback.
+{\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}p{0.187\linewidth}p{0.121\linewidth}p{0.105\linewidth}p{0.070\linewidth}p{0.070\linewidth}p{0.417\linewidth}@{}}
+\toprule
+\textbf{Truy vấn} & \textbf{Đợt} & \textbf{Trung vị (ms)} & \textbf{Min} & \textbf{Max} & \textbf{Node chính trên \texttt{resale\_\allowbreak{}listings}} \\ \midrule \endhead
+Q3 duyệt tin bán lại & trước (không chỉ mục) & 4,502 & 2,613 & 5,792 & Seq Scan \\
+Q3 duyệt tin bán lại & \textbf{sau} & \textbf{3,800} & 3,421 & 5,790 & Bitmap Index Scan (\texttt{ix\_\allowbreak{}resale\_\allowbreak{}listings\_\allowbreak{}browse}) $\rightarrow$ Bitmap Heap Scan \\
+\bottomrule
+\end{longtable}}
+\textbf{Nhận xét trung thực:} planner có dùng chỉ mục, nhưng cải thiện gần như không đáng kể (4,5 $\rightarrow$ 3,8 ms, nằm trong dao động giữa các lần chạy) vì \texttt{resale\_\allowbreak{}listings} chỉ khoảng 864 kB (8 000 dòng) và Seq Scan đọc cả bảng vẫn rất nhanh; thời gian chủ yếu nằm ở \texttt{JOIN shows} và sắp xếp 405 dòng. Chỉ mục này chỉ thật sự có lợi khi bảng tin lớn hơn nhiều (hàng trăm nghìn tin); với quy mô đồ án, \textbf{không dùng nó làm bằng chứng tăng tốc} — hai bằng chứng chính vẫn là Q1 và Q2 ở trên.
+\end{itemize}
+\subsection{Nhận xét}
+\begin{itemize}[nosep]
+\item \textbf{Q1:} nhanh hơn khoảng \textbf{157 lần} (59,8 $\rightarrow$ 0,38 ms); số block đọc giảm từ 2 036 xuống 59.
+\begin{itemize}[nosep]
+\item Trước khi có chỉ mục, mỗi lần tìm phải tính \texttt{lower(...)} cho cả 100 000 dòng.
+\item Sau khi có chỉ mục, chỉ còn đọc vài danh sách trigram rồi kiểm lại khoảng 28 dòng ứng viên.
+\item \textbf{Giới hạn:} từ khoá dưới 3 ký tự không tạo được trigram nên vẫn quét bảng. Từ khoá rất phổ biến (ví dụ \texttt{gmail}) khớp phần lớn bảng, nên planner chọn Seq Scan, và đó là lựa chọn đúng.
+\end{itemize}
+\item \textbf{Q2:} nhanh hơn khoảng \textbf{1,9 lần} (7,5 $\rightarrow$ 4,0 ms); số block đọc giảm \textbf{67 lần} (2 834 $\rightarrow$ 42) nhờ Index Only Scan, không phải vào bảng.
+\begin{itemize}[nosep]
+\item Thời gian còn lại chủ yếu dành cho gom nhóm theo ngày.
+\item Mức lợi tăng theo độ dài lịch sử: dữ liệu càng nhiều năm thì khoảng 7 ngày càng nhỏ so với cả bảng.
+\item Với khoảng rất dài (ví dụ cả năm), planner có thể quay về quét bảng. Điều này hợp lý.
+\end{itemize}
+\item \textbf{Chi phí:}
+\begin{itemize}[nosep]
+\item Hai chỉ mục chiếm khoảng 22 MB, lớn hơn chính bảng \texttt{orders}. Riêng chỉ mục trigram là 17 MB.
+\item Mỗi lần ghi đơn phải cập nhật thêm hai chỉ mục.
+\item GIN dùng \emph{pending list} (\texttt{fastupdate}) để giảm chi phí ghi, nhưng phải được \texttt{VACUUM} gộp lại thì planner mới ước lượng đúng.
+\item Ví dụ: ngay sau khi chèn 20 000 đơn mà chưa \texttt{VACUUM}, planner chọn Seq Scan (42 ms thay vì 1,4 ms). Vì vậy công cụ đo và test đều chạy \texttt{VACUUM ANALYZE} trước khi đo; trên máy chủ thật, autovacuum làm việc này.
+\end{itemize}
+\end{itemize}
+\subsection{Chợ vé bán lại — truy vấn duyệt tin (migration 0016, 2026-11-11)}
+\begin{itemize}[nosep]
+\item \textbf{Truy vấn:} \texttt{GET /\allowbreak{}api/\allowbreak{}events/\allowbreak{}\{slug\}/\allowbreak{}resale} (\texttt{services/\allowbreak{}resale.py::event\_\allowbreak{}listings}) — tin \texttt{status = 'listed'} của một sự kiện, suất chưa diễn, còn ít nhất một vé \texttt{listed} (\texttt{EXISTS} trên \texttt{resale\_\allowbreak{}listing\_\allowbreak{}tickets}), sắp theo giá.
+\item \textbf{Chỉ mục:} \texttt{ix\_\allowbreak{}resale\_\allowbreak{}listings\_\allowbreak{}browse (event\_\allowbreak{}id, show\_\allowbreak{}id, status, price)}; kiểm tra vé dùng khoá chính \texttt{resale\_\allowbreak{}listing\_\allowbreak{}tickets (listing\_\allowbreak{}id, ...)}; mỗi vé chỉ nằm trong một tin đang mở nhờ \texttt{uq\_\allowbreak{}resale\_\allowbreak{}ticket\_\allowbreak{}listed} (UNIQUE một phần).
+\item \textbf{Đo trên CSDL dev} (8 tin bán lại demo): planner chọn \textbf{Seq Scan} — đúng, vì cả bảng nằm trong 1 block; thực thi \textbf{0,20 ms} (9 block, toàn shared hit).
+\item \textbf{Kiểm tra chỉ mục dùng được} (\texttt{SET enable\_\allowbreak{}seqscan = off}, chỉ để xác nhận): \texttt{Index Scan using ix\_\allowbreak{}resale\_\allowbreak{}listings\_\allowbreak{}browse}, \texttt{Index Cond: event\_\allowbreak{}id = ... AND status = 'listed'}, 0,29 ms. Khi bảng lớn (hàng nghìn tin / nhiều sự kiện) planner sẽ tự chuyển sang chỉ mục này.
+\item \textbf{Đã đo trên \texttt{ticketnhip\_\allowbreak{}large}} (2026-11-23, sau khi nâng lên 0025 và sinh 7 983 tin bán lại): xem mục \textquotedbl{}Đo lại trên migration 0025\textquotedbl{} ở trên — chỉ mục được dùng nhưng bảng quá nhỏ nên lợi ích không đáng kể.
+\end{itemize}

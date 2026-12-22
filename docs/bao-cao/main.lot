@@ -1,0 +1,18 @@
+\babel@toc {vietnamese}{}\relax 
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {1.1}{\ignorespaces Ba nhóm người dùng và quyền chính}}{10}{table.caption.3}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {2.1}{\ignorespaces Các bảng theo nhóm nghiệp vụ (29 bảng)}}{14}{table.caption.6}%
+\contentsline {table}{\numberline {2.2}{\ignorespaces Quy tắc nghiệp vụ, nơi bảo vệ và ca kiểm thử}}{17}{table.caption.8}%
+\contentsline {table}{\numberline {2.3}{\ignorespaces Các migration và nội dung chính}}{18}{table.caption.9}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {3.1}{\ignorespaces Số dòng các bảng chính (đếm bằng \texttt {scripts/row\_counts.sql})}}{20}{table.caption.10}%
+\contentsline {table}{\numberline {3.2}{\ignorespaces Chín truy vấn, kỹ thuật SQL và nơi sử dụng}}{21}{table.caption.11}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {4.1}{\ignorespaces Các kịch bản tranh chấp hai kết nối và kết quả}}{27}{table.caption.12}%
+\contentsline {table}{\numberline {4.2}{\ignorespaces EXPLAIN (ANALYZE, BUFFERS) trước và sau chỉ mục -- \texttt {ticketnhip\_large}, migration 0025, ngày 2026-11-23}}{28}{table.caption.13}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {5.1}{\ignorespaces Kết quả kiểm thử tự động (máy phát triển, ngày 19/12/2026)}}{30}{table.caption.15}%
+\contentsline {table}{\numberline {5.2}{\ignorespaces Đối chiếu yêu cầu của Thông báo với minh chứng}}{33}{table.caption.16}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }

@@ -1,0 +1,7 @@
+# Mặc định: chỉ HTTP. Đặt HTTPS_DOMAIN và có chứng chỉ thì container dùng https.conf.template (xem 15-https.sh).
+map $scheme $hsts { default ""; }
+server {
+    listen 80;
+    server_name _;
+    include /etc/nginx/conf.d/app.inc;
+}

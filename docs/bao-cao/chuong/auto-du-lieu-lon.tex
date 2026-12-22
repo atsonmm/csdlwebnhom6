@@ -1,0 +1,70 @@
+\section{Dữ liệu lớn và quy mô}
+\label{pl:dulieu}
+\begin{quote}\textbf{2026-11-23:} \texttt{ticketnhip\_\allowbreak{}large} đã nâng lên migration \textbf{0025} (từ 0008) và chạy lại \texttt{seed\_\allowbreak{}large --scale 1.0 --seed 42} trong 76,5 giây; số dòng giữ nguyên như bảng bên dưới. \texttt{seed\_\allowbreak{}large} nay sinh thêm \textbf{chợ vé bán lại} (\texttt{resale\_\allowbreak{}listings} 7 983 dòng, \texttt{resale\_\allowbreak{}listing\_\allowbreak{}tickets} 15 307 dòng; 85 \% đang bán, 15 \% đã gỡ; không sinh tin \textquotedbl{}đã bán\textquotedbl{} vì kéo theo đơn mua lại và sổ escrow). Các bảng còn lại của 0016–0025 (câu hỏi khi đặt vé, nhật ký quản trị, rút tiền bán lại, sổ escrow) vẫn 0 dòng trên bộ lớn.\end{quote}
+Yêu cầu: $\geq$ 3 bảng $\geq$ 10 000 dòng và $\geq$ 1 bảng $\geq$ 100 000 dòng, sinh bằng script (không nhập tay). \textbf{Kết quả: đạt} — 5 bảng $\geq$ 10 000 dòng (\texttt{tickets}, \texttt{order\_\allowbreak{}items}, \texttt{orders}, \texttt{resale\_\allowbreak{}listing\_\allowbreak{}tickets} (từ 0025), \texttt{users}), 3 bảng $\geq$ 100 000 dòng.
+
+\subsection{Cách sinh}
+\begin{itemize}[nosep]
+\item Script: \texttt{backend/\allowbreak{}app/\allowbreak{}seed\_\allowbreak{}large.py} — \texttt{python -m app.seed\_\allowbreak{}large --scale 1.0 --seed 42 --database-url <URL>}.
+\item Chạy trên CSDL riêng \textbf{\texttt{ticketnhip\_\allowbreak{}large}} (bộ demo ở \texttt{ticketnhip} giữ nguyên):
+\end{itemize}
+\begin{Verbatim}[breaklines=true,breakanywhere=true,fontsize=\scriptsize,frame=single,framesep=2mm]
+  # 1) tạo CSDL (một lần, bằng tài khoản postgres)
+  psql -U postgres -h localhost -f database/create_extra_dbs.sql
+  # 2) lược đồ + catalog
+  cd backend
+  export DATABASE_URL=postgresql+psycopg://ticketnhip:ticketnhip@localhost:5432/ticketnhip_large
+  .venv/Scripts/python.exe -m alembic upgrade head
+  .venv/Scripts/python.exe -m app.seed
+  # 3) dữ liệu lớn
+  .venv/Scripts/python.exe -m app.seed_large --scale 1.0 --seed 42 --database-url $DATABASE_URL
+  # 4) đếm dòng
+  psql -h localhost -U ticketnhip -d ticketnhip_large -f scripts/row_counts.sql
+\end{Verbatim}
+\begin{itemize}[nosep]
+\item Toàn bộ chạy trong \textbf{một transaction}, sinh bằng \texttt{INSERT ... SELECT ... FROM generate\_\allowbreak{}series}, không lặp từng dòng trong Python.
+\item Script dùng \texttt{setseed()}, nên chạy lại cho ra đúng dữ liệu cũ.
+\item Chạy lại an toàn: script xoá trước những gì chính nó tạo (email \texttt{@lon.ticketnhip.vn}, mã đơn \texttt{TL...}, slug \texttt{lon-...}), không động tới catalog hay dữ liệu demo.
+\item Dữ liệu trông giống thật:
+\begin{itemize}[nosep]
+\item Họ tên tiếng Việt có dấu, email liên hệ ở gmail/yahoo/outlook\ldots{}, SĐT giả ngẫu nhiên nhưng không trùng nhau.
+\item Một số sự kiện \textquotedbl{}hot\textquotedbl{} bán rất chạy.
+\item Ngày mua dồn về gần giờ diễn; khoảng 30 \% đơn rơi vào thứ Bảy.
+\item Khoảng 4 \% đơn được hoàn tiền, khoảng 12 \% dùng mã giảm giá.
+\item Khoảng 70 \% vé của sự kiện đã diễn đã được soát.
+\item Có đủ các trạng thái sự kiện: chờ duyệt, bị trả lại, đã huỷ, sắp mở bán, đang bán, đã diễn.
+\end{itemize}
+\item Kiểm thử: \texttt{backend/\allowbreak{}tests/\allowbreak{}test\_\allowbreak{}seed\_\allowbreak{}large.py} chạy ở scale 0.01 trên CSDL test. Các test kiểm:
+\begin{itemize}[nosep]
+\item ràng buộc nghiệp vụ;
+\item kho khớp số vé đã bán;
+\item yêu cầu rút tiền không vượt số dư;
+\item chạy lại không làm đổi số dòng;
+\item không chạm dữ liệu demo;
+\item số dòng tăng tuyến tính theo scale.
+\end{itemize}
+\end{itemize}
+\subsection{Kết quả chính thức (\texttt{ticketnhip\_\allowbreak{}large}, 2026-11-08)}
+\begin{itemize}[nosep]
+\item Lệnh: \texttt{seed\_\allowbreak{}large --scale 1.0 --seed 42}. Thời gian sinh: \textbf{39,1 giây} (Intel Core i5-12500H, RAM 15,6 GB, PostgreSQL 18.6, Windows 11).
+\item Dung lượng: CSDL 107 MB; bảng \texttt{orders} 15 MB; bảng \texttt{tickets} 18 MB.
+\item Số dòng lấy từ \texttt{scripts/\allowbreak{}row\_\allowbreak{}counts.sql} (\texttt{count(*)} thật). Cột demo là số dòng của CSDL \texttt{ticketnhip} cùng ngày.
+\end{itemize}
+{\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}p{0.087\linewidth}p{0.119\linewidth}p{0.047\linewidth}p{0.072\linewidth}p{0.472\linewidth}p{0.172\linewidth}@{}}
+\toprule
+\textbf{Bảng} & \textbf{Vai trò} & \textbf{Bộ demo (\texttt{ticketnhip})} & \textbf{\textbf{Bộ lớn (\texttt{ticketnhip\_\allowbreak{}large})}} & \textbf{Cách sinh} & \textbf{Truy vấn sử dụng} \\ \midrule \endhead
+\texttt{tickets} & vé điện tử, mã check-in & 72 & \textbf{255 908} & mỗi đơn vị \texttt{qty} một vé; mã \texttt{L0XX-XXXX} (hoán vị số thứ tự rồi đổi sang cơ số 32, không trùng mã vé thật); \textasciitilde{}70 \% vé của sự kiện đã diễn có \texttt{checked\_\allowbreak{}in\_\allowbreak{}at} quanh giờ diễn & soát vé (C1), tra mã vé (C3), Q1–Q6 \\
+\texttt{order\_\allowbreak{}items} & dòng đơn: hạng × số lượng & 38 & \textbf{133 190} & 1–3 hạng / đơn, ưu tiên vé phổ thông, \texttt{qty} 1–4 & báo cáo theo hạng vé (Q5), \texttt{v\_\allowbreak{}event\_\allowbreak{}sales} \\
+\texttt{orders} & đơn hàng & 38 & \textbf{100 000} & sự kiện được chọn lệch (vài sự kiện rất hot), ngày mua dồn về gần giờ diễn, \textasciitilde{}4 \% hoàn, \textasciitilde{}12 \% có mã giảm giá; sự kiện bị huỷ thì mọi đơn đã hoàn & sổ đơn (Q1), báo cáo (Q2–Q4), top khách (Q6), \texttt{v\_\allowbreak{}daily\_\allowbreak{}revenue} \\
+\texttt{users} & khách + Ban tổ chức + admin & 7 & \textbf{12 061} & 12 000 khách + 60 Ban tổ chức (+ admin của catalog); mật khẩu băm một lần dùng chung & đăng nhập, Q6 \\
+\texttt{ticket\_\allowbreak{}tiers} & hạng vé & 216 & 1 414 & 3 hạng / sự kiện &  \\
+\texttt{tier\_\allowbreak{}stock} & kho theo suất & 203 & 1 401 & \texttt{sold} = số vé đã bán (paid + refunded); sức chứa = đã bán × 1,2 + 20 & kho chung \texttt{stock.tier\_\allowbreak{}stats} \\
+\texttt{seat\_\allowbreak{}holds} & ghế đã bán & 850 & 850 & (bán sẵn của catalog) &  \\
+\texttt{withdrawals} & yêu cầu rút tiền & 0 & 612 & chỉ trên thực nhận của sự kiện đã diễn ($\leq$ 85 \%); có đủ chờ xử lý / đã chuyển / từ chối & Q8, rút tiền (E1/E2) \\
+\texttt{events} / \texttt{shows} & sự kiện / suất & 42 / 46 & 441 / 445 & 400 sự kiện sinh thêm, đủ các phase & trang chủ, dashboard, Q7 \\
+\texttt{organizers} & hồ sơ Ban tổ chức & 1 & 60 &  &  \\
+\bottomrule
+\end{longtable}}
+Bản sao lưu của bộ dữ liệu này đã được thử khôi phục: số dòng và checksum khớp hoàn toàn. Xem \texttt{sao-luu-khoi-phuc.md}.
+

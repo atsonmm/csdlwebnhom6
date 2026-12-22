@@ -1,0 +1,143 @@
+{
+  "slug": "kich-hen-anh-o-ben-song",
+  "title": "Kịch: Hẹn Anh Ở Bến Sông",
+  "category": "san-khau",
+  "categoryLabel": "Sân khấu & Nghệ thuật",
+  "city": "TP.HCM",
+  "venue": "Sân khấu kịch [ĐỊA ĐIỂM]",
+  "start": "2026-11-15T16:00:00+07:00",
+  "startTime": "16:00",
+  "minPrice": 330000,
+  "status": "on-sale",
+  "saleOpensAt": null,
+  "resaleCount": 0,
+  "marker": "bg-cobalt",
+  "address": "[ĐỊA CHỈ], TP.HCM",
+  "endTime": "19:00",
+  "shows": [
+    {
+      "id": "20261115-1600",
+      "start": "2026-11-15T16:00:00+07:00",
+      "startTime": "16:00",
+      "endTime": "19:00"
+    },
+    {
+      "id": "20261121-2000",
+      "start": "2026-11-21T20:00:00+07:00",
+      "startTime": "20:00",
+      "endTime": "23:00"
+    }
+  ],
+  "layout": "list",
+  "map": null,
+  "organizer": {
+    "name": "[BAN TỔ CHỨC]",
+    "bio": "Đơn vị tổ chức sự kiện đối tác chính thức của TicketNow."
+  },
+  "description": [
+    "Vở kịch tâm lý xã hội xoay quanh một bến sông miền Tây, nơi những con người tưởng chừng xa lạ có chung một lời hẹn chưa thành.",
+    "Tác giả & đạo diễn: [TÊN]. Với sự tham gia của các nghệ sĩ: [DANH SÁCH NGHỆ SĨ]."
+  ],
+  "notes": [
+    "Vé đã mua không hỗ trợ đổi, trả hoặc hoàn tiền (trừ trường hợp sự kiện bị huỷ).",
+    "Trẻ em dưới 8 tuổi không được tham gia; từ 8–16 tuổi cần có người lớn đi kèm.",
+    "Vui lòng mang theo giấy tờ tuỳ thân và mã QR khi check-in.",
+    "Không mang theo đồ ăn, nước uống, vật sắc nhọn và thiết bị quay chụp chuyên nghiệp."
+  ],
+  "tiers": [
+    {
+      "id": "vip",
+      "name": "VIP",
+      "price": 360000,
+      "perks": "Ghế ngồi tầng trệt, 5 hàng đầu.",
+      "capacity": 40,
+      "remaining": 36,
+      "max": 6,
+      "group": null,
+      "groupLabel": null,
+      "color": null
+    },
+    {
+      "id": "thuong",
+      "name": "Vé thường",
+      "price": 330000,
+      "perks": "Ghế ngồi tầng trệt.",
+      "capacity": 120,
+      "remaining": 120,
+      "max": 6,
+      "group": null,
+      "groupLabel": null,
+      "color": null
+    },
+    {
+      "id": "thuong-lau",
+      "name": "Vé thường (trên lầu)",
+      "price": 330000,
+      "perks": "Ghế ngồi tầng lầu.",
+      "capacity": 90,
+      "remaining": 90,
+      "max": 6,
+      "group": null,
+      "groupLabel": null,
+      "color": null
+    }
+  ],
+  "related": [
+    {
+      "slug": "art-workshop-banh-mousse",
+      "title": "Art workshop: Bánh Mousse",
+      "category": "san-khau",
+      "categoryLabel": "Sân khấu & Nghệ thuật",
+      "city": "TP.HCM",
+      "venue": "[ĐỊA ĐIỂM] TP.HCM",
+      "start": "2026-11-06T19:30:00+07:00",
+      "startTime": "19:30",
+      "minPrice": 480000,
+      "status": "on-sale",
+      "saleOpensAt": null,
+      "resaleCount": 0
+    },
+    {
+      "slug": "khi-di-san-hoa-vu-dieu",
+      "title": "Khi Di sản hoá Vũ điệu",
+      "category": "san-khau",
+      "categoryLabel": "Sân khấu & Nghệ thuật",
+      "city": "TP.HCM",
+      "venue": "Nhà hát [ĐỊA ĐIỂM]",
+      "start": "2026-11-07T19:30:00+07:00",
+      "startTime": "19:30",
+      "minPrice": 1600000,
+      "status": "on-sale",
+      "saleOpensAt": null,
+      "resaleCount": 0
+    },
+    {
+      "slug": "art-workshop-tart-chanh",
+      "title": "Art workshop: Tart Chanh",
+      "category": "san-khau",
+      "categoryLabel": "Sân khấu & Nghệ thuật",
+      "city": "TP.HCM",
+      "venue": "[ĐỊA ĐIỂM] TP.HCM",
+      "start": "2026-11-07T19:30:00+07:00",
+      "startTime": "19:30",
+      "minPrice": 390000,
+      "status": "on-sale",
+      "saleOpensAt": null,
+      "resaleCount": 0
+    },
+    {
+      "slug": "kich-tam-cam-dai-chien",
+      "title": "Kịch: Tấm Cám Đại Chiến",
+      "category": "san-khau",
+      "categoryLabel": "Sân khấu & Nghệ thuật",
+      "city": "TP.HCM",
+      "venue": "[ĐỊA ĐIỂM] TP.HCM",
+      "start": "2026-11-12T20:00:00+07:00",
+      "startTime": "20:00",
+      "minPrice": 220000,
+      "status": "on-sale",
+      "saleOpensAt": null,
+      "resaleCount": 6
+    }
+  ]
+}

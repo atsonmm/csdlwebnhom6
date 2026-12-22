@@ -1,0 +1,102 @@
+% =====================================================================
+%  Preamble — báo cáo TicketNow (MAT3385)
+%  Khuôn trình bày tham khảo báo cáo cuối kì MAT3148 của nhóm (report 12pt, Times New Roman, bìa có khung).
+% =====================================================================
+\usepackage[top=2.5cm,bottom=2.5cm,left=3cm,right=2cm,headheight=16pt]{geometry}
+\usepackage{fontspec}
+\setmainfont[Scale=1.0833]{Times New Roman}
+\setsansfont{Arial}
+\setmonofont[Scale=0.85]{Consolas}
+\usepackage[vietnamese]{babel}
+\usepackage{graphicx,xcolor,array,booktabs,longtable,multirow,float,enumitem,setspace,tabularx}
+\usepackage{amsmath,amssymb}
+\usepackage{caption,subcaption}
+\usepackage{titlesec,fancyhdr,tocloft}
+\usepackage{listings}
+\usepackage{needspace}
+\usepackage{pdflscape}
+\usepackage{fancyvrb,fvextra}  % khối mã trong các phụ lục tự sinh (Verbatim)
+\usepackage{tikz,pgfplots}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric,fit,backgrounds}
+\pgfplotsset{compat=1.18}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{hinh/}}
+\setstretch{1.3}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{3pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\sloppy
+
+% ---------- màu dùng chung
+\definecolor{navy}{HTML}{0E1424}
+\definecolor{amber}{HTML}{F5A524}
+\definecolor{cyanc}{HTML}{1FB5CC}
+\definecolor{greenc}{HTML}{6DAA2C}
+\definecolor{redc}{HTML}{E8546B}
+\definecolor{grayc}{HTML}{8A94A6}
+\definecolor{violetc}{HTML}{7C6CE0}
+\definecolor{codebg}{HTML}{F4F6FA}
+
+% ---------- tiêu đề Chương / mục
+\renewcommand{\chaptername}{Chương}
+\titleformat{\chapter}[display]{\centering\bfseries}{\Large\chaptertitlename\ \thechapter}{8pt}{\LARGE\MakeUppercase}
+\titlespacing*{\chapter}{0pt}{30pt}{30pt}
+\titleformat{\section}{\large\bfseries}{\thesection}{1em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{1em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries\itshape}{\thesubsubsection}{1em}{}
+\setcounter{secnumdepth}{2}
+\setcounter{tocdepth}{2}
+
+% ---------- đầu trang / chân trang
+\newcommand{\headL}{\small\itshape TicketNow -- Nền tảng bán vé sự kiện}
+\newcommand{\headR}{\small\bfseries CSDL Web và Hệ thống thông tin}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\headL}
+\fancyhead[R]{\headR}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.5pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyhead[L]{\headL}\fancyhead[R]{\headR}\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{0.5pt}}
+
+% ---------- mục lục, tên hình/bảng
+\addto\captionsvietnamese{%
+  \renewcommand{\contentsname}{Mục lục}%
+  \renewcommand{\listfigurename}{Danh mục hình ảnh}%
+  \renewcommand{\listtablename}{Danh mục bảng}%
+  \renewcommand{\figurename}{Hình}%
+  \renewcommand{\tablename}{Bảng}%
+  \renewcommand{\bibname}{Tài liệu tham khảo}%
+  \renewcommand{\appendixname}{Phụ lục}%
+  \renewcommand{\chaptername}{Chương}}
+\renewcommand{\cftchappresnum}{\chaptername\ }
+\setlength{\cftchapnumwidth}{6.2em}
+\renewcommand{\cftchapaftersnum}{:}
+\renewcommand{\cftfigpresnum}{Hình }
+\renewcommand{\cfttabpresnum}{Bảng }
+\setlength{\cftfignumwidth}{4.5em}
+\setlength{\cfttabnumwidth}{4.5em}
+\setlength{\cftbeforefigskip}{1pt}
+\setlength{\cftbeforetabskip}{1pt}
+\captionsetup{font=small,labelfont=bf}
+
+% ---------- mã nguồn (SQL, Python)
+\lstdefinelanguage{PgSQL}[]{SQL}{morekeywords={WITH,RETURNING,CONFLICT,DO,NOTHING,FILTER,OVER,PARTITION,LATERAL,
+  RANK,DENSE_RANK,PERCENT_RANK,LAG,EXISTS,generate_series,date_trunc,coalesce,INCLUDE,USING,GIN,ANALYZE,BUFFERS,EXPLAIN,
+  FOR,UPDATE,LIMIT,OFFSET,interval,timestamptz},sensitive=false}
+\lstset{basicstyle=\ttfamily\small,backgroundcolor=\color{codebg},frame=single,rulecolor=\color{grayc!50},
+  keywordstyle=\color{blue!60!black}\bfseries,commentstyle=\color{grayc}\itshape,stringstyle=\color{redc},
+  numbers=left,numberstyle=\tiny\color{grayc},xleftmargin=2em,framexleftmargin=1.6em,breaklines=true,
+  showstringspaces=false,tabsize=4,columns=fullflexible,keepspaces=true,
+  extendedchars=true,inputencoding=utf8}
+\renewcommand{\lstlistingname}{Đoạn mã}
+\renewcommand{\lstlistlistingname}{Danh mục đoạn mã}
+
+% ---------- tiện ích
+\newcommand{\todo}[1]{\textcolor{red}{\textbf{[#1]}}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\ms}[1]{#1\,ms}
+
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000

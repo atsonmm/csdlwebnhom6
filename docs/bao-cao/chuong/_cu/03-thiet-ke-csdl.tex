@@ -1,0 +1,41 @@
+\chapter{Thiết kế cơ sở dữ liệu}
+\label{ch:csdl}
+
+\section{Tổng quan}
+Lược đồ gồm \textbf{29 bảng} và \textbf{2 view} (\texttt{v\_event\_sales}, \texttt{v\_daily\_revenue}), hình thành sau 25 migration. Sơ đồ ERD (hình \ref{fig:erd}, trang sau) được \emph{sinh tự động từ lược đồ thật} bằng \texttt{backend/scripts/generate\_erd.py}, nên luôn khớp với CSDL; chạy lại sau mỗi migration.
+
+\begin{table}[h]
+\centering\footnotesize
+\begin{tabular}{@{}p{3.6cm}p{10.2cm}@{}}
+\toprule
+\textbf{Nhóm} & \textbf{Bảng} \\ \midrule
+Tài khoản và Ban tổ chức & \texttt{users}, \texttt{sessions}, \texttt{password\_resets}, \texttt{organizers}, \texttt{withdrawals} \\
+Danh mục sự kiện & \texttt{categories}, \texttt{events}, \texttt{home\_slots} \\
+Suất, hạng vé, sơ đồ & \texttt{shows}, \texttt{ticket\_tiers}, \texttt{venue\_maps}, \texttt{map\_groups}, \texttt{map\_zones}, \texttt{map\_seats} \\
+Bán vé & \texttt{coupons}, \texttt{orders}, \texttt{order\_items}, \texttt{tickets}, \texttt{tier\_stock}, \texttt{seat\_holds} \\
+Bán lại, câu hỏi, quản trị & \texttt{resale\_listings}, \texttt{resale\_listing\_tickets}, \texttt{resale\_earnings}, \texttt{resale\_withdrawals}, \texttt{event\_questions}, \texttt{order\_answers}, \texttt{admin\_audit\_log}, \texttt{provinces}, \texttt{wards} \\
+\bottomrule
+\end{tabular}
+\caption{Các bảng theo nhóm nghiệp vụ (29 bảng).}
+\end{table}
+
+\section{Quy tắc được bảo vệ ngay trong CSDL}
+\begin{itemize}
+\item \textbf{Khoá ngoại nhiều cột}: dòng đơn và vé luôn thuộc \emph{cùng một sự kiện} với hạng vé của nó (\texttt{(order\_id, event\_id)}, \texttt{(event\_id, tier\_id)}).
+\item \textbf{CHECK trạng thái và số tiền}: ví dụ trạng thái đơn, \texttt{total = subtotal $-$ discount}, kho \texttt{presold + sold $\leq$ capacity}, tin bán lại \texttt{(status = 'listed') = (closed\_at IS NULL)}, giá tin $>0$, phí 0--50\%.
+\item \textbf{UNIQUE một phần}: mỗi vé chỉ nằm trong \emph{một} tin bán lại đang mở (\texttt{uq\_resale\_ticket\_listed}).
+\item \textbf{Xoá theo nghiệp vụ}: dữ liệu phụ thuộc (hạng vé, kho, tin bán lại của suất) xoá theo \texttt{ON DELETE CASCADE}; riêng khoá ngoại từ đơn sang suất \emph{không} cascade, nên không thể xoá suất làm mất đơn đã bán.
+\item \textbf{Chú thích tiếng Việt} cho mọi bảng (migration 0002), hiển thị trên ERD.
+\end{itemize}
+
+\section{Hai view}
+\texttt{v\_event\_sales} tổng hợp doanh thu và số vé theo sự kiện (dựa trên \texttt{orders}, \texttt{order\_items}, \texttt{tickets}, \texttt{events}); \texttt{v\_daily\_revenue} tổng hợp doanh thu theo ngày và được dùng trong báo cáo của Ban tổ chức (\texttt{services/manage.py}).
+
+\begin{landscape}
+\begin{figure}[p]
+\centering
+\includegraphics[width=\linewidth,height=0.82\textheight,keepaspectratio]{hinh/erd.pdf}
+\caption{Sơ đồ ERD của CSDL TicketNhịp (29 bảng, migration 0025).}
+\label{fig:erd}
+\end{figure}
+\end{landscape}

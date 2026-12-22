@@ -1,0 +1,44 @@
+{
+  "name": "ticketnhip",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "concurrently -k -n api,web -c green,yellow \"npm:dev:api\" \"npm:dev:web\"",
+    "dev:api": "node scripts/dev-api.mjs",
+    "dev:web": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "start": "node scripts/dev-api.mjs --prod",
+    "test": "vitest run",
+    "i18n:check": "node scripts/i18n-check.mjs",
+    "audit:mobile": "node scripts/mobile-audit.mjs --out ../docs/superpowers/plans/mobile-audit.md"
+  },
+  "dependencies": {
+    "i18next": "^27.1.1",
+    "lucide-react": "^1.69.0",
+    "qr-scanner": "^1.4.2",
+    "qrcode": "^1.5.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-i18next": "^18.0.1",
+    "react-router-dom": "^7.18.5",
+    "swiper": "^14.4.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.4",
+    "@testing-library/jest-dom": "^7.0.1",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.8",
+    "@vitejs/plugin-react": "^6.2.1",
+    "concurrently": "^10.0.6",
+    "jsdom": "^31.0.0",
+    "jsqr": "^1.4.0",
+    "tailwindcss": "^4.3.4",
+    "vite": "^8.3.6",
+    "vitest": "^5.1.0"
+  },
+  "engines": {
+    "node": ">=22.13"
+  }
+}

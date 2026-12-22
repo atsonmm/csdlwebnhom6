@@ -1,0 +1,122 @@
+# CI/CD của TicketNhịp: build + test + (tuỳ chọn) deploy.
+#
+# - Mọi push và Pull Request: chạy test backend (PostgreSQL thật), test + build giao diện, build Docker.
+# - Deploy chỉ chạy khi: push vào `main` VÀ biến repo DEPLOY_ENABLED = 'true' (Settings → Secrets and variables → Actions → Variables).
+#   Chưa bật thì job deploy bị bỏ qua, pipeline vẫn xanh. Cách bật: xem docs/TRIEN_KHAI_DOCKER.md mục "CI/CD".
+# - Quy tắc nhóm: không push thẳng lên `main`; `main` chỉ nhận nội dung từ Pull Request đã được review.
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend (pytest + PostgreSQL 18)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: ticketnhip
+          POSTGRES_PASSWORD: ticketnhip
+          POSTGRES_DB: ticketnhip_test   # tên phải kết thúc bằng _test: test sẽ DROP SCHEMA trên CSDL này
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U ticketnhip -d ticketnhip_test"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      ENV: dev
+      DATABASE_URL: postgresql+psycopg://ticketnhip:ticketnhip@localhost:5432/ticketnhip_test
+      TEST_DATABASE_URL: postgresql+psycopg://ticketnhip:ticketnhip@localhost:5432/ticketnhip_test
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: backend/requirements*.txt
+      - name: Cài thư viện
+        run: pip install -r requirements-dev.txt
+      - name: Chạy migration lên head (kiểm tra chuỗi 0001 → 0025 chạy trên CSDL trống)
+        run: python -m alembic upgrade head
+      - name: Test backend
+        run: python -m pytest -q
+      - name: Tài liệu API (docs/openapi.json) còn khớp mã
+        run: python scripts/export_openapi.py --check
+
+  frontend:
+    name: Giao diện (Vitest + build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - name: Test giao diện
+        run: npm test
+      - name: Kiểm tra khoá i18n (chỉ báo, chưa chặn — còn khoá thiếu từ trước)
+        run: npm run i18n:check
+        continue-on-error: true
+      - name: Build
+        run: npm run build
+
+  docker:
+    name: Build ảnh Docker
+    runs-on: ubuntu-latest
+    needs: [backend, frontend]
+    env:
+      # chỉ để docker compose đọc được cấu hình lúc build; không phải bí mật thật
+      POSTGRES_PASSWORD: ci-build-only
+      ADMIN_PASSWORD: ci-build-only
+    steps:
+      - uses: actions/checkout@v4
+      - name: Kiểm tra cấu hình Compose
+        run: docker compose config --quiet
+      - name: Build backend + frontend
+        run: docker compose build backend frontend
+
+  deploy:
+    name: Deploy lên máy chủ (SSH + docker compose)
+    runs-on: ubuntu-latest
+    needs: [backend, frontend, docker]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true'
+    environment: production
+    steps:
+      - name: Cập nhật mã và khởi động lại dịch vụ
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.DEPLOY_HOST }}
+          username: ${{ secrets.DEPLOY_USER }}
+          key: ${{ secrets.DEPLOY_SSH_KEY }}
+          script_stop: true
+          script: |
+            cd "${{ secrets.DEPLOY_PATH }}"
+            git fetch origin main
+            git reset --hard origin/main
+            docker compose up -d --build backend frontend
+            # kiểm tra sau deploy: API trả health OK (chờ tối đa ~60 giây)
+            for i in $(seq 1 30); do
+              if curl -fsS "http://localhost:${BACKEND_PORT:-8000}/api/health" >/dev/null; then echo "deploy OK"; exit 0; fi
+              sleep 2
+            done
+            echo "API không lên sau deploy" >&2
+            docker compose logs --tail=50 backend
+            exit 1

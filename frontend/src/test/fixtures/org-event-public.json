@@ -1,0 +1,119 @@
+{
+  "slug": "dem-nhac-fixture",
+  "title": "Đêm Nhạc Fixture",
+  "category": "nhac-song",
+  "categoryLabel": "Nhạc sống",
+  "city": "Hà Nội",
+  "venue": "Nhà hát Lớn",
+  "start": "2026-12-30T19:30:00+07:00",
+  "startTime": "19:30",
+  "minPrice": 300000,
+  "status": "on-sale",
+  "saleOpensAt": null,
+  "resaleCount": 0,
+  "marker": "bg-tomato",
+  "address": "[ĐỊA CHỈ], Hà Nội",
+  "endTime": "22:00",
+  "shows": [
+    {
+      "id": "20261230-1930",
+      "start": "2026-12-30T19:30:00+07:00",
+      "startTime": "19:30",
+      "endTime": "22:00"
+    }
+  ],
+  "layout": "list",
+  "map": null,
+  "organizer": {
+    "name": "Công ty Fixture",
+    "bio": "Ban tổ chức trên TicketNow."
+  },
+  "description": [
+    "Sự kiện tạm dùng để chụp dữ liệu cho test giao diện."
+  ],
+  "notes": [],
+  "tiers": [
+    {
+      "id": "ve-1",
+      "name": "Vé thường",
+      "price": 300000,
+      "perks": "",
+      "capacity": 100,
+      "remaining": 100,
+      "max": 10,
+      "group": null,
+      "groupLabel": null,
+      "color": null
+    },
+    {
+      "id": "ve-2",
+      "name": "VIP",
+      "price": 900000,
+      "perks": "",
+      "capacity": 20,
+      "remaining": 19,
+      "max": 10,
+      "group": null,
+      "groupLabel": null,
+      "color": null
+    }
+  ],
+  "related": [
+    {
+      "slug": "concert-dem-4-hen-giua-tinh-ha",
+      "title": "Concert Đêm 4: Hẹn Giữa Tinh Hà",
+      "category": "nhac-song",
+      "categoryLabel": "Nhạc sống",
+      "city": "Hà Nội",
+      "venue": "Trung tâm Triển lãm [ĐỊA ĐIỂM]",
+      "start": "2026-11-15T19:00:00+07:00",
+      "startTime": "19:00",
+      "minPrice": 800000,
+      "status": "on-sale",
+      "saleOpensAt": null,
+      "resaleCount": 0
+    },
+    {
+      "slug": "birthday-show-bach-khanh",
+      "title": "Birthday Show: Bạch Khanh",
+      "category": "nhac-song",
+      "categoryLabel": "Nhạc sống",
+      "city": "Hà Nội",
+      "venue": "Phòng trà [ĐỊA ĐIỂM]",
+      "start": "2026-11-21T20:00:00+07:00",
+      "startTime": "20:00",
+      "minPrice": 850000,
+      "status": "on-sale",
+      "saleOpensAt": null,
+      "resaleCount": 0
+    },
+    {
+      "slug": "concert-anh-em-vuot-nui",
+      "title": "Concert Anh Em Vượt Núi",
+      "category": "nhac-song",
+      "categoryLabel": "Nhạc sống",
+      "city": "Hà Nội",
+      "venue": "Sân vận động [ĐỊA ĐIỂM]",
+      "start": "2026-12-05T19:30:00+07:00",
+      "startTime": "19:30",
+      "minPrice": 1000000,
+      "status": "on-sale",
+      "saleOpensAt": null,
+      "resaleCount": 0
+    },
+    {
+      "slug": "hung-dong",
+      "title": "Hừng Đông",
+      "category": "nhac-song",
+      "categoryLabel": "Nhạc sống",
+      "city": "Hà Nội",
+      "venue": "[ĐỊA ĐIỂM] Hà Nội",
+      "start": "2026-12-06T19:30:00+07:00",
+      "startTime": "19:30",
+      "minPrice": 800000,
+      "status": "on-sale",
+      "saleOpensAt": null,
+      "resaleCount": 0
+    }
+  ]
+}

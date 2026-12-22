@@ -1,0 +1,124 @@
+% =====================================================================
+\chapter{Thiết kế cơ sở dữ liệu}\label{ch:csdl}
+
+\section{Tổng quan lược đồ}
+Lược đồ gồm \textbf{29 bảng} và \textbf{2 view}, hình thành qua \textbf{25 migration} Alembic (0001--0025). Bảng~\ref{tab:nhombang} xếp
+các bảng theo nhóm nghiệp vụ. Sơ đồ ERD (Hình~\ref{fig:erd}) được \emph{sinh tự động từ lược đồ thật} bằng
+\code{backend/scripts/generate\_erd.py}, nên luôn khớp với CSDL; mỗi bảng có chú thích tiếng Việt (migration 0002) hiện ngay trên ERD.
+
+\begin{table}[H]
+\centering\small
+\caption{Các bảng theo nhóm nghiệp vụ (29 bảng)}\label{tab:nhombang}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{|p{3.4cm}|p{10.6cm}|}
+\hline
+\textbf{Nhóm} & \textbf{Bảng}\\\hline
+Tài khoản, Ban tổ chức & \code{users}, \code{sessions}, \code{password\_resets}, \code{organizers}\\\hline
+Danh mục sự kiện & \code{categories}, \code{events}, \code{shows}, \code{home\_slots}, \code{provinces}, \code{wards}\\\hline
+Hạng vé, sơ đồ chỗ & \code{ticket\_tiers}, \code{venue\_maps}, \code{map\_groups}, \code{map\_zones}, \code{map\_seats}\\\hline
+Bán vé & \code{coupons}, \code{orders}, \code{order\_items}, \code{tickets}, \code{tier\_stock}, \code{seat\_holds}\\\hline
+Câu hỏi khi đặt vé & \code{event\_questions}, \code{order\_answers}\\\hline
+Chợ vé bán lại & \code{resale\_listings}, \code{resale\_listing\_tickets}, \code{resale\_earnings}, \code{resale\_withdrawals}\\\hline
+Tài chính, quản trị & \code{withdrawals}, \code{admin\_audit\_log}\\\hline
+\end{tabular}
+\end{table}
+
+\begin{landscape}
+\begin{figure}[p]
+\centering
+\includegraphics[width=\linewidth,height=0.80\textheight,keepaspectratio]{erd.pdf}
+\caption{Sơ đồ ERD của CSDL TicketNow (29 bảng, migration 0025), sinh từ lược đồ thật}
+\label{fig:erd}
+\end{figure}
+\end{landscape}
+
+\section{Các bảng trung tâm}
+\begin{itemize}
+\item \code{events} -- \code{shows} -- \code{ticket\_tiers}: một sự kiện có một hoặc nhiều suất; hạng vé thuộc sự kiện. Cột
+      \code{events.layout} (\code{zones} | \code{seats} | \code{list} | \code{mixed}) cho biết cách chọn chỗ, \code{status} cho biết
+      vòng đời (\code{pending}, \code{approved}, \code{rejected}, \code{cancelled}).
+\item \code{tier\_stock}: kho theo \emph{từng suất và từng hạng} với ba cột \code{capacity}, \code{presold}, \code{sold}. Đây là nơi
+      quyết định ``còn vé hay không''; mọi giao dịch mua đều cập nhật bảng này bằng \code{UPDATE} có điều kiện.
+\item \code{venue\_maps} -- \code{map\_groups} -- \code{map\_zones} -- \code{map\_seats}: sơ đồ vector do Ban tổ chức tự dựng; khu có
+      thể là khu đứng (sức chứa) hoặc khu ngồi (ghế cụ thể, loại ghế thường hoặc ghế cho người khuyết tật).
+\item \code{orders} -- \code{order\_items} -- \code{tickets}: đơn hàng, dòng đơn (hạng $\times$ số lượng) và vé điện tử, mỗi vé một mã
+      check-in. \code{orders.kind} phân biệt đơn mua lần đầu (\code{primary}) và đơn mua lại (\code{resale}); mọi báo cáo doanh thu của
+      Ban tổ chức chỉ tính \code{primary}.
+\item \code{seat\_holds}: ghế đã giữ hoặc đã bán của một suất; khoá chính \code{(event\_id, show\_id, seat\_id)} khiến hai đơn không thể
+      cùng giữ một ghế.
+\item \code{resale\_listings} -- \code{resale\_listing\_tickets} -- \code{resale\_earnings}: tin bán lại, vé trong tin và sổ tiền của
+      người bán (escrow).
+\end{itemize}
+
+\section{Quy tắc được bảo vệ ngay trong CSDL}
+Nguyên tắc thiết kế: quy tắc nào CSDL diễn tả được thì đặt vào CSDL, để dữ liệu đúng kể cả khi có lỗi trong mã hoặc có người sửa tay
+bằng pgAdmin. Backend vẫn kiểm trước để trả thông điệp tiếng Việt dễ hiểu, nhưng không phải lớp bảo vệ duy nhất. Lược đồ có 56 ràng
+buộc \code{CHECK}, 7 ràng buộc \code{UNIQUE}, một chỉ mục \code{UNIQUE} một phần và các khoá ngoại nhiều cột.
+
+\begin{table}[H]
+\centering\footnotesize
+\caption{Quy tắc nghiệp vụ, nơi bảo vệ và ca kiểm thử}\label{tab:quytac}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{|p{3.3cm}|p{4.6cm}|p{3cm}|p{3cm}|}
+\hline
+\textbf{Quy tắc} & \textbf{Nơi bảo vệ} & \textbf{Ca hợp lệ} & \textbf{Ca bị chặn}\\\hline
+Không bán quá sức chứa & CSDL: \code{ck\_tier\_stock\_capacity} (\code{presold + sold <= capacity}); backend: \code{UPDATE} có điều kiện & mua đúng số vé còn lại & mua vé cuối cùng lần thứ hai $\rightarrow$ 409\\\hline
+Không bán trùng ghế & CSDL: khoá chính \code{seat\_holds(event\_id, show\_id, seat\_id)}; backend: \code{INSERT ... ON CONFLICT DO NOTHING} & hai người chọn hai ghế khác nhau & hai người cùng một ghế $\rightarrow$ một người nhận 409\\\hline
+Tiền đơn nhất quán & CSDL: \code{ck\_orders\_total} (\code{total = subtotal - discount}), \code{ck\_order\_items\_qty}, \code{ck\_order\_items\_price} & đơn có mã giảm giá & ghi \code{total} lệch, \code{qty = 0}\\\hline
+Dòng đơn, vé cùng sự kiện với đơn & CSDL: 16 khoá ngoại nhiều cột, ví dụ \code{(order\_id, event\_id)}, \code{(event\_id, tier\_id)} & vé của đúng sự kiện & gắn vé sự kiện A vào đơn sự kiện B\\\hline
+Đơn giữ chỗ phải có hạn & CSDL: \code{ck\_orders\_pending\_expiry}; chỉ mục một phần \code{ix\_orders\_pending\_expiry} cho tác vụ dọn & \code{pending} có \code{expires\_at} & \code{pending} không có hạn\\\hline
+Hoàn tiền nhất quán & CSDL: \code{ck\_orders\_refunded\_at}, \code{ck\_orders\_refund\_amount}; backend: khoá sự kiện \code{FOR UPDATE} & huỷ sự kiện, hoàn một lần & huỷ hai lần đồng thời $\rightarrow$ 409\\\hline
+Một vé chỉ trong một tin mở & CSDL: \code{UNIQUE} một phần \code{uq\_resale\_ticket\_listed} (\code{WHERE status IN ('listed','held')}) & đăng lại vé sau khi gỡ tin & đăng một vé ở hai tin\\\hline
+Tin bán lại hợp lệ & CSDL: \code{ck\_resale\_listings\_price} ($>0$), \code{ck\_resale\_listings\_closed}, \code{ck\_resale\_listings\_fee\_pct}; backend: giá $\leq$ giá gốc & giá bằng giá gốc & giá 0 hoặc cao hơn giá gốc\\\hline
+Sổ escrow đúng & CSDL: \code{ck\_resale\_earnings\_net} (\code{net = gross - fee}), \code{UNIQUE(order\_id)} & một dòng mỗi đơn mua lại & ghi tiền hai lần cho một đơn\\\hline
+Rút tiền hợp lệ & CSDL: \code{ck\_withdrawals\_amount}, \code{ck\_withdrawals\_processed}, \code{ck\_withdrawals\_reject\_note}; backend: khoá \code{organizers} \code{FOR UPDATE} & rút $\leq$ số dư & hai yêu cầu cộng lại vượt số dư $\rightarrow$ 409\\\hline
+Trạng thái, vai trò hợp lệ & CSDL: \code{ck\_orders\_status}, \code{ck\_events\_status}, \code{ck\_users\_role}, \ldots & giá trị trong danh sách & chuỗi lạ\\\hline
+Không xoá suất đã bán & CSDL: khoá ngoại \code{orders} $\rightarrow$ \code{shows} \emph{không} cascade (dữ liệu phụ thuộc khác cascade) & xoá suất chưa có đơn & xoá suất có đơn bị từ chối\\\hline
+\end{tabular}
+\end{table}
+
+Mỗi dòng của Bảng~\ref{tab:quytac} có kiểm thử tự động chạy trên PostgreSQL thật: ca hợp lệ phải thành công, ca bị chặn phải nhận đúng
+mã lỗi và CSDL không thay đổi.
+
+\section{Hai view}
+\begin{itemize}
+\item \code{v\_event\_sales}: số vé đã bán và doanh thu (giá $	imes$ số lượng) theo sự kiện, suất và hạng vé, từ \code{order\_items}
+      nối \code{orders}, chỉ tính đơn \code{paid} loại \code{primary}.
+\item \code{v\_daily\_revenue}: doanh thu theo ngày; \textbf{được dùng} trong báo cáo của Ban tổ chức (\code{services/manage.py}). View
+      đọc \code{orders} theo \code{(status, created\_at)} nên hưởng lợi từ chỉ mục \code{ix\_orders\_status\_created} (Chương~\ref{ch:giaodich}).
+\end{itemize}
+Hai view được tạo ở migration 0002 và tạo lại ở 0016 khi thêm cột \code{orders.kind}, để báo cáo không lẫn đơn mua lại.
+
+\section{Lịch sử migration}
+Toàn bộ thay đổi lược đồ đi qua Alembic; không sửa CSDL bằng tay. Mỗi migration có cả \code{upgrade} và \code{downgrade}, và có test hạ
+toàn bộ 25 bước về trống rồi nâng lại để so lược đồ. Nhiều migration chạy trên CSDL \emph{đã có dữ liệu} (ví dụ 0006, 0011 bổ sung dữ liệu
+cho sự kiện cũ, 0017 điền \code{refund\_amount} cho đơn đã hoàn); biên bản chạy 0006 có dữ liệu ở Phụ lục~\ref{pl:migration}.
+
+\begin{table}[H]
+\centering\footnotesize
+\caption{Các migration và nội dung chính}\label{tab:migration}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{|p{1.1cm}|p{5.6cm}|p{1.1cm}|p{5.6cm}|}
+\hline
+\textbf{Số} & \textbf{Nội dung} & \textbf{Số} & \textbf{Nội dung}\\\hline
+0001 & lược đồ ban đầu & 0014 & sơ đồ vector, khu đứng/ngồi trộn\\\hline
+0002 & 2 view, chú thích bảng & 0015 & độ tuổi, chính sách theo nhóm giá\\\hline
+0003 & dòng đơn cùng sự kiện (FK nhiều cột) & 0016 & chợ vé bán lại, \code{orders.kind}\\\hline
+0004 & cờ \code{active} & 0017 & \code{refund\_amount} (điền dữ liệu cũ)\\\hline
+0005 & thứ tự sơ đồ & 0018 & đơn giữ chỗ \code{pending}/\code{expired}\\\hline
+0006 & huỷ sự kiện (có dữ liệu) & 0019 & bảng câu hỏi khi đặt vé\\\hline
+0007 & yêu cầu rút tiền & 0020 & câu hỏi nhiều lựa chọn\\\hline
+0008 & hai chỉ mục hiệu năng, \code{pg\_trgm} & 0021 & ảnh giới thiệu sự kiện\\\hline
+0009 & trình hướng dẫn tạo sự kiện & 0022 & phí bán lại\\\hline
+0010 & tỉnh/xã (34 tỉnh, 3\,321 xã) & 0023 & giữ chỗ khi mua vé bán lại\\\hline
+0011 & điền tỉnh cho sự kiện cũ & 0024 & sổ escrow, rút tiền bán lại\\\hline
+0012 & sơ đồ của Ban tổ chức & 0025 & công cụ quản trị, nhật ký\\\hline
+0013 & sơ đồ dạng ảnh & & \\\hline
+\end{tabular}
+\end{table}
+
+\section*{Kết luận chương}
+\addcontentsline{toc}{section}{Kết luận chương}
+Các quy tắc then chốt của bài toán bán vé (sức chứa, ghế, tiền đơn, hoàn tiền, tin bán lại, rút tiền) đều được CSDL tự bảo vệ bằng
+\code{CHECK}, khoá ngoại nhiều cột và \code{UNIQUE} một phần, thay vì chỉ trông vào mã ứng dụng. Ràng buộc chỉ chặn được từng dòng sai;
+còn tình huống nhiều người cùng ghi một lúc cần transaction và khoá dòng, trình bày ở Chương~\ref{ch:giaodich}.

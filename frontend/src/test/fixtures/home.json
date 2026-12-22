@@ -1,0 +1,900 @@
+{
+  "sections": {
+    "hero": [
+      {
+        "slug": "concert-dem-4-hen-giua-tinh-ha",
+        "title": "Concert Đêm 4: Hẹn Giữa Tinh Hà",
+        "category": "nhac-song",
+        "categoryLabel": "Nhạc sống",
+        "city": "Hà Nội",
+        "venue": "Trung tâm Triển lãm [ĐỊA ĐIỂM]",
+        "start": "2026-11-15T19:00:00+07:00",
+        "startTime": "19:00",
+        "minPrice": 800000,
+        "status": "on-sale",
+        "saleOpensAt": null,
+        "resaleCount": 0,
+        "meta": {
+          "no": "0001"
+        }
+      },
+      {
+        "slug": "fanmeeting-ve-nha",
+        "title": "Fanmeeting “Về Nhà”",
+        "category": "nhac-song",
+        "categoryLabel": "Nhạc sống",
+        "city": "TP.HCM",
+        "venue": "Nhà hát [ĐỊA ĐIỂM]",
+        "start": "2026-11-22T19:00:00+07:00",
+        "startTime": "19:00",
+        "minPrice": 799000,
+        "status": "on-sale",
+        "saleOpensAt": null,
+        "resaleCount": 0,
+        "meta": {
+          "no": "0002"
+        }
+      },
+      {
+        "slug": "le-hoi-am-nhac-thanh-pho",
+        "title": "Lễ hội Âm nhạc Thành Phố",
+        "category": "nhac-song",
+        "categoryLabel": "Nhạc sống",
+        "city": "TP.HCM",
+        "venue": "Công viên [ĐỊA ĐIỂM]",
+        "start": "2026-11-29T17:00:00+07:00",
+        "startTime": "17:00",
+        "minPrice": 650000,
+        "status": "coming",
+        "saleOpensAt": "2026-11-20T10:00:00+07:00",
+        "resaleCount": 0,
+        "meta": {
+          "no": "0003"
+        }
+      },
+      {
+        "slug": "concert-anh-em-vuot-nui",
+        "title": "Concert Anh Em Vượt Núi",
+        "category": "nhac-song",
+        "categoryLabel": "Nhạc sống",
+        "city": "Hà Nội",
+        "venue": "Sân vận động [ĐỊA ĐIỂM]",
+        "start": "2026-12-05T19:30:00+07:00",
+        "startTime": "19:30",
+        "minPrice": 1000000,
+        "status": "on-sale",
+        "saleOpensAt": null,
+        "resaleCount": 0,
+        "meta": {
+          "no": "0004"
+        }
+      }
+    ],
+    "featured-upcoming": [
+      {
+        "slug": "dem-nhac-muoi-nam-nhin-lai",
+        "title": "Đêm nhạc “Mười Năm Nhìn Lại”",
+        "category": "nhac-song",
+        "categoryLabel": "Nhạc sống",
+        "city": "TP.HCM",
+        "venue": "Nhà hát [ĐỊA ĐIỂM]",
+        "start": "2027-01-02T19:30:00+07:00",
+        "startTime": "19:30",
+        "minPrice": 450000,
+        "status": "coming",
+        "saleOpensAt": "2026-11-20T10:00:00+07:00",
+        "resaleCount": 0,
+        "meta": {}
+      },
+      {
+        "slug": "song-phung-live-in-saigon",
+        "title": "Song Phụng — Live in Saigon",
+        "category": "nhac-song",
+        "categoryLabel": "Nhạc sống",
+        "city": "Đà Lạt",
+        "venue": "Sân khấu [ĐỊA ĐIỂM]",
+        "start": "2026-12-18T20:00:00+07:00",
+        "startTime": "20:00",
+        "minPrice": 450000,
+        "status": "coming",
+        "saleOpensAt": "2026-11-20T10:00:00+07:00",
+        "resaleCount": 0,
+        "meta": {}
+      },
+      {
+        "slug": "nhac-kich-pho-den-long",
+        "title": "Nhạc kịch “Phố Đèn Lồng”",
+        "category": "san-khau",
+        "categoryLabel": "Sân khấu & Nghệ thuật",
+        "city": "Hà Nội",
+        "venue": "Nhà hát [ĐỊA ĐIỂM]",
+        "start": "2026-12-24T19:00:00+07:00",
+        "startTime": "19:00",
+        "minPrice": 750000,
+        "status": "coming",
+        "saleOpensAt": "2026-11-20T10:00:00+07:00",
+        "resaleCount": 0,
+        "meta": {}
+      },
+      {
+        "slug": "countdown-bo-song-2027",
+        "title": "Countdown Bờ Sông 2027",
+        "category": "nhac-song",
+        "categoryLabel": "Nhạc sống",
+        "city": "Hà Nội",
+        "venue": "Quảng trường [ĐỊA ĐIỂM]",
+        "start": "2026-12-31T21:00:00+07:00",
+        "startTime": "21:00",
+        "minPrice": 350000,
+        "status": "coming",
+        "saleOpensAt": "2026-11-20T10:00:00+07:00",
+        "resaleCount": 0,
+        "meta": {}
+      }
+    ],
+    "featured-new": [
+      {
+        "slug": "fanmeeting-ve-nha",
+        "title": "Fanmeeting “Về Nhà”",
+        "category": "nhac-song",
+        "categoryLabel": "Nhạc sống",
+        "city": "TP.HCM",
+        "venue": "Nhà hát [ĐỊA ĐIỂM]",
+        "start": "2026-11-22T19:00:00+07:00",
+        "startTime": "19:00",
+        "minPrice": 799000,
+        "status": "on-sale",
+        "saleOpensAt": null,
+        "resaleCount": 0,
+        "meta": {}
+      },
+      {
+        "slug": "concert-anh-em-vuot-nui",
+        "title": "Concert Anh Em Vượt Núi",
+        "category": "nhac-song",
+        "categoryLabel": "Nhạc sống",
+        "city": "Hà Nội",
+        "venue": "Sân vận động [ĐỊA ĐIỂM]",
+        "start": "2026-12-05T19:30:00+07:00",
+        "startTime": "19:30",
+        "minPrice": 1000000,
+        "status": "on-sale",
+        "saleOpensAt": null,
+        "resaleCount": 0,
+        "meta": {}
+      },
+      {
+        "slug": "da-quang-live-show",
+        "title": "Dạ Quang — Live Show",
+        "category": "nhac-song",
+        "categoryLabel": "Nhạc sống",
+        "city": "Đà Lạt",
+        "venue": "Sân khấu [ĐỊA ĐIỂM]",
+        "start": "2026-12-13T20:00:00+07:00",
+        "startTime": "20:00",
+        "minPrice": 990000,
+        "status": "on-sale",
+        "saleOpensAt": null,
+        "resaleCount": 0,
+        "meta": {}
+      },
+      {
+        "slug": "anh-kim-reunion",
+        "title": "Ánh Kim — Reunion",
+        "category": "nhac-song",
+        "categoryLabel": "Nhạc sống",
+        "city": "Hà Nội",
+        "venue": "Nhà hát [ĐỊA ĐIỂM]",
+        "start": "2026-12-20T19:30:00+07:00",
+        "startTime": "19:30",
+        "minPrice": 1200000,
+        "status": "on-sale",
+        "saleOpensAt": null,
+        "resaleCount": 0,
+        "meta": {}
+      }
+    ],
+    "trending": [
+      {
+        "slug": "concert-anh-em-vuot-nui",
+        "title": "Concert Anh Em Vượt Núi",
+        "category": "nhac-song",
+        "categoryLabel": "Nhạc sống",
+        "city": "Hà Nội",
+        "venue": "Sân vận động [ĐỊA ĐIỂM]",
+        "start": "2026-12-05T19:30:00+07:00",
+        "startTime": "19:30",
+        "minPrice": 1000000,
+        "status": "on-sale",
+        "saleOpensAt": null,
+        "resaleCount": 0,
+        "meta": {
+          "num": "text-mustard",
+          "rank": 1
+        }
+      },
+      {
+        "slug": "fanmeeting-ve-nha",
+        "title": "Fanmeeting “Về Nhà”",
+        "category": "nhac-song",
+        "categoryLabel": "Nhạc sống",
+        "city": "TP.HCM",
+        "venue": "Nhà hát [ĐỊA ĐIỂM]",
+        "start": "2026-11-22T19:00:00+07:00",
+        "startTime": "19:00",
+        "minPrice": 799000,
+        "status": "on-sale",
+        "saleOpensAt": null,
+        "resaleCount": 0,
+        "meta": {
+          "num": "text-paper",
+          "rank": 2
+        }
+      },
+      {
+        "slug": "le-hoi-am-nhac-thanh-pho",
+        "title": "Lễ hội Âm nhạc Thành Phố",
+        "category": "nhac-song",
+        "categoryLabel": "Nhạc sống",
+        "city": "TP.HCM",
+        "venue": "Công viên [ĐỊA ĐIỂM]",
+        "start": "2026-11-29T17:00:00+07:00",
+        "startTime": "17:00",
+        "minPrice": 650000,
+        "status": "coming",
+        "saleOpensAt": "2026-11-20T10:00:00+07:00",
+        "resaleCount": 0,
+        "meta": {
+          "num": "text-cobalt",
+          "rank": 3
+        }
+      },
+      {
+        "slug": "concert-dem-4-hen-giua-tinh-ha",
+        "title": "Concert Đêm 4: Hẹn Giữa Tinh Hà",
+        "category": "nhac-song",
+        "categoryLabel": "Nhạc sống",
+        "city": "Hà Nội",
+        "venue": "Trung tâm Triển lãm [ĐỊA ĐIỂM]",
+        "start": "2026-11-15T19:00:00+07:00",
+        "startTime": "19:00",
+        "minPrice": 800000,
+        "status": "on-sale",
+        "saleOpensAt": null,
+        "resaleCount": 0,
+        "meta": {
+          "num": "text-tomato",
+          "rank": 4
+        }
+      }
+    ],
+    "posters": [
+      {
+        "slug": "ai-chong-ai",
+        "title": "Ai Chồng Ai",
+        "category": "san-khau",
+        "categoryLabel": "Sân khấu & Nghệ thuật",
+        "city": "Hà Nội",
+        "venue": "[ĐỊA ĐIỂM] Hà Nội",
+        "start": "2026-11-28T19:30:00+07:00",
+        "startTime": "19:30",
+        "minPrice": 990000,
+        "status": "on-sale",
+        "saleOpensAt": null,
+        "resaleCount": 0,
+        "meta": {
+          "tag": "HÀI KỊCH",
+          "tilt": "-rotate-2"
+        }
+      },
+      {
+        "slug": "hung-dong",
+        "title": "Hừng Đông",
+        "category": "nhac-song",
+        "categoryLabel": "Nhạc sống",
+        "city": "Hà Nội",
+        "venue": "[ĐỊA ĐIỂM] Hà Nội",
+        "start": "2026-12-06T19:30:00+07:00",
+        "startTime": "19:30",
+        "minPrice": 800000,
+        "status": "on-sale",
+        "saleOpensAt": null,
+        "resaleCount": 0,
+        "meta": {
+          "tag": "CONCERT",
+          "tilt": "rotate-1"
+        }
+      },
+      {
+        "slug": "da-quang",
+        "title": "Dạ Quang",
+        "category": "nhac-song",
+        "categoryLabel": "Nhạc sống",
+        "city": "Đà Lạt",
+        "venue": "[ĐỊA ĐIỂM] Đà Lạt",
+        "start": "2026-12-13T20:00:00+07:00",
+        "startTime": "20:00",
+        "minPrice": 600000,
+        "status": "on-sale",
+        "saleOpensAt": null,
+        "resaleCount": 0,
+        "meta": {
+          "tag": "LIVE SHOW",
+          "tilt": "-rotate-1"
+        }
+      },
+      {
+        "slug": "thanh-pho-mo-mang",
+        "title": "Thành Phố Mở Màng",
+        "category": "nhac-song",
+        "categoryLabel": "Nhạc sống",
+        "city": "Đà Lạt",
+        "venue": "[ĐỊA ĐIỂM] Đà Lạt",
+        "start": "2026-12-12T20:00:00+07:00",
+        "startTime": "20:00",
+        "minPrice": 350000,
+        "status": "on-sale",
+        "saleOpensAt": null,
+        "resaleCount": 0,
+        "meta": {
+          "tag": "YEAR END",
+          "tilt": "rotate-2"
+        }
+      },
+      {
+        "slug": "anh-kim",
+        "title": "Ánh Kim",
+        "category": "nhac-song",
+        "categoryLabel": "Nhạc sống",
+        "city": "TP.HCM",
+        "venue": "[ĐỊA ĐIỂM] TP.HCM",
+        "start": "2026-12-20T19:00:00+07:00",
+        "startTime": "19:00",
+        "minPrice": 600000,
+        "status": "on-sale",
+        "saleOpensAt": null,
+        "resaleCount": 0,
+        "meta": {
+          "tag": "REUNION",
+          "tilt": "-rotate-1"
+        }
+      },
+      {
+        "slug": "ganh-hat-rong",
+        "title": "Gánh Hát Rong",
+        "category": "san-khau",
+        "categoryLabel": "Sân khấu & Nghệ thuật",
+        "city": "TP.HCM",
+        "venue": "[ĐỊA ĐIỂM] TP.HCM",
+        "start": "2026-12-27T19:00:00+07:00",
+        "startTime": "19:00",
+        "minPrice": 990000,
+        "status": "on-sale",
+        "saleOpensAt": null,
+        "resaleCount": 0,
+        "meta": {
+          "tag": "CẢI LƯƠNG",
+          "tilt": "rotate-1"
+        }
+      },
+      {
+        "slug": "mua-thang-sau",
+        "title": "Mưa Tháng Sáu",
+        "category": "nhac-song",
+        "categoryLabel": "Nhạc sống",
+        "city": "TP.HCM",
+        "venue": "[ĐỊA ĐIỂM] TP.HCM",
+        "start": "2027-01-03T19:00:00+07:00",
+        "startTime": "19:00",
+        "minPrice": 450000,
+        "status": "on-sale",
+        "saleOpensAt": null,
+        "resaleCount": 0,
+        "meta": {
+          "tag": "ACOUSTIC",
+          "tilt": "-rotate-2"
+        }
+      }
+    ],
+    "resale": [
+      {
+        "slug": "live-concert-vu-tru-do-2026",
+        "title": "Live Concert “Vũ Trụ Đỏ” 2026",
+        "category": "nhac-song",
+        "categoryLabel": "Nhạc sống",
+        "city": "Hà Nội",
+        "venue": "[ĐỊA ĐIỂM] Hà Nội",
+        "start": "2026-12-12T19:00:00+07:00",
+        "startTime": "19:00",
+        "minPrice": 450000,
+        "status": "on-sale",
+        "saleOpensAt": null,
+        "resaleCount": 14,
+        "meta": {
+          "line": "border-tomato"
+        }
+      },
+      {
+        "slug": "kich-tam-cam-dai-chien",
+        "title": "Kịch: Tấm Cám Đại Chiến",
+        "category": "san-khau",
+        "categoryLabel": "Sân khấu & Nghệ thuật",
+        "city": "TP.HCM",
+        "venue": "[ĐỊA ĐIỂM] TP.HCM",
+        "start": "2026-11-12T20:00:00+07:00",
+        "startTime": "20:00",
+        "minPrice": 220000,
+        "status": "on-sale",
+        "saleOpensAt": null,
+        "resaleCount": 6,
+        "meta": {
+          "line": "border-forest"
+        }
+      },
+      {
+        "slug": "kich-mot-ngay-lam-vua",
+        "title": "Kịch: Một Ngày Làm Vua",
+        "category": "san-khau",
+        "categoryLabel": "Sân khấu & Nghệ thuật",
+        "city": "TP.HCM",
+        "venue": "[ĐỊA ĐIỂM] TP.HCM",
+        "start": "2026-11-20T19:00:00+07:00",
+        "startTime": "19:00",
+        "minPrice": 450000,
+        "status": "on-sale",
+        "saleOpensAt": null,
+        "resaleCount": 9,
+        "meta": {
+          "line": "border-cobalt"
+        }
+      }
+    ],
+    "schedule-weekend": [
+      {
+        "slug": "trien-lam-di-san-phat-giao",
+        "title": "Triển lãm Di sản Phật giáo",
+        "category": "tham-quan",
+        "categoryLabel": "Tham quan & Trải nghiệm",
+        "city": "Đà Lạt",
+        "venue": "Bảo tàng [ĐỊA ĐIỂM]",
+        "start": "2026-11-07T09:00:00+07:00",
+        "startTime": "09:00",
+        "minPrice": 150000,
+        "status": "on-sale",
+        "saleOpensAt": null,
+        "resaleCount": 0,
+        "meta": {}
+      },
+      {
+        "slug": "khi-di-san-hoa-vu-dieu",
+        "title": "Khi Di sản hoá Vũ điệu",
+        "category": "san-khau",
+        "categoryLabel": "Sân khấu & Nghệ thuật",
+        "city": "TP.HCM",
+        "venue": "Nhà hát [ĐỊA ĐIỂM]",
+        "start": "2026-11-07T19:30:00+07:00",
+        "startTime": "19:30",
+        "minPrice": 1600000,
+        "status": "on-sale",
+        "saleOpensAt": null,
+        "resaleCount": 0,
+        "meta": {}
+      },
+      {
+        "slug": "vo-dien-xom-tro-lam-tro",
+        "title": "Vở diễn: Xóm Trọ Lắm Trò",
+        "category": "san-khau",
+        "categoryLabel": "Sân khấu & Nghệ thuật",
+        "city": "Đà Lạt",
+        "venue": "Sân khấu [ĐỊA ĐIỂM]",
+        "start": "2026-11-08T14:30:00+07:00",
+        "startTime": "14:30",
+        "minPrice": 250000,
+        "status": "on-sale",
+        "saleOpensAt": null,
+        "resaleCount": 0,
+        "meta": {}
+      },
+      {
+        "slug": "show-thuc-canh-co-lau",
+        "title": "Show thực cảnh: Cờ Lau",
+        "category": "san-khau",
+        "categoryLabel": "Sân khấu & Nghệ thuật",
+        "city": "Hà Nội",
+        "venue": "Khu du lịch [ĐỊA ĐIỂM]",
+        "start": "2026-11-06T20:00:00+07:00",
+        "startTime": "20:00",
+        "minPrice": 175000,
+        "status": "on-sale",
+        "saleOpensAt": null,
+        "resaleCount": 0,
+        "meta": {}
+      }
+    ],
+    "schedule-month": [
+      {
+        "slug": "live-concert-xv-15-nam",
+        "title": "Live Concert XV — 15 năm",
+        "category": "nhac-song",
+        "categoryLabel": "Nhạc sống",
+        "city": "TP.HCM",
+        "venue": "Nhà thi đấu [ĐỊA ĐIỂM]",
+        "start": "2026-11-14T19:30:00+07:00",
+        "startTime": "19:30",
+        "minPrice": 1200000,
+        "status": "on-sale",
+        "saleOpensAt": null,
+        "resaleCount": 0,
+        "meta": {}
+      },
+      {
+        "slug": "concert-dem-4-hen-giua-tinh-ha",
+        "title": "Concert Đêm 4: Hẹn Giữa Tinh Hà",
+        "category": "nhac-song",
+        "categoryLabel": "Nhạc sống",
+        "city": "Hà Nội",
+        "venue": "Trung tâm Triển lãm [ĐỊA ĐIỂM]",
+        "start": "2026-11-15T19:00:00+07:00",
+        "startTime": "19:00",
+        "minPrice": 800000,
+        "status": "on-sale",
+        "saleOpensAt": null,
+        "resaleCount": 0,
+        "meta": {}
+      },
+      {
+        "slug": "birthday-show-bach-khanh",
+        "title": "Birthday Show: Bạch Khanh",
+        "category": "nhac-song",
+        "categoryLabel": "Nhạc sống",
+        "city": "Hà Nội",
+        "venue": "Phòng trà [ĐỊA ĐIỂM]",
+        "start": "2026-11-21T20:00:00+07:00",
+        "startTime": "20:00",
+        "minPrice": 850000,
+        "status": "on-sale",
+        "saleOpensAt": null,
+        "resaleCount": 0,
+        "meta": {}
+      },
+      {
+        "slug": "fanmeeting-ve-nha",
+        "title": "Fanmeeting “Về Nhà”",
+        "category": "nhac-song",
+        "categoryLabel": "Nhạc sống",
+        "city": "TP.HCM",
+        "venue": "Nhà hát [ĐỊA ĐIỂM]",
+        "start": "2026-11-22T19:00:00+07:00",
+        "startTime": "19:00",
+        "minPrice": 799000,
+        "status": "on-sale",
+        "saleOpensAt": null,
+        "resaleCount": 0,
+        "meta": {}
+      },
+      {
+        "slug": "le-hoi-am-nhac-thanh-pho",
+        "title": "Lễ hội Âm nhạc Thành Phố",
+        "category": "nhac-song",
+        "categoryLabel": "Nhạc sống",
+        "city": "TP.HCM",
+        "venue": "Công viên [ĐỊA ĐIỂM]",
+        "start": "2026-11-29T17:00:00+07:00",
+        "startTime": "17:00",
+        "minPrice": 650000,
+        "status": "coming",
+        "saleOpensAt": "2026-11-20T10:00:00+07:00",
+        "resaleCount": 0,
+        "meta": {}
+      }
+    ],
+    "catalog": [
+      {
+        "slug": "birthday-show-bach-khanh",
+        "title": "Birthday Show: Bạch Khanh",
+        "category": "nhac-song",
+        "categoryLabel": "Nhạc sống",
+        "city": "Hà Nội",
+        "venue": "Phòng trà [ĐỊA ĐIỂM]",
+        "start": "2026-11-21T20:00:00+07:00",
+        "startTime": "20:00",
+        "minPrice": 850000,
+        "status": "on-sale",
+        "saleOpensAt": null,
+        "resaleCount": 0,
+        "meta": {
+          "cityId": "hn"
+        }
+      },
+      {
+        "slug": "le-hoi-bia-thu-cong",
+        "title": "Lễ hội Bia Thủ Công",
+        "category": "nhac-song",
+        "categoryLabel": "Nhạc sống",
+        "city": "TP.HCM",
+        "venue": "[ĐỊA ĐIỂM] TP.HCM",
+        "start": "2026-11-06T20:00:00+07:00",
+        "startTime": "20:00",
+        "minPrice": 1299000,
+        "status": "on-sale",
+        "saleOpensAt": null,
+        "resaleCount": 0,
+        "meta": {
+          "cityId": "hcm"
+        }
+      },
+      {
+        "slug": "live-show-ba-giong-ca",
+        "title": "Live Show: Ba Giọng Ca",
+        "category": "nhac-song",
+        "categoryLabel": "Nhạc sống",
+        "city": "Lâm Đồng",
+        "venue": "[ĐỊA ĐIỂM] Lâm Đồng",
+        "start": "2026-11-14T19:00:00+07:00",
+        "startTime": "19:00",
+        "minPrice": 800000,
+        "status": "on-sale",
+        "saleOpensAt": null,
+        "resaleCount": 0,
+        "meta": {
+          "cityId": "dl"
+        }
+      },
+      {
+        "slug": "live-concert-xv-15-nam",
+        "title": "Live Concert XV — 15 năm",
+        "category": "nhac-song",
+        "categoryLabel": "Nhạc sống",
+        "city": "TP.HCM",
+        "venue": "Nhà thi đấu [ĐỊA ĐIỂM]",
+        "start": "2026-11-14T19:30:00+07:00",
+        "startTime": "19:30",
+        "minPrice": 1200000,
+        "status": "on-sale",
+        "saleOpensAt": null,
+        "resaleCount": 0,
+        "meta": {
+          "cityId": "hcm"
+        }
+      },
+      {
+        "slug": "show-thuc-canh-co-lau",
+        "title": "Show thực cảnh: Cờ Lau",
+        "category": "san-khau",
+        "categoryLabel": "Sân khấu & Nghệ thuật",
+        "city": "Hà Nội",
+        "venue": "Khu du lịch [ĐỊA ĐIỂM]",
+        "start": "2026-11-06T20:00:00+07:00",
+        "startTime": "20:00",
+        "minPrice": 175000,
+        "status": "on-sale",
+        "saleOpensAt": null,
+        "resaleCount": 0,
+        "meta": {
+          "cityId": "hn"
+        }
+      },
+      {
+        "slug": "art-workshop-banh-mousse",
+        "title": "Art workshop: Bánh Mousse",
+        "category": "san-khau",
+        "categoryLabel": "Sân khấu & Nghệ thuật",
+        "city": "TP.HCM",
+        "venue": "[ĐỊA ĐIỂM] TP.HCM",
+        "start": "2026-11-06T19:30:00+07:00",
+        "startTime": "19:30",
+        "minPrice": 480000,
+        "status": "on-sale",
+        "saleOpensAt": null,
+        "resaleCount": 0,
+        "meta": {
+          "cityId": "hcm"
+        }
+      },
+      {
+        "slug": "art-workshop-tart-chanh",
+        "title": "Art workshop: Tart Chanh",
+        "category": "san-khau",
+        "categoryLabel": "Sân khấu & Nghệ thuật",
+        "city": "TP.HCM",
+        "venue": "[ĐỊA ĐIỂM] TP.HCM",
+        "start": "2026-11-07T19:30:00+07:00",
+        "startTime": "19:30",
+        "minPrice": 390000,
+        "status": "on-sale",
+        "saleOpensAt": null,
+        "resaleCount": 0,
+        "meta": {
+          "cityId": "hcm"
+        }
+      },
+      {
+        "slug": "kich-hen-anh-o-ben-song",
+        "title": "Kịch: Hẹn Anh Ở Bến Sông",
+        "category": "san-khau",
+        "categoryLabel": "Sân khấu & Nghệ thuật",
+        "city": "TP.HCM",
+        "venue": "Sân khấu kịch [ĐỊA ĐIỂM]",
+        "start": "2026-11-15T16:00:00+07:00",
+        "startTime": "16:00",
+        "minPrice": 330000,
+        "status": "on-sale",
+        "saleOpensAt": null,
+        "resaleCount": 0,
+        "meta": {
+          "cityId": "hcm"
+        }
+      },
+      {
+        "slug": "giai-chay-dem-ho-tay",
+        "title": "Giải chạy Đêm Hồ Tây",
+        "category": "the-thao",
+        "categoryLabel": "Thể thao",
+        "city": "Hà Nội",
+        "venue": "[ĐỊA ĐIỂM] Hà Nội",
+        "start": "2026-11-23T19:30:00+07:00",
+        "startTime": "19:30",
+        "minPrice": 450000,
+        "status": "on-sale",
+        "saleOpensAt": null,
+        "resaleCount": 0,
+        "meta": {
+          "cityId": "hn"
+        }
+      },
+      {
+        "slug": "futsal-cup-sai-gon",
+        "title": "Futsal Cup Sài Gòn",
+        "category": "the-thao",
+        "categoryLabel": "Thể thao",
+        "city": "TP.HCM",
+        "venue": "[ĐỊA ĐIỂM] TP.HCM",
+        "start": "2026-11-30T19:30:00+07:00",
+        "startTime": "19:30",
+        "minPrice": 120000,
+        "status": "on-sale",
+        "saleOpensAt": null,
+        "resaleCount": 0,
+        "meta": {
+          "cityId": "hcm"
+        }
+      },
+      {
+        "slug": "hoi-thao-am-thanh-san-khau",
+        "title": "Hội thảo Âm thanh Sân khấu",
+        "category": "hoi-thao",
+        "categoryLabel": "Hội thảo & Workshop",
+        "city": "TP.HCM",
+        "venue": "[ĐỊA ĐIỂM] TP.HCM",
+        "start": "2026-11-15T19:00:00+07:00",
+        "startTime": "19:00",
+        "minPrice": 250000,
+        "status": "on-sale",
+        "saleOpensAt": null,
+        "resaleCount": 0,
+        "meta": {
+          "cityId": "hcm"
+        }
+      },
+      {
+        "slug": "workshop-lam-nen-thom",
+        "title": "Workshop Làm Nến Thơm",
+        "category": "hoi-thao",
+        "categoryLabel": "Hội thảo & Workshop",
+        "city": "Đà Lạt",
+        "venue": "[ĐỊA ĐIỂM] Đà Lạt",
+        "start": "2026-11-08T19:30:00+07:00",
+        "startTime": "19:30",
+        "minPrice": 290000,
+        "status": "on-sale",
+        "saleOpensAt": null,
+        "resaleCount": 0,
+        "meta": {
+          "cityId": "dl"
+        }
+      },
+      {
+        "slug": "tour-dem-pho-co",
+        "title": "Tour Đêm Phố Cổ",
+        "category": "tham-quan",
+        "categoryLabel": "Tham quan & Trải nghiệm",
+        "city": "Hà Nội",
+        "venue": "[ĐỊA ĐIỂM] Hà Nội",
+        "start": "2026-11-09T19:30:00+07:00",
+        "startTime": "19:30",
+        "minPrice": 199000,
+        "status": "on-sale",
+        "saleOpensAt": null,
+        "resaleCount": 0,
+        "meta": {
+          "cityId": "hn"
+        }
+      },
+      {
+        "slug": "san-may-cau-dat",
+        "title": "Săn Mây Cầu Đất",
+        "category": "tham-quan",
+        "categoryLabel": "Tham quan & Trải nghiệm",
+        "city": "Đà Lạt",
+        "venue": "[ĐỊA ĐIỂM] Đà Lạt",
+        "start": "2026-11-16T19:00:00+07:00",
+        "startTime": "19:00",
+        "minPrice": 350000,
+        "status": "on-sale",
+        "saleOpensAt": null,
+        "resaleCount": 0,
+        "meta": {
+          "cityId": "dl"
+        }
+      },
+      {
+        "slug": "kich-ngoi-nha-tren-doi",
+        "title": "Kịch: Ngôi Nhà Trên Đồi",
+        "category": "san-khau",
+        "categoryLabel": "Sân khấu & Nghệ thuật",
+        "city": "Đà Lạt",
+        "venue": "[ĐỊA ĐIỂM] Đà Lạt",
+        "start": "2026-11-28T20:00:00+07:00",
+        "startTime": "20:00",
+        "minPrice": 280000,
+        "status": "on-sale",
+        "saleOpensAt": null,
+        "resaleCount": 0,
+        "meta": {
+          "cityId": "dl"
+        }
+      },
+      {
+        "slug": "hoi-cho-do-cu-cuoi-tuan",
+        "title": "Hội chợ Đồ Cũ Cuối Tuần",
+        "category": "khac",
+        "categoryLabel": "Khác",
+        "city": "Huế",
+        "venue": "[ĐỊA ĐIỂM] Huế",
+        "start": "2026-11-10T20:00:00+07:00",
+        "startTime": "20:00",
+        "minPrice": 50000,
+        "status": "on-sale",
+        "saleOpensAt": null,
+        "resaleCount": 0,
+        "meta": {
+          "cityId": "khac"
+        }
+      },
+      {
+        "slug": "liveshow-pho-bien",
+        "title": "Liveshow Phố Biển",
+        "category": "nhac-song",
+        "categoryLabel": "Nhạc sống",
+        "city": "Đà Nẵng",
+        "venue": "[ĐỊA ĐIỂM] Đà Nẵng",
+        "start": "2026-11-22T19:30:00+07:00",
+        "startTime": "19:30",
+        "minPrice": 700000,
+        "status": "on-sale",
+        "saleOpensAt": null,
+        "resaleCount": 0,
+        "meta": {
+          "cityId": "khac"
+        }
+      },
+      {
+        "slug": "dem-don-ca-tai-tu",
+        "title": "Đêm Đờn Ca Tài Tử",
+        "category": "san-khau",
+        "categoryLabel": "Sân khấu & Nghệ thuật",
+        "city": "Cần Thơ",
+        "venue": "[ĐỊA ĐIỂM] Cần Thơ",
+        "start": "2026-11-29T19:30:00+07:00",
+        "startTime": "19:30",
+        "minPrice": 150000,
+        "status": "on-sale",
+        "saleOpensAt": null,
+        "resaleCount": 0,
+        "meta": {
+          "cityId": "khac"
+        }
+      }
+    ]
+  }
+}

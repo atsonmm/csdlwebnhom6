@@ -1,0 +1,37 @@
+
+> ticketnhip@0.1.0 i18n:check
+> node scripts/i18n-check.mjs
+
+
+Khóa chưa thấy dạng t('…') trong mã (31) — chỉ để tham khảo, KHÔNG tự xoá (nhiều khóa được gọi gián tiếp qua t(item.label)):
+  "Blog"
+  "HOTLINE · T2–CN 8:00–23:00"
+  "Dành cho khách hàng"
+  "Dành cho Ban tổ chức"
+  "Về TicketNhịp"
+  "Chính sách đổi trả"
+  "Chính sách bảo mật thông tin"
+  "Điều khoản cho Ban tổ chức"
+  "Ứng dụng soát vé"
+  "Quy chế hoạt động"
+  "Cơ chế giải quyết khiếu nại"
+  "Chính sách bảo mật thanh toán"
+  "Bỏ theo dõi"
+  "Đã hoàn"
+  " (đã bán)"
+  " · Đã bán"
+  "hết vé"
+  "còn {{free}} ghế"
+  "còn {{free}} vé"
+  "Còn {{free}} ghế"
+  "Còn {{free}} vé"
+  "còn {{n}} vé"
+  "Còn {{n}} vé"
+  "ẢNH GIỚI THIỆU"
+  "CN"
+  "T2"
+  "T3"
+  "T4"
+  "T5"
+  "T6"
+  "T7"

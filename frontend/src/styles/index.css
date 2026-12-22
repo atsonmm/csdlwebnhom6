@@ -1,0 +1,162 @@
+@import "tailwindcss";
+
+/* ==========================================================================
+   DESIGN TOKENS — TicketNow (mẫu C "Báo")
+   Phong cách: nền giấy ngà, tiêu đề serif, điểm nhấn xanh rêu đậm, viền 1px
+   ========================================================================== */
+@theme {
+  /* Màu nền, bề mặt & chữ */
+  --color-bg: #f0ece2;          /* nền trang */
+  --color-surface: #faf7ef;     /* nền thẻ / ô nhập */
+  --color-ink: #17201b;         /* chữ chính, nút phụ */
+  --color-ink-2: #3b443d;       /* chữ thân bài */
+  --color-muted: #6a6f66;       /* chữ phụ */
+  --color-line: #d8d3c4;        /* đường kẻ, viền */
+
+  /* Màu nhấn */
+  --color-accent: #1f4d3a;      /* xanh rêu — hành động chính, liên kết, tag */
+  --color-accent-hover: #163a2b;
+  --color-ok: #1f6b45;          /* thành công, hợp lệ */
+  --color-danger: #a8321f;      /* lỗi, cảnh báo, huỷ */
+  --color-dark: #13251c;        /* khối tối (bán lại vé) */
+  --color-dark-2: #0d1a13;      /* footer */
+
+  /* Typography */
+  --font-display: "Newsreader", Georgia, "Times New Roman", serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Layout */
+  --container-site: 1200px;
+
+  /* Animations */
+  --animate-pop: pop 160ms cubic-bezier(0.2, 0.9, 0.3, 1.2);
+  @keyframes pop {
+    from {
+      opacity: 0;
+      transform: translateY(-6px) scale(0.98);
+    }
+  }
+}
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+    scroll-behavior: smooth;
+    scroll-padding-top: 9rem; /* chừa chỗ cho sticky header */
+  }
+  body {
+    @apply bg-bg font-sans text-ink antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    line-height: 1.1;
+  }
+  ::selection {
+    @apply bg-accent text-white;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+/* ==========================================================================
+   UTILITIES dùng lại toàn trang
+   ========================================================================== */
+
+/* Hiệu ứng nhấc nhẹ: hover nhích lên 2px, nhấn xuống về vị trí cũ */
+@utility press {
+  transition:
+    transform 160ms ease,
+    background-color 160ms ease,
+    color 160ms ease,
+    border-color 160ms ease;
+  &:hover {
+    transform: translateY(-2px);
+  }
+  &:active {
+    transform: translateY(0);
+  }
+}
+
+/* Placeholder ảnh — sọc chéo tối / sáng */
+@utility stripes-dark {
+  background-color: #1b2b22;
+  background-image: repeating-linear-gradient(
+    135deg,
+    rgb(255 255 255 / 0.045) 0 14px,
+    transparent 14px 28px
+  );
+}
+@utility stripes-light {
+  background-color: #e4dfd0;
+  background-image: repeating-linear-gradient(
+    135deg,
+    rgb(23 32 27 / 0.06) 0 12px,
+    transparent 12px 24px
+  );
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ==========================================================================
+   ĐIỆN THOẠI — vùng an toàn (tai thỏ, thanh cử chỉ), vùng chạm 44px, chặn kéo-giãn
+   ========================================================================== */
+@utility pb-safe {
+  padding-bottom: max(1rem, env(safe-area-inset-bottom));
+}
+@utility pt-safe {
+  padding-top: env(safe-area-inset-top);
+}
+@utility px-safe {
+  padding-left: max(1rem, env(safe-area-inset-left));
+  padding-right: max(1rem, env(safe-area-inset-right));
+}
+@utility tap-44 {
+  min-height: 44px;
+  min-width: 44px;
+}
+@utility no-overscroll {
+  overscroll-behavior: contain;
+  touch-action: manipulation;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+/* Ô nhập ≥ 16px trên điện thoại: iOS Safari tự phóng to trang nếu chữ nhỏ hơn.
+   Viết ngoài @layer để thắng các tiện ích text-sm/text-xs đặt trên từng ô. */
+@media (max-width: 639px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}

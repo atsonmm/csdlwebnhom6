@@ -1,0 +1,87 @@
+import { render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { MemoryRouter } from 'react-router-dom'
+import { beforeEach, expect, test, vi } from 'vitest'
+import { resetHomeCache } from '@/hooks/useHome'
+import { api } from '@/services/api'
+import { fixture } from '@/test/fixtures'
+import CategoryRow from './CategoryRow'
+import CityExplorer from './CityExplorer'
+import FeaturedEvents from './FeaturedEvents'
+import HeroBanner from './HeroBanner'
+import TrendingEvents from './TrendingEvents'
+import WeekendSchedule from './WeekendSchedule'
+
+vi.mock('@/services/api', () => ({ api: vi.fn() }))
+
+const HOME = fixture('home')
+const S = HOME.sections
+
+beforeEach(() => {
+  resetHomeCache()
+  api.mockReset()
+  api.mockImplementation(async (path) => {
+    if (path === '/home') return HOME
+    throw new Error(`unexpected ${path}`)
+  })
+})
+
+const show = (ui) => render(<MemoryRouter>{ui}</MemoryRouter>)
+
+test('HeroBanner: banner from API with link by slug', async () => {
+  show(<HeroBanner />)
+  const title = (await screen.findAllByText(S.hero[0].title))[0]
+  expect(title.closest('article').querySelector(`a[href="/su-kien/${S.hero[0].slug}"]`)).not.toBeNull()
+})
+
+test('FeaturedEvents: upcoming tab then new tab', async () => {
+  show(<FeaturedEvents />)
+  for (const c of S['featured-upcoming']) expect(await screen.findByText(c.title)).toBeInTheDocument()
+  await userEvent.click(screen.getByRole('tab', { name: 'Mới mở bán' }))
+  for (const c of S['featured-new']) expect(await screen.findByText(c.title)).toBeInTheDocument()
+})
+
+test('TrendingEvents: 4 items, link by slug', async () => {
+  show(<TrendingEvents />)
+  const link = (await screen.findByText(S.trending[0].title)).closest('a')
+  expect(link).toHaveAttribute('href', `/su-kien/${S.trending[0].slug}`)
+  for (const c of S.trending) expect(screen.getByText(c.title)).toBeInTheDocument()
+})
+
+test('WeekendSchedule: weekend rows, then month rows', async () => {
+  show(<WeekendSchedule />)
+  for (const c of S['schedule-weekend']) expect(await screen.findByText(c.title)).toBeInTheDocument()
+  await userEvent.click(screen.getByRole('tab', { name: 'Tháng này' }))
+  for (const c of S['schedule-month']) expect(await screen.findByText(c.title)).toBeInTheDocument()
+})
+
+test('CategoryRow: only that category, at most 4', async () => {
+  show(<CategoryRow id="nhac-song" title="Nhạc sống" marker="bg-tomato" category="nhac-song" />)
+  const expected = S.catalog.filter((c) => c.category === 'nhac-song').slice(0, 4)
+  for (const c of expected) expect((await screen.findAllByText(c.title)).length).toBeGreaterThan(0)
+  const other = S.catalog.find((c) => c.category !== 'nhac-song')
+  expect(screen.queryByText(other.title)).toBeNull()
+})
+
+test('CityExplorer: default city filters by meta.cityId', async () => {
+  show(<CityExplorer />)
+  const hcm = S.catalog.filter((c) => c.meta.cityId === 'hcm')
+  for (const c of hcm) expect((await screen.findAllByText(c.title)).length).toBeGreaterThan(0)
+  const hn = S.catalog.find((c) => c.meta.cityId === 'hn')
+  expect(screen.queryByText(hn.title)).toBeNull()
+})
+
+test('one /api/home request shared by all sections', async () => {
+  show(<><TrendingEvents /><FeaturedEvents /></>)
+  await screen.findByText(S.trending[0].title)
+  expect(api).toHaveBeenCalledTimes(1)
+})
+
+test('API error: section shows a message instead of crashing', async () => {
+  api.mockImplementation(async () => {
+    throw new Error('Không kết nối được máy chủ.')
+  })
+  show(<TrendingEvents />)
+  const region = await screen.findByText(/Không kết nối được máy chủ/)
+  expect(within(region.closest('section')).queryAllByRole('link')).toHaveLength(0)
+})

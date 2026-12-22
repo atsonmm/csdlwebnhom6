@@ -1,0 +1,131 @@
+import { Link } from 'react-router-dom'
+import { eventPath, slugPath } from '@/utils/eventFormat'
+import { useState } from 'react'
+import { Swiper, SwiperSlide } from 'swiper/react'
+import { A11y, Autoplay, Keyboard } from 'swiper/modules'
+import 'swiper/css'
+import { homeCards, useHome } from '@/hooks/useHome'
+import { toHeroBanner } from '@/utils/cards'
+import LoadError from '@/components/common/LoadError'
+import { cn } from '@/utils/utils'
+import Button from '@/components/common/Button'
+import Container from '@/components/common/Container'
+import ImagePlaceholder from '@/components/common/ImagePlaceholder'
+import { useTranslation } from 'react-i18next'
+
+/** Một banner toàn rộng: ảnh nền, tiêu đề serif lớn, ngày giờ, địa điểm và nút xem chi tiết */
+function Banner({ banner }) {
+  const { t } = useTranslation()
+  return (
+    <article className="group relative h-[460px] overflow-hidden bg-dark text-white md:h-[600px]">
+      <ImagePlaceholder
+        ratio={null}
+        tone="dark"
+        label={t('ẢNH BANNER · 4:3')}
+        src={banner.poster}
+        alt={banner.title}
+        showLabel={false}
+        className="transition-transform duration-700 group-hover:scale-[1.02]"
+      />
+      <div aria-hidden className="absolute inset-0 bg-gradient-to-r from-black/75 via-black/35 to-black/10" />
+      <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+      <Container className="relative flex h-full flex-col justify-end pb-12 md:pb-16">
+        <span className="text-xs font-semibold uppercase tracking-[0.12em] text-white/85">
+          № {banner.no} · {banner.status}
+        </span>
+        <h2 className="mt-4 max-w-3xl font-display text-[40px] font-medium leading-[1] tracking-tight md:text-7xl">{banner.title}</h2>
+        <p className="mt-4 flex flex-wrap gap-x-6 gap-y-1 text-sm text-white/90 md:text-base">
+          <span>
+            <b className="font-semibold">
+              {banner.weekday} · {banner.day} {banner.month}
+            </b>{' '}
+            · {banner.time}
+          </span>
+          <span>{banner.venue}</span>
+        </p>
+        <div className="mt-7">
+          <Button as={Link} to={banner.slug ? slugPath(banner.slug) : eventPath(banner.title)} variant="accent" size="lg">
+            {t('Xem chi tiết →')}
+          </Button>
+        </div>
+      </Container>
+    </article>
+  )
+}
+
+function NavButton({ dir, onClick }) {
+  const { t } = useTranslation()
+  return (
+    <button
+      type="button"
+      aria-label={dir === 'prev' ? t('Banner trước') : t('Banner tiếp theo')}
+      onClick={onClick}
+      className={cn(
+        'absolute top-1/2 z-20 hidden size-11 -translate-y-1/2 place-items-center rounded-full border border-white/50 bg-black/30 text-xl text-white transition-colors hover:bg-white hover:text-ink md:grid',
+        dir === 'prev' ? 'left-4 lg:left-6' : 'right-4 lg:right-6',
+      )}
+    >
+      {dir === 'prev' ? '‹' : '›'}
+    </button>
+  )
+}
+
+/** Phần 2 · Hero slider */
+export default function HeroBanner() {
+  const { t } = useTranslation()
+  const [swiper, setSwiper] = useState(null)
+  const [active, setActive] = useState(0)
+  const { sections, error } = useHome()
+  const heroBanners = homeCards(sections, 'hero').map(toHeroBanner)
+
+  return (
+    <section aria-label={t('Sự kiện nổi bật')}>
+      {!heroBanners.length ? (
+        // Đang tải / lỗi: giữ chỗ cùng chiều cao để trang không nhảy
+        <Container className="py-6 md:py-10">
+          <div className="flex min-h-[300px] items-center justify-center border border-dashed border-line">
+            {error ? <LoadError message={error} /> : <span className="text-xs font-semibold tracking-[0.1em] text-muted">{t('ĐANG TẢI…')}</span>}
+          </div>
+        </Container>
+      ) : (
+        <div className="relative">
+          <Swiper
+            modules={[Autoplay, Keyboard, A11y]}
+            onSwiper={setSwiper}
+            onSlideChange={(s) => setActive(s.realIndex)}
+            loop
+            keyboard={{ enabled: true }}
+            autoplay={{ delay: 5000, disableOnInteraction: false, pauseOnMouseEnter: true }}
+            slidesPerView={1}
+            a11y={{ prevSlideMessage: t('Banner trước'), nextSlideMessage: t('Banner tiếp theo') }}
+          >
+            {heroBanners.map((b) => (
+              <SwiperSlide key={b.id} className="!h-auto">
+                <Banner banner={b} />
+              </SwiperSlide>
+            ))}
+          </Swiper>
+
+          <NavButton dir="prev" onClick={() => swiper?.slidePrev()} />
+          <NavButton dir="next" onClick={() => swiper?.slideNext()} />
+
+          {/* Chấm phân trang dạng vạch */}
+          <div className="absolute inset-x-0 bottom-5 z-20 flex justify-center gap-2">
+            {heroBanners.map((b, i) => (
+              <button
+                key={b.id}
+                type="button"
+                aria-label={t('Tới banner {{v0}}', { v0: i + 1 })}
+                aria-current={active === i}
+                onClick={() => swiper?.slideToLoop(i)}
+                className="group grid h-11 w-11 place-items-center"
+              >
+                <span className={cn('block h-0.5 transition-all duration-300', active === i ? 'w-8 bg-white' : 'w-5 bg-white/45 group-hover:bg-white/80')} />
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+    </section>
+  )
+}

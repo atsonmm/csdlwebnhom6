@@ -1,0 +1,23 @@
+{
+  "range": {"from": "2026-11-01", "to": "2026-11-07", "groupBy": "day"},
+  "totals": {"gross": 2400000, "discount": 50000, "revenue": 2350000, "fee": 117500, "net": 2232500, "orders": 4, "tickets": 6,
+             "refundedOrders": 1, "refundedAmount": 600000},
+  "series": [
+    {"key": "2026-11-01", "label": "01/11", "revenue": 0, "tickets": 0, "orders": 0},
+    {"key": "2026-11-02", "label": "02/11", "revenue": 600000, "tickets": 2, "orders": 1},
+    {"key": "2026-11-03", "label": "03/11", "revenue": 0, "tickets": 0, "orders": 0},
+    {"key": "2026-11-04", "label": "04/11", "revenue": 300000, "tickets": 1, "orders": 1},
+    {"key": "2026-11-05", "label": "05/11", "revenue": 0, "tickets": 0, "orders": 0},
+    {"key": "2026-11-06", "label": "06/11", "revenue": 600000, "tickets": 2, "orders": 1},
+    {"key": "2026-11-07", "label": "07/11", "revenue": 850000, "tickets": 1, "orders": 1}
+  ],
+  "byEvent": [
+    {"eventId": 42, "title": "Đêm Nhạc Đang Bán", "revenue": 2050000, "tickets": 5, "orders": 3, "fee": 102500, "net": 1947500},
+    {"eventId": 43, "title": "Đêm Nhạc Sắp Mở Bán", "revenue": 300000, "tickets": 1, "orders": 1, "fee": 15000, "net": 285000}
+  ],
+  "byTier": [
+    {"eventId": 42, "eventTitle": "Đêm Nhạc Đang Bán", "tierId": "ve-1", "tierName": "Vé thường", "price": 300000, "capacity": 100, "sold": 4, "revenue": 1200000},
+    {"eventId": 42, "eventTitle": "Đêm Nhạc Đang Bán", "tierId": "ve-2", "tierName": "VIP", "price": 900000, "capacity": 20, "sold": 1, "revenue": 850000},
+    {"eventId": 43, "eventTitle": "Đêm Nhạc Sắp Mở Bán", "tierId": "ve-1", "tierName": "Vé phổ thông", "price": 300000, "capacity": 200, "sold": 1, "revenue": 300000}
+  ]
+}

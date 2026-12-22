@@ -1,0 +1,150 @@
+{
+  "slug": "anh-kim-reunion",
+  "title": "Ánh Kim — Reunion",
+  "category": "nhac-song",
+  "categoryLabel": "Nhạc sống",
+  "city": "Hà Nội",
+  "venue": "Nhà hát [ĐỊA ĐIỂM]",
+  "start": "2026-12-20T19:30:00+07:00",
+  "startTime": "19:30",
+  "minPrice": 1200000,
+  "status": "on-sale",
+  "saleOpensAt": null,
+  "resaleCount": 0,
+  "marker": "bg-tomato",
+  "address": "[ĐỊA CHỈ], Hà Nội",
+  "endTime": "22:30",
+  "shows": [
+    {
+      "id": "20261220-1930",
+      "start": "2026-12-20T19:30:00+07:00",
+      "startTime": "19:30",
+      "endTime": "22:30"
+    }
+  ],
+  "layout": "seats",
+  "map": "nha-hat-lon",
+  "organizer": {
+    "name": "[BAN TỔ CHỨC]",
+    "bio": "Đơn vị tổ chức sự kiện đối tác chính thức của TicketNow."
+  },
+  "description": [
+    "Ánh Kim — Reunion là một trong những sự kiện được mong chờ nhất mùa này tại Hà Nội. Chương trình được đầu tư kỹ lưỡng từ nội dung, âm thanh đến không gian tại Nhà hát [ĐỊA ĐIỂM].",
+    "Khán giả sẽ được trải nghiệm trọn vẹn không khí của buổi diễn trực tiếp, cùng nhiều hoạt động bên lề và quà tặng dành cho những người đến sớm.",
+    "Số lượng vé có hạn và được phân phối chính thức qua TicketNow. Vé điện tử kèm mã QR sẽ được gửi ngay sau khi thanh toán thành công."
+  ],
+  "notes": [
+    "Vé đã mua không hỗ trợ đổi, trả hoặc hoàn tiền (trừ trường hợp sự kiện bị huỷ).",
+    "Trẻ em dưới 8 tuổi không được tham gia; từ 8–16 tuổi cần có người lớn đi kèm.",
+    "Vui lòng mang theo giấy tờ tuỳ thân và mã QR khi check-in.",
+    "Không mang theo đồ ăn, nước uống, vật sắc nhọn và thiết bị quay chụp chuyên nghiệp."
+  ],
+  "tiers": [
+    {
+      "id": "diamond",
+      "name": "DIAMOND",
+      "price": 3200000,
+      "perks": "Ba hàng đầu khu giữa, gần sân khấu nhất.",
+      "capacity": 42,
+      "remaining": 31,
+      "max": 10,
+      "group": "diamond",
+      "groupLabel": "DIAMOND",
+      "color": "#c084fc"
+    },
+    {
+      "id": "gold",
+      "name": "GOLD",
+      "price": 2500000,
+      "perks": "Khu giữa hàng D–F và hai khu bên hàng A–F.",
+      "capacity": 124,
+      "remaining": 90,
+      "max": 10,
+      "group": "gold",
+      "groupLabel": "GOLD",
+      "color": "#f2b705"
+    },
+    {
+      "id": "silver",
+      "name": "SILVER",
+      "price": 1800000,
+      "perks": "Hàng G–I, tầm nhìn bao quát.",
+      "capacity": 90,
+      "remaining": 63,
+      "max": 10,
+      "group": "silver",
+      "groupLabel": "SILVER",
+      "color": "#7cc4f2"
+    },
+    {
+      "id": "bronze",
+      "name": "BRONZE",
+      "price": 1200000,
+      "perks": "Hàng J–L và ban công.",
+      "capacity": 194,
+      "remaining": 143,
+      "max": 10,
+      "group": "bronze",
+      "groupLabel": "BRONZE",
+      "color": "#e9a8c8"
+    }
+  ],
+  "related": [
+    {
+      "slug": "concert-dem-4-hen-giua-tinh-ha",
+      "title": "Concert Đêm 4: Hẹn Giữa Tinh Hà",
+      "category": "nhac-song",
+      "categoryLabel": "Nhạc sống",
+      "city": "Hà Nội",
+      "venue": "Trung tâm Triển lãm [ĐỊA ĐIỂM]",
+      "start": "2026-11-15T19:00:00+07:00",
+      "startTime": "19:00",
+      "minPrice": 800000,
+      "status": "on-sale",
+      "saleOpensAt": null,
+      "resaleCount": 0
+    },
+    {
+      "slug": "birthday-show-bach-khanh",
+      "title": "Birthday Show: Bạch Khanh",
+      "category": "nhac-song",
+      "categoryLabel": "Nhạc sống",
+      "city": "Hà Nội",
+      "venue": "Phòng trà [ĐỊA ĐIỂM]",
+      "start": "2026-11-21T20:00:00+07:00",
+      "startTime": "20:00",
+      "minPrice": 850000,
+      "status": "on-sale",
+      "saleOpensAt": null,
+      "resaleCount": 0
+    },
+    {
+      "slug": "concert-anh-em-vuot-nui",
+      "title": "Concert Anh Em Vượt Núi",
+      "category": "nhac-song",
+      "categoryLabel": "Nhạc sống",
+      "city": "Hà Nội",
+      "venue": "Sân vận động [ĐỊA ĐIỂM]",
+      "start": "2026-12-05T19:30:00+07:00",
+      "startTime": "19:30",
+      "minPrice": 1000000,
+      "status": "on-sale",
+      "saleOpensAt": null,
+      "resaleCount": 0
+    },
+    {
+      "slug": "hung-dong",
+      "title": "Hừng Đông",
+      "category": "nhac-song",
+      "categoryLabel": "Nhạc sống",
+      "city": "Hà Nội",
+      "venue": "[ĐỊA ĐIỂM] Hà Nội",
+      "start": "2026-12-06T19:30:00+07:00",
+      "startTime": "19:30",
+      "minPrice": 800000,
+      "status": "on-sale",
+      "saleOpensAt": null,
+      "resaleCount": 0
+    }
+  ]
+}

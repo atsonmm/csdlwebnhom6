@@ -1,0 +1,3 @@
+# Máy phát triển và CI. Image Docker chỉ cài requirements.txt
+-r requirements.txt
+pytest>=8

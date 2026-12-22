@@ -1,0 +1,26 @@
+\chapter{Kiểm thử}
+
+\section{Kết quả chạy}
+Số liệu đo ngày 24/11/2026 trên máy phát triển, CSDL test riêng (\texttt{ticketnhip\_test}):
+\begin{table}[h]
+\centering\footnotesize
+\begin{tabular}{@{}p{4cm}p{3cm}p{6.8cm}@{}}
+\toprule
+\textbf{Bộ test} & \textbf{Kết quả} & \textbf{Lệnh} \\ \midrule
+Backend (API và CSDL thật) & 1\,020 passed, 0 lỗi & \texttt{cd backend \&\& pytest} \\
+Giao diện (Vitest) & 390 passed, 0 lỗi (56 file) & \texttt{cd frontend \&\& npm test} \\
+\bottomrule
+\end{tabular}
+\caption{Kết quả kiểm thử tự động.}
+\end{table}
+
+\section{Những gì được kiểm}
+\begin{itemize}
+\item \textbf{Luồng thành công và dữ liệu sai/giá trị biên}: validator, schema, hạn mức mua mỗi đơn và mỗi hạng vé, mã giảm giá, suất đã diễn, sự kiện chưa mở bán.
+\item \textbf{Phân quyền}: các API của Ban tổ chức và Quản trị trả 401/403 đúng vai trò; khách không đọc được đơn của người khác.
+\item \textbf{Rollback}: lỗi giữa chừng khi đặt vé (sau khi đã ghi \texttt{orders}/\texttt{tier\_stock}, hoặc sau khi đơn đã chuyển \texttt{paid} nhưng chưa có vé) không để lại đơn, vé hay kho lệch (\texttt{tests/test\_booking\_rollback.py}); rút tiền, huỷ sự kiện, hoàn tiền cũng có test rollback riêng.
+\item \textbf{Đồng thời} bằng \emph{hai kết nối CSDL thật}: mua cùng suất cuối, hai tab cùng tài khoản, huỷ và mua cùng lúc, hai yêu cầu rút tiền vượt số dư, mua lại cùng một vé (xem chương về transaction).
+\item \textbf{Migration}: nâng và hạ từng phiên bản có dữ liệu cũ; hạ toàn bộ 25 bước về trống rồi nâng lại cho đúng lược đồ ban đầu (cột, ràng buộc, chỉ mục, view); mô hình khớp migration.
+\item \textbf{Dữ liệu lớn}: bộ sinh dữ liệu giữ đúng ràng buộc, kho khớp số vé đã bán, số dư rút tiền không vượt thực nhận, tin bán lại hợp lệ.
+\item \textbf{Bảo mật}: khoá API không có trong mã, log, phản hồi hay container frontend; tài liệu API không lệch với mã.
+\end{itemize}

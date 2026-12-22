@@ -1,0 +1,28 @@
+# HTTPS kết thúc tại nginx này. Chứng chỉ do dịch vụ acme lấy từ Let's Encrypt, nằm ở volume certs.
+# HSTS 7 ngày, không kèm includeSubDomains: lỡ phải quay về HTTP thì trình duyệt không bị kẹt lâu.
+map $scheme $hsts { https "max-age=604800"; default ""; }
+
+server {
+    listen 80;
+    server_name _;
+    location = /healthz {
+        access_log off;
+        return 200 "ok";
+    }
+    # Tên miền cố định, không dùng $host: header Host giả không chuyển hướng người dùng sang trang khác được
+    location / {
+        return 301 https://${HTTPS_DOMAIN}$request_uri;
+    }
+}
+
+server {
+    listen 443 ssl;
+    http2 on;
+    server_name ${HTTPS_DOMAIN};
+    ssl_certificate /etc/nginx/certs/fullchain.pem;
+    ssl_certificate_key /etc/nginx/certs/key.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_session_cache shared:SSL:5m;
+    ssl_session_timeout 1d;
+    include /etc/nginx/conf.d/app.inc;
+}

@@ -1,0 +1,160 @@
+# Triển khai bằng Docker — 3 máy ảo (Frontend / Backend / CSDL + lưu trữ)
+
+| Máy ảo | Dịch vụ compose | Image | Cổng | Ghi chú |
+|---|---|---|---|---|
+| **VM-DB** (CSDL + lưu trữ) | `db` | `postgres:18-alpine` | 5433 → 5432 | volume `db-data` (dữ liệu), thư mục `./.data/backups` (bản sao lưu) |
+| **VM-BE** (Backend) | `backend` | build `backend/Dockerfile` (Python 3.14, FastAPI, uvicorn) | 8000 | khi khởi động: chờ CSDL → `alembic upgrade head` → nạp danh mục → uvicorn |
+| **VM-FE** (Frontend) | `frontend` | build `frontend/Dockerfile` (Node 22 build → nginx 1.27) | 8080 → 80 | phục vụ React; `/api/*` chuyển sang `BACKEND_URL` (cùng nguồn → cookie phiên hoạt động) |
+
+File liên quan: `docker-compose.yml`, `.env.example` (gốc), `backend/Dockerfile`, `backend/docker-entrypoint.sh`, `frontend/Dockerfile`, `frontend/nginx/`, `scripts/duckdns_https.sh`, `frontend/.env.example`.
+
+## A. Chạy thử cả 3 dịch vụ trên một máy
+
+```bash
+cp .env.example .env          # rồi đổi POSTGRES_PASSWORD, ADMIN_PASSWORD
+docker compose up -d --build
+docker compose ps             # cả 3 "healthy"
+# mở http://localhost:8080 — đăng nhập quản trị bằng ADMIN_EMAIL / ADMIN_PASSWORD trong .env
+```
+
+## B. Tách 3 máy ảo
+
+Ví dụ IP: VM-DB `192.168.56.11`, VM-BE `192.168.56.12`, VM-FE `192.168.56.13`. Trên **mỗi** máy ảo:
+1. Cài Docker Engine + Compose plugin.
+2. Chép mã nguồn (hoặc `git clone`).
+3. `cp .env.example .env`, sửa theo bảng dưới.
+
+| Máy | Sửa trong `.env` | Lệnh chạy |
+|---|---|---|
+| VM-DB | `POSTGRES_PASSWORD`, `DB_PORT=5433` | `docker compose up -d db` |
+| VM-BE | cùng `POSTGRES_*` như VM-DB; `DB_HOST=192.168.56.11`, `DB_HOST_PORT=5433`, `ADMIN_PASSWORD` | `docker compose up -d --build --no-deps backend` |
+| VM-FE | `BACKEND_URL=http://192.168.56.12:8000` | `docker compose up -d --build --no-deps frontend` |
+
+- `--no-deps`: chỉ chạy dịch vụ của máy đó. Compose không cố khởi động `db` hay `backend` trên máy hiện tại.
+- Tường lửa:
+  - VM-DB chỉ mở 5433 cho IP của VM-BE;
+  - VM-BE chỉ mở 8000 cho IP của VM-FE;
+  - người dùng chỉ truy cập VM-FE (cổng 8080, hoặc 80/443 qua reverse proxy).
+- Giới hạn đăng nhập / gọi API tính theo IP mà nginx của VM-FE gửi sang (`X-Forwarded-For $remote_addr`). Hai điều kiện:
+  - cổng 8000 của VM-BE chỉ mở cho VM-FE; mở rộng hơn thì client gọi thẳng và tự khai IP giả được;
+  - nếu đặt thêm proxy HTTPS **trước** nginx này, khai báo `set_real_ip_from <IP proxy>;` và `real_ip_header X-Forwarded-For;`, nếu không mọi người dùng bị tính chung một IP.
+- Mật khẩu CSDL dùng trong `DATABASE_URL`: nếu có ký tự đặc biệt (`@ : / ?`), phải mã hoá URL (vd. `@` → `%40`).
+- Đặt `PUBLIC_URL` trên VM-BE đúng địa chỉ người dùng gõ, ví dụ `http://<IP máy frontend>:8080`. Để trống thì liên kết đặt lại mật khẩu lấy theo header `Host`, kẻ tấn công đổi được.
+- Muốn "Quên mật khẩu" hoạt động thì đặt `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` trên VM-BE, cùng với `PUBLIC_URL`. Dùng Gmail thì phải bật xác minh 2 bước rồi tạo "mật khẩu ứng dụng".
+- Có HTTPS thì đặt `COOKIE_SECURE=true`. Chạy `http://IP` thì để `false`; nếu không, trình duyệt bỏ cookie phiên và mọi trang cần đăng nhập đều lỗi.
+
+## C. Sao lưu / khôi phục trong Docker
+
+Các lệnh chạy trên VM-DB. Bản sao lưu nằm ở `./.data/backups` của máy (volume `/backups` trong container).
+
+```bash
+# sao lưu
+docker compose exec db sh -c 'pg_dump -Fc --no-owner -U "$POSTGRES_USER" -d "$POSTGRES_DB" -f /backups/ticketnhip_$(date +%Y%m%d-%H%M).dump'
+# khôi phục vào CSDL mới rồi đối chiếu số dòng (xem database/docs/sao-luu-khoi-phuc.md)
+docker compose exec db sh -c 'createdb -U "$POSTGRES_USER" ticketnhip_restore && pg_restore --no-owner --exit-on-error -U "$POSTGRES_USER" -d ticketnhip_restore /backups/<tên>.dump'
+```
+
+Cách khác: chạy `backend/scripts/backup_restore.py` từ một máy có Python, trỏ `--database-url` tới `192.168.56.11:5433`. Script này tự đếm và so số dòng.
+
+## D. Kiểm tra nhanh
+
+```bash
+curl http://<VM-BE>:8000/api/health          # {"ok": true, ...}
+curl http://<VM-FE>:8080/api/categories       # qua nginx → backend
+docker compose logs -f backend                # xem migration + seed khi khởi động
+docker compose exec backend python -m app.seed_images --apply    # gắn ảnh minh hoạ (một lần sau khi dựng; không chạy thì sự kiện mẫu hiện ô giữ chỗ)
+docker compose exec backend python -m app.refresh_dates --apply  # sự kiện mẫu đã quá ngày thì dời về tương lai
+python scripts/smoke_release.py --base-url http://<VM-FE>:8080   # kiểm cả chuỗi trang → nginx → API → CSDL (chỉ đọc)
+curl -I http://<VM-FE>:8080/                  # phải có X-Frame-Options, X-Content-Type-Options, Referrer-Policy
+```
+
+## E. Sự cố đã gặp khi chạy thử (2026-11-08, Windows + Docker Desktop, Compose v5.6)
+
+- `docker compose up --build` dừng với thông báo `additional privileges requested: pass "--allow=fs.read=C:\Users\…\OneDrive"`.
+  - Nguyên nhân: Compose v5 build bằng `bake`, mà thư mục dự án nằm trong OneDrive.
+  - Cách xử lý: build từng image (tên trùng tên compose dùng), rồi chạy compose không kèm `--build`:
+    ```bash
+    docker build -t ticketnhip-backend ./backend
+    docker build -t ticketnhip-frontend ./frontend
+    docker compose up -d
+    ```
+  - Trên máy ảo Linux (dự án không nằm trong OneDrive), `docker compose up -d --build` chạy bình thường.
+- Kết quả chạy thử:
+  - cả 3 container *healthy*;
+  - backend tự chạy migration 0001 → 0008 và nạp danh mục;
+  - qua nginx `:8080`: `/api/health` → `{"ok":true,"postgres":"18.6"}`, trang React mở đúng (kể cả đường dẫn sâu như `/ban-to-chuc`);
+  - đăng nhập: cookie `tn_session` có `HttpOnly` và `SameSite=lax`, không có `Secure` (`COOKIE_SECURE=false`), và được gửi lại ở các request sau;
+  - đăng ký → đặt vé → "Vé của tôi" → Admin tra mã vé → đăng xuất đều đúng.
+- `docker compose down` giữ lại volume `ticketnhip_db-data`. Muốn xoá sạch dữ liệu thì dùng `docker compose down -v`.
+
+## F. CI/CD (GitHub Actions)
+
+File `.github/workflows/ci.yml`, ba bước **build → test → deploy**:
+
+| Job | Chạy khi | Làm gì |
+|---|---|---|
+| `backend` | mọi push / Pull Request | PostgreSQL 18 thật; `alembic upgrade head` trên CSDL trống; `pytest`; kiểm tra `docs/openapi.json` còn khớp mã |
+| `frontend` | mọi push / Pull Request | `npm ci`, `npm test` (Vitest), `npm run build`; `i18n:check` chỉ báo (còn khoá thiếu từ trước) |
+| `docker` | sau khi `backend` và `frontend` đạt | `docker compose build backend frontend` — kiểm tra Dockerfile dựng được |
+| `deploy` | chỉ khi push vào `main` **và** biến `DEPLOY_ENABLED = true` | SSH vào máy chủ, `git reset --hard origin/main`, `docker compose up -d --build`, rồi gọi `/api/health` để xác nhận API lên |
+
+**Bật deploy** (làm một lần, sau khi máy chủ đã chạy được `docker compose` theo mục A hoặc B):
+
+1. Trên máy chủ: clone repo vào một thư mục cố định, tạo `.env` ở thư mục gốc (xem `.env.example`), chạy thử `docker compose up -d`.
+2. Tạo khoá SSH riêng cho CI (`ssh-keygen -t ed25519`), thêm khoá công khai vào `~/.ssh/authorized_keys` của máy chủ.
+3. GitHub → Settings → *Secrets and variables* → *Actions*:
+   - **Secrets**: `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_SSH_KEY` (khoá riêng), `DEPLOY_PATH` (thư mục repo trên máy chủ).
+   - **Variables**: `DEPLOY_ENABLED` = `true`.
+   - Tạo *Environment* tên `production` (có thể bắt buộc người duyệt trước khi deploy).
+4. Gộp một Pull Request vào `main`; job `deploy` chạy. Chụp màn hình lần chạy xanh làm **minh chứng một lần triển khai thành công**.
+
+Chưa bật `DEPLOY_ENABLED` thì job `deploy` bị bỏ qua và pipeline vẫn xanh. Lưu ý: file workflow **chưa được chạy trên GitHub**; các lệnh trong job `backend` và `frontend` đã chạy tay thành công ở máy phát triển (pytest 1 020 test, Vitest 390 test, `npm run build`).
+
+## G. Tên miền và HTTPS miễn phí bằng DuckDNS
+
+Trạng thái (19/12/2026): cấu hình đã viết, **chưa chạy thử** với Docker và tên miền thật.
+
+1. Vào https://www.duckdns.org, đăng nhập, tạo tên miền con (vd. `ten` → `ten.duckdns.org`). Trang đó hiện **token**: coi như mật khẩu, chỉ dán vào `.env`.
+2. Trên VM-FE, sửa `.env`:
+   ```
+   HTTPS_DOMAIN=ten.duckdns.org
+   DUCKDNS_TOKEN=<token>
+   FRONTEND_PORT=80
+   HTTPS_PORT=443
+   ```
+3. Chạy trên VM-FE (thay bằng IP của VM-FE). Bước thử dùng chứng chỉ giả, trình duyệt sẽ cảnh báo:
+   ```bash
+   docker compose build frontend
+   STAGING=1 sh scripts/duckdns_https.sh 192.168.56.13   # chạy thử
+   sh scripts/duckdns_https.sh 192.168.56.13             # chứng chỉ thật
+   ```
+4. Trên VM-BE, sửa `.env` rồi chạy `docker compose up -d --no-deps backend`:
+   ```
+   PUBLIC_URL=https://ten.duckdns.org
+   COOKIE_SECURE=true
+   ```
+5. Kiểm tra và chụp ảnh làm minh chứng:
+   ```bash
+   curl -I http://ten.duckdns.org/     # 301, Location: https://ten.duckdns.org/
+   curl -I https://ten.duckdns.org/    # 200, có Strict-Transport-Security
+   ```
+   Mở bằng trình duyệt: có ổ khoá, đăng nhập được, Console không báo mixed content.
+
+Lưu ý:
+
+- Dịch vụ `acme` phải luôn chạy để tự gia hạn (chứng chỉ sống 90 ngày). nginx nạp lại chứng chỉ mỗi 12 giờ.
+- IP nội bộ (`192.168.…`) thì chỉ máy trong mạng đó mở được web. Muốn ai cũng vào được thì VM-FE cần IP công khai, mở cổng 80 và 443.
+- Một số modem chặn tên miền trỏ về IP nội bộ. Khi đó đổi DNS của máy sang 1.1.1.1, hoặc thêm dòng `192.168.56.13 ten.duckdns.org` vào file hosts.
+- Camera soát vé cần HTTPS khi mở từ điện thoại, nên có HTTPS thì mới quét QR bằng điện thoại được.
+
+### Sửa web sau khi đã có tên miền
+
+Tên miền không đổi khi sửa code. Sửa và thử ở máy cá nhân, đưa lên Git, rồi trên máy ảo tương ứng:
+
+```bash
+git pull
+docker compose up -d --build --no-deps frontend   # VM-FE: sửa giao diện
+docker compose up -d --build --no-deps backend    # VM-BE: sửa API; tự chạy migration mới
+```
+
+Sao lưu CSDL (mục C) trước khi cập nhật bản có migration. Web gián đoạn vài giây lúc container khởi động lại.

@@ -1,0 +1,23 @@
+\chapter{Kết quả, hạn chế và hướng phát triển}
+
+\section{Kết quả đạt được}
+\begin{itemize}
+\item CSDL PostgreSQL 29 bảng, 2 view, 25 migration có đường quay lui đã kiểm chứng; ràng buộc quan trọng được thực thi trong CSDL.
+\item Ba luồng nghiệp vụ hoàn chỉnh (đặt vé có giữ chỗ, vòng đời sự kiện và rút tiền, chợ vé bán lại có escrow) với ba nhóm quyền.
+\item Bộ dữ liệu lớn sinh bằng script: 100\,000 đơn, 255\,908 vé, 133\,190 dòng đơn, 12\,061 người dùng và 7\,983 tin bán lại; đo EXPLAIN (ANALYZE, BUFFERS) trước/sau hai chỉ mục: truy vấn tìm đơn nhanh hơn khoảng 180 lần (116,8 $\rightarrow$ 0,65 ms).
+\item Chín truy vấn nghiệp vụ dùng JOIN, CTE, hàm cửa sổ, \texttt{EXISTS}, \texttt{FILTER}, phân trang; hai view; hai báo cáo hiển thị trên giao diện.
+\item Chatbot tích hợp trong ứng dụng, trả lời bằng dữ liệu của chính hệ thống, kiểm soát quyền ở backend.
+\end{itemize}
+
+\section{Hạn chế (trình bày trung thực)}
+\begin{itemize}
+\item \textbf{Chưa có cổng thanh toán thật và dịch vụ email/SMS}: thanh toán là mô phỏng; liên kết đặt lại mật khẩu ghi vào log máy chủ.
+\item \textbf{Triển khai ba máy ảo}: repository có \texttt{docker-compose.yml}, Dockerfile và hướng dẫn tách ba máy (\texttt{docs/TRIEN\_KHAI\_DOCKER.md}); \todo{ghi kết quả dựng ba máy ảo thật và minh chứng hoặc nêu rõ chưa thực hiện}.
+\item \textbf{Chỉ mục bán lại}: \texttt{ix\_resale\_listings\_browse} được planner sử dụng nhưng gần như không nhanh hơn (4,5 $\rightarrow$ 3,8 ms) vì bảng chỉ khoảng 8\,000 dòng; lợi ích chỉ rõ khi bảng lớn hơn nhiều. Bằng chứng tăng tốc chính là hai chỉ mục của truy vấn tìm đơn và báo cáo doanh thu.
+\item \textbf{Chế độ AI của chatbot} được kiểm bằng client giả (vòng gọi công cụ, phân quyền, lỗi API); chất lượng câu chữ với mô hình thật cần kiểm tay khi có khoá API. \todo{ghi kết quả chạy tay với mô hình thật}
+\item \textbf{Dữ liệu mẫu có ngày cố định}, nên một số test phụ thuộc thời gian cần cập nhật ngày định kỳ.
+\item Bộ dữ liệu lớn không sinh tin bán lại ở trạng thái ``đã bán'' (kéo theo đơn mua lại và sổ escrow) và để trống các bảng nhật ký, câu hỏi, rút tiền bán lại.
+\end{itemize}
+
+\section{Hướng phát triển}
+Tích hợp cổng thanh toán và email; chạy các kịch bản đồng thời ở quy mô lớn hơn trên nhiều tiến trình (giới hạn đăng nhập hiện đếm trong bộ nhớ từng tiến trình); tách tác vụ nền dọn giữ chỗ khỏi từng worker; bổ sung tên miền, HTTPS và quy trình CI/CD triển khai tự động.

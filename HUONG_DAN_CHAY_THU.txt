@@ -1,0 +1,33 @@
+TICKETNHỊP — HƯỚNG DẪN CHẠY THỬ
+================================
+
+CÁCH 1 (DỄ NHẤT): DÙNG DOCKER — không cần cài Python, Node hay PostgreSQL
+-------------------------------------------------------------------------
+1. Cài Docker Desktop: https://www.docker.com/products/docker-desktop/
+   Mở Docker Desktop và đợi đến khi báo "Engine running".
+
+2. Giải nén file zip, mở Terminal / PowerShell ngay trong thư mục vừa giải nén
+   (thư mục có file docker-compose.yml), rồi chạy:
+
+       docker compose up -d --build
+
+   Lần đầu mất khoảng 3–10 phút (tải image + cài thư viện).
+
+3. Mở trình duyệt:  http://localhost:8080
+
+   Tài khoản quản trị:  admin@ticketnhip.vn  /  admin123456
+   Khách hàng hay Ban tổ chức thì tự đăng ký trên trang web.
+
+4. Tắt:            docker compose down
+   Tắt + xoá dữ liệu:  docker compose down -v
+
+Lỗi hay gặp:
+- "port is already allocated": cổng 8080 / 8000 / 5433 đang bị dùng.
+  Mở file .env, đổi FRONTEND_PORT / BACKEND_PORT / DB_PORT sang số khác
+  (vd. 8081, 8001, 5434), chạy lại bước 2, rồi mở http://localhost:<FRONTEND_PORT>.
+- Xem log:  docker compose logs -f backend
+
+CÁCH 2: CHẠY TAY (cho ai muốn sửa code)
+---------------------------------------
+Cần Node.js 22.13+, Python 3.12+, PostgreSQL 18.
+Làm theo README.md (phần "Chạy dự án") và backend/README.md (mục 1–3).

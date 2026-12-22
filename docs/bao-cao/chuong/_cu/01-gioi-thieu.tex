@@ -1,0 +1,22 @@
+\chapter{Giới thiệu bài toán}
+
+\section{Bài toán và người dùng}
+TicketNhịp là hệ thống thông tin Web bán vé sự kiện (hòa nhạc, kịch, workshop, hội thảo). Hệ thống có ba nhóm người dùng, được phân quyền ở backend (không chỉ ẩn nút trên giao diện):
+\begin{itemize}
+\item \textbf{Khách (\texttt{customer})}: tìm sự kiện, chọn vé theo loại / khu / từng ghế, giữ chỗ, thanh toán, xem vé điện tử có mã QR, đăng bán lại vé chưa dùng và mua vé bán lại.
+\item \textbf{Ban tổ chức (\texttt{organizer})}: tạo sự kiện qua trình hướng dẫn bốn bước, dựng sơ đồ khu / ghế, theo dõi sổ đơn và báo cáo doanh thu, soát vé tại cổng, yêu cầu rút tiền.
+\item \textbf{Quản trị (\texttt{admin})}: duyệt hoặc trả lại sự kiện, huỷ sự kiện và hoàn tiền, xử lý yêu cầu rút tiền, khoá tài khoản và xem nhật ký thao tác.
+\end{itemize}
+
+\section{Ba luồng nghiệp vụ chính}
+\begin{enumerate}
+\item \textbf{Đặt vé có giữ chỗ}: chọn vé $\rightarrow$ giữ chỗ trong thời hạn cấu hình (mặc định 15 phút) $\rightarrow$ trả lời bảng câu hỏi của Ban tổ chức $\rightarrow$ thanh toán $\rightarrow$ sinh vé với mã check-in riêng. Giá, số vé còn lại và mã giảm giá do máy chủ tính trong \emph{một transaction}.
+\item \textbf{Vòng đời sự kiện và tiền của Ban tổ chức}: tạo $\rightarrow$ chờ duyệt $\rightarrow$ duyệt $\rightarrow$ bán vé $\rightarrow$ soát vé $\rightarrow$ sự kiện diễn xong $\rightarrow$ rút tiền (số dư tính theo sự kiện đã diễn, trừ phí sàn); huỷ sự kiện thì hoàn tiền toàn bộ.
+\item \textbf{Chợ vé bán lại}: người mua đăng bán vé chưa dùng; người khác giữ chỗ và mua lại; tiền của người bán được giữ theo mô hình escrow đến khi sự kiện đã diễn mới được rút.
+\end{enumerate}
+
+\section{Báo cáo và thống kê lấy từ CSDL}
+Hai màn hình báo cáo trên giao diện đọc trực tiếp từ các truy vấn SQL của chương \ref{ch:truyvan}: báo cáo doanh thu theo ngày / sự kiện / hạng vé (Ban tổ chức và Admin) và danh sách khách mua nhiều nhất, sự kiện chưa có đơn (Admin).
+
+\section{Phạm vi và cấu trúc báo cáo}
+Báo cáo trình bày bài toán, kiến trúc, thiết kế CSDL, dữ liệu lớn, truy vấn, transaction và đồng thời, chỉ mục và hiệu năng, migration, sao lưu và khôi phục, chatbot tích hợp, triển khai, kiểm thử, kết quả và hạn chế. Các chương về CSDL được chuyển trực tiếp từ tài liệu trong \texttt{database/docs} của repository để số liệu khớp với mã nguồn và kết quả chạy thật.

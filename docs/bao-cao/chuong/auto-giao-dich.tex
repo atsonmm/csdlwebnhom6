@@ -1,0 +1,41 @@
+\section{Transaction và xử lý đồng thời}
+\label{pl:giaodich}
+Yêu cầu của học phần: chứng minh transaction và xử lý đồng thời \textbf{thật}, tức là \textbf{hai kết nối CSDL chạy chồng lấn nhau}. Gọi API hai lần lần lượt thì không được tính.
+
+\subsection{Cách kiểm thử}
+\begin{itemize}[nosep]
+\item Helper \texttt{backend/\allowbreak{}tests/\allowbreak{}concurrency.py} $\rightarrow$ \texttt{race(engine, fn\_\allowbreak{}a, fn\_\allowbreak{}b, module=..., hold=0.3)}. Helper này làm như sau:
+\begin{enumerate}[nosep]
+\item Chạy hai thao tác trên \textbf{hai luồng}, mỗi luồng một \texttt{Session(engine)}, tức là một kết nối PostgreSQL riêng.
+\item Cho hai luồng xuất phát cùng lúc bằng \texttt{threading.Barrier}.
+\item Service gọi móc \texttt{\_\allowbreak{}after\_\allowbreak{}lock()} ngay sau khi giành được khoá dòng (\texttt{SELECT ... FOR UPDATE} hoặc \texttt{UPDATE} có điều kiện). Bên đến trước \textbf{giữ khoá thêm 0,3 s}.
+\item Test đo thời gian chờ của bên thua: phải $\geq$ 0,25 s. Như vậy bên thua \textbf{thực sự bị chặn ở khoá} chứ không phải chạy lần lượt.
+\end{enumerate}
+\item Kiểm thử rollback: chèn lỗi vào giữa nghiệp vụ (monkeypatch một bước ghi sau), rồi đọc lại bằng \textbf{một kết nối khác} để chắc chắn không bảng nào bị ghi dở.
+\end{itemize}
+\subsection{Danh sách minh chứng}
+{\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}p{0.175\linewidth}p{0.267\linewidth}p{0.288\linewidth}p{0.241\linewidth}@{}}
+\toprule
+\textbf{Nghiệp vụ} & \textbf{Cơ chế} & \textbf{Test (2 kết nối / rollback)} & \textbf{Kết quả mong đợi} \\ \midrule \endhead
+BTC huỷ cùng một sự kiện hai lần cùng lúc & \texttt{SELECT ... FROM events ... FOR UPDATE}; đổi trạng thái + hoàn tiền trong \textbf{một} transaction & \texttt{tests/\allowbreak{}test\_\allowbreak{}cancel\_\allowbreak{}concurrency.py::test\_\allowbreak{}concurrent\_\allowbreak{}cancel\_\allowbreak{}two\_\allowbreak{}connections} & 1 thành công, 1 bị chặn rồi 409; mỗi đơn hoàn đúng 1 lần (cùng \texttt{refunded\_\allowbreak{}at}) \\
+Admin gỡ và BTC huỷ cùng một sự kiện cùng lúc & như trên, dùng chung \texttt{org\_\allowbreak{}events.cancel\_\allowbreak{}event} & \texttt{tests/\allowbreak{}test\_\allowbreak{}cancel\_\allowbreak{}concurrency.py::test\_\allowbreak{}admin\_\allowbreak{}org\_\allowbreak{}cancel\_\allowbreak{}concurrent\_\allowbreak{}single\_\allowbreak{}refund} & 1 thắng; \texttt{cancelled\_\allowbreak{}by} là bên thắng; không hoàn hai lần \\
+Lỗi giữa chừng khi huỷ sự kiện & một transaction, router \texttt{commit} một lần / \texttt{rollback} khi lỗi & \texttt{tests/\allowbreak{}test\_\allowbreak{}api\_\allowbreak{}org\_\allowbreak{}cancel.py::test\_\allowbreak{}cancel\_\allowbreak{}rollback\_\allowbreak{}on\_\allowbreak{}midway\_\allowbreak{}error} & sự kiện vẫn \texttt{approved}, đơn vẫn \texttt{paid} \\
+Hai yêu cầu rút tiền, mỗi cái bằng toàn bộ số dư & \texttt{SELECT ... FROM organizers WHERE user\_\allowbreak{}id = ... FOR UPDATE} trước khi tính số dư & \texttt{tests/\allowbreak{}test\_\allowbreak{}withdrawal\_\allowbreak{}concurrency.py::test\_\allowbreak{}concurrent\_\allowbreak{}requests\_\allowbreak{}two\_\allowbreak{}connections} & 1 tạo được, 1 bị chặn rồi 409 \textquotedbl{}Số dư khả dụng không đủ\textquotedbl{}; \texttt{available == 0} \\
+Hai yêu cầu rút tiền, mỗi cái nửa số dư & như trên (khoá không chặn sai) & \texttt{tests/\allowbreak{}test\_\allowbreak{}withdrawal\_\allowbreak{}concurrency.py::test\_\allowbreak{}concurrent\_\allowbreak{}half\_\allowbreak{}requests\_\allowbreak{}both\_\allowbreak{}succeed} & cả hai thành công, bên sau vẫn chờ khoá \\
+Lỗi giữa chừng khi tạo yêu cầu rút & một transaction & \texttt{tests/\allowbreak{}test\_\allowbreak{}api\_\allowbreak{}withdrawals.py::test\_\allowbreak{}request\_\allowbreak{}rollback\_\allowbreak{}on\_\allowbreak{}midway\_\allowbreak{}error} & không có dòng \texttt{withdrawals} mới, số dư như cũ \\
+Hai Admin duyệt cùng một yêu cầu rút (đã chuyển / từ chối) & \texttt{UPDATE withdrawals ... WHERE status = 'pending' RETURNING} (khoá dòng tới khi commit) & \texttt{tests/\allowbreak{}test\_\allowbreak{}api\_\allowbreak{}admin\_\allowbreak{}withdrawals.py::test\_\allowbreak{}two\_\allowbreak{}admins\_\allowbreak{}decide\_\allowbreak{}concurrently} & 1 thành công, 1 bị chặn rồi 409 \textquotedbl{}Yêu cầu này đã được xử lý\textquotedbl{}; \texttt{processed\_\allowbreak{}by} là người thắng \\
+Lỗi giữa chừng khi duyệt rút tiền & một transaction & \texttt{tests/\allowbreak{}test\_\allowbreak{}api\_\allowbreak{}admin\_\allowbreak{}withdrawals.py::test\_\allowbreak{}decide\_\allowbreak{}rollback\_\allowbreak{}on\_\allowbreak{}midway\_\allowbreak{}error} & yêu cầu vẫn \texttt{pending}, \texttt{processed\_\allowbreak{}at} NULL \\
+Hai Admin duyệt cùng một hồ sơ sự kiện & \texttt{UPDATE events ... WHERE status = 'pending'} & \texttt{tests/\allowbreak{}test\_\allowbreak{}api\_\allowbreak{}admin.py::test\_\allowbreak{}parallel\_\allowbreak{}reviews\_\allowbreak{}exactly\_\allowbreak{}one\_\allowbreak{}wins} & 1 thành công, 1 nhận 409 \\
+Soát cùng một mã vé ở hai cổng & \texttt{UPDATE tickets SET checked\_\allowbreak{}in\_\allowbreak{}at = now() WHERE ... AND checked\_\allowbreak{}in\_\allowbreak{}at IS NULL} & \texttt{tests/\allowbreak{}test\_\allowbreak{}api\_\allowbreak{}checkin.py::test\_\allowbreak{}checkin\_\allowbreak{}ok\_\allowbreak{}then\_\allowbreak{}already\_\allowbreak{}keeps\_\allowbreak{}first\_\allowbreak{}time} (C1) & chỉ một lần \texttt{checked-in}, lần sau \texttt{already} kèm giờ soát đầu \\
+Hai khách mua chỗ cuối / cùng ghế & \texttt{UPDATE tier\_\allowbreak{}stock ... WHERE presold + sold + :qty <= capacity} (sắp theo \texttt{tier\_\allowbreak{}id}); \texttt{INSERT seat\_\allowbreak{}holds ... ON CONFLICT DO NOTHING} & \texttt{tests/\allowbreak{}test\_\allowbreak{}api\_\allowbreak{}orders\_\allowbreak{}create.py::test\_\allowbreak{}parallel\_\allowbreak{}buyers\_\allowbreak{}never\_\allowbreak{}oversell}, \texttt{tests/\allowbreak{}test\_\allowbreak{}api\_\allowbreak{}orders\_\allowbreak{}seats.py::test\_\allowbreak{}parallel\_\allowbreak{}same\_\allowbreak{}seat\_\allowbreak{}exactly\_\allowbreak{}one\_\allowbreak{}wins} (giai đoạn 4) & không bán quá sức chứa, không bán trùng ghế \\
+\bottomrule
+\end{longtable}}
+\subsection{Lệnh chạy}
+\begin{Verbatim}[breaklines=true,breakanywhere=true,fontsize=\scriptsize,frame=single,framesep=2mm]
+cd backend
+.venv/Scripts/python.exe -m pytest tests/test_cancel_concurrency.py tests/test_withdrawal_concurrency.py \
+  tests/test_api_admin_withdrawals.py tests/test_api_withdrawals.py tests/test_api_org_cancel.py -v
+\end{Verbatim}
+Kết quả lần chạy toàn bộ gần nhất (2026-12-19, migration 0025): \texttt{pytest} $\rightarrow$ \textbf{1 193 test, toàn bộ passed} (mã thoát 0). Lần chạy trước (2026-11-08): 633 passed.
+

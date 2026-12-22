@@ -1,0 +1,133 @@
+import { act, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { beforeEach, expect, test, vi } from 'vitest'
+import { api } from '@/services/api'
+import { customerOrder } from '@/test/customerOrder'
+import { fakeApi, renderPage } from '@/test/renderApp'
+import MyTicketsPage from './MyTicketsPage'
+
+vi.mock('@/services/api', () => ({ api: vi.fn() }))
+
+const USER = { id: 1, name: 'Khách A', email: 'a@x.vn', phone: '0912345678', role: 'customer' }
+let orders
+
+beforeEach(() => {
+  orders = [customerOrder()]
+  api.mockReset()
+  api.mockImplementation(fakeApi({ '/auth/me': { user: USER }, '/orders': () => ({ orders: structuredClone(orders) }) }))
+})
+
+const orderCalls = () => api.mock.calls.filter(([p, o]) => p === '/orders' && (!o || !o.method || o.method === 'GET')).length
+
+test('checked-in ticket shows the check-in time', async () => {
+  orders = [customerOrder({ tickets: [{ ...customerOrder().tickets[0], checkedInAt: '2026-11-08T19:05:00+07:00' }] })]
+  renderPage(<MyTicketsPage />)
+  expect(await screen.findByText('Đã check-in lúc 19:05 08/11')).toBeInTheDocument()
+})
+
+test('opening the page reloads orders; focusing the tab again reloads too', async () => {
+  renderPage(<MyTicketsPage />)
+  expect(await screen.findByText('Chưa check-in · hợp lệ')).toBeInTheDocument()
+  await waitFor(() => expect(orderCalls()).toBeGreaterThanOrEqual(2)) // provider + mở trang
+  const before = orderCalls()
+  orders = [customerOrder({ tickets: [{ ...customerOrder().tickets[0], checkedInAt: '2026-11-08T20:10:00+07:00' }] })]
+  act(() => {
+    window.dispatchEvent(new Event('focus'))
+  })
+  expect(await screen.findByText('Đã check-in lúc 20:10 08/11')).toBeInTheDocument()
+  expect(orderCalls()).toBe(before + 1)
+})
+
+
+/* ---------- Task D3: đơn bị hoàn do sự kiện huỷ ---------- */
+const refunded = () => customerOrder({
+  id: 'TNREFUND01', title: 'Đêm Nhạc Bị Huỷ', status: 'refunded', refundedAt: '2026-11-08T10:00:00+07:00',
+  eventStatus: 'cancelled', cancelReason: 'Ca sĩ ốm nặng', cancelledBy: 'organizer', total: 900000,
+})
+
+test('refunded order lives in the "Đã huỷ" tab with reason, no QR, no event link', async () => {
+  orders = [customerOrder(), refunded()]
+  renderPage(<MyTicketsPage />)
+  await screen.findByText('Đêm Nhạc Đang Bán')
+  expect(screen.queryByText('Đêm Nhạc Bị Huỷ')).toBeNull() // tab "Sắp diễn ra" chỉ có đơn đã trả
+  await userEvent.click(screen.getByRole('tab', { name: 'Đã huỷ' }))
+  const card = (await screen.findByText('Đêm Nhạc Bị Huỷ')).closest('article')
+  expect(card).toHaveTextContent('Sự kiện đã huỷ · Đã hoàn 900.000 ₫')
+  expect(card).toHaveTextContent('Ca sĩ ốm nặng')
+  expect(within(card).queryByRole('img', { name: /Mã QR/ })).toBeNull()
+  expect(within(card).queryByText('K7QF-29XM')).toBeNull()
+  expect(within(card).queryByRole('link', { name: 'Đêm Nhạc Bị Huỷ' })).toBeNull()
+  expect(screen.queryByText('Đêm Nhạc Đang Bán')).toBeNull()
+})
+
+
+/* ---------- 0016: chợ vé bán lại ---------- */
+test('ticket listed for resale hides its QR and links to the seller page', async () => {
+  const t = customerOrder().tickets[0]
+  orders = [customerOrder({ tickets: [{ ...t, resale: { status: 'listed', listingId: 'RSL123456789', price: 800000 } }] })]
+  renderPage(<MyTicketsPage />)
+  const card = (await screen.findByText('Đêm Nhạc Đang Bán')).closest('article')
+  expect(within(card).queryByRole('img', { name: /Mã QR/ })).toBeNull()
+  expect(card).toHaveTextContent('Đang bán lại · RSL123456789')
+  expect(within(card).getByRole('link', { name: 'Quản lý tin' })).toHaveAttribute('href', '/ban-lai-ve')
+})
+
+test('ticket already resold is void: no QR, shows amount received', async () => {
+  const t = customerOrder().tickets[0]
+  orders = [customerOrder({ tickets: [{ ...t, transferredAt: '2026-11-10T10:00:00+07:00', resale: { status: 'sold', listingId: 'RSL1', price: 800000 } }] })]
+  renderPage(<MyTicketsPage />)
+  const card = (await screen.findByText('Đêm Nhạc Đang Bán')).closest('article')
+  expect(within(card).queryByRole('img', { name: /Mã QR/ })).toBeNull()
+  expect(card).toHaveTextContent('Đã bán lại · nhận 800.000 ₫')
+  expect(within(card).queryByText('K7QF-29XM')).toBeNull()
+})
+
+test('order bought on the resale market is tagged "Mua lại"', async () => {
+  orders = [customerOrder({ kind: 'resale' })]
+  renderPage(<MyTicketsPage />)
+  const card = (await screen.findByText('Đêm Nhạc Đang Bán')).closest('article')
+  expect(card).toHaveTextContent('MUA LẠI')
+  expect(within(card).getByRole('img', { name: /Mã QR/ })).toBeInTheDocument()
+})
+
+/* ---------- mẫu C: số lượng trên tab + khối ngày ---------- */
+test('tabs show their counts and the card has a date block with a QR stub per ticket', async () => {
+  orders = [customerOrder(), refunded()]
+  renderPage(<MyTicketsPage />)
+  const card = (await screen.findByText('Đêm Nhạc Đang Bán')).closest('article')
+  const tabs = screen.getAllByRole('tab')
+  expect(tabs[0]).toHaveTextContent('1') // Sắp diễn ra
+  expect(tabs[2]).toHaveTextContent('1') // Đã huỷ
+  expect(within(card).getAllByRole('img', { name: /Mã QR/ }).length).toBe(customerOrder().tickets.length)
+  expect(within(card).getByText('Hợp lệ')).toBeInTheDocument()
+})
+
+/* ---------- mẫu C, phương án A: mỗi vé một thẻ riêng ---------- */
+test('an order with 3 tickets renders 3 cards, each with its own QR and code; the order total shows once', async () => {
+  const t = customerOrder().tickets[0]
+  orders = [
+    customerOrder({
+      total: 2700000,
+      items: [{ tierId: 've-2', name: 'VIP', price: 900000, qty: 3 }],
+      tickets: [
+        { ...t, code: 'AAAA-1111', seat: 'A1' },
+        { ...t, code: 'BBBB-2222', seat: 'A2' },
+        { ...t, code: 'CCCC-3333', seat: 'A3', checkedInAt: new Date().toISOString() },
+      ],
+    }),
+  ]
+  const { container } = renderPage(<MyTicketsPage />)
+  await screen.findAllByText('Đêm Nhạc Đang Bán')
+  const cards = container.querySelectorAll('article')
+  expect(cards).toHaveLength(3)
+  const codes = ['AAAA-1111', 'BBBB-2222', 'CCCC-3333']
+  cards.forEach((card, i) => {
+    expect(within(card).getAllByRole('img', { name: /Mã QR/ })).toHaveLength(1)
+    expect(within(card).getByText(codes[i])).toBeInTheDocument()
+    expect(card).toHaveTextContent(`${i + 1}/3`)
+  })
+  const withTotal = [...cards].filter((c) => /Tổng đơn/.test(c.textContent))
+  expect(withTotal).toHaveLength(1)
+  expect(withTotal[0]).toBe(cards[0])
+  expect(cards[2]).toHaveTextContent('Đã check-in lúc')
+})

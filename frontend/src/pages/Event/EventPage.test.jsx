@@ -1,0 +1,158 @@
+import { renderHook, screen, waitFor } from '@testing-library/react'
+import { beforeEach, expect, test, vi } from 'vitest'
+import { useEvent } from '@/hooks/useEvent'
+import { api } from '@/services/api'
+import { fixture } from '@/test/fixtures'
+import { fakeApi, renderPage } from '@/test/renderApp'
+import EventPage from './EventPage'
+
+vi.mock('@/services/api', () => ({ api: vi.fn() }))
+
+const ZONES = fixture('event-zones')
+const ORG = fixture('org-event-public')
+
+beforeEach(() => {
+  api.mockReset()
+  api.mockImplementation(fakeApi({
+    '/auth/me': { user: null },
+    '/orders': { orders: [] },
+    [`/events/${ZONES.slug}`]: ZONES,
+    [`/events/${ZONES.slug}/availability*`]: fixture('availability-zones'),
+    [`/events/${ORG.slug}`]: ORG,
+    [`/events/${ORG.slug}/availability*`]: { show: ORG.shows[0].id, tiers: ORG.tiers.map((t) => ({ id: t.id, remaining: t.remaining })) },
+    '/events/wizard-co-anh': WIZARD,
+    '/events/wizard-co-anh/availability*': { show: ORG.shows[0].id, tiers: ORG.tiers.map((t) => ({ id: t.id, remaining: t.remaining })) },
+  }))
+})
+
+const BANNER = '/api/uploads/' + 'b'.repeat(32) + '.png'
+const WIZARD = { ...ORG, slug: 'wizard-co-anh', bannerUrl: BANNER, posterUrl: null, isOnline: true, venue: 'Zoom',
+  terms: 'Không hoàn vé.' + String.fromCharCode(10, 10) + 'Mang CCCD.', saleEndsAt: null }
+
+test('shows the uploaded banner, an "Online" place and the organizer terms', async () => {
+  renderPage(<EventPage />, { path: '/su-kien/:slug', route: '/su-kien/wizard-co-anh' })
+  expect(await screen.findByRole('img', { name: `Banner ${ORG.title}` })).toHaveAttribute('src', BANNER)
+  expect(screen.getByText('Sự kiện Online')).toBeInTheDocument()
+  const terms = screen.getByRole('region', { name: 'Điều khoản' })
+  expect(terms).toHaveTextContent('Không hoàn vé.')
+  expect(terms).toHaveTextContent('Mang CCCD.')
+})
+
+test('useEvent: loading → event with Date fields', async () => {
+  const { result } = renderHook(() => useEvent(ZONES.slug))
+  expect(result.current).toEqual({ event: null, loading: true })
+  await waitFor(() => expect(result.current.loading).toBe(false))
+  expect(result.current.event.title).toBe(ZONES.title)
+  expect(result.current.event.start).toBeInstanceOf(Date)
+  expect(api).toHaveBeenCalledWith(`/events/${ZONES.slug}`)
+})
+
+test('useEvent: unknown slug → event null (not loading)', async () => {
+  const { result } = renderHook(() => useEvent('khong-co'))
+  await waitFor(() => expect(result.current.loading).toBe(false))
+  expect(result.current.event).toBeNull()
+})
+
+test('EventPage renders the API event and its related events (links by slug)', async () => {
+  renderPage(<EventPage />, { path: '/su-kien/:slug', route: `/su-kien/${ZONES.slug}` })
+  expect((await screen.findAllByText(ZONES.title)).length).toBeGreaterThan(0)
+  const rel = ZONES.related[0]
+  const link = (await screen.findAllByText(rel.title))[0].closest('a')
+  expect(link).toHaveAttribute('href', `/su-kien/${rel.slug}`)
+})
+
+test('EventPage works for an organizer event (no map, suffix-free slug from API)', async () => {
+  renderPage(<EventPage />, { path: '/su-kien/:slug', route: `/su-kien/${ORG.slug}` })
+  expect((await screen.findAllByText(ORG.title)).length).toBeGreaterThan(0)
+  expect(screen.getAllByText(ORG.organizer.name).length).toBeGreaterThan(0)
+})
+
+test('EventPage: unknown slug shows 404 page', async () => {
+  renderPage(<EventPage />, { path: '/su-kien/:slug', route: '/su-kien/khong-co' })
+  expect(await screen.findByText('LỖI 404')).toBeInTheDocument()
+})
+
+/* ---------- Trạng thái bán chung (giai đoạn 2 · S2) ---------- */
+function twoShowEvent({ firstClosed = false, soldOut = false } = {}) {
+  const s1 = ORG.shows[0]
+  const d2 = new Date(new Date(s1.start).getTime() + 86400000).toISOString()
+  return {
+    ...ORG,
+    slug: 'hai-suat',
+    maxPerOrder: 10,
+    soldOut,
+    shows: [{ ...s1, closed: firstClosed }, { ...s1, id: 'suat-2', start: d2, closed: false }],
+  }
+}
+
+function serve(ev, remaining) {
+  api.mockImplementation(fakeApi({
+    '/auth/me': { user: null },
+    '/orders': { orders: [] },
+    [`/events/${ev.slug}`]: ev,
+    [`/events/${ev.slug}/availability*`]: { show: 'x', tiers: ev.tiers.map((t) => ({ id: t.id, remaining })) },
+  }))
+}
+
+test('two shows, first sold out → still buyable (soldOut comes from the API)', async () => {
+  const ev = twoShowEvent()
+  serve(ev, 0)
+  renderPage(<EventPage />, { path: '/su-kien/:slug', route: `/su-kien/${ev.slug}` })
+  await screen.findAllByText(ev.title)
+  await waitFor(() => expect(api).toHaveBeenCalledWith(expect.stringContaining('/availability')))
+  expect(screen.queryByText('Đã bán hết vé')).not.toBeInTheDocument()
+  for (const b of screen.getAllByRole('button', { name: 'Mua vé ngay' })) expect(b).toBeEnabled()
+})
+
+test('API soldOut → hero says sold out', async () => {
+  const ev = twoShowEvent({ soldOut: true })
+  serve(ev, 3)
+  renderPage(<EventPage />, { path: '/su-kien/:slug', route: `/su-kien/${ev.slug}` })
+  expect(await screen.findByRole('button', { name: 'Đã bán hết vé' })).toBeDisabled()
+})
+
+test('closed show is marked as played and its stock is not used', async () => {
+  const ev = twoShowEvent({ firstClosed: true })
+  serve(ev, 5)
+  renderPage(<EventPage />, { path: '/su-kien/:slug', route: `/su-kien/${ev.slug}` })
+  expect(await screen.findByText('ĐÃ DIỄN')).toBeInTheDocument()
+  await waitFor(() => expect(api).toHaveBeenCalledWith(`/events/${ev.slug}/availability?show=suat-2`))
+})
+
+test('after the sale end time the buy buttons are disabled and read "Đã đóng bán vé"', async () => {
+  api.mockImplementation(fakeApi({
+    '/auth/me': { user: null },
+    '/orders': { orders: [] },
+    '/events/da-dong-ban': { ...ORG, slug: 'da-dong-ban', saleEndsAt: new Date(Date.now() - 60000).toISOString() },
+    '/events/da-dong-ban/availability*': { show: ORG.shows[0].id, tiers: ORG.tiers.map((t) => ({ id: t.id, remaining: t.remaining })) },
+  }))
+  renderPage(<EventPage />, { path: '/su-kien/:slug', route: '/su-kien/da-dong-ban' })
+  const buttons = await screen.findAllByRole('button', { name: 'Đã đóng bán vé' })
+  expect(buttons.length).toBeGreaterThan(0)
+  for (const b of buttons) expect(b).toBeDisabled()
+  expect(screen.queryByRole('button', { name: 'Mua vé ngay' })).toBeNull()
+})
+
+test('before the sale end time buying is still possible', async () => {
+  api.mockImplementation(fakeApi({
+    '/auth/me': { user: null },
+    '/orders': { orders: [] },
+    '/events/con-ban': { ...ORG, slug: 'con-ban', saleEndsAt: new Date(Date.now() + 864e5).toISOString() },
+    '/events/con-ban/availability*': { show: ORG.shows[0].id, tiers: ORG.tiers.map((t) => ({ id: t.id, remaining: t.remaining })) },
+  }))
+  renderPage(<EventPage />, { path: '/su-kien/:slug', route: '/su-kien/con-ban' })
+  expect((await screen.findAllByRole('button', { name: 'Mua vé ngay' }))[0]).toBeEnabled()
+  expect(screen.queryByRole('button', { name: 'Đã đóng bán vé' })).toBeNull()
+})
+
+test('organizer section shows the uploaded logo', async () => {
+  const LOGO = '/api/uploads/' + 'e'.repeat(32) + '.png'
+  api.mockImplementation(fakeApi({
+    '/auth/me': { user: null },
+    '/orders': { orders: [] },
+    '/events/co-logo': { ...ORG, slug: 'co-logo', organizer: { ...ORG.organizer, logoUrl: LOGO } },
+    '/events/co-logo/availability*': { show: ORG.shows[0].id, tiers: ORG.tiers.map((t) => ({ id: t.id, remaining: t.remaining })) },
+  }))
+  renderPage(<EventPage />, { path: '/su-kien/:slug', route: '/su-kien/co-logo' })
+  expect(await screen.findByRole('img', { name: `Logo ${ORG.organizer.name}` })).toHaveAttribute('src', LOGO)
+})

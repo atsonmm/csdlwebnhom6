@@ -1,0 +1,186 @@
+\section{Triển khai Docker và kiến trúc ba máy ảo}
+\label{pl:trienkhai}
+{\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}p{0.135\linewidth}p{0.072\linewidth}p{0.264\linewidth}p{0.053\linewidth}p{0.445\linewidth}@{}}
+\toprule
+\textbf{Máy ảo} & \textbf{Dịch vụ compose} & \textbf{Image} & \textbf{Cổng} & \textbf{Ghi chú} \\ \midrule \endhead
+\textbf{VM-DB} (CSDL + lưu trữ) & \texttt{db} & \texttt{postgres:18-alpine} & 5433 $\rightarrow$ 5432 & volume \texttt{db-data} (dữ liệu), thư mục \texttt{./\allowbreak{}.data/\allowbreak{}backups} (bản sao lưu) \\
+\textbf{VM-BE} (Backend) & \texttt{backend} & build \texttt{backend/\allowbreak{}Dockerfile} (Python 3.14, FastAPI, uvicorn) & 8000 & khi khởi động: chờ CSDL $\rightarrow$ \texttt{alembic upgrade head} $\rightarrow$ nạp danh mục $\rightarrow$ uvicorn \\
+\textbf{VM-FE} (Frontend) & \texttt{frontend} & build \texttt{frontend/\allowbreak{}Dockerfile} (Node 22 build $\rightarrow$ nginx 1.27) & 8080 $\rightarrow$ 80 & phục vụ React; \texttt{/\allowbreak{}api/\allowbreak{}*} chuyển sang \texttt{BACKEND\_\allowbreak{}URL} (cùng nguồn $\rightarrow$ cookie phiên hoạt động) \\
+\bottomrule
+\end{longtable}}
+File liên quan: \texttt{docker-compose.yml}, \texttt{.env.example} (gốc), \texttt{backend/\allowbreak{}Dockerfile}, \texttt{backend/\allowbreak{}docker-entrypoint.sh}, \texttt{frontend/\allowbreak{}Dockerfile}, \texttt{frontend/\allowbreak{}nginx/\allowbreak{}}, \texttt{scripts/\allowbreak{}duckdns\_\allowbreak{}https.sh}, \texttt{frontend/\allowbreak{}.env.example}.
+
+\subsection{A. Chạy thử cả 3 dịch vụ trên một máy}
+\begin{Verbatim}[breaklines=true,breakanywhere=true,fontsize=\scriptsize,frame=single,framesep=2mm]
+cp .env.example .env          # rồi đổi POSTGRES_PASSWORD, ADMIN_PASSWORD
+docker compose up -d --build
+docker compose ps             # cả 3 "healthy"
+# mở http://localhost:8080 — đăng nhập quản trị bằng ADMIN_EMAIL / ADMIN_PASSWORD trong .env
+\end{Verbatim}
+\subsection{B. Tách 3 máy ảo}
+Ví dụ IP: VM-DB \texttt{192.168.56.11}, VM-BE \texttt{192.168.56.12}, VM-FE \texttt{192.168.56.13}. Trên \textbf{mỗi} máy ảo:
+
+\begin{enumerate}[nosep]
+\item Cài Docker Engine + Compose plugin.
+\item Chép mã nguồn (hoặc \texttt{git clone}).
+\item \texttt{cp .env.example .env}, sửa theo bảng dưới.
+\end{enumerate}
+{\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}p{0.069\linewidth}p{0.523\linewidth}p{0.378\linewidth}@{}}
+\toprule
+\textbf{Máy} & \textbf{Sửa trong \texttt{.env}} & \textbf{Lệnh chạy} \\ \midrule \endhead
+VM-DB & \texttt{POSTGRES\_\allowbreak{}PASSWORD}, \texttt{DB\_\allowbreak{}PORT=5433} & \texttt{docker compose up -d db} \\
+VM-BE & cùng \texttt{POSTGRES\_\allowbreak{}*} như VM-DB; \texttt{DB\_\allowbreak{}HOST=192.168.56.11}, \texttt{DB\_\allowbreak{}HOST\_\allowbreak{}PORT=5433}, \texttt{ADMIN\_\allowbreak{}PASSWORD} & \texttt{docker compose up -d --build --no-deps backend} \\
+VM-FE & \texttt{BACKEND\_\allowbreak{}URL=http:/\allowbreak{}/\allowbreak{}192.168.56.12:8000} & \texttt{docker compose up -d --build --no-deps frontend} \\
+\bottomrule
+\end{longtable}}
+\begin{itemize}[nosep]
+\item \texttt{--no-deps}: chỉ chạy dịch vụ của máy đó. Compose không cố khởi động \texttt{db} hay \texttt{backend} trên máy hiện tại.
+\item Tường lửa:
+\begin{itemize}[nosep]
+\item VM-DB chỉ mở 5433 cho IP của VM-BE;
+\item VM-BE chỉ mở 8000 cho IP của VM-FE;
+\item người dùng chỉ truy cập VM-FE (cổng 8080, hoặc 80/443 qua reverse proxy).
+\end{itemize}
+\item Giới hạn đăng nhập / gọi API tính theo IP mà nginx của VM-FE gửi sang (\texttt{X-Forwarded-For \$remote\_\allowbreak{}addr}). Hai điều kiện:
+\begin{itemize}[nosep]
+\item cổng 8000 của VM-BE chỉ mở cho VM-FE; mở rộng hơn thì client gọi thẳng và tự khai IP giả được;
+\item nếu đặt thêm proxy HTTPS \textbf{trước} nginx này, khai báo \texttt{set\_\allowbreak{}real\_\allowbreak{}ip\_\allowbreak{}from <IP proxy>;} và \texttt{real\_\allowbreak{}ip\_\allowbreak{}header X-Forwarded-For;}, nếu không mọi người dùng bị tính chung một IP.
+\end{itemize}
+\item Mật khẩu CSDL dùng trong \texttt{DATABASE\_\allowbreak{}URL}: nếu có ký tự đặc biệt (\texttt{@ : /\allowbreak{} ?}), phải mã hoá URL (vd. \texttt{@} $\rightarrow$ \texttt{\%40}).
+\item Đặt \texttt{PUBLIC\_\allowbreak{}URL} trên VM-BE đúng địa chỉ người dùng gõ, ví dụ \texttt{http:/\allowbreak{}/\allowbreak{}<IP máy frontend>:8080}. Để trống thì liên kết đặt lại mật khẩu lấy theo header \texttt{Host}, kẻ tấn công đổi được.
+\item Muốn \textquotedbl{}Quên mật khẩu\textquotedbl{} hoạt động thì đặt \texttt{SMTP\_\allowbreak{}HOST}, \texttt{SMTP\_\allowbreak{}PORT}, \texttt{SMTP\_\allowbreak{}USER}, \texttt{SMTP\_\allowbreak{}PASSWORD} trên VM-BE, cùng với \texttt{PUBLIC\_\allowbreak{}URL}. Dùng Gmail thì phải bật xác minh 2 bước rồi tạo \textquotedbl{}mật khẩu ứng dụng\textquotedbl{}.
+\item Có HTTPS thì đặt \texttt{COOKIE\_\allowbreak{}SECURE=true}. Chạy \texttt{http:/\allowbreak{}/\allowbreak{}IP} thì để \texttt{false}; nếu không, trình duyệt bỏ cookie phiên và mọi trang cần đăng nhập đều lỗi.
+\end{itemize}
+\subsection{C. Sao lưu / khôi phục trong Docker}
+Các lệnh chạy trên VM-DB. Bản sao lưu nằm ở \texttt{./\allowbreak{}.data/\allowbreak{}backups} của máy (volume \texttt{/\allowbreak{}backups} trong container).
+
+\begin{Verbatim}[breaklines=true,breakanywhere=true,fontsize=\scriptsize,frame=single,framesep=2mm]
+# sao lưu
+docker compose exec db sh -c 'pg_dump -Fc --no-owner -U "$POSTGRES_USER" -d "$POSTGRES_DB" -f /backups/ticketnhip_$(date +%Y%m%d-%H%M).dump'
+# khôi phục vào CSDL mới rồi đối chiếu số dòng (xem database/docs/sao-luu-khoi-phuc.md)
+docker compose exec db sh -c 'createdb -U "$POSTGRES_USER" ticketnhip_restore && pg_restore --no-owner --exit-on-error -U "$POSTGRES_USER" -d ticketnhip_restore /backups/<tên>.dump'
+\end{Verbatim}
+Cách khác: chạy \texttt{backend/\allowbreak{}scripts/\allowbreak{}backup\_\allowbreak{}restore.py} từ một máy có Python, trỏ \texttt{--database-url} tới \texttt{192.168.56.11:5433}. Script này tự đếm và so số dòng.
+
+\subsection{D. Kiểm tra nhanh}
+\begin{Verbatim}[breaklines=true,breakanywhere=true,fontsize=\scriptsize,frame=single,framesep=2mm]
+curl http://<VM-BE>:8000/api/health          # {"ok": true, ...}
+curl http://<VM-FE>:8080/api/categories       # qua nginx -> backend
+docker compose logs -f backend                # xem migration + seed khi khởi động
+docker compose exec backend python -m app.seed_images --apply    # gắn ảnh minh hoạ (một lần sau khi dựng; không chạy thì sự kiện mẫu hiện ô giữ chỗ)
+docker compose exec backend python -m app.refresh_dates --apply  # sự kiện mẫu đã quá ngày thì dời về tương lai
+python scripts/smoke_release.py --base-url http://<VM-FE>:8080   # kiểm cả chuỗi trang -> nginx -> API -> CSDL (chỉ đọc)
+curl -I http://<VM-FE>:8080/                  # phải có X-Frame-Options, X-Content-Type-Options, Referrer-Policy
+\end{Verbatim}
+\subsection{E. Sự cố đã gặp khi chạy thử (2026-11-08, Windows + Docker Desktop, Compose v5.6)}
+\begin{itemize}[nosep]
+\item \texttt{docker compose up --build} dừng với thông báo \texttt{additional privileges requested: pass \textquotedbl{}--allow=fs.read=C:\textbackslash{}Users\textbackslash{}...\textbackslash{}OneDrive\textquotedbl{}}.
+\begin{itemize}[nosep]
+\item Nguyên nhân: Compose v5 build bằng \texttt{bake}, mà thư mục dự án nằm trong OneDrive.
+\item Cách xử lý: build từng image (tên trùng tên compose dùng), rồi chạy compose không kèm \texttt{--build}:
+\end{itemize}
+\end{itemize}
+\begin{Verbatim}[breaklines=true,breakanywhere=true,fontsize=\scriptsize,frame=single,framesep=2mm]
+    docker build -t ticketnhip-backend ./backend
+    docker build -t ticketnhip-frontend ./frontend
+    docker compose up -d
+\end{Verbatim}
+\begin{itemize}[nosep]
+\item Trên máy ảo Linux (dự án không nằm trong OneDrive), \texttt{docker compose up -d --build} chạy bình thường.
+\end{itemize}
+\begin{itemize}[nosep]
+\item Kết quả chạy thử:
+\begin{itemize}[nosep]
+\item cả 3 container \emph{healthy};
+\item backend tự chạy migration 0001 $\rightarrow$ 0008 và nạp danh mục;
+\item qua nginx \texttt{:8080}: \texttt{/\allowbreak{}api/\allowbreak{}health} $\rightarrow$ \texttt{\{\textquotedbl{}ok\textquotedbl{}:true,\textquotedbl{}postgres\textquotedbl{}:\textquotedbl{}18.6\textquotedbl{}\}}, trang React mở đúng (kể cả đường dẫn sâu như \texttt{/\allowbreak{}ban-to-chuc});
+\item đăng nhập: cookie \texttt{tn\_\allowbreak{}session} có \texttt{HttpOnly} và \texttt{SameSite=lax}, không có \texttt{Secure} (\texttt{COOKIE\_\allowbreak{}SECURE=false}), và được gửi lại ở các request sau;
+\item đăng ký $\rightarrow$ đặt vé $\rightarrow$ \textquotedbl{}Vé của tôi\textquotedbl{} $\rightarrow$ Admin tra mã vé $\rightarrow$ đăng xuất đều đúng.
+\end{itemize}
+\item \texttt{docker compose down} giữ lại volume \texttt{ticketnhip\_\allowbreak{}db-data}. Muốn xoá sạch dữ liệu thì dùng \texttt{docker compose down -v}.
+\end{itemize}
+\subsection{F. CI/CD (GitHub Actions)}
+File \texttt{.github/\allowbreak{}workflows/\allowbreak{}ci.yml}, ba bước \textbf{build $\rightarrow$ test $\rightarrow$ deploy}:
+
+{\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}p{0.076\linewidth}p{0.295\linewidth}p{0.599\linewidth}@{}}
+\toprule
+\textbf{Job} & \textbf{Chạy khi} & \textbf{Làm gì} \\ \midrule \endhead
+\texttt{backend} & mọi push / Pull Request & PostgreSQL 18 thật; \texttt{alembic upgrade head} trên CSDL trống; \texttt{pytest}; kiểm tra \texttt{docs/\allowbreak{}openapi.json} còn khớp mã \\
+\texttt{frontend} & mọi push / Pull Request & \texttt{npm ci}, \texttt{npm test} (Vitest), \texttt{npm run build}; \texttt{i18n:check} chỉ báo (còn khoá thiếu từ trước) \\
+\texttt{docker} & sau khi \texttt{backend} và \texttt{frontend} đạt & \texttt{docker compose build backend frontend} — kiểm tra Dockerfile dựng được \\
+\texttt{deploy} & chỉ khi push vào \texttt{main} \textbf{và} biến \texttt{DEPLOY\_\allowbreak{}ENABLED = true} & SSH vào máy chủ, \texttt{git reset --hard origin/\allowbreak{}main}, \texttt{docker compose up -d --build}, rồi gọi \texttt{/\allowbreak{}api/\allowbreak{}health} để xác nhận API lên \\
+\bottomrule
+\end{longtable}}
+\textbf{Bật deploy} (làm một lần, sau khi máy chủ đã chạy được \texttt{docker compose} theo mục A hoặc B):
+
+\begin{enumerate}[nosep]
+\item Trên máy chủ: clone repo vào một thư mục cố định, tạo \texttt{.env} ở thư mục gốc (xem \texttt{.env.example}), chạy thử \texttt{docker compose up -d}.
+\item Tạo khoá SSH riêng cho CI (\texttt{ssh-keygen -t ed25519}), thêm khoá công khai vào \texttt{\textasciitilde{}/\allowbreak{}.ssh/\allowbreak{}authorized\_\allowbreak{}keys} của máy chủ.
+\item GitHub $\rightarrow$ Settings $\rightarrow$ \emph{Secrets and variables} $\rightarrow$ \emph{Actions}:
+\begin{itemize}[nosep]
+\item \textbf{Secrets}: \texttt{DEPLOY\_\allowbreak{}HOST}, \texttt{DEPLOY\_\allowbreak{}USER}, \texttt{DEPLOY\_\allowbreak{}SSH\_\allowbreak{}KEY} (khoá riêng), \texttt{DEPLOY\_\allowbreak{}PATH} (thư mục repo trên máy chủ).
+\item \textbf{Variables}: \texttt{DEPLOY\_\allowbreak{}ENABLED} = \texttt{true}.
+\item Tạo \emph{Environment} tên \texttt{production} (có thể bắt buộc người duyệt trước khi deploy).
+\end{itemize}
+\item Gộp một Pull Request vào \texttt{main}; job \texttt{deploy} chạy. Chụp màn hình lần chạy xanh làm \textbf{minh chứng một lần triển khai thành công}.
+\end{enumerate}
+Chưa bật \texttt{DEPLOY\_\allowbreak{}ENABLED} thì job \texttt{deploy} bị bỏ qua và pipeline vẫn xanh. Lưu ý: file workflow \textbf{chưa được chạy trên GitHub}; các lệnh trong job \texttt{backend} và \texttt{frontend} đã chạy tay thành công ở máy phát triển (pytest 1 020 test, Vitest 390 test, \texttt{npm run build}).
+
+\subsection{G. Tên miền và HTTPS miễn phí bằng DuckDNS}
+Trạng thái (19/12/2026): cấu hình đã viết, \textbf{chưa chạy thử} với Docker và tên miền thật.
+
+\begin{enumerate}[nosep]
+\item Vào https://www.duckdns.org, đăng nhập, tạo tên miền con (vd. \texttt{ten} $\rightarrow$ \texttt{ten.duckdns.org}). Trang đó hiện \textbf{token}: coi như mật khẩu, chỉ dán vào \texttt{.env}.
+\item Trên VM-FE, sửa \texttt{.env}:
+\end{enumerate}
+\begin{Verbatim}[breaklines=true,breakanywhere=true,fontsize=\scriptsize,frame=single,framesep=2mm]
+   HTTPS_DOMAIN=ten.duckdns.org
+   DUCKDNS_TOKEN=<token>
+   FRONTEND_PORT=80
+   HTTPS_PORT=443
+\end{Verbatim}
+\begin{enumerate}[nosep]
+\item Chạy trên VM-FE (thay bằng IP của VM-FE). Bước thử dùng chứng chỉ giả, trình duyệt sẽ cảnh báo:
+\end{enumerate}
+\begin{Verbatim}[breaklines=true,breakanywhere=true,fontsize=\scriptsize,frame=single,framesep=2mm]
+   docker compose build frontend
+   STAGING=1 sh scripts/duckdns_https.sh 192.168.56.13   # chạy thử
+   sh scripts/duckdns_https.sh 192.168.56.13             # chứng chỉ thật
+\end{Verbatim}
+\begin{enumerate}[nosep]
+\item Trên VM-BE, sửa \texttt{.env} rồi chạy \texttt{docker compose up -d --no-deps backend}:
+\end{enumerate}
+\begin{Verbatim}[breaklines=true,breakanywhere=true,fontsize=\scriptsize,frame=single,framesep=2mm]
+   PUBLIC_URL=https://ten.duckdns.org
+   COOKIE_SECURE=true
+\end{Verbatim}
+\begin{enumerate}[nosep]
+\item Kiểm tra và chụp ảnh làm minh chứng:
+\end{enumerate}
+\begin{Verbatim}[breaklines=true,breakanywhere=true,fontsize=\scriptsize,frame=single,framesep=2mm]
+   curl -I http://ten.duckdns.org/     # 301, Location: https://ten.duckdns.org/
+   curl -I https://ten.duckdns.org/    # 200, có Strict-Transport-Security
+\end{Verbatim}
+Mở bằng trình duyệt: có ổ khoá, đăng nhập được, Console không báo mixed content.
+
+Lưu ý:
+
+\begin{itemize}[nosep]
+\item Dịch vụ \texttt{acme} phải luôn chạy để tự gia hạn (chứng chỉ sống 90 ngày). nginx nạp lại chứng chỉ mỗi 12 giờ.
+\item IP nội bộ (\texttt{192.168....}) thì chỉ máy trong mạng đó mở được web. Muốn ai cũng vào được thì VM-FE cần IP công khai, mở cổng 80 và 443.
+\item Một số modem chặn tên miền trỏ về IP nội bộ. Khi đó đổi DNS của máy sang 1.1.1.1, hoặc thêm dòng \texttt{192.168.56.13 ten.duckdns.org} vào file hosts.
+\item Camera soát vé cần HTTPS khi mở từ điện thoại, nên có HTTPS thì mới quét QR bằng điện thoại được.
+\end{itemize}
+\subsubsection{Sửa web sau khi đã có tên miền}
+Tên miền không đổi khi sửa code. Sửa và thử ở máy cá nhân, đưa lên Git, rồi trên máy ảo tương ứng:
+
+\begin{Verbatim}[breaklines=true,breakanywhere=true,fontsize=\scriptsize,frame=single,framesep=2mm]
+git pull
+docker compose up -d --build --no-deps frontend   # VM-FE: sửa giao diện
+docker compose up -d --build --no-deps backend    # VM-BE: sửa API; tự chạy migration mới
+\end{Verbatim}
+Sao lưu CSDL (mục C) trước khi cập nhật bản có migration. Web gián đoạn vài giây lúc container khởi động lại.
+

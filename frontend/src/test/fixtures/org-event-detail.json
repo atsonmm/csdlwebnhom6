@@ -1,0 +1,50 @@
+{
+  "tiers": [
+    {
+      "id": "ve-1",
+      "name": "Vé thường",
+      "price": 300000,
+      "capacity": 100,
+      "sold": 2,
+      "revenue": 600000
+    },
+    {
+      "id": "ve-2",
+      "name": "VIP",
+      "price": 900000,
+      "capacity": 20,
+      "sold": 1,
+      "revenue": 900000
+    }
+  ],
+  "money": {
+    "gross": 1500000,
+    "discount": 50000,
+    "revenue": 1450000,
+    "fee": 72500,
+    "net": 1377500,
+    "orders": 2
+  },
+  "timeline": {
+    "createdAt": "2026-11-07T05:12:18+07:00",
+    "reviewedAt": "2026-11-05T05:12:18+07:00",
+    "saleOpensAt": "2026-11-05T05:12:18+07:00",
+    "startsAt": "2026-12-07T19:30:00+07:00"
+  },
+  "recentOrders": [
+    {
+      "id": "TNP9A4A8DA",
+      "total": 850000,
+      "created_at": "2026-11-07T05:12:18+07:00",
+      "name": "Lê Thu Hà",
+      "items": "VIP ×1"
+    },
+    {
+      "id": "TN7ZKZ7BB4",
+      "total": 600000,
+      "created_at": "2026-11-06T05:12:18+07:00",
+      "name": "Lê Thu Hà",
+      "items": "Vé thường ×2"
+    }
+  ]
+}

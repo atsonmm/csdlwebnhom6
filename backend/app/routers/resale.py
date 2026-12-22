@@ -1,0 +1,54 @@
+"""API chợ vé bán lại (migration 0016) — khách đăng bán vé của mình, khách khác mua lại với vé mã mới.
+Router chỉ khai báo đường dẫn + quyền; xử lý nằm ở app/controllers/resale_controller.py"""
+from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy.orm import Session
+
+from app.config.database import get_db
+from app.controllers import resale_controller as ctrl
+from app.middlewares.auth import require_user
+from app.models.users import User
+from app.schemas.resale import HoldIn, ListingIn, ResaleWithdrawalIn
+
+router = APIRouter(prefix="/resale", tags=["Bán lại vé"])
+
+
+@router.get("/mine")
+def mine(user: User = Depends(require_user), db: Session = Depends(get_db)) -> dict:
+    """Vé có thể bán lại, các tin của tôi, tổng tiền đã nhận"""
+    return ctrl.mine(user, db)
+
+
+@router.post("/listings", status_code=201)
+def create(body: ListingIn, user: User = Depends(require_user), db: Session = Depends(get_db)) -> dict:
+    """Đăng bán {ticketCodes, price, allowPartial}: vé của mình, cùng suất + hạng, giá ≤ giá gốc"""
+    return ctrl.create(body, user, db)
+
+
+@router.delete("/listings/{listing_id}")
+def cancel(listing_id: str, user: User = Depends(require_user), db: Session = Depends(get_db)) -> dict:
+    """Gỡ tin (chỉ người bán); vé chưa bán được mở khoá"""
+    return ctrl.cancel(listing_id, user, db)
+
+
+@router.post("/listings/{listing_id}/buy", status_code=410)
+def buy(listing_id: str, user: User = Depends(require_user)) -> dict:
+    """Đã bỏ mua một bước: dùng /hold rồi /orders/{id}/confirm (giống luồng đặt vé thường)"""
+    raise HTTPException(410, f"Dùng luồng giữ chỗ: POST /resale/listings/{listing_id}/hold")
+
+
+@router.post("/listings/{listing_id}/hold", status_code=201)
+def hold(listing_id: str, body: HoldIn, user: User = Depends(require_user), db: Session = Depends(get_db)) -> dict:
+    """Giữ chỗ mua lại {qty? | seatIds?}: đơn 'pending' kind 'resale' hạn 15 phút, rồi thanh toán bằng /orders/{id}/confirm"""
+    return ctrl.hold(listing_id, body, user, db)
+
+
+@router.get("/earnings")
+def earnings(user: User = Depends(require_user), db: Session = Depends(get_db)) -> dict:
+    """Tiền bán lại (escrow): số dư giữ / rút được / đã rút, sổ từng đơn mua lại, các yêu cầu rút"""
+    return ctrl.earnings(user, db)
+
+
+@router.post("/withdrawals", status_code=201)
+def request_withdrawal(body: ResaleWithdrawalIn, user: User = Depends(require_user), db: Session = Depends(get_db)) -> dict:
+    """Yêu cầu rút tiền bán lại {amount, bankName, accountNo, accountName}: tối thiểu 50.000 ₫, không quá số dư rút được"""
+    return ctrl.request_withdrawal(body, user, db)

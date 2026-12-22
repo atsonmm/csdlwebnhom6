@@ -1,0 +1,37 @@
+import { useState } from 'react'
+import { homeCards, useHome } from '@/hooks/useHome'
+import { toEventCard } from '@/utils/cards'
+import LoadError from '@/components/common/LoadError'
+import EventCard from '@/components/cards/EventCard'
+import ScrollRow from '@/components/common/ScrollRow'
+import Section from '@/components/common/Section'
+import Tabs from '@/components/common/Tabs'
+import { useTranslation } from 'react-i18next'
+
+const TABS = [
+  { id: 'upcoming', label: 'Sắp mở bán' },
+  { id: 'new', label: 'Mới mở bán' },
+]
+
+/** Phần 3a · Tabs Sắp mở bán / Mới mở bán */
+export default function FeaturedEvents() {
+  const { t } = useTranslation()
+  const [tab, setTab] = useState('upcoming')
+  const { sections, error } = useHome()
+  const key = tab === 'upcoming' ? 'featured-upcoming' : 'featured-new'
+  const cards = homeCards(sections, key).map((c) => toEventCard(c, key))
+
+  return (
+    <Section id="su-kien" className="pt-6 md:pt-8">
+      <Tabs items={TABS} value={tab} onChange={setTab} label={t('Lọc sự kiện')} className="mb-5" />
+      <LoadError message={error} />
+      <div key={tab} role="tabpanel" className="animate-pop">
+        <ScrollRow cols={4}>
+          {cards.map((e) => (
+            <EventCard key={e.id} event={e} />
+          ))}
+        </ScrollRow>
+      </div>
+    </Section>
+  )
+}

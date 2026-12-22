@@ -1,0 +1,111 @@
+{
+  "organizer": {
+    "orgName": "Công ty Fixture",
+    "phone": "0912000999",
+    "description": "",
+    "createdAt": "2026-11-07T05:12:18+07:00",
+    "code": "ORG-00001"
+  },
+  "events": [
+    {
+      "id": 42,
+      "slug": "dem-nhac-dang-ban",
+      "title": "Đêm Nhạc Đang Bán",
+      "category": "nhac-song",
+      "city": "Hà Nội",
+      "venue": "Nhà hát Lớn",
+      "date": "2026-12-07",
+      "startTime": "19:30",
+      "status": "approved",
+      "rejectReason": null,
+      "orgName": "Công ty Fixture",
+      "createdAt": "2026-11-07T05:12:18+07:00",
+      "capacity": 120,
+      "minPrice": 300000,
+      "sold": 3,
+      "revenue": 1450000,
+      "phase": "on-sale",
+      "saleOpensAt": "2026-11-05T05:12:18+07:00",
+      "reviewedAt": "2026-11-05T05:12:18+07:00"
+    },
+    {
+      "id": 43,
+      "slug": "dem-nhac-sap-mo-ban",
+      "title": "Đêm Nhạc Sắp Mở Bán",
+      "category": "nhac-song",
+      "city": "Hà Nội",
+      "venue": "Nhà hát Lớn",
+      "date": "2026-12-07",
+      "startTime": "19:30",
+      "status": "approved",
+      "rejectReason": null,
+      "orgName": "Công ty Fixture",
+      "createdAt": "2026-11-07T05:12:18+07:00",
+      "capacity": 120,
+      "minPrice": 300000,
+      "sold": 0,
+      "revenue": 0,
+      "phase": "upcoming-sale",
+      "saleOpensAt": "2026-12-04T10:00:00+07:00",
+      "reviewedAt": "2026-11-05T05:12:18+07:00"
+    },
+    {
+      "id": 44,
+      "slug": "dem-nhac-cho-duyet",
+      "title": "Đêm Nhạc Chờ Duyệt",
+      "category": "nhac-song",
+      "city": "Hà Nội",
+      "venue": "Nhà hát Lớn",
+      "date": "2026-12-07",
+      "startTime": "19:30",
+      "status": "pending",
+      "rejectReason": null,
+      "orgName": "Công ty Fixture",
+      "createdAt": "2026-11-07T05:12:18+07:00",
+      "capacity": 120,
+      "minPrice": 300000,
+      "sold": 0,
+      "revenue": 0,
+      "phase": "pending",
+      "saleOpensAt": null,
+      "reviewedAt": null
+    },
+    {
+      "id": 45,
+      "slug": "dem-nhac-bi-tra-lai",
+      "title": "Đêm Nhạc Bị Trả Lại",
+      "category": "nhac-song",
+      "city": "Hà Nội",
+      "venue": "Nhà hát Lớn",
+      "date": "2026-12-07",
+      "startTime": "19:30",
+      "status": "rejected",
+      "rejectReason": "Thiếu ảnh bìa và giấy phép biểu diễn.",
+      "orgName": "Công ty Fixture",
+      "createdAt": "2026-11-07T05:12:18+07:00",
+      "capacity": 120,
+      "minPrice": 300000,
+      "sold": 0,
+      "revenue": 0,
+      "phase": "rejected",
+      "saleOpensAt": "2026-11-07T05:12:18+07:00",
+      "reviewedAt": "2026-11-07T05:12:18+07:00"
+    }
+  ],
+  "recentOrders": [
+    {
+      "id": "TNP9A4A8DA",
+      "total": 850000,
+      "created_at": "2026-11-07T05:12:18+07:00",
+      "name": "Lê Thu Hà",
+      "items": "VIP ×1"
+    },
+    {
+      "id": "TN7ZKZ7BB4",
+      "total": 600000,
+      "created_at": "2026-11-06T05:12:18+07:00",
+      "name": "Lê Thu Hà",
+      "items": "Vé thường ×2"
+    }
+  ]
+}

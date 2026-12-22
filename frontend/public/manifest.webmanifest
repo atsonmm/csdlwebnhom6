@@ -1,0 +1,20 @@
+{
+  "name": "TicketNow",
+  "short_name": "TicketNow",
+  "description": "Mua vé sự kiện và soát vé tại cổng bằng điện thoại.",
+  "lang": "vi",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#1f4d3a",
+  "background_color": "#f0ece2",
+  "icons": [
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" },
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ],
+  "shortcuts": [
+    { "name": "Vé của tôi", "url": "/ve-cua-toi" },
+    { "name": "Soát vé tại cổng", "url": "/ban-to-chuc/soat-ve" }
+  ]
+}

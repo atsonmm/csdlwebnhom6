@@ -1,0 +1,64 @@
+# Phần dùng chung cho bản HTTP (http.conf.template) và HTTPS (https.conf.template): file tĩnh + chuyển /api sang backend.
+# ${BACKEND_URL} được thay khi container khởi động (cùng máy: http://backend:8000 · 3 máy ảo: http://<IP máy backend>:8000).
+# $hsts rỗng khi chạy HTTP → nginx không gửi header này.
+root /usr/share/nginx/html;
+index index.html;
+
+# X-Forwarded-For GHI ĐÈ bằng IP thật ($remote_addr), không nối thêm vào giá trị client gửi lên: backend lấy IP đầu tiên
+# trong header này để khoá đăng nhập / giới hạn request, nối thêm thì kẻ dò mật khẩu tự đổi "IP" được.
+# API: cùng nguồn với trang → cookie phiên httpOnly hoạt động, không cần CORS
+location /api/ {
+    proxy_pass ${BACKEND_URL};
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $remote_addr;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    add_header Strict-Transport-Security $hsts always;
+    proxy_read_timeout 30s;
+    client_max_body_size 64k;  # backend tự chặn body > 20KB
+}
+
+# Upload ảnh sự kiện (wizard, migration 0009): ảnh tối đa 2 MB — backend tự kiểm tra lại
+location = /api/organizer/upload {
+    proxy_pass ${BACKEND_URL};
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $remote_addr;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    add_header Strict-Transport-Security $hsts always;
+    proxy_read_timeout 60s;
+    client_max_body_size 3m;
+}
+
+# File build có hash trong tên → cache lâu
+location /assets/ {
+    expires 1y;
+    add_header Cache-Control "public, immutable";
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header X-Frame-Options "DENY" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+    add_header Strict-Transport-Security $hsts always;
+    try_files $uri =404;
+}
+
+# React Router: mọi đường dẫn khác trả index.html
+location / {
+    # Header bảo mật của trang (API tự gắn ở backend). nginx không kế thừa add_header từ server khi location có add_header riêng
+    add_header Cache-Control "no-cache";
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header X-Frame-Options "DENY" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+    add_header Strict-Transport-Security $hsts always;
+    try_files $uri $uri/ /index.html;
+}
+
+gzip on;
+gzip_types text/css application/javascript application/json image/svg+xml;
+
+# Cho HEALTHCHECK của container
+location = /healthz {
+    access_log off;
+    return 200 "ok";
+}

@@ -1,0 +1,440 @@
+{
+  "id": "arena",
+  "kind": "zones",
+  "name": "Sân khấu Arena",
+  "viewBox": "0 0 1000 680",
+  "decor": [
+    {
+      "fs": 40,
+      "lx": 500,
+      "ly": 88,
+      "kind": "stage",
+      "text": [
+        "STAGE"
+      ],
+      "shape": {
+        "type": "poly",
+        "points": "330,30 670,30 670,100 580,100 580,150 420,150 420,100 330,100"
+      }
+    },
+    {
+      "fs": 14,
+      "kind": "screen",
+      "text": [
+        "LED"
+      ],
+      "shape": {
+        "h": 40,
+        "w": 85,
+        "x": 205,
+        "y": 45,
+        "type": "rect"
+      }
+    },
+    {
+      "fs": 14,
+      "kind": "screen",
+      "text": [
+        "LED"
+      ],
+      "shape": {
+        "h": 40,
+        "w": 85,
+        "x": 710,
+        "y": 45,
+        "type": "rect"
+      }
+    },
+    {
+      "kind": "stage",
+      "text": [],
+      "shape": {
+        "h": 250,
+        "w": 24,
+        "x": 488,
+        "y": 150,
+        "type": "rect"
+      }
+    },
+    {
+      "fs": 22,
+      "kind": "stage",
+      "text": [
+        "B-STAGE"
+      ],
+      "shape": {
+        "h": 44,
+        "w": 240,
+        "x": 380,
+        "y": 400,
+        "type": "rect"
+      }
+    },
+    {
+      "fs": 18,
+      "kind": "foh",
+      "text": [
+        "FOH"
+      ],
+      "shape": {
+        "h": 50,
+        "w": 90,
+        "x": 455,
+        "y": 585,
+        "type": "rect"
+      }
+    }
+  ],
+  "groups": {
+    "sky": {
+      "label": "SKY LOUNGE",
+      "color": "#8be4f7",
+      "ink": true,
+      "max": 2,
+      "perks": "Khu lounge riêng, ghế sofa, đồ uống miễn phí, lối đi riêng."
+    },
+    "svip": {
+      "label": "SVIP",
+      "color": "#4fc3e8",
+      "ink": true,
+      "max": 4,
+      "perks": "Ghế ngồi trung tâm phía sau B-stage, quà tặng độc quyền."
+    },
+    "vip": {
+      "label": "VIP",
+      "color": "#2a86a8",
+      "ink": false,
+      "max": 4,
+      "perks": "Ghế ngồi gần B-stage, check-in sớm."
+    },
+    "fanzone": {
+      "label": "FANZONE",
+      "color": "#8b5cf6",
+      "ink": false,
+      "max": 4,
+      "perks": "Khu đứng sát sân khấu chính và runway."
+    },
+    "ga1": {
+      "label": "GA 1",
+      "color": "#e879f9",
+      "ink": true,
+      "max": 6,
+      "perks": "Khu đứng hai bên fanzone."
+    },
+    "ga2": {
+      "label": "GA 2",
+      "color": "#f0abfc",
+      "ink": true,
+      "max": 6,
+      "perks": "Khu đứng phía ngoài."
+    },
+    "cat1": {
+      "label": "CAT 1",
+      "color": "#a855f7",
+      "ink": false,
+      "max": 6,
+      "perks": "Ghế ngồi khán đài phía sau, nhìn thẳng sân khấu."
+    },
+    "cat2": {
+      "label": "CAT 2",
+      "color": "#6d3fc4",
+      "ink": false,
+      "max": 6,
+      "perks": "Ghế ngồi khán đài hai bên."
+    },
+    "cat3": {
+      "label": "CAT 3",
+      "color": "#c026d3",
+      "ink": false,
+      "max": 6,
+      "perks": "Ghế ngồi khán đài góc."
+    }
+  },
+  "zones": [
+    {
+      "id": "fanzone-a",
+      "label": "FANZONE A",
+      "group": "fanzone",
+      "cap": 600,
+      "text": [
+        "FANZONE",
+        "A"
+      ],
+      "shape": {
+        "h": 200,
+        "w": 145,
+        "x": 330,
+        "y": 180,
+        "type": "rect"
+      }
+    },
+    {
+      "id": "fanzone-b",
+      "label": "FANZONE B",
+      "group": "fanzone",
+      "cap": 600,
+      "text": [
+        "FANZONE",
+        "B"
+      ],
+      "shape": {
+        "h": 200,
+        "w": 145,
+        "x": 525,
+        "y": 180,
+        "type": "rect"
+      }
+    },
+    {
+      "id": "ga-1a",
+      "label": "GA 1A",
+      "group": "ga1",
+      "cap": 900,
+      "text": [
+        "GA",
+        "1A"
+      ],
+      "shape": {
+        "h": 280,
+        "w": 85,
+        "x": 230,
+        "y": 170,
+        "type": "rect"
+      }
+    },
+    {
+      "id": "ga-1b",
+      "label": "GA 1B",
+      "group": "ga1",
+      "cap": 900,
+      "text": [
+        "GA",
+        "1B"
+      ],
+      "shape": {
+        "h": 280,
+        "w": 85,
+        "x": 685,
+        "y": 170,
+        "type": "rect"
+      }
+    },
+    {
+      "id": "ga-2a",
+      "label": "GA 2A",
+      "group": "ga2",
+      "cap": 800,
+      "text": [
+        "GA",
+        "2A"
+      ],
+      "shape": {
+        "h": 280,
+        "w": 80,
+        "x": 135,
+        "y": 170,
+        "type": "rect"
+      }
+    },
+    {
+      "id": "ga-2b",
+      "label": "GA 2B",
+      "group": "ga2",
+      "cap": 800,
+      "text": [
+        "GA",
+        "2B"
+      ],
+      "shape": {
+        "h": 280,
+        "w": 80,
+        "x": 785,
+        "y": 170,
+        "type": "rect"
+      }
+    },
+    {
+      "id": "cat-3a",
+      "label": "CAT 3A",
+      "group": "cat3",
+      "cap": 400,
+      "text": [
+        "CAT",
+        "3A"
+      ],
+      "shape": {
+        "h": 110,
+        "w": 100,
+        "x": 20,
+        "y": 170,
+        "type": "rect"
+      }
+    },
+    {
+      "id": "cat-3b",
+      "label": "CAT 3B",
+      "group": "cat3",
+      "cap": 400,
+      "text": [
+        "CAT",
+        "3B"
+      ],
+      "shape": {
+        "h": 110,
+        "w": 100,
+        "x": 880,
+        "y": 170,
+        "type": "rect"
+      }
+    },
+    {
+      "id": "cat-2a",
+      "label": "CAT 2A",
+      "group": "cat2",
+      "cap": 700,
+      "text": [
+        "CAT",
+        "2A"
+      ],
+      "shape": {
+        "h": 240,
+        "w": 100,
+        "x": 20,
+        "y": 295,
+        "type": "rect"
+      }
+    },
+    {
+      "id": "cat-2b",
+      "label": "CAT 2B",
+      "group": "cat2",
+      "cap": 700,
+      "text": [
+        "CAT",
+        "2B"
+      ],
+      "shape": {
+        "h": 240,
+        "w": 100,
+        "x": 880,
+        "y": 295,
+        "type": "rect"
+      }
+    },
+    {
+      "id": "vip-a",
+      "label": "VIP A",
+      "group": "vip",
+      "cap": 250,
+      "text": [
+        "VIP A"
+      ],
+      "shape": {
+        "h": 70,
+        "w": 110,
+        "x": 230,
+        "y": 470,
+        "type": "rect"
+      }
+    },
+    {
+      "id": "vip-b",
+      "label": "VIP B",
+      "group": "vip",
+      "cap": 250,
+      "text": [
+        "VIP B"
+      ],
+      "shape": {
+        "h": 70,
+        "w": 110,
+        "x": 660,
+        "y": 470,
+        "type": "rect"
+      }
+    },
+    {
+      "id": "svip-a",
+      "label": "SVIP A",
+      "group": "svip",
+      "cap": 120,
+      "text": [
+        "SVIP",
+        "A"
+      ],
+      "shape": {
+        "h": 70,
+        "w": 80,
+        "x": 350,
+        "y": 470,
+        "type": "rect"
+      }
+    },
+    {
+      "id": "svip-b",
+      "label": "SVIP B",
+      "group": "svip",
+      "cap": 120,
+      "text": [
+        "SVIP",
+        "B"
+      ],
+      "shape": {
+        "h": 70,
+        "w": 80,
+        "x": 570,
+        "y": 470,
+        "type": "rect"
+      }
+    },
+    {
+      "id": "sky",
+      "label": "SKY LOUNGE",
+      "group": "sky",
+      "cap": 60,
+      "text": [
+        "SKY",
+        "LOUNGE"
+      ],
+      "shape": {
+        "h": 95,
+        "w": 120,
+        "x": 440,
+        "y": 460,
+        "type": "rect"
+      }
+    },
+    {
+      "id": "cat-1a",
+      "label": "CAT 1A",
+      "group": "cat1",
+      "cap": 1200,
+      "text": [
+        "CAT 1A"
+      ],
+      "shape": {
+        "h": 85,
+        "w": 300,
+        "x": 130,
+        "y": 570,
+        "type": "rect"
+      }
+    },
+    {
+      "id": "cat-1b",
+      "label": "CAT 1B",
+      "group": "cat1",
+      "cap": 1200,
+      "text": [
+        "CAT 1B"
+      ],
+      "shape": {
+        "h": 85,
+        "w": 300,
+        "x": 570,
+        "y": 570,
+        "type": "rect"
+      }
+    }
+  ]
+}

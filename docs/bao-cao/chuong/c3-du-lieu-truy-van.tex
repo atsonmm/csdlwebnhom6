@@ -1,0 +1,133 @@
+% =====================================================================
+\chapter{Dữ liệu, truy vấn và báo cáo}\label{ch:truyvan}
+
+\section{Hai bộ dữ liệu}
+\begin{itemize}
+\item \textbf{Bộ demo} (\code{ticketnhip}): catalog 42 sự kiện, vài tài khoản thử và đơn mua của 7 ngày gần nhất, dùng khi chạy giao
+      diện và trình diễn. Nạp bằng \code{python -m app.seed --demo}.
+\item \textbf{Bộ lớn} (\code{ticketnhip\_large}): sinh bằng \code{backend/app/seed\_large.py} ở \code{--scale 1.0 --seed 42}, dùng để đo
+      hiệu năng và kiểm tra quy mô. Toàn bộ sinh trong \emph{một transaction} bằng \code{INSERT ... SELECT ... FROM generate\_series},
+      không lặp từng dòng trong Python; \code{setseed()} giúp chạy lại cho đúng dữ liệu cũ; script chỉ xoá những gì chính nó tạo.
+\end{itemize}
+Dữ liệu sinh được làm cho \emph{giống thật} để kế hoạch thực thi có ý nghĩa: họ tên tiếng Việt có dấu, vài sự kiện ``hot'' bán rất chạy,
+ngày mua dồn về gần giờ diễn, khoảng 4\,\% đơn hoàn tiền, 12\,\% dùng mã giảm giá, 70\,\% vé của sự kiện đã diễn đã được soát, có đủ các
+trạng thái sự kiện. Kho \code{tier\_stock.sold} khớp đúng số vé đã bán, yêu cầu rút tiền không vượt thực nhận; các điều này được kiểm bằng
+\code{tests/test\_seed\_large.py}.
+
+\begin{table}[H]
+\centering\small
+\caption{Số dòng các bảng chính (đếm bằng \code{scripts/row\_counts.sql})}\label{tab:sodong}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{|p{4.2cm}|p{4.4cm}|r|r|}
+\hline
+\textbf{Bảng} & \textbf{Vai trò} & \textbf{Bộ demo} & \textbf{Bộ lớn}\\\hline
+\code{tickets} & vé điện tử, mã check-in & 72 & \textbf{255\,908}\\\hline
+\code{order\_items} & dòng đơn & 38 & \textbf{133\,190}\\\hline
+\code{orders} & đơn hàng & 38 & \textbf{100\,000}\\\hline
+\code{resale\_listing\_tickets} & vé trong tin bán lại & -- & \textbf{15\,307}\\\hline
+\code{users} & khách, Ban tổ chức, admin & 7 & \textbf{12\,061}\\\hline
+\code{resale\_listings} & tin bán lại & -- & 7\,983\\\hline
+\code{ticket\_tiers} & hạng vé & 216 & 1\,414\\\hline
+\code{tier\_stock} & kho theo suất & 203 & 1\,401\\\hline
+\code{withdrawals} & yêu cầu rút tiền & 0 & 612\\\hline
+\code{events} / \code{shows} & sự kiện / suất & 42 / 46 & 441 / 445\\\hline
+\end{tabular}
+\end{table}
+
+\textbf{Đánh giá theo yêu cầu III.2}: 5 bảng từ 10\,000 dòng và 3 bảng từ 100\,000 dòng trở lên (yêu cầu: 3 và 1). Thời gian sinh 39,1 giây ở
+migration 0008 và 76,5 giây ở migration 0025 (có thêm chợ vé bán lại). Bộ demo đếm ngày 2026-11-08; bộ lớn đếm sau khi nâng lên 0025
+ngày 2026-11-23. Biên bản đầy đủ ở Phụ lục~\ref{pl:dulieu}.
+\todo{cập nhật số dòng bộ demo nếu đếm lại trên head 0025}
+
+\section{Chín truy vấn nghiệp vụ}
+Mỗi truy vấn là một file trong \code{backend/sql/queries/}, chạy qua \code{app/services/sql\_queries.py} bằng \textbf{tham số bind}
+(\code{:ten}), không ghép chuỗi. Đầu mỗi file ghi mục đích, đầu vào, API sử dụng và người phụ trách. Kiểm thử
+\code{tests/test\_sql\_queries.py} so kết quả mỗi truy vấn với một cách tính độc lập bằng Python.
+
+\begin{table}[H]
+\centering\footnotesize
+\caption{Chín truy vấn, kỹ thuật SQL và nơi sử dụng}\label{tab:truyvan}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{|p{0.6cm}|p{2.7cm}|p{4.2cm}|p{4.1cm}|p{1.6cm}|}
+\hline
+\textbf{\#} & \textbf{File} & \textbf{Kỹ thuật} & \textbf{API / màn hình} & \textbf{Phụ trách}\\\hline
+Q1 & \code{order\_ledger} & JOIN 5 bảng, lọc động, \code{LIMIT/OFFSET}, đếm tổng, \code{LATERAL} & sổ đơn \code{/organizer/orders}, \code{/admin/orders} & \todo{tên}\\\hline
+Q2 & \code{revenue\_series} & CTE \code{generate\_series} lấp mốc trống, \code{LEFT JOIN}, \code{date\_trunc} giờ VN & biểu đồ doanh thu \code{/organizer/reports} & \todo{tên}\\\hline
+Q3 & \code{revenue\_running} & \code{SUM() OVER}, \code{LAG()} & luỹ kế, \% so kỳ trước & \todo{tên}\\\hline
+Q4 & \code{event\_ranking} & CTE, \code{RANK()}, \code{PERCENT\_RANK()} & xếp hạng sự kiện & \todo{tên}\\\hline
+Q5 & \code{tier\_sell\_through} & CTE, \code{EXISTS}, \code{SUM() OVER (PARTITION BY)} & tỉ trọng doanh thu, tỉ lệ lấp đầy theo hạng & \todo{tên}\\\hline
+Q6 & \code{top\_customers} & \code{DENSE\_RANK() OVER (PARTITION BY)} & top khách hàng của Ban tổ chức & \todo{tên}\\\hline
+Q7 & \code{events\_without\_sales} & \code{NOT EXISTS}, truy vấn con tương quan & sự kiện đang bán nhưng ``đứng'' (Admin) & \todo{tên}\\\hline
+Q8 & \code{withdrawal\_balance} & CTE, \code{SUM() FILTER (WHERE)}, \code{FULL JOIN} & số dư rút tiền Ban tổ chức & \todo{tên}\\\hline
+Q9 & \code{resale\_balance} & CTE, \code{FILTER}, \code{FULL JOIN}, JOIN 3 bảng, lọc theo mảng & số dư người bán lại & \todo{tên}\\\hline
+\end{tabular}
+\end{table}
+
+Bảng~\ref{tab:truyvan} phủ đủ các nhóm kỹ thuật mà mục III.3 yêu cầu: JOIN nhiều bảng (Q1, Q9), tổng hợp (Q2, Q8), \code{EXISTS}/
+\code{NOT EXISTS} (Q5, Q7), CTE (Q2--Q5, Q8, Q9), hàm cửa sổ (Q3, Q4, Q5, Q6), lọc và phân trang (Q1).
+
+\subsection{Phân tích một truy vấn: doanh thu luỹ kế (Q3)}
+Biểu đồ doanh thu cần mỗi mốc thời gian một điểm, kể cả mốc không có đơn, và cần biết doanh thu cộng dồn cùng mức thay đổi so với mốc
+trước. Q3 làm việc này trong một câu SQL (Đoạn mã~\ref{lst:q3}): \code{buckets} sinh mọi mốc bằng \code{generate\_series};
+\code{agg} gom đơn đã thanh toán loại \code{primary} (không tính đơn mua lại) theo mốc (đổi sang giờ Việt Nam trước khi cắt ngày); \code{filled} nối hai bên bằng \code{LEFT JOIN} để
+mốc trống thành 0; cuối cùng hai hàm cửa sổ trên cùng cửa sổ \code{w} tính luỹ kế và giá trị mốc trước. Phần trăm thay đổi trả
+\code{NULL} khi mốc trước bằng 0, tránh chia cho 0.
+
+\begin{lstlisting}[language=PgSQL,caption={Q3 -- doanh thu luỹ kế và so với kỳ trước (rút gọn phần lọc)},label=lst:q3]
+WITH buckets AS (
+  SELECT generate_series(date_trunc(:unit, CAST(:d0 AS timestamp)),
+         CAST(:d1 AS timestamp), CAST('1 ' || :unit AS interval))::date AS bucket
+), agg AS (
+  SELECT date_trunc(:unit, timezone('Asia/Ho_Chi_Minh', o.created_at))::date AS bucket,
+         sum(o.total) AS revenue
+  FROM orders o JOIN events e ON e.id = o.event_id
+  WHERE o.status = 'paid' AND o.kind = 'primary'
+    AND o.created_at >= :t0 AND o.created_at < :t1
+  GROUP BY 1
+), filled AS (
+  SELECT b.bucket, coalesce(a.revenue, 0) AS revenue
+  FROM buckets b LEFT JOIN agg a ON a.bucket = b.bucket
+)
+SELECT bucket, revenue,
+       sum(revenue) OVER w AS cumulative,
+       lag(revenue) OVER w AS previous,
+       CASE WHEN lag(revenue) OVER w > 0 THEN round(100.0 * (revenue
+            - lag(revenue) OVER w) / lag(revenue) OVER w, 1) END AS change_pct
+FROM filled
+WINDOW w AS (ORDER BY bucket)
+ORDER BY bucket;
+\end{lstlisting}
+
+\subsection{Phân tích một truy vấn: sự kiện bán chậm (Q7)}
+Quản trị cần biết những sự kiện \emph{đang mở bán} (đã duyệt, đã tới giờ mở bán, suất cuối chưa diễn) mà không bán được vé nào trong
+\code{:days} ngày qua, để nhắc Ban tổ chức. Q7 dùng \code{NOT EXISTS} với truy vấn con tương quan trên \code{orders}: với mỗi sự kiện,
+PostgreSQL chỉ cần tìm thấy \emph{một} đơn đã thanh toán trong khoảng thời gian là loại sự kiện đó (anti-join), không phải đếm toàn bộ đơn
+như cách \code{LEFT JOIN ... GROUP BY ... HAVING count(*) = 0}. Một truy vấn con tương quan khác lấy thời điểm bán gần nhất, và
+\code{JOIN LATERAL} lấy giờ của suất cuối. Thời điểm \code{:now} được truyền từ ứng dụng để khớp quy tắc phân giai đoạn của sự kiện.
+
+\begin{lstlisting}[language=PgSQL,caption={Q7 -- điều kiện chính của truy vấn sự kiện bán chậm},label=lst:q7]
+WHERE e.status = 'approved' AND e.active
+  AND (coalesce(e.sale_start, e.reviewed_at) IS NULL
+       OR coalesce(e.sale_start, e.reviewed_at) <= :now)
+  AND sh.last_start > :now
+  AND NOT EXISTS (
+      SELECT 1 FROM orders o
+      WHERE o.event_id = e.id AND o.status = 'paid' AND o.kind = 'primary'
+        AND o.created_at >= CAST(:now AS timestamptz) - make_interval(days => :days))
+\end{lstlisting}
+Toàn văn SQL của 9 truy vấn, tham số mẫu và kết quả mẫu ở Phụ lục~\ref{pl:truyvan}.
+
+\section{Hai báo cáo trên giao diện}\label{sec:baocao}
+\begin{enumerate}
+\item \textbf{Báo cáo doanh thu} (Ban tổ chức: sự kiện của mình; Quản trị: toàn sàn): biểu đồ theo ngày / tuần / tháng (Q2, Q3), bảng
+      xếp hạng sự kiện (Q4), cơ cấu theo hạng vé (Q5), top khách hàng (Q6), view \code{v\_daily\_revenue}.
+\item \textbf{Sổ đơn và đối soát} (Ban tổ chức, Quản trị): tìm đơn theo mã, tên, email, số điện thoại, lọc theo sự kiện, trạng thái, khoảng
+      ngày, có phân trang và dòng tổng (Q1); kèm danh sách sự kiện bán chậm (Q7) và số dư rút tiền (Q8, Q9).
+\end{enumerate}
+\todo{Chèn ảnh chụp màn hình hai báo cáo từ giao diện đang chạy}
+
+\section*{Kết luận chương}
+\addcontentsline{toc}{section}{Kết luận chương}
+Bộ dữ liệu lớn vượt yêu cầu quy mô và đủ ``thật'' để kế hoạch thực thi có ý nghĩa. Chín truy vấn đều phục vụ API đang chạy, dùng tham số
+bind và có kiểm thử so với cách tính độc lập. Hai truy vấn nặng nhất trên bộ lớn (Q1 tìm đơn, Q2 doanh thu) được tối ưu bằng chỉ mục ở
+Chương~\ref{ch:giaodich}.

@@ -1,0 +1,134 @@
+% =====================================================================
+\chapter{Phân tích yêu cầu và kiến trúc}\label{ch:yeucau}
+
+\section{Người dùng và phân quyền}
+TicketNow có ba nhóm người dùng, lưu ở cột \code{users.role} (ràng buộc \code{ck\_users\_role} chỉ cho phép
+\code{customer}, \code{organizer}, \code{admin}). Quyền được kiểm ở \emph{backend}: mỗi router khai báo
+\code{require\_user} hoặc \code{require\_role(...)}, nên gọi thẳng API mà không qua giao diện vẫn bị chặn (401 khi chưa đăng nhập,
+403 khi sai vai trò). Dữ liệu còn được lọc theo chủ sở hữu: Ban tổ chức chỉ thấy đơn của sự kiện mình, khách chỉ đọc được đơn của mình.
+
+\begin{table}[H]
+\centering\small
+\caption{Ba nhóm người dùng và quyền chính}\label{tab:vaitro}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{|p{2.6cm}|p{8cm}|p{3.4cm}|}
+\hline
+\textbf{Nhóm} & \textbf{Thao tác chính} & \textbf{Cách kiểm soát}\\\hline
+Khách \newline (\code{customer}) & Tìm sự kiện; chọn vé theo hạng, khu đứng hoặc từng ghế; giữ chỗ, trả lời câu hỏi, thanh toán; xem vé điện tử có
+mã QR; đăng bán lại vé chưa dùng, mua vé bán lại, rút tiền bán lại & \code{require\_user}; mọi truy vấn lọc theo \code{user\_id} của phiên\\\hline
+Ban tổ chức \newline (\code{organizer}) & Tạo sự kiện qua trình hướng dẫn 4 bước, dựng sơ đồ chỗ, đặt câu hỏi cho người mua; xem sổ đơn,
+báo cáo doanh thu, top khách hàng; soát vé tại cổng; sửa hoặc huỷ sự kiện; yêu cầu rút tiền & \code{require\_role("organizer")}; lọc theo
+\code{events.organizer\_id}\\\hline
+Quản trị \newline (\code{admin}) & Xem trước và duyệt / trả lại sự kiện; gỡ sự kiện kèm hoàn tiền; xem đơn và báo cáo toàn sàn; xử lý yêu
+cầu rút tiền của Ban tổ chức và người bán lại; khoá tài khoản; xem nhật ký thao tác & \code{require\_role("admin")}; ghi
+\code{admin\_audit\_log}\\\hline
+\end{tabular}
+\end{table}
+
+\section{Ba luồng nghiệp vụ chính}
+\subsection{Luồng 1 -- Đặt vé có giữ chỗ}
+Khách chọn vé, hệ thống \emph{giữ chỗ} bằng một đơn \code{pending} có hạn \code{expires\_at = now() + 15 phút} (giờ lấy từ CSDL, không tin
+giờ máy khách). Trong thời hạn đó khách trả lời bảng câu hỏi của Ban tổ chức (nếu có) rồi thanh toán; đơn chuyển \code{paid} và mỗi vé
+được sinh một mã check-in riêng. Quá hạn, một tác vụ nền đổi đơn sang \code{expired} và trả vé về kho. Giá, số vé còn lại và mã giảm giá
+đều do máy chủ tính trong một transaction (Chương~\ref{ch:giaodich}).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=1.0cm and 1.35cm,
+  st/.style={draw,rounded corners=3pt,minimum height=0.9cm,minimum width=2.1cm,align=center,font=\small,fill=codebg},
+  ar/.style={-{Stealth[length=2.2mm]},thick}]
+\node[st] (chon) {Chọn vé\\\scriptsize hạng / khu / ghế};
+\node[st,right=of chon] (giu) {\code{pending}\\\scriptsize giữ chỗ 15 phút};
+\node[st,right=of giu] (hoi) {Trả lời\\\scriptsize câu hỏi};
+\node[st,right=of hoi,fill=greenc!25] (paid) {\code{paid}\\\scriptsize sinh vé + mã QR};
+\node[st,below=of giu,fill=grayc!25] (exp) {\code{expired}\\\scriptsize trả vé về kho};
+\node[st,below=of paid,fill=amber!30] (ref) {\code{refunded}\\\scriptsize sự kiện bị huỷ};
+\draw[ar] (chon) -- node[above,font=\scriptsize]{POST hold} (giu);
+\draw[ar] (giu) -- (hoi);
+\draw[ar] (hoi) -- node[above,font=\scriptsize]{confirm} (paid);
+\draw[ar] (giu) -- node[left,font=\scriptsize]{quá hạn / huỷ} (exp);
+\draw[ar] (paid) -- (ref);
+\end{tikzpicture}
+\caption{Vòng đời đơn hàng trong luồng đặt vé có giữ chỗ}\label{fig:dondat}
+\end{figure}
+
+\subsection{Luồng 2 -- Vòng đời sự kiện và tiền của Ban tổ chức}
+Ban tổ chức tạo sự kiện (trạng thái \code{pending}) $\rightarrow$ Quản trị xem trước rồi duyệt (\code{approved}) hoặc trả lại
+(\code{rejected}) $\rightarrow$ sự kiện mở bán theo \code{sale\_start} / \code{ticket\_sale\_end\_at} $\rightarrow$ soát vé tại cổng
+$\rightarrow$ sự kiện diễn xong $\rightarrow$ Ban tổ chức yêu cầu rút tiền, Quản trị đánh dấu đã chuyển hoặc từ chối. Số dư rút được chỉ
+tính trên sự kiện \emph{đã diễn}, trừ phí sàn 5\,\% doanh thu và các khoản đang chờ hoặc đã rút, nên không bao giờ âm. Huỷ sự kiện có đơn
+thì đổi trạng thái \code{cancelled} và hoàn tiền mọi đơn đã thanh toán; sự kiện chưa có đơn thì được xoá hẳn.
+
+\subsection{Luồng 3 -- Chợ vé bán lại có giữ tiền}
+Người mua đăng bán lại vé chưa soát với giá không vượt giá gốc, chậm nhất 2 giờ trước giờ diễn. Vé đang được rao bị khoá (ẩn QR, cổng
+soát từ chối). Người khác giữ chỗ rồi mua; hệ thống sinh vé mới cho người mua và đánh dấu vé cũ \code{transferred\_at}. Tiền của người bán
+(trừ phí 5\,\% giá tin) được ghi vào sổ \code{resale\_earnings} và chỉ được rút sau khi sự kiện đã diễn (mô hình escrow).
+
+\section{Quy tắc nghiệp vụ chính}
+\begin{itemize}
+\item Mỗi đơn tối đa 10 vé và chỉ thuộc \emph{một} hạng vé; mỗi tài khoản không giữ quá hạn mức của hạng đó (tính cả các đơn trước).
+\item Không bán quá sức chứa: \code{presold + sold $\leq$ capacity} cho từng hạng của từng suất; không bán trùng ghế.
+\item Đơn đang giữ chỗ phải có hạn; đơn hết hạn trả vé về kho đúng một lần.
+\item Giá vé bán lại $>0$ và không vượt giá gốc; một vé chỉ nằm trong một tin đang mở.
+\item Hoàn tiền mỗi đơn đúng một lần; rút tiền không vượt số dư khả dụng.
+\item Sự kiện đã duyệt chỉ được sửa có giới hạn (không đổi tên, ngày, địa điểm; sức chứa không nhỏ hơn số đã bán; giá khoá khi đã bán).
+\end{itemize}
+Chương~\ref{ch:csdl} chỉ rõ mỗi quy tắc được bảo vệ ở CSDL hay backend, kèm ca hợp lệ và không hợp lệ.
+
+\section{Kiến trúc hệ thống}
+Hệ thống tách ba tầng, ứng với ba máy ảo bắt buộc ở mục V của Thông báo (Hình~\ref{fig:kientruc}). Trình duyệt chỉ nói chuyện với máy
+Frontend; Nginx trên máy này phục vụ bản build React và chuyển tiếp \code{/api} sang Backend. CSDL chỉ mở cổng 5432 cho Backend trong
+mạng riêng, không mở ra ngoài; bản sao lưu và ảnh tải lên nằm trên máy CSDL và lưu trữ.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=0.9cm and 1.3cm,
+  box/.style={draw,rounded corners=3pt,minimum height=1.6cm,minimum width=3.3cm,align=center,font=\small},
+  ar/.style={{Stealth[length=2mm]}-{Stealth[length=2mm]},thick}]
+\node[box,fill=codebg] (u) {Trình duyệt\\\scriptsize khách / BTC / Admin};
+\node[box,right=of u,fill=cyanc!15] (fe) {\textbf{VM1 -- Frontend}\\\scriptsize Nginx + React (Vite build)\\\scriptsize cổng 80/443};
+\node[box,right=of fe,fill=amber!20] (be) {\textbf{VM2 -- Backend}\\\scriptsize FastAPI + Uvicorn\\\scriptsize cổng 8000 (nội bộ)};
+\node[box,below=1.2cm of be,fill=greenc!18] (db) {\textbf{VM3 -- CSDL + lưu trữ}\\\scriptsize PostgreSQL 18, sao lưu,\\\scriptsize ảnh tải lên};
+\draw[ar] (u) -- node[above,font=\scriptsize]{HTTP(S)} (fe);
+\draw[ar] (fe) -- node[above,font=\scriptsize]{\code{/api}} (be);
+\draw[ar] (be) -- node[right,font=\scriptsize]{5432, mạng riêng} (db);
+\begin{scope}[on background layer]
+\node[draw=grayc,dashed,rounded corners,fit=(fe)(be)(db),inner sep=8pt,label={[font=\scriptsize,text=grayc]below left:mạng nội bộ giữa 3 VM}] {};
+\end{scope}
+\end{tikzpicture}
+\caption{Kiến trúc triển khai ba máy ảo}\label{fig:kientruc}
+\end{figure}
+
+\section{Phân lớp backend}
+Mỗi API đi qua bốn lớp để tách trách nhiệm:
+\begin{enumerate}
+\item \textbf{Router} (\code{app/routers}): khai báo đường dẫn, schema vào/ra và quyền (\code{require\_user}, \code{require\_role}).
+\item \textbf{Controller} (\code{app/controllers}): điều phối, mở và kết thúc transaction (\code{commit} một lần, \code{rollback} khi lỗi).
+\item \textbf{Service} (\code{app/services}): quy tắc nghiệp vụ (đặt vé, giữ chỗ, bán lại, rút tiền, báo cáo) và các câu SQL quyết định.
+\item \textbf{Model} (\code{app/models}): ánh xạ 29 bảng; ràng buộc quan trọng nằm \emph{trong CSDL}, không chỉ trong mã.
+\end{enumerate}
+Ngoài ra có các \emph{middleware}: giới hạn kích thước thân yêu cầu (chỉ nhận JSON trừ API tải ảnh, tối đa 20\,KB, riêng lưu sơ đồ chỗ 512\,KB), giới hạn
+số lần đăng nhập sai, và chuẩn hoá lỗi.
+
+\section{Quy ước API}
+\begin{itemize}
+\item Lỗi luôn có dạng \code{\{"error": "..."\}} bằng tiếng Việt; mã HTTP theo nghĩa: 400 dữ liệu sai, 401 chưa đăng nhập, 403 sai quyền,
+      404 không tồn tại, \textbf{409 xung đột} (hết vé, ghế vừa bị người khác lấy, yêu cầu đã được xử lý), 422 sai kiểu dữ liệu.
+\item Phiên đăng nhập là cookie \code{httpOnly}; mật khẩu băm \emph{scrypt}; token phiên chỉ lưu dạng SHA-256 trong bảng \code{sessions}.
+\item Tài liệu API (OpenAPI~3) được xuất thẳng từ mã bằng \code{backend/scripts/export\_openapi.py} vào \code{docs/openapi.json}:
+      69 đường dẫn, 77 thao tác. Một test tự động báo lỗi nếu file lệch với mã. Ngoài ra có trang \code{/docs} của FastAPI và bộ
+      sưu tập Postman trong \code{backend/postman}.
+\end{itemize}
+
+\section{Giao diện và các trạng thái hiển thị}
+Giao diện React gọi API qua một lớp \emph{hook} riêng (ví dụ \code{useEvent}, \code{useCheckout}, \code{useOrganizerData}), nên mọi số
+liệu đều lấy từ CSDL, không có dữ liệu giả lập. Mỗi màn hình xử lý bốn trạng thái: \emph{đang tải}, \emph{rỗng} (thông báo rõ lý do, ví
+dụ ``chưa có đơn nào trong khoảng ngày này''), \emph{lỗi} (hiện thông điệp \code{error} của API) và \emph{xung đột 409} (ví dụ ghế vừa bị
+người khác mua: tải lại sơ đồ và yêu cầu chọn lại).
+\todo{Chèn ảnh bản phác Figma và ảnh màn hình thật: trang sự kiện, chọn ghế, thanh toán, dashboard Ban tổ chức, trang Quản trị.}
+
+\section*{Kết luận chương}
+\addcontentsline{toc}{section}{Kết luận chương}
+Phạm vi của đề tài vượt mức tối thiểu của Thông báo: ba luồng nghiệp vụ hoàn chỉnh, ba nhóm quyền được kiểm ở backend và nhiều màn hình
+báo cáo. Kiến trúc ba tầng và quy ước API thống nhất là nền cho chương tiếp theo, nơi các quy tắc nghiệp vụ ở trên được chuyển thành
+ràng buộc ngay trong lược đồ CSDL.

@@ -1,0 +1,34 @@
+{
+  "categories": [
+    {
+      "id": "nhac-song",
+      "label": "Nhạc sống",
+      "dot": "bg-tomato"
+    },
+    {
+      "id": "san-khau",
+      "label": "Sân khấu & Nghệ thuật",
+      "dot": "bg-cobalt"
+    },
+    {
+      "id": "the-thao",
+      "label": "Thể thao",
+      "dot": "bg-forest"
+    },
+    {
+      "id": "hoi-thao",
+      "label": "Hội thảo & Workshop",
+      "dot": "bg-mustard"
+    },
+    {
+      "id": "tham-quan",
+      "label": "Tham quan & Trải nghiệm",
+      "dot": "bg-tomato"
+    },
+    {
+      "id": "khac",
+      "label": "Khác",
+      "dot": "bg-transparent"
+    }
+  ]
+}

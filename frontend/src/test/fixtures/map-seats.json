@@ -1,0 +1,4837 @@
+{
+  "id": "nha-hat-lon",
+  "kind": "seats",
+  "name": "Nhà hát lớn",
+  "pitch": 26,
+  "stage": {
+    "h": 50,
+    "w": 460,
+    "x": 236,
+    "y": 18,
+    "text": "SÂN KHẤU"
+  },
+  "width": 935,
+  "height": 580,
+  "labels": [
+    {
+      "x": 466,
+      "y": 445,
+      "text": "BAN CÔNG"
+    }
+  ],
+  "radius": 9,
+  "rowLabels": [
+    {
+      "x": 69.9,
+      "y": 110,
+      "text": "A"
+    },
+    {
+      "x": 69.9,
+      "y": 136,
+      "text": "B"
+    },
+    {
+      "x": 17.900000000000002,
+      "y": 162,
+      "text": "C"
+    },
+    {
+      "x": 17.900000000000002,
+      "y": 188,
+      "text": "D"
+    },
+    {
+      "x": 17.900000000000002,
+      "y": 214,
+      "text": "E"
+    },
+    {
+      "x": 17.900000000000002,
+      "y": 240,
+      "text": "F"
+    },
+    {
+      "x": 17.900000000000002,
+      "y": 266,
+      "text": "G"
+    },
+    {
+      "x": 17.900000000000002,
+      "y": 292,
+      "text": "H"
+    },
+    {
+      "x": 17.900000000000002,
+      "y": 318,
+      "text": "I"
+    },
+    {
+      "x": 17.900000000000002,
+      "y": 344,
+      "text": "J"
+    },
+    {
+      "x": 17.900000000000002,
+      "y": 370,
+      "text": "K"
+    },
+    {
+      "x": 17.900000000000002,
+      "y": 396,
+      "text": "L"
+    },
+    {
+      "x": 299.9,
+      "y": 110,
+      "text": "A"
+    },
+    {
+      "x": 630.1,
+      "y": 110,
+      "text": "A"
+    },
+    {
+      "x": 273.9,
+      "y": 136,
+      "text": "B"
+    },
+    {
+      "x": 656.1,
+      "y": 136,
+      "text": "B"
+    },
+    {
+      "x": 247.9,
+      "y": 162,
+      "text": "C"
+    },
+    {
+      "x": 682.1,
+      "y": 162,
+      "text": "C"
+    },
+    {
+      "x": 247.9,
+      "y": 188,
+      "text": "D"
+    },
+    {
+      "x": 682.1,
+      "y": 188,
+      "text": "D"
+    },
+    {
+      "x": 247.9,
+      "y": 214,
+      "text": "E"
+    },
+    {
+      "x": 682.1,
+      "y": 214,
+      "text": "E"
+    },
+    {
+      "x": 247.9,
+      "y": 240,
+      "text": "F"
+    },
+    {
+      "x": 682.1,
+      "y": 240,
+      "text": "F"
+    },
+    {
+      "x": 247.9,
+      "y": 266,
+      "text": "G"
+    },
+    {
+      "x": 682.1,
+      "y": 266,
+      "text": "G"
+    },
+    {
+      "x": 247.9,
+      "y": 292,
+      "text": "H"
+    },
+    {
+      "x": 682.1,
+      "y": 292,
+      "text": "H"
+    },
+    {
+      "x": 247.9,
+      "y": 318,
+      "text": "I"
+    },
+    {
+      "x": 682.1,
+      "y": 318,
+      "text": "I"
+    },
+    {
+      "x": 247.9,
+      "y": 344,
+      "text": "J"
+    },
+    {
+      "x": 682.1,
+      "y": 344,
+      "text": "J"
+    },
+    {
+      "x": 247.9,
+      "y": 370,
+      "text": "K"
+    },
+    {
+      "x": 682.1,
+      "y": 370,
+      "text": "K"
+    },
+    {
+      "x": 247.9,
+      "y": 396,
+      "text": "L"
+    },
+    {
+      "x": 682.1,
+      "y": 396,
+      "text": "L"
+    },
+    {
+      "x": 862.1,
+      "y": 110,
+      "text": "A"
+    },
+    {
+      "x": 862.1,
+      "y": 136,
+      "text": "B"
+    },
+    {
+      "x": 914.1,
+      "y": 162,
+      "text": "C"
+    },
+    {
+      "x": 914.1,
+      "y": 188,
+      "text": "D"
+    },
+    {
+      "x": 914.1,
+      "y": 214,
+      "text": "E"
+    },
+    {
+      "x": 914.1,
+      "y": 240,
+      "text": "F"
+    },
+    {
+      "x": 914.1,
+      "y": 266,
+      "text": "G"
+    },
+    {
+      "x": 914.1,
+      "y": 292,
+      "text": "H"
+    },
+    {
+      "x": 914.1,
+      "y": 318,
+      "text": "I"
+    },
+    {
+      "x": 914.1,
+      "y": 344,
+      "text": "J"
+    },
+    {
+      "x": 914.1,
+      "y": 370,
+      "text": "K"
+    },
+    {
+      "x": 914.1,
+      "y": 396,
+      "text": "L"
+    },
+    {
+      "x": 105.9,
+      "y": 460,
+      "text": "M"
+    },
+    {
+      "x": 826.1,
+      "y": 460,
+      "text": "M"
+    },
+    {
+      "x": 105.9,
+      "y": 486,
+      "text": "N"
+    },
+    {
+      "x": 826.1,
+      "y": 486,
+      "text": "N"
+    },
+    {
+      "x": 105.9,
+      "y": 512,
+      "text": "O"
+    },
+    {
+      "x": 826.1,
+      "y": 512,
+      "text": "O"
+    },
+    {
+      "x": 105.9,
+      "y": 538,
+      "text": "P"
+    },
+    {
+      "x": 826.1,
+      "y": 538,
+      "text": "P"
+    }
+  ],
+  "groups": {
+    "diamond": {
+      "label": "DIAMOND",
+      "color": "#c084fc",
+      "ink": false,
+      "max": null,
+      "perks": "Ba hàng đầu khu giữa, gần sân khấu nhất."
+    },
+    "gold": {
+      "label": "GOLD",
+      "color": "#f2b705",
+      "ink": false,
+      "max": null,
+      "perks": "Khu giữa hàng D–F và hai khu bên hàng A–F."
+    },
+    "silver": {
+      "label": "SILVER",
+      "color": "#7cc4f2",
+      "ink": false,
+      "max": null,
+      "perks": "Hàng G–I, tầm nhìn bao quát."
+    },
+    "bronze": {
+      "label": "BRONZE",
+      "color": "#e9a8c8",
+      "ink": false,
+      "max": null,
+      "perks": "Hàng J–L và ban công."
+    }
+  },
+  "seats": [
+    {
+      "id": "T-A1",
+      "x": 92,
+      "y": 110,
+      "row": "A",
+      "num": 1,
+      "section": "T",
+      "group": "gold",
+      "label": "Khu trái · Hàng A · Ghế 1"
+    },
+    {
+      "id": "T-A2",
+      "x": 118,
+      "y": 110,
+      "row": "A",
+      "num": 2,
+      "section": "T",
+      "group": "gold",
+      "label": "Khu trái · Hàng A · Ghế 2"
+    },
+    {
+      "id": "T-A3",
+      "x": 144,
+      "y": 110,
+      "row": "A",
+      "num": 3,
+      "section": "T",
+      "group": "gold",
+      "label": "Khu trái · Hàng A · Ghế 3"
+    },
+    {
+      "id": "T-A4",
+      "x": 170,
+      "y": 110,
+      "row": "A",
+      "num": 4,
+      "section": "T",
+      "group": "gold",
+      "label": "Khu trái · Hàng A · Ghế 4"
+    },
+    {
+      "id": "T-A5",
+      "x": 196,
+      "y": 110,
+      "row": "A",
+      "num": 5,
+      "section": "T",
+      "group": "gold",
+      "label": "Khu trái · Hàng A · Ghế 5"
+    },
+    {
+      "id": "T-B1",
+      "x": 92,
+      "y": 136,
+      "row": "B",
+      "num": 1,
+      "section": "T",
+      "group": "gold",
+      "label": "Khu trái · Hàng B · Ghế 1"
+    },
+    {
+      "id": "T-B2",
+      "x": 118,
+      "y": 136,
+      "row": "B",
+      "num": 2,
+      "section": "T",
+      "group": "gold",
+      "label": "Khu trái · Hàng B · Ghế 2"
+    },
+    {
+      "id": "T-B3",
+      "x": 144,
+      "y": 136,
+      "row": "B",
+      "num": 3,
+      "section": "T",
+      "group": "gold",
+      "label": "Khu trái · Hàng B · Ghế 3"
+    },
+    {
+      "id": "T-B4",
+      "x": 170,
+      "y": 136,
+      "row": "B",
+      "num": 4,
+      "section": "T",
+      "group": "gold",
+      "label": "Khu trái · Hàng B · Ghế 4"
+    },
+    {
+      "id": "T-B5",
+      "x": 196,
+      "y": 136,
+      "row": "B",
+      "num": 5,
+      "section": "T",
+      "group": "gold",
+      "label": "Khu trái · Hàng B · Ghế 5"
+    },
+    {
+      "id": "T-C1",
+      "x": 40,
+      "y": 162,
+      "row": "C",
+      "num": 1,
+      "section": "T",
+      "group": "gold",
+      "label": "Khu trái · Hàng C · Ghế 1"
+    },
+    {
+      "id": "T-C2",
+      "x": 66,
+      "y": 162,
+      "row": "C",
+      "num": 2,
+      "section": "T",
+      "group": "gold",
+      "label": "Khu trái · Hàng C · Ghế 2"
+    },
+    {
+      "id": "T-C3",
+      "x": 92,
+      "y": 162,
+      "row": "C",
+      "num": 3,
+      "section": "T",
+      "group": "gold",
+      "label": "Khu trái · Hàng C · Ghế 3"
+    },
+    {
+      "id": "T-C4",
+      "x": 118,
+      "y": 162,
+      "row": "C",
+      "num": 4,
+      "section": "T",
+      "group": "gold",
+      "label": "Khu trái · Hàng C · Ghế 4"
+    },
+    {
+      "id": "T-C5",
+      "x": 144,
+      "y": 162,
+      "row": "C",
+      "num": 5,
+      "section": "T",
+      "group": "gold",
+      "label": "Khu trái · Hàng C · Ghế 5"
+    },
+    {
+      "id": "T-C6",
+      "x": 170,
+      "y": 162,
+      "row": "C",
+      "num": 6,
+      "section": "T",
+      "group": "gold",
+      "label": "Khu trái · Hàng C · Ghế 6"
+    },
+    {
+      "id": "T-C7",
+      "x": 196,
+      "y": 162,
+      "row": "C",
+      "num": 7,
+      "section": "T",
+      "group": "gold",
+      "label": "Khu trái · Hàng C · Ghế 7"
+    },
+    {
+      "id": "T-D1",
+      "x": 40,
+      "y": 188,
+      "row": "D",
+      "num": 1,
+      "section": "T",
+      "group": "gold",
+      "label": "Khu trái · Hàng D · Ghế 1"
+    },
+    {
+      "id": "T-D2",
+      "x": 66,
+      "y": 188,
+      "row": "D",
+      "num": 2,
+      "section": "T",
+      "group": "gold",
+      "label": "Khu trái · Hàng D · Ghế 2"
+    },
+    {
+      "id": "T-D3",
+      "x": 92,
+      "y": 188,
+      "row": "D",
+      "num": 3,
+      "section": "T",
+      "group": "gold",
+      "label": "Khu trái · Hàng D · Ghế 3"
+    },
+    {
+      "id": "T-D4",
+      "x": 118,
+      "y": 188,
+      "row": "D",
+      "num": 4,
+      "section": "T",
+      "group": "gold",
+      "label": "Khu trái · Hàng D · Ghế 4"
+    },
+    {
+      "id": "T-D5",
+      "x": 144,
+      "y": 188,
+      "row": "D",
+      "num": 5,
+      "section": "T",
+      "group": "gold",
+      "label": "Khu trái · Hàng D · Ghế 5"
+    },
+    {
+      "id": "T-D6",
+      "x": 170,
+      "y": 188,
+      "row": "D",
+      "num": 6,
+      "section": "T",
+      "group": "gold",
+      "label": "Khu trái · Hàng D · Ghế 6"
+    },
+    {
+      "id": "T-D7",
+      "x": 196,
+      "y": 188,
+      "row": "D",
+      "num": 7,
+      "section": "T",
+      "group": "gold",
+      "label": "Khu trái · Hàng D · Ghế 7"
+    },
+    {
+      "id": "T-E1",
+      "x": 40,
+      "y": 214,
+      "row": "E",
+      "num": 1,
+      "section": "T",
+      "group": "gold",
+      "label": "Khu trái · Hàng E · Ghế 1"
+    },
+    {
+      "id": "T-E2",
+      "x": 66,
+      "y": 214,
+      "row": "E",
+      "num": 2,
+      "section": "T",
+      "group": "gold",
+      "label": "Khu trái · Hàng E · Ghế 2"
+    },
+    {
+      "id": "T-E3",
+      "x": 92,
+      "y": 214,
+      "row": "E",
+      "num": 3,
+      "section": "T",
+      "group": "gold",
+      "label": "Khu trái · Hàng E · Ghế 3"
+    },
+    {
+      "id": "T-E4",
+      "x": 118,
+      "y": 214,
+      "row": "E",
+      "num": 4,
+      "section": "T",
+      "group": "gold",
+      "label": "Khu trái · Hàng E · Ghế 4"
+    },
+    {
+      "id": "T-E5",
+      "x": 144,
+      "y": 214,
+      "row": "E",
+      "num": 5,
+      "section": "T",
+      "group": "gold",
+      "label": "Khu trái · Hàng E · Ghế 5"
+    },
+    {
+      "id": "T-E6",
+      "x": 170,
+      "y": 214,
+      "row": "E",
+      "num": 6,
+      "section": "T",
+      "group": "gold",
+      "label": "Khu trái · Hàng E · Ghế 6"
+    },
+    {
+      "id": "T-E7",
+      "x": 196,
+      "y": 214,
+      "row": "E",
+      "num": 7,
+      "section": "T",
+      "group": "gold",
+      "label": "Khu trái · Hàng E · Ghế 7"
+    },
+    {
+      "id": "T-F1",
+      "x": 40,
+      "y": 240,
+      "row": "F",
+      "num": 1,
+      "section": "T",
+      "group": "gold",
+      "label": "Khu trái · Hàng F · Ghế 1"
+    },
+    {
+      "id": "T-F2",
+      "x": 66,
+      "y": 240,
+      "row": "F",
+      "num": 2,
+      "section": "T",
+      "group": "gold",
+      "label": "Khu trái · Hàng F · Ghế 2"
+    },
+    {
+      "id": "T-F3",
+      "x": 92,
+      "y": 240,
+      "row": "F",
+      "num": 3,
+      "section": "T",
+      "group": "gold",
+      "label": "Khu trái · Hàng F · Ghế 3"
+    },
+    {
+      "id": "T-F4",
+      "x": 118,
+      "y": 240,
+      "row": "F",
+      "num": 4,
+      "section": "T",
+      "group": "gold",
+      "label": "Khu trái · Hàng F · Ghế 4"
+    },
+    {
+      "id": "T-F5",
+      "x": 144,
+      "y": 240,
+      "row": "F",
+      "num": 5,
+      "section": "T",
+      "group": "gold",
+      "label": "Khu trái · Hàng F · Ghế 5"
+    },
+    {
+      "id": "T-F6",
+      "x": 170,
+      "y": 240,
+      "row": "F",
+      "num": 6,
+      "section": "T",
+      "group": "gold",
+      "label": "Khu trái · Hàng F · Ghế 6"
+    },
+    {
+      "id": "T-F7",
+      "x": 196,
+      "y": 240,
+      "row": "F",
+      "num": 7,
+      "section": "T",
+      "group": "gold",
+      "label": "Khu trái · Hàng F · Ghế 7"
+    },
+    {
+      "id": "T-G1",
+      "x": 40,
+      "y": 266,
+      "row": "G",
+      "num": 1,
+      "section": "T",
+      "group": "silver",
+      "label": "Khu trái · Hàng G · Ghế 1"
+    },
+    {
+      "id": "T-G2",
+      "x": 66,
+      "y": 266,
+      "row": "G",
+      "num": 2,
+      "section": "T",
+      "group": "silver",
+      "label": "Khu trái · Hàng G · Ghế 2"
+    },
+    {
+      "id": "T-G3",
+      "x": 92,
+      "y": 266,
+      "row": "G",
+      "num": 3,
+      "section": "T",
+      "group": "silver",
+      "label": "Khu trái · Hàng G · Ghế 3"
+    },
+    {
+      "id": "T-G4",
+      "x": 118,
+      "y": 266,
+      "row": "G",
+      "num": 4,
+      "section": "T",
+      "group": "silver",
+      "label": "Khu trái · Hàng G · Ghế 4"
+    },
+    {
+      "id": "T-G5",
+      "x": 144,
+      "y": 266,
+      "row": "G",
+      "num": 5,
+      "section": "T",
+      "group": "silver",
+      "label": "Khu trái · Hàng G · Ghế 5"
+    },
+    {
+      "id": "T-G6",
+      "x": 170,
+      "y": 266,
+      "row": "G",
+      "num": 6,
+      "section": "T",
+      "group": "silver",
+      "label": "Khu trái · Hàng G · Ghế 6"
+    },
+    {
+      "id": "T-G7",
+      "x": 196,
+      "y": 266,
+      "row": "G",
+      "num": 7,
+      "section": "T",
+      "group": "silver",
+      "label": "Khu trái · Hàng G · Ghế 7"
+    },
+    {
+      "id": "T-H1",
+      "x": 40,
+      "y": 292,
+      "row": "H",
+      "num": 1,
+      "section": "T",
+      "group": "silver",
+      "label": "Khu trái · Hàng H · Ghế 1"
+    },
+    {
+      "id": "T-H2",
+      "x": 66,
+      "y": 292,
+      "row": "H",
+      "num": 2,
+      "section": "T",
+      "group": "silver",
+      "label": "Khu trái · Hàng H · Ghế 2"
+    },
+    {
+      "id": "T-H3",
+      "x": 92,
+      "y": 292,
+      "row": "H",
+      "num": 3,
+      "section": "T",
+      "group": "silver",
+      "label": "Khu trái · Hàng H · Ghế 3"
+    },
+    {
+      "id": "T-H4",
+      "x": 118,
+      "y": 292,
+      "row": "H",
+      "num": 4,
+      "section": "T",
+      "group": "silver",
+      "label": "Khu trái · Hàng H · Ghế 4"
+    },
+    {
+      "id": "T-H5",
+      "x": 144,
+      "y": 292,
+      "row": "H",
+      "num": 5,
+      "section": "T",
+      "group": "silver",
+      "label": "Khu trái · Hàng H · Ghế 5"
+    },
+    {
+      "id": "T-H6",
+      "x": 170,
+      "y": 292,
+      "row": "H",
+      "num": 6,
+      "section": "T",
+      "group": "silver",
+      "label": "Khu trái · Hàng H · Ghế 6"
+    },
+    {
+      "id": "T-H7",
+      "x": 196,
+      "y": 292,
+      "row": "H",
+      "num": 7,
+      "section": "T",
+      "group": "silver",
+      "label": "Khu trái · Hàng H · Ghế 7"
+    },
+    {
+      "id": "T-I1",
+      "x": 40,
+      "y": 318,
+      "row": "I",
+      "num": 1,
+      "section": "T",
+      "group": "silver",
+      "label": "Khu trái · Hàng I · Ghế 1"
+    },
+    {
+      "id": "T-I2",
+      "x": 66,
+      "y": 318,
+      "row": "I",
+      "num": 2,
+      "section": "T",
+      "group": "silver",
+      "label": "Khu trái · Hàng I · Ghế 2"
+    },
+    {
+      "id": "T-I3",
+      "x": 92,
+      "y": 318,
+      "row": "I",
+      "num": 3,
+      "section": "T",
+      "group": "silver",
+      "label": "Khu trái · Hàng I · Ghế 3"
+    },
+    {
+      "id": "T-I4",
+      "x": 118,
+      "y": 318,
+      "row": "I",
+      "num": 4,
+      "section": "T",
+      "group": "silver",
+      "label": "Khu trái · Hàng I · Ghế 4"
+    },
+    {
+      "id": "T-I5",
+      "x": 144,
+      "y": 318,
+      "row": "I",
+      "num": 5,
+      "section": "T",
+      "group": "silver",
+      "label": "Khu trái · Hàng I · Ghế 5"
+    },
+    {
+      "id": "T-I6",
+      "x": 170,
+      "y": 318,
+      "row": "I",
+      "num": 6,
+      "section": "T",
+      "group": "silver",
+      "label": "Khu trái · Hàng I · Ghế 6"
+    },
+    {
+      "id": "T-I7",
+      "x": 196,
+      "y": 318,
+      "row": "I",
+      "num": 7,
+      "section": "T",
+      "group": "silver",
+      "label": "Khu trái · Hàng I · Ghế 7"
+    },
+    {
+      "id": "T-J1",
+      "x": 40,
+      "y": 344,
+      "row": "J",
+      "num": 1,
+      "section": "T",
+      "group": "bronze",
+      "label": "Khu trái · Hàng J · Ghế 1"
+    },
+    {
+      "id": "T-J2",
+      "x": 66,
+      "y": 344,
+      "row": "J",
+      "num": 2,
+      "section": "T",
+      "group": "bronze",
+      "label": "Khu trái · Hàng J · Ghế 2"
+    },
+    {
+      "id": "T-J3",
+      "x": 92,
+      "y": 344,
+      "row": "J",
+      "num": 3,
+      "section": "T",
+      "group": "bronze",
+      "label": "Khu trái · Hàng J · Ghế 3"
+    },
+    {
+      "id": "T-J4",
+      "x": 118,
+      "y": 344,
+      "row": "J",
+      "num": 4,
+      "section": "T",
+      "group": "bronze",
+      "label": "Khu trái · Hàng J · Ghế 4"
+    },
+    {
+      "id": "T-J5",
+      "x": 144,
+      "y": 344,
+      "row": "J",
+      "num": 5,
+      "section": "T",
+      "group": "bronze",
+      "label": "Khu trái · Hàng J · Ghế 5"
+    },
+    {
+      "id": "T-J6",
+      "x": 170,
+      "y": 344,
+      "row": "J",
+      "num": 6,
+      "section": "T",
+      "group": "bronze",
+      "label": "Khu trái · Hàng J · Ghế 6"
+    },
+    {
+      "id": "T-J7",
+      "x": 196,
+      "y": 344,
+      "row": "J",
+      "num": 7,
+      "section": "T",
+      "group": "bronze",
+      "label": "Khu trái · Hàng J · Ghế 7"
+    },
+    {
+      "id": "T-K1",
+      "x": 40,
+      "y": 370,
+      "row": "K",
+      "num": 1,
+      "section": "T",
+      "group": "bronze",
+      "label": "Khu trái · Hàng K · Ghế 1"
+    },
+    {
+      "id": "T-K2",
+      "x": 66,
+      "y": 370,
+      "row": "K",
+      "num": 2,
+      "section": "T",
+      "group": "bronze",
+      "label": "Khu trái · Hàng K · Ghế 2"
+    },
+    {
+      "id": "T-K3",
+      "x": 92,
+      "y": 370,
+      "row": "K",
+      "num": 3,
+      "section": "T",
+      "group": "bronze",
+      "label": "Khu trái · Hàng K · Ghế 3"
+    },
+    {
+      "id": "T-K4",
+      "x": 118,
+      "y": 370,
+      "row": "K",
+      "num": 4,
+      "section": "T",
+      "group": "bronze",
+      "label": "Khu trái · Hàng K · Ghế 4"
+    },
+    {
+      "id": "T-K5",
+      "x": 144,
+      "y": 370,
+      "row": "K",
+      "num": 5,
+      "section": "T",
+      "group": "bronze",
+      "label": "Khu trái · Hàng K · Ghế 5"
+    },
+    {
+      "id": "T-K6",
+      "x": 170,
+      "y": 370,
+      "row": "K",
+      "num": 6,
+      "section": "T",
+      "group": "bronze",
+      "label": "Khu trái · Hàng K · Ghế 6"
+    },
+    {
+      "id": "T-K7",
+      "x": 196,
+      "y": 370,
+      "row": "K",
+      "num": 7,
+      "section": "T",
+      "group": "bronze",
+      "label": "Khu trái · Hàng K · Ghế 7"
+    },
+    {
+      "id": "T-L1",
+      "x": 40,
+      "y": 396,
+      "row": "L",
+      "num": 1,
+      "section": "T",
+      "group": "bronze",
+      "label": "Khu trái · Hàng L · Ghế 1"
+    },
+    {
+      "id": "T-L2",
+      "x": 66,
+      "y": 396,
+      "row": "L",
+      "num": 2,
+      "section": "T",
+      "group": "bronze",
+      "label": "Khu trái · Hàng L · Ghế 2"
+    },
+    {
+      "id": "T-L3",
+      "x": 92,
+      "y": 396,
+      "row": "L",
+      "num": 3,
+      "section": "T",
+      "group": "bronze",
+      "label": "Khu trái · Hàng L · Ghế 3"
+    },
+    {
+      "id": "T-L4",
+      "x": 118,
+      "y": 396,
+      "row": "L",
+      "num": 4,
+      "section": "T",
+      "group": "bronze",
+      "label": "Khu trái · Hàng L · Ghế 4"
+    },
+    {
+      "id": "T-L5",
+      "x": 144,
+      "y": 396,
+      "row": "L",
+      "num": 5,
+      "section": "T",
+      "group": "bronze",
+      "label": "Khu trái · Hàng L · Ghế 5"
+    },
+    {
+      "id": "T-L6",
+      "x": 170,
+      "y": 396,
+      "row": "L",
+      "num": 6,
+      "section": "T",
+      "group": "bronze",
+      "label": "Khu trái · Hàng L · Ghế 6"
+    },
+    {
+      "id": "T-L7",
+      "x": 196,
+      "y": 396,
+      "row": "L",
+      "num": 7,
+      "section": "T",
+      "group": "bronze",
+      "label": "Khu trái · Hàng L · Ghế 7"
+    },
+    {
+      "id": "G-A1",
+      "x": 322,
+      "y": 110,
+      "row": "A",
+      "num": 1,
+      "section": "G",
+      "group": "diamond",
+      "label": "Khu giữa · Hàng A · Ghế 1"
+    },
+    {
+      "id": "G-A2",
+      "x": 348,
+      "y": 110,
+      "row": "A",
+      "num": 2,
+      "section": "G",
+      "group": "diamond",
+      "label": "Khu giữa · Hàng A · Ghế 2"
+    },
+    {
+      "id": "G-A3",
+      "x": 374,
+      "y": 110,
+      "row": "A",
+      "num": 3,
+      "section": "G",
+      "group": "diamond",
+      "label": "Khu giữa · Hàng A · Ghế 3"
+    },
+    {
+      "id": "G-A4",
+      "x": 400,
+      "y": 110,
+      "row": "A",
+      "num": 4,
+      "section": "G",
+      "group": "diamond",
+      "label": "Khu giữa · Hàng A · Ghế 4"
+    },
+    {
+      "id": "G-A5",
+      "x": 426,
+      "y": 110,
+      "row": "A",
+      "num": 5,
+      "section": "G",
+      "group": "diamond",
+      "label": "Khu giữa · Hàng A · Ghế 5"
+    },
+    {
+      "id": "G-A6",
+      "x": 452,
+      "y": 110,
+      "row": "A",
+      "num": 6,
+      "section": "G",
+      "group": "diamond",
+      "label": "Khu giữa · Hàng A · Ghế 6"
+    },
+    {
+      "id": "G-A7",
+      "x": 478,
+      "y": 110,
+      "row": "A",
+      "num": 7,
+      "section": "G",
+      "group": "diamond",
+      "label": "Khu giữa · Hàng A · Ghế 7"
+    },
+    {
+      "id": "G-A8",
+      "x": 504,
+      "y": 110,
+      "row": "A",
+      "num": 8,
+      "section": "G",
+      "group": "diamond",
+      "label": "Khu giữa · Hàng A · Ghế 8"
+    },
+    {
+      "id": "G-A9",
+      "x": 530,
+      "y": 110,
+      "row": "A",
+      "num": 9,
+      "section": "G",
+      "group": "diamond",
+      "label": "Khu giữa · Hàng A · Ghế 9"
+    },
+    {
+      "id": "G-A10",
+      "x": 556,
+      "y": 110,
+      "row": "A",
+      "num": 10,
+      "section": "G",
+      "group": "diamond",
+      "label": "Khu giữa · Hàng A · Ghế 10"
+    },
+    {
+      "id": "G-A11",
+      "x": 582,
+      "y": 110,
+      "row": "A",
+      "num": 11,
+      "section": "G",
+      "group": "diamond",
+      "label": "Khu giữa · Hàng A · Ghế 11"
+    },
+    {
+      "id": "G-A12",
+      "x": 608,
+      "y": 110,
+      "row": "A",
+      "num": 12,
+      "section": "G",
+      "group": "diamond",
+      "label": "Khu giữa · Hàng A · Ghế 12"
+    },
+    {
+      "id": "G-B1",
+      "x": 296,
+      "y": 136,
+      "row": "B",
+      "num": 1,
+      "section": "G",
+      "group": "diamond",
+      "label": "Khu giữa · Hàng B · Ghế 1"
+    },
+    {
+      "id": "G-B2",
+      "x": 322,
+      "y": 136,
+      "row": "B",
+      "num": 2,
+      "section": "G",
+      "group": "diamond",
+      "label": "Khu giữa · Hàng B · Ghế 2"
+    },
+    {
+      "id": "G-B3",
+      "x": 348,
+      "y": 136,
+      "row": "B",
+      "num": 3,
+      "section": "G",
+      "group": "diamond",
+      "label": "Khu giữa · Hàng B · Ghế 3"
+    },
+    {
+      "id": "G-B4",
+      "x": 374,
+      "y": 136,
+      "row": "B",
+      "num": 4,
+      "section": "G",
+      "group": "diamond",
+      "label": "Khu giữa · Hàng B · Ghế 4"
+    },
+    {
+      "id": "G-B5",
+      "x": 400,
+      "y": 136,
+      "row": "B",
+      "num": 5,
+      "section": "G",
+      "group": "diamond",
+      "label": "Khu giữa · Hàng B · Ghế 5"
+    },
+    {
+      "id": "G-B6",
+      "x": 426,
+      "y": 136,
+      "row": "B",
+      "num": 6,
+      "section": "G",
+      "group": "diamond",
+      "label": "Khu giữa · Hàng B · Ghế 6"
+    },
+    {
+      "id": "G-B7",
+      "x": 452,
+      "y": 136,
+      "row": "B",
+      "num": 7,
+      "section": "G",
+      "group": "diamond",
+      "label": "Khu giữa · Hàng B · Ghế 7"
+    },
+    {
+      "id": "G-B8",
+      "x": 478,
+      "y": 136,
+      "row": "B",
+      "num": 8,
+      "section": "G",
+      "group": "diamond",
+      "label": "Khu giữa · Hàng B · Ghế 8"
+    },
+    {
+      "id": "G-B9",
+      "x": 504,
+      "y": 136,
+      "row": "B",
+      "num": 9,
+      "section": "G",
+      "group": "diamond",
+      "label": "Khu giữa · Hàng B · Ghế 9"
+    },
+    {
+      "id": "G-B10",
+      "x": 530,
+      "y": 136,
+      "row": "B",
+      "num": 10,
+      "section": "G",
+      "group": "diamond",
+      "label": "Khu giữa · Hàng B · Ghế 10"
+    },
+    {
+      "id": "G-B11",
+      "x": 556,
+      "y": 136,
+      "row": "B",
+      "num": 11,
+      "section": "G",
+      "group": "diamond",
+      "label": "Khu giữa · Hàng B · Ghế 11"
+    },
+    {
+      "id": "G-B12",
+      "x": 582,
+      "y": 136,
+      "row": "B",
+      "num": 12,
+      "section": "G",
+      "group": "diamond",
+      "label": "Khu giữa · Hàng B · Ghế 12"
+    },
+    {
+      "id": "G-B13",
+      "x": 608,
+      "y": 136,
+      "row": "B",
+      "num": 13,
+      "section": "G",
+      "group": "diamond",
+      "label": "Khu giữa · Hàng B · Ghế 13"
+    },
+    {
+      "id": "G-B14",
+      "x": 634,
+      "y": 136,
+      "row": "B",
+      "num": 14,
+      "section": "G",
+      "group": "diamond",
+      "label": "Khu giữa · Hàng B · Ghế 14"
+    },
+    {
+      "id": "G-C1",
+      "x": 270,
+      "y": 162,
+      "row": "C",
+      "num": 1,
+      "section": "G",
+      "group": "diamond",
+      "label": "Khu giữa · Hàng C · Ghế 1"
+    },
+    {
+      "id": "G-C2",
+      "x": 296,
+      "y": 162,
+      "row": "C",
+      "num": 2,
+      "section": "G",
+      "group": "diamond",
+      "label": "Khu giữa · Hàng C · Ghế 2"
+    },
+    {
+      "id": "G-C3",
+      "x": 322,
+      "y": 162,
+      "row": "C",
+      "num": 3,
+      "section": "G",
+      "group": "diamond",
+      "label": "Khu giữa · Hàng C · Ghế 3"
+    },
+    {
+      "id": "G-C4",
+      "x": 348,
+      "y": 162,
+      "row": "C",
+      "num": 4,
+      "section": "G",
+      "group": "diamond",
+      "label": "Khu giữa · Hàng C · Ghế 4"
+    },
+    {
+      "id": "G-C5",
+      "x": 374,
+      "y": 162,
+      "row": "C",
+      "num": 5,
+      "section": "G",
+      "group": "diamond",
+      "label": "Khu giữa · Hàng C · Ghế 5"
+    },
+    {
+      "id": "G-C6",
+      "x": 400,
+      "y": 162,
+      "row": "C",
+      "num": 6,
+      "section": "G",
+      "group": "diamond",
+      "label": "Khu giữa · Hàng C · Ghế 6"
+    },
+    {
+      "id": "G-C7",
+      "x": 426,
+      "y": 162,
+      "row": "C",
+      "num": 7,
+      "section": "G",
+      "group": "diamond",
+      "label": "Khu giữa · Hàng C · Ghế 7"
+    },
+    {
+      "id": "G-C8",
+      "x": 452,
+      "y": 162,
+      "row": "C",
+      "num": 8,
+      "section": "G",
+      "group": "diamond",
+      "label": "Khu giữa · Hàng C · Ghế 8"
+    },
+    {
+      "id": "G-C9",
+      "x": 478,
+      "y": 162,
+      "row": "C",
+      "num": 9,
+      "section": "G",
+      "group": "diamond",
+      "label": "Khu giữa · Hàng C · Ghế 9"
+    },
+    {
+      "id": "G-C10",
+      "x": 504,
+      "y": 162,
+      "row": "C",
+      "num": 10,
+      "section": "G",
+      "group": "diamond",
+      "label": "Khu giữa · Hàng C · Ghế 10"
+    },
+    {
+      "id": "G-C11",
+      "x": 530,
+      "y": 162,
+      "row": "C",
+      "num": 11,
+      "section": "G",
+      "group": "diamond",
+      "label": "Khu giữa · Hàng C · Ghế 11"
+    },
+    {
+      "id": "G-C12",
+      "x": 556,
+      "y": 162,
+      "row": "C",
+      "num": 12,
+      "section": "G",
+      "group": "diamond",
+      "label": "Khu giữa · Hàng C · Ghế 12"
+    },
+    {
+      "id": "G-C13",
+      "x": 582,
+      "y": 162,
+      "row": "C",
+      "num": 13,
+      "section": "G",
+      "group": "diamond",
+      "label": "Khu giữa · Hàng C · Ghế 13"
+    },
+    {
+      "id": "G-C14",
+      "x": 608,
+      "y": 162,
+      "row": "C",
+      "num": 14,
+      "section": "G",
+      "group": "diamond",
+      "label": "Khu giữa · Hàng C · Ghế 14"
+    },
+    {
+      "id": "G-C15",
+      "x": 634,
+      "y": 162,
+      "row": "C",
+      "num": 15,
+      "section": "G",
+      "group": "diamond",
+      "label": "Khu giữa · Hàng C · Ghế 15"
+    },
+    {
+      "id": "G-C16",
+      "x": 660,
+      "y": 162,
+      "row": "C",
+      "num": 16,
+      "section": "G",
+      "group": "diamond",
+      "label": "Khu giữa · Hàng C · Ghế 16"
+    },
+    {
+      "id": "G-D1",
+      "x": 270,
+      "y": 188,
+      "row": "D",
+      "num": 1,
+      "section": "G",
+      "group": "gold",
+      "label": "Khu giữa · Hàng D · Ghế 1"
+    },
+    {
+      "id": "G-D2",
+      "x": 296,
+      "y": 188,
+      "row": "D",
+      "num": 2,
+      "section": "G",
+      "group": "gold",
+      "label": "Khu giữa · Hàng D · Ghế 2"
+    },
+    {
+      "id": "G-D3",
+      "x": 322,
+      "y": 188,
+      "row": "D",
+      "num": 3,
+      "section": "G",
+      "group": "gold",
+      "label": "Khu giữa · Hàng D · Ghế 3"
+    },
+    {
+      "id": "G-D4",
+      "x": 348,
+      "y": 188,
+      "row": "D",
+      "num": 4,
+      "section": "G",
+      "group": "gold",
+      "label": "Khu giữa · Hàng D · Ghế 4"
+    },
+    {
+      "id": "G-D5",
+      "x": 374,
+      "y": 188,
+      "row": "D",
+      "num": 5,
+      "section": "G",
+      "group": "gold",
+      "label": "Khu giữa · Hàng D · Ghế 5"
+    },
+    {
+      "id": "G-D6",
+      "x": 400,
+      "y": 188,
+      "row": "D",
+      "num": 6,
+      "section": "G",
+      "group": "gold",
+      "label": "Khu giữa · Hàng D · Ghế 6"
+    },
+    {
+      "id": "G-D7",
+      "x": 426,
+      "y": 188,
+      "row": "D",
+      "num": 7,
+      "section": "G",
+      "group": "gold",
+      "label": "Khu giữa · Hàng D · Ghế 7"
+    },
+    {
+      "id": "G-D8",
+      "x": 452,
+      "y": 188,
+      "row": "D",
+      "num": 8,
+      "section": "G",
+      "group": "gold",
+      "label": "Khu giữa · Hàng D · Ghế 8"
+    },
+    {
+      "id": "G-D9",
+      "x": 478,
+      "y": 188,
+      "row": "D",
+      "num": 9,
+      "section": "G",
+      "group": "gold",
+      "label": "Khu giữa · Hàng D · Ghế 9"
+    },
+    {
+      "id": "G-D10",
+      "x": 504,
+      "y": 188,
+      "row": "D",
+      "num": 10,
+      "section": "G",
+      "group": "gold",
+      "label": "Khu giữa · Hàng D · Ghế 10"
+    },
+    {
+      "id": "G-D11",
+      "x": 530,
+      "y": 188,
+      "row": "D",
+      "num": 11,
+      "section": "G",
+      "group": "gold",
+      "label": "Khu giữa · Hàng D · Ghế 11"
+    },
+    {
+      "id": "G-D12",
+      "x": 556,
+      "y": 188,
+      "row": "D",
+      "num": 12,
+      "section": "G",
+      "group": "gold",
+      "label": "Khu giữa · Hàng D · Ghế 12"
+    },
+    {
+      "id": "G-D13",
+      "x": 582,
+      "y": 188,
+      "row": "D",
+      "num": 13,
+      "section": "G",
+      "group": "gold",
+      "label": "Khu giữa · Hàng D · Ghế 13"
+    },
+    {
+      "id": "G-D14",
+      "x": 608,
+      "y": 188,
+      "row": "D",
+      "num": 14,
+      "section": "G",
+      "group": "gold",
+      "label": "Khu giữa · Hàng D · Ghế 14"
+    },
+    {
+      "id": "G-D15",
+      "x": 634,
+      "y": 188,
+      "row": "D",
+      "num": 15,
+      "section": "G",
+      "group": "gold",
+      "label": "Khu giữa · Hàng D · Ghế 15"
+    },
+    {
+      "id": "G-D16",
+      "x": 660,
+      "y": 188,
+      "row": "D",
+      "num": 16,
+      "section": "G",
+      "group": "gold",
+      "label": "Khu giữa · Hàng D · Ghế 16"
+    },
+    {
+      "id": "G-E1",
+      "x": 270,
+      "y": 214,
+      "row": "E",
+      "num": 1,
+      "section": "G",
+      "group": "gold",
+      "label": "Khu giữa · Hàng E · Ghế 1"
+    },
+    {
+      "id": "G-E2",
+      "x": 296,
+      "y": 214,
+      "row": "E",
+      "num": 2,
+      "section": "G",
+      "group": "gold",
+      "label": "Khu giữa · Hàng E · Ghế 2"
+    },
+    {
+      "id": "G-E3",
+      "x": 322,
+      "y": 214,
+      "row": "E",
+      "num": 3,
+      "section": "G",
+      "group": "gold",
+      "label": "Khu giữa · Hàng E · Ghế 3"
+    },
+    {
+      "id": "G-E4",
+      "x": 348,
+      "y": 214,
+      "row": "E",
+      "num": 4,
+      "section": "G",
+      "group": "gold",
+      "label": "Khu giữa · Hàng E · Ghế 4"
+    },
+    {
+      "id": "G-E5",
+      "x": 374,
+      "y": 214,
+      "row": "E",
+      "num": 5,
+      "section": "G",
+      "group": "gold",
+      "label": "Khu giữa · Hàng E · Ghế 5"
+    },
+    {
+      "id": "G-E6",
+      "x": 400,
+      "y": 214,
+      "row": "E",
+      "num": 6,
+      "section": "G",
+      "group": "gold",
+      "label": "Khu giữa · Hàng E · Ghế 6"
+    },
+    {
+      "id": "G-E7",
+      "x": 426,
+      "y": 214,
+      "row": "E",
+      "num": 7,
+      "section": "G",
+      "group": "gold",
+      "label": "Khu giữa · Hàng E · Ghế 7"
+    },
+    {
+      "id": "G-E8",
+      "x": 452,
+      "y": 214,
+      "row": "E",
+      "num": 8,
+      "section": "G",
+      "group": "gold",
+      "label": "Khu giữa · Hàng E · Ghế 8"
+    },
+    {
+      "id": "G-E9",
+      "x": 478,
+      "y": 214,
+      "row": "E",
+      "num": 9,
+      "section": "G",
+      "group": "gold",
+      "label": "Khu giữa · Hàng E · Ghế 9"
+    },
+    {
+      "id": "G-E10",
+      "x": 504,
+      "y": 214,
+      "row": "E",
+      "num": 10,
+      "section": "G",
+      "group": "gold",
+      "label": "Khu giữa · Hàng E · Ghế 10"
+    },
+    {
+      "id": "G-E11",
+      "x": 530,
+      "y": 214,
+      "row": "E",
+      "num": 11,
+      "section": "G",
+      "group": "gold",
+      "label": "Khu giữa · Hàng E · Ghế 11"
+    },
+    {
+      "id": "G-E12",
+      "x": 556,
+      "y": 214,
+      "row": "E",
+      "num": 12,
+      "section": "G",
+      "group": "gold",
+      "label": "Khu giữa · Hàng E · Ghế 12"
+    },
+    {
+      "id": "G-E13",
+      "x": 582,
+      "y": 214,
+      "row": "E",
+      "num": 13,
+      "section": "G",
+      "group": "gold",
+      "label": "Khu giữa · Hàng E · Ghế 13"
+    },
+    {
+      "id": "G-E14",
+      "x": 608,
+      "y": 214,
+      "row": "E",
+      "num": 14,
+      "section": "G",
+      "group": "gold",
+      "label": "Khu giữa · Hàng E · Ghế 14"
+    },
+    {
+      "id": "G-E15",
+      "x": 634,
+      "y": 214,
+      "row": "E",
+      "num": 15,
+      "section": "G",
+      "group": "gold",
+      "label": "Khu giữa · Hàng E · Ghế 15"
+    },
+    {
+      "id": "G-E16",
+      "x": 660,
+      "y": 214,
+      "row": "E",
+      "num": 16,
+      "section": "G",
+      "group": "gold",
+      "label": "Khu giữa · Hàng E · Ghế 16"
+    },
+    {
+      "id": "G-F1",
+      "x": 270,
+      "y": 240,
+      "row": "F",
+      "num": 1,
+      "section": "G",
+      "group": "gold",
+      "label": "Khu giữa · Hàng F · Ghế 1"
+    },
+    {
+      "id": "G-F2",
+      "x": 296,
+      "y": 240,
+      "row": "F",
+      "num": 2,
+      "section": "G",
+      "group": "gold",
+      "label": "Khu giữa · Hàng F · Ghế 2"
+    },
+    {
+      "id": "G-F3",
+      "x": 322,
+      "y": 240,
+      "row": "F",
+      "num": 3,
+      "section": "G",
+      "group": "gold",
+      "label": "Khu giữa · Hàng F · Ghế 3"
+    },
+    {
+      "id": "G-F4",
+      "x": 348,
+      "y": 240,
+      "row": "F",
+      "num": 4,
+      "section": "G",
+      "group": "gold",
+      "label": "Khu giữa · Hàng F · Ghế 4"
+    },
+    {
+      "id": "G-F5",
+      "x": 374,
+      "y": 240,
+      "row": "F",
+      "num": 5,
+      "section": "G",
+      "group": "gold",
+      "label": "Khu giữa · Hàng F · Ghế 5"
+    },
+    {
+      "id": "G-F6",
+      "x": 400,
+      "y": 240,
+      "row": "F",
+      "num": 6,
+      "section": "G",
+      "group": "gold",
+      "label": "Khu giữa · Hàng F · Ghế 6"
+    },
+    {
+      "id": "G-F7",
+      "x": 426,
+      "y": 240,
+      "row": "F",
+      "num": 7,
+      "section": "G",
+      "group": "gold",
+      "label": "Khu giữa · Hàng F · Ghế 7"
+    },
+    {
+      "id": "G-F8",
+      "x": 452,
+      "y": 240,
+      "row": "F",
+      "num": 8,
+      "section": "G",
+      "group": "gold",
+      "label": "Khu giữa · Hàng F · Ghế 8"
+    },
+    {
+      "id": "G-F9",
+      "x": 478,
+      "y": 240,
+      "row": "F",
+      "num": 9,
+      "section": "G",
+      "group": "gold",
+      "label": "Khu giữa · Hàng F · Ghế 9"
+    },
+    {
+      "id": "G-F10",
+      "x": 504,
+      "y": 240,
+      "row": "F",
+      "num": 10,
+      "section": "G",
+      "group": "gold",
+      "label": "Khu giữa · Hàng F · Ghế 10"
+    },
+    {
+      "id": "G-F11",
+      "x": 530,
+      "y": 240,
+      "row": "F",
+      "num": 11,
+      "section": "G",
+      "group": "gold",
+      "label": "Khu giữa · Hàng F · Ghế 11"
+    },
+    {
+      "id": "G-F12",
+      "x": 556,
+      "y": 240,
+      "row": "F",
+      "num": 12,
+      "section": "G",
+      "group": "gold",
+      "label": "Khu giữa · Hàng F · Ghế 12"
+    },
+    {
+      "id": "G-F13",
+      "x": 582,
+      "y": 240,
+      "row": "F",
+      "num": 13,
+      "section": "G",
+      "group": "gold",
+      "label": "Khu giữa · Hàng F · Ghế 13"
+    },
+    {
+      "id": "G-F14",
+      "x": 608,
+      "y": 240,
+      "row": "F",
+      "num": 14,
+      "section": "G",
+      "group": "gold",
+      "label": "Khu giữa · Hàng F · Ghế 14"
+    },
+    {
+      "id": "G-F15",
+      "x": 634,
+      "y": 240,
+      "row": "F",
+      "num": 15,
+      "section": "G",
+      "group": "gold",
+      "label": "Khu giữa · Hàng F · Ghế 15"
+    },
+    {
+      "id": "G-F16",
+      "x": 660,
+      "y": 240,
+      "row": "F",
+      "num": 16,
+      "section": "G",
+      "group": "gold",
+      "label": "Khu giữa · Hàng F · Ghế 16"
+    },
+    {
+      "id": "G-G1",
+      "x": 270,
+      "y": 266,
+      "row": "G",
+      "num": 1,
+      "section": "G",
+      "group": "silver",
+      "label": "Khu giữa · Hàng G · Ghế 1"
+    },
+    {
+      "id": "G-G2",
+      "x": 296,
+      "y": 266,
+      "row": "G",
+      "num": 2,
+      "section": "G",
+      "group": "silver",
+      "label": "Khu giữa · Hàng G · Ghế 2"
+    },
+    {
+      "id": "G-G3",
+      "x": 322,
+      "y": 266,
+      "row": "G",
+      "num": 3,
+      "section": "G",
+      "group": "silver",
+      "label": "Khu giữa · Hàng G · Ghế 3"
+    },
+    {
+      "id": "G-G4",
+      "x": 348,
+      "y": 266,
+      "row": "G",
+      "num": 4,
+      "section": "G",
+      "group": "silver",
+      "label": "Khu giữa · Hàng G · Ghế 4"
+    },
+    {
+      "id": "G-G5",
+      "x": 374,
+      "y": 266,
+      "row": "G",
+      "num": 5,
+      "section": "G",
+      "group": "silver",
+      "label": "Khu giữa · Hàng G · Ghế 5"
+    },
+    {
+      "id": "G-G6",
+      "x": 400,
+      "y": 266,
+      "row": "G",
+      "num": 6,
+      "section": "G",
+      "group": "silver",
+      "label": "Khu giữa · Hàng G · Ghế 6"
+    },
+    {
+      "id": "G-G7",
+      "x": 426,
+      "y": 266,
+      "row": "G",
+      "num": 7,
+      "section": "G",
+      "group": "silver",
+      "label": "Khu giữa · Hàng G · Ghế 7"
+    },
+    {
+      "id": "G-G8",
+      "x": 452,
+      "y": 266,
+      "row": "G",
+      "num": 8,
+      "section": "G",
+      "group": "silver",
+      "label": "Khu giữa · Hàng G · Ghế 8"
+    },
+    {
+      "id": "G-G9",
+      "x": 478,
+      "y": 266,
+      "row": "G",
+      "num": 9,
+      "section": "G",
+      "group": "silver",
+      "label": "Khu giữa · Hàng G · Ghế 9"
+    },
+    {
+      "id": "G-G10",
+      "x": 504,
+      "y": 266,
+      "row": "G",
+      "num": 10,
+      "section": "G",
+      "group": "silver",
+      "label": "Khu giữa · Hàng G · Ghế 10"
+    },
+    {
+      "id": "G-G11",
+      "x": 530,
+      "y": 266,
+      "row": "G",
+      "num": 11,
+      "section": "G",
+      "group": "silver",
+      "label": "Khu giữa · Hàng G · Ghế 11"
+    },
+    {
+      "id": "G-G12",
+      "x": 556,
+      "y": 266,
+      "row": "G",
+      "num": 12,
+      "section": "G",
+      "group": "silver",
+      "label": "Khu giữa · Hàng G · Ghế 12"
+    },
+    {
+      "id": "G-G13",
+      "x": 582,
+      "y": 266,
+      "row": "G",
+      "num": 13,
+      "section": "G",
+      "group": "silver",
+      "label": "Khu giữa · Hàng G · Ghế 13"
+    },
+    {
+      "id": "G-G14",
+      "x": 608,
+      "y": 266,
+      "row": "G",
+      "num": 14,
+      "section": "G",
+      "group": "silver",
+      "label": "Khu giữa · Hàng G · Ghế 14"
+    },
+    {
+      "id": "G-G15",
+      "x": 634,
+      "y": 266,
+      "row": "G",
+      "num": 15,
+      "section": "G",
+      "group": "silver",
+      "label": "Khu giữa · Hàng G · Ghế 15"
+    },
+    {
+      "id": "G-G16",
+      "x": 660,
+      "y": 266,
+      "row": "G",
+      "num": 16,
+      "section": "G",
+      "group": "silver",
+      "label": "Khu giữa · Hàng G · Ghế 16"
+    },
+    {
+      "id": "G-H1",
+      "x": 270,
+      "y": 292,
+      "row": "H",
+      "num": 1,
+      "section": "G",
+      "group": "silver",
+      "label": "Khu giữa · Hàng H · Ghế 1"
+    },
+    {
+      "id": "G-H2",
+      "x": 296,
+      "y": 292,
+      "row": "H",
+      "num": 2,
+      "section": "G",
+      "group": "silver",
+      "label": "Khu giữa · Hàng H · Ghế 2"
+    },
+    {
+      "id": "G-H3",
+      "x": 322,
+      "y": 292,
+      "row": "H",
+      "num": 3,
+      "section": "G",
+      "group": "silver",
+      "label": "Khu giữa · Hàng H · Ghế 3"
+    },
+    {
+      "id": "G-H4",
+      "x": 348,
+      "y": 292,
+      "row": "H",
+      "num": 4,
+      "section": "G",
+      "group": "silver",
+      "label": "Khu giữa · Hàng H · Ghế 4"
+    },
+    {
+      "id": "G-H5",
+      "x": 374,
+      "y": 292,
+      "row": "H",
+      "num": 5,
+      "section": "G",
+      "group": "silver",
+      "label": "Khu giữa · Hàng H · Ghế 5"
+    },
+    {
+      "id": "G-H6",
+      "x": 400,
+      "y": 292,
+      "row": "H",
+      "num": 6,
+      "section": "G",
+      "group": "silver",
+      "label": "Khu giữa · Hàng H · Ghế 6"
+    },
+    {
+      "id": "G-H7",
+      "x": 426,
+      "y": 292,
+      "row": "H",
+      "num": 7,
+      "section": "G",
+      "group": "silver",
+      "label": "Khu giữa · Hàng H · Ghế 7"
+    },
+    {
+      "id": "G-H8",
+      "x": 452,
+      "y": 292,
+      "row": "H",
+      "num": 8,
+      "section": "G",
+      "group": "silver",
+      "label": "Khu giữa · Hàng H · Ghế 8"
+    },
+    {
+      "id": "G-H9",
+      "x": 478,
+      "y": 292,
+      "row": "H",
+      "num": 9,
+      "section": "G",
+      "group": "silver",
+      "label": "Khu giữa · Hàng H · Ghế 9"
+    },
+    {
+      "id": "G-H10",
+      "x": 504,
+      "y": 292,
+      "row": "H",
+      "num": 10,
+      "section": "G",
+      "group": "silver",
+      "label": "Khu giữa · Hàng H · Ghế 10"
+    },
+    {
+      "id": "G-H11",
+      "x": 530,
+      "y": 292,
+      "row": "H",
+      "num": 11,
+      "section": "G",
+      "group": "silver",
+      "label": "Khu giữa · Hàng H · Ghế 11"
+    },
+    {
+      "id": "G-H12",
+      "x": 556,
+      "y": 292,
+      "row": "H",
+      "num": 12,
+      "section": "G",
+      "group": "silver",
+      "label": "Khu giữa · Hàng H · Ghế 12"
+    },
+    {
+      "id": "G-H13",
+      "x": 582,
+      "y": 292,
+      "row": "H",
+      "num": 13,
+      "section": "G",
+      "group": "silver",
+      "label": "Khu giữa · Hàng H · Ghế 13"
+    },
+    {
+      "id": "G-H14",
+      "x": 608,
+      "y": 292,
+      "row": "H",
+      "num": 14,
+      "section": "G",
+      "group": "silver",
+      "label": "Khu giữa · Hàng H · Ghế 14"
+    },
+    {
+      "id": "G-H15",
+      "x": 634,
+      "y": 292,
+      "row": "H",
+      "num": 15,
+      "section": "G",
+      "group": "silver",
+      "label": "Khu giữa · Hàng H · Ghế 15"
+    },
+    {
+      "id": "G-H16",
+      "x": 660,
+      "y": 292,
+      "row": "H",
+      "num": 16,
+      "section": "G",
+      "group": "silver",
+      "label": "Khu giữa · Hàng H · Ghế 16"
+    },
+    {
+      "id": "G-I1",
+      "x": 270,
+      "y": 318,
+      "row": "I",
+      "num": 1,
+      "section": "G",
+      "group": "silver",
+      "label": "Khu giữa · Hàng I · Ghế 1"
+    },
+    {
+      "id": "G-I2",
+      "x": 296,
+      "y": 318,
+      "row": "I",
+      "num": 2,
+      "section": "G",
+      "group": "silver",
+      "label": "Khu giữa · Hàng I · Ghế 2"
+    },
+    {
+      "id": "G-I3",
+      "x": 322,
+      "y": 318,
+      "row": "I",
+      "num": 3,
+      "section": "G",
+      "group": "silver",
+      "label": "Khu giữa · Hàng I · Ghế 3"
+    },
+    {
+      "id": "G-I4",
+      "x": 348,
+      "y": 318,
+      "row": "I",
+      "num": 4,
+      "section": "G",
+      "group": "silver",
+      "label": "Khu giữa · Hàng I · Ghế 4"
+    },
+    {
+      "id": "G-I5",
+      "x": 374,
+      "y": 318,
+      "row": "I",
+      "num": 5,
+      "section": "G",
+      "group": "silver",
+      "label": "Khu giữa · Hàng I · Ghế 5"
+    },
+    {
+      "id": "G-I6",
+      "x": 400,
+      "y": 318,
+      "row": "I",
+      "num": 6,
+      "section": "G",
+      "group": "silver",
+      "label": "Khu giữa · Hàng I · Ghế 6"
+    },
+    {
+      "id": "G-I7",
+      "x": 426,
+      "y": 318,
+      "row": "I",
+      "num": 7,
+      "section": "G",
+      "group": "silver",
+      "label": "Khu giữa · Hàng I · Ghế 7"
+    },
+    {
+      "id": "G-I8",
+      "x": 452,
+      "y": 318,
+      "row": "I",
+      "num": 8,
+      "section": "G",
+      "group": "silver",
+      "label": "Khu giữa · Hàng I · Ghế 8"
+    },
+    {
+      "id": "G-I9",
+      "x": 478,
+      "y": 318,
+      "row": "I",
+      "num": 9,
+      "section": "G",
+      "group": "silver",
+      "label": "Khu giữa · Hàng I · Ghế 9"
+    },
+    {
+      "id": "G-I10",
+      "x": 504,
+      "y": 318,
+      "row": "I",
+      "num": 10,
+      "section": "G",
+      "group": "silver",
+      "label": "Khu giữa · Hàng I · Ghế 10"
+    },
+    {
+      "id": "G-I11",
+      "x": 530,
+      "y": 318,
+      "row": "I",
+      "num": 11,
+      "section": "G",
+      "group": "silver",
+      "label": "Khu giữa · Hàng I · Ghế 11"
+    },
+    {
+      "id": "G-I12",
+      "x": 556,
+      "y": 318,
+      "row": "I",
+      "num": 12,
+      "section": "G",
+      "group": "silver",
+      "label": "Khu giữa · Hàng I · Ghế 12"
+    },
+    {
+      "id": "G-I13",
+      "x": 582,
+      "y": 318,
+      "row": "I",
+      "num": 13,
+      "section": "G",
+      "group": "silver",
+      "label": "Khu giữa · Hàng I · Ghế 13"
+    },
+    {
+      "id": "G-I14",
+      "x": 608,
+      "y": 318,
+      "row": "I",
+      "num": 14,
+      "section": "G",
+      "group": "silver",
+      "label": "Khu giữa · Hàng I · Ghế 14"
+    },
+    {
+      "id": "G-I15",
+      "x": 634,
+      "y": 318,
+      "row": "I",
+      "num": 15,
+      "section": "G",
+      "group": "silver",
+      "label": "Khu giữa · Hàng I · Ghế 15"
+    },
+    {
+      "id": "G-I16",
+      "x": 660,
+      "y": 318,
+      "row": "I",
+      "num": 16,
+      "section": "G",
+      "group": "silver",
+      "label": "Khu giữa · Hàng I · Ghế 16"
+    },
+    {
+      "id": "G-J1",
+      "x": 270,
+      "y": 344,
+      "row": "J",
+      "num": 1,
+      "section": "G",
+      "group": "bronze",
+      "label": "Khu giữa · Hàng J · Ghế 1"
+    },
+    {
+      "id": "G-J2",
+      "x": 296,
+      "y": 344,
+      "row": "J",
+      "num": 2,
+      "section": "G",
+      "group": "bronze",
+      "label": "Khu giữa · Hàng J · Ghế 2"
+    },
+    {
+      "id": "G-J3",
+      "x": 322,
+      "y": 344,
+      "row": "J",
+      "num": 3,
+      "section": "G",
+      "group": "bronze",
+      "label": "Khu giữa · Hàng J · Ghế 3"
+    },
+    {
+      "id": "G-J4",
+      "x": 348,
+      "y": 344,
+      "row": "J",
+      "num": 4,
+      "section": "G",
+      "group": "bronze",
+      "label": "Khu giữa · Hàng J · Ghế 4"
+    },
+    {
+      "id": "G-J5",
+      "x": 374,
+      "y": 344,
+      "row": "J",
+      "num": 5,
+      "section": "G",
+      "group": "bronze",
+      "label": "Khu giữa · Hàng J · Ghế 5"
+    },
+    {
+      "id": "G-J6",
+      "x": 400,
+      "y": 344,
+      "row": "J",
+      "num": 6,
+      "section": "G",
+      "group": "bronze",
+      "label": "Khu giữa · Hàng J · Ghế 6"
+    },
+    {
+      "id": "G-J7",
+      "x": 426,
+      "y": 344,
+      "row": "J",
+      "num": 7,
+      "section": "G",
+      "group": "bronze",
+      "label": "Khu giữa · Hàng J · Ghế 7"
+    },
+    {
+      "id": "G-J8",
+      "x": 452,
+      "y": 344,
+      "row": "J",
+      "num": 8,
+      "section": "G",
+      "group": "bronze",
+      "label": "Khu giữa · Hàng J · Ghế 8"
+    },
+    {
+      "id": "G-J9",
+      "x": 478,
+      "y": 344,
+      "row": "J",
+      "num": 9,
+      "section": "G",
+      "group": "bronze",
+      "label": "Khu giữa · Hàng J · Ghế 9"
+    },
+    {
+      "id": "G-J10",
+      "x": 504,
+      "y": 344,
+      "row": "J",
+      "num": 10,
+      "section": "G",
+      "group": "bronze",
+      "label": "Khu giữa · Hàng J · Ghế 10"
+    },
+    {
+      "id": "G-J11",
+      "x": 530,
+      "y": 344,
+      "row": "J",
+      "num": 11,
+      "section": "G",
+      "group": "bronze",
+      "label": "Khu giữa · Hàng J · Ghế 11"
+    },
+    {
+      "id": "G-J12",
+      "x": 556,
+      "y": 344,
+      "row": "J",
+      "num": 12,
+      "section": "G",
+      "group": "bronze",
+      "label": "Khu giữa · Hàng J · Ghế 12"
+    },
+    {
+      "id": "G-J13",
+      "x": 582,
+      "y": 344,
+      "row": "J",
+      "num": 13,
+      "section": "G",
+      "group": "bronze",
+      "label": "Khu giữa · Hàng J · Ghế 13"
+    },
+    {
+      "id": "G-J14",
+      "x": 608,
+      "y": 344,
+      "row": "J",
+      "num": 14,
+      "section": "G",
+      "group": "bronze",
+      "label": "Khu giữa · Hàng J · Ghế 14"
+    },
+    {
+      "id": "G-J15",
+      "x": 634,
+      "y": 344,
+      "row": "J",
+      "num": 15,
+      "section": "G",
+      "group": "bronze",
+      "label": "Khu giữa · Hàng J · Ghế 15"
+    },
+    {
+      "id": "G-J16",
+      "x": 660,
+      "y": 344,
+      "row": "J",
+      "num": 16,
+      "section": "G",
+      "group": "bronze",
+      "label": "Khu giữa · Hàng J · Ghế 16"
+    },
+    {
+      "id": "G-K1",
+      "x": 270,
+      "y": 370,
+      "row": "K",
+      "num": 1,
+      "section": "G",
+      "group": "bronze",
+      "label": "Khu giữa · Hàng K · Ghế 1"
+    },
+    {
+      "id": "G-K2",
+      "x": 296,
+      "y": 370,
+      "row": "K",
+      "num": 2,
+      "section": "G",
+      "group": "bronze",
+      "label": "Khu giữa · Hàng K · Ghế 2"
+    },
+    {
+      "id": "G-K3",
+      "x": 322,
+      "y": 370,
+      "row": "K",
+      "num": 3,
+      "section": "G",
+      "group": "bronze",
+      "label": "Khu giữa · Hàng K · Ghế 3"
+    },
+    {
+      "id": "G-K4",
+      "x": 348,
+      "y": 370,
+      "row": "K",
+      "num": 4,
+      "section": "G",
+      "group": "bronze",
+      "label": "Khu giữa · Hàng K · Ghế 4"
+    },
+    {
+      "id": "G-K5",
+      "x": 374,
+      "y": 370,
+      "row": "K",
+      "num": 5,
+      "section": "G",
+      "group": "bronze",
+      "label": "Khu giữa · Hàng K · Ghế 5"
+    },
+    {
+      "id": "G-K6",
+      "x": 400,
+      "y": 370,
+      "row": "K",
+      "num": 6,
+      "section": "G",
+      "group": "bronze",
+      "label": "Khu giữa · Hàng K · Ghế 6"
+    },
+    {
+      "id": "G-K7",
+      "x": 426,
+      "y": 370,
+      "row": "K",
+      "num": 7,
+      "section": "G",
+      "group": "bronze",
+      "label": "Khu giữa · Hàng K · Ghế 7"
+    },
+    {
+      "id": "G-K8",
+      "x": 452,
+      "y": 370,
+      "row": "K",
+      "num": 8,
+      "section": "G",
+      "group": "bronze",
+      "label": "Khu giữa · Hàng K · Ghế 8"
+    },
+    {
+      "id": "G-K9",
+      "x": 478,
+      "y": 370,
+      "row": "K",
+      "num": 9,
+      "section": "G",
+      "group": "bronze",
+      "label": "Khu giữa · Hàng K · Ghế 9"
+    },
+    {
+      "id": "G-K10",
+      "x": 504,
+      "y": 370,
+      "row": "K",
+      "num": 10,
+      "section": "G",
+      "group": "bronze",
+      "label": "Khu giữa · Hàng K · Ghế 10"
+    },
+    {
+      "id": "G-K11",
+      "x": 530,
+      "y": 370,
+      "row": "K",
+      "num": 11,
+      "section": "G",
+      "group": "bronze",
+      "label": "Khu giữa · Hàng K · Ghế 11"
+    },
+    {
+      "id": "G-K12",
+      "x": 556,
+      "y": 370,
+      "row": "K",
+      "num": 12,
+      "section": "G",
+      "group": "bronze",
+      "label": "Khu giữa · Hàng K · Ghế 12"
+    },
+    {
+      "id": "G-K13",
+      "x": 582,
+      "y": 370,
+      "row": "K",
+      "num": 13,
+      "section": "G",
+      "group": "bronze",
+      "label": "Khu giữa · Hàng K · Ghế 13"
+    },
+    {
+      "id": "G-K14",
+      "x": 608,
+      "y": 370,
+      "row": "K",
+      "num": 14,
+      "section": "G",
+      "group": "bronze",
+      "label": "Khu giữa · Hàng K · Ghế 14"
+    },
+    {
+      "id": "G-K15",
+      "x": 634,
+      "y": 370,
+      "row": "K",
+      "num": 15,
+      "section": "G",
+      "group": "bronze",
+      "label": "Khu giữa · Hàng K · Ghế 15"
+    },
+    {
+      "id": "G-K16",
+      "x": 660,
+      "y": 370,
+      "row": "K",
+      "num": 16,
+      "section": "G",
+      "group": "bronze",
+      "label": "Khu giữa · Hàng K · Ghế 16"
+    },
+    {
+      "id": "G-L1",
+      "x": 270,
+      "y": 396,
+      "row": "L",
+      "num": 1,
+      "section": "G",
+      "group": "bronze",
+      "label": "Khu giữa · Hàng L · Ghế 1"
+    },
+    {
+      "id": "G-L2",
+      "x": 296,
+      "y": 396,
+      "row": "L",
+      "num": 2,
+      "section": "G",
+      "group": "bronze",
+      "label": "Khu giữa · Hàng L · Ghế 2"
+    },
+    {
+      "id": "G-L3",
+      "x": 322,
+      "y": 396,
+      "row": "L",
+      "num": 3,
+      "section": "G",
+      "group": "bronze",
+      "label": "Khu giữa · Hàng L · Ghế 3"
+    },
+    {
+      "id": "G-L4",
+      "x": 348,
+      "y": 396,
+      "row": "L",
+      "num": 4,
+      "section": "G",
+      "group": "bronze",
+      "label": "Khu giữa · Hàng L · Ghế 4"
+    },
+    {
+      "id": "G-L5",
+      "x": 374,
+      "y": 396,
+      "row": "L",
+      "num": 5,
+      "section": "G",
+      "group": "bronze",
+      "label": "Khu giữa · Hàng L · Ghế 5"
+    },
+    {
+      "id": "G-L6",
+      "x": 400,
+      "y": 396,
+      "row": "L",
+      "num": 6,
+      "section": "G",
+      "group": "bronze",
+      "label": "Khu giữa · Hàng L · Ghế 6"
+    },
+    {
+      "id": "G-L7",
+      "x": 426,
+      "y": 396,
+      "row": "L",
+      "num": 7,
+      "section": "G",
+      "group": "bronze",
+      "label": "Khu giữa · Hàng L · Ghế 7"
+    },
+    {
+      "id": "G-L8",
+      "x": 452,
+      "y": 396,
+      "row": "L",
+      "num": 8,
+      "section": "G",
+      "group": "bronze",
+      "label": "Khu giữa · Hàng L · Ghế 8"
+    },
+    {
+      "id": "G-L9",
+      "x": 478,
+      "y": 396,
+      "row": "L",
+      "num": 9,
+      "section": "G",
+      "group": "bronze",
+      "label": "Khu giữa · Hàng L · Ghế 9"
+    },
+    {
+      "id": "G-L10",
+      "x": 504,
+      "y": 396,
+      "row": "L",
+      "num": 10,
+      "section": "G",
+      "group": "bronze",
+      "label": "Khu giữa · Hàng L · Ghế 10"
+    },
+    {
+      "id": "G-L11",
+      "x": 530,
+      "y": 396,
+      "row": "L",
+      "num": 11,
+      "section": "G",
+      "group": "bronze",
+      "label": "Khu giữa · Hàng L · Ghế 11"
+    },
+    {
+      "id": "G-L12",
+      "x": 556,
+      "y": 396,
+      "row": "L",
+      "num": 12,
+      "section": "G",
+      "group": "bronze",
+      "label": "Khu giữa · Hàng L · Ghế 12"
+    },
+    {
+      "id": "G-L13",
+      "x": 582,
+      "y": 396,
+      "row": "L",
+      "num": 13,
+      "section": "G",
+      "group": "bronze",
+      "label": "Khu giữa · Hàng L · Ghế 13"
+    },
+    {
+      "id": "G-L14",
+      "x": 608,
+      "y": 396,
+      "row": "L",
+      "num": 14,
+      "section": "G",
+      "group": "bronze",
+      "label": "Khu giữa · Hàng L · Ghế 14"
+    },
+    {
+      "id": "G-L15",
+      "x": 634,
+      "y": 396,
+      "row": "L",
+      "num": 15,
+      "section": "G",
+      "group": "bronze",
+      "label": "Khu giữa · Hàng L · Ghế 15"
+    },
+    {
+      "id": "G-L16",
+      "x": 660,
+      "y": 396,
+      "row": "L",
+      "num": 16,
+      "section": "G",
+      "group": "bronze",
+      "label": "Khu giữa · Hàng L · Ghế 16"
+    },
+    {
+      "id": "P-A1",
+      "x": 736,
+      "y": 110,
+      "row": "A",
+      "num": 1,
+      "section": "P",
+      "group": "gold",
+      "label": "Khu phải · Hàng A · Ghế 1"
+    },
+    {
+      "id": "P-A2",
+      "x": 762,
+      "y": 110,
+      "row": "A",
+      "num": 2,
+      "section": "P",
+      "group": "gold",
+      "label": "Khu phải · Hàng A · Ghế 2"
+    },
+    {
+      "id": "P-A3",
+      "x": 788,
+      "y": 110,
+      "row": "A",
+      "num": 3,
+      "section": "P",
+      "group": "gold",
+      "label": "Khu phải · Hàng A · Ghế 3"
+    },
+    {
+      "id": "P-A4",
+      "x": 814,
+      "y": 110,
+      "row": "A",
+      "num": 4,
+      "section": "P",
+      "group": "gold",
+      "label": "Khu phải · Hàng A · Ghế 4"
+    },
+    {
+      "id": "P-A5",
+      "x": 840,
+      "y": 110,
+      "row": "A",
+      "num": 5,
+      "section": "P",
+      "group": "gold",
+      "label": "Khu phải · Hàng A · Ghế 5"
+    },
+    {
+      "id": "P-B1",
+      "x": 736,
+      "y": 136,
+      "row": "B",
+      "num": 1,
+      "section": "P",
+      "group": "gold",
+      "label": "Khu phải · Hàng B · Ghế 1"
+    },
+    {
+      "id": "P-B2",
+      "x": 762,
+      "y": 136,
+      "row": "B",
+      "num": 2,
+      "section": "P",
+      "group": "gold",
+      "label": "Khu phải · Hàng B · Ghế 2"
+    },
+    {
+      "id": "P-B3",
+      "x": 788,
+      "y": 136,
+      "row": "B",
+      "num": 3,
+      "section": "P",
+      "group": "gold",
+      "label": "Khu phải · Hàng B · Ghế 3"
+    },
+    {
+      "id": "P-B4",
+      "x": 814,
+      "y": 136,
+      "row": "B",
+      "num": 4,
+      "section": "P",
+      "group": "gold",
+      "label": "Khu phải · Hàng B · Ghế 4"
+    },
+    {
+      "id": "P-B5",
+      "x": 840,
+      "y": 136,
+      "row": "B",
+      "num": 5,
+      "section": "P",
+      "group": "gold",
+      "label": "Khu phải · Hàng B · Ghế 5"
+    },
+    {
+      "id": "P-C1",
+      "x": 736,
+      "y": 162,
+      "row": "C",
+      "num": 1,
+      "section": "P",
+      "group": "gold",
+      "label": "Khu phải · Hàng C · Ghế 1"
+    },
+    {
+      "id": "P-C2",
+      "x": 762,
+      "y": 162,
+      "row": "C",
+      "num": 2,
+      "section": "P",
+      "group": "gold",
+      "label": "Khu phải · Hàng C · Ghế 2"
+    },
+    {
+      "id": "P-C3",
+      "x": 788,
+      "y": 162,
+      "row": "C",
+      "num": 3,
+      "section": "P",
+      "group": "gold",
+      "label": "Khu phải · Hàng C · Ghế 3"
+    },
+    {
+      "id": "P-C4",
+      "x": 814,
+      "y": 162,
+      "row": "C",
+      "num": 4,
+      "section": "P",
+      "group": "gold",
+      "label": "Khu phải · Hàng C · Ghế 4"
+    },
+    {
+      "id": "P-C5",
+      "x": 840,
+      "y": 162,
+      "row": "C",
+      "num": 5,
+      "section": "P",
+      "group": "gold",
+      "label": "Khu phải · Hàng C · Ghế 5"
+    },
+    {
+      "id": "P-C6",
+      "x": 866,
+      "y": 162,
+      "row": "C",
+      "num": 6,
+      "section": "P",
+      "group": "gold",
+      "label": "Khu phải · Hàng C · Ghế 6"
+    },
+    {
+      "id": "P-C7",
+      "x": 892,
+      "y": 162,
+      "row": "C",
+      "num": 7,
+      "section": "P",
+      "group": "gold",
+      "label": "Khu phải · Hàng C · Ghế 7"
+    },
+    {
+      "id": "P-D1",
+      "x": 736,
+      "y": 188,
+      "row": "D",
+      "num": 1,
+      "section": "P",
+      "group": "gold",
+      "label": "Khu phải · Hàng D · Ghế 1"
+    },
+    {
+      "id": "P-D2",
+      "x": 762,
+      "y": 188,
+      "row": "D",
+      "num": 2,
+      "section": "P",
+      "group": "gold",
+      "label": "Khu phải · Hàng D · Ghế 2"
+    },
+    {
+      "id": "P-D3",
+      "x": 788,
+      "y": 188,
+      "row": "D",
+      "num": 3,
+      "section": "P",
+      "group": "gold",
+      "label": "Khu phải · Hàng D · Ghế 3"
+    },
+    {
+      "id": "P-D4",
+      "x": 814,
+      "y": 188,
+      "row": "D",
+      "num": 4,
+      "section": "P",
+      "group": "gold",
+      "label": "Khu phải · Hàng D · Ghế 4"
+    },
+    {
+      "id": "P-D5",
+      "x": 840,
+      "y": 188,
+      "row": "D",
+      "num": 5,
+      "section": "P",
+      "group": "gold",
+      "label": "Khu phải · Hàng D · Ghế 5"
+    },
+    {
+      "id": "P-D6",
+      "x": 866,
+      "y": 188,
+      "row": "D",
+      "num": 6,
+      "section": "P",
+      "group": "gold",
+      "label": "Khu phải · Hàng D · Ghế 6"
+    },
+    {
+      "id": "P-D7",
+      "x": 892,
+      "y": 188,
+      "row": "D",
+      "num": 7,
+      "section": "P",
+      "group": "gold",
+      "label": "Khu phải · Hàng D · Ghế 7"
+    },
+    {
+      "id": "P-E1",
+      "x": 736,
+      "y": 214,
+      "row": "E",
+      "num": 1,
+      "section": "P",
+      "group": "gold",
+      "label": "Khu phải · Hàng E · Ghế 1"
+    },
+    {
+      "id": "P-E2",
+      "x": 762,
+      "y": 214,
+      "row": "E",
+      "num": 2,
+      "section": "P",
+      "group": "gold",
+      "label": "Khu phải · Hàng E · Ghế 2"
+    },
+    {
+      "id": "P-E3",
+      "x": 788,
+      "y": 214,
+      "row": "E",
+      "num": 3,
+      "section": "P",
+      "group": "gold",
+      "label": "Khu phải · Hàng E · Ghế 3"
+    },
+    {
+      "id": "P-E4",
+      "x": 814,
+      "y": 214,
+      "row": "E",
+      "num": 4,
+      "section": "P",
+      "group": "gold",
+      "label": "Khu phải · Hàng E · Ghế 4"
+    },
+    {
+      "id": "P-E5",
+      "x": 840,
+      "y": 214,
+      "row": "E",
+      "num": 5,
+      "section": "P",
+      "group": "gold",
+      "label": "Khu phải · Hàng E · Ghế 5"
+    },
+    {
+      "id": "P-E6",
+      "x": 866,
+      "y": 214,
+      "row": "E",
+      "num": 6,
+      "section": "P",
+      "group": "gold",
+      "label": "Khu phải · Hàng E · Ghế 6"
+    },
+    {
+      "id": "P-E7",
+      "x": 892,
+      "y": 214,
+      "row": "E",
+      "num": 7,
+      "section": "P",
+      "group": "gold",
+      "label": "Khu phải · Hàng E · Ghế 7"
+    },
+    {
+      "id": "P-F1",
+      "x": 736,
+      "y": 240,
+      "row": "F",
+      "num": 1,
+      "section": "P",
+      "group": "gold",
+      "label": "Khu phải · Hàng F · Ghế 1"
+    },
+    {
+      "id": "P-F2",
+      "x": 762,
+      "y": 240,
+      "row": "F",
+      "num": 2,
+      "section": "P",
+      "group": "gold",
+      "label": "Khu phải · Hàng F · Ghế 2"
+    },
+    {
+      "id": "P-F3",
+      "x": 788,
+      "y": 240,
+      "row": "F",
+      "num": 3,
+      "section": "P",
+      "group": "gold",
+      "label": "Khu phải · Hàng F · Ghế 3"
+    },
+    {
+      "id": "P-F4",
+      "x": 814,
+      "y": 240,
+      "row": "F",
+      "num": 4,
+      "section": "P",
+      "group": "gold",
+      "label": "Khu phải · Hàng F · Ghế 4"
+    },
+    {
+      "id": "P-F5",
+      "x": 840,
+      "y": 240,
+      "row": "F",
+      "num": 5,
+      "section": "P",
+      "group": "gold",
+      "label": "Khu phải · Hàng F · Ghế 5"
+    },
+    {
+      "id": "P-F6",
+      "x": 866,
+      "y": 240,
+      "row": "F",
+      "num": 6,
+      "section": "P",
+      "group": "gold",
+      "label": "Khu phải · Hàng F · Ghế 6"
+    },
+    {
+      "id": "P-F7",
+      "x": 892,
+      "y": 240,
+      "row": "F",
+      "num": 7,
+      "section": "P",
+      "group": "gold",
+      "label": "Khu phải · Hàng F · Ghế 7"
+    },
+    {
+      "id": "P-G1",
+      "x": 736,
+      "y": 266,
+      "row": "G",
+      "num": 1,
+      "section": "P",
+      "group": "silver",
+      "label": "Khu phải · Hàng G · Ghế 1"
+    },
+    {
+      "id": "P-G2",
+      "x": 762,
+      "y": 266,
+      "row": "G",
+      "num": 2,
+      "section": "P",
+      "group": "silver",
+      "label": "Khu phải · Hàng G · Ghế 2"
+    },
+    {
+      "id": "P-G3",
+      "x": 788,
+      "y": 266,
+      "row": "G",
+      "num": 3,
+      "section": "P",
+      "group": "silver",
+      "label": "Khu phải · Hàng G · Ghế 3"
+    },
+    {
+      "id": "P-G4",
+      "x": 814,
+      "y": 266,
+      "row": "G",
+      "num": 4,
+      "section": "P",
+      "group": "silver",
+      "label": "Khu phải · Hàng G · Ghế 4"
+    },
+    {
+      "id": "P-G5",
+      "x": 840,
+      "y": 266,
+      "row": "G",
+      "num": 5,
+      "section": "P",
+      "group": "silver",
+      "label": "Khu phải · Hàng G · Ghế 5"
+    },
+    {
+      "id": "P-G6",
+      "x": 866,
+      "y": 266,
+      "row": "G",
+      "num": 6,
+      "section": "P",
+      "group": "silver",
+      "label": "Khu phải · Hàng G · Ghế 6"
+    },
+    {
+      "id": "P-G7",
+      "x": 892,
+      "y": 266,
+      "row": "G",
+      "num": 7,
+      "section": "P",
+      "group": "silver",
+      "label": "Khu phải · Hàng G · Ghế 7"
+    },
+    {
+      "id": "P-H1",
+      "x": 736,
+      "y": 292,
+      "row": "H",
+      "num": 1,
+      "section": "P",
+      "group": "silver",
+      "label": "Khu phải · Hàng H · Ghế 1"
+    },
+    {
+      "id": "P-H2",
+      "x": 762,
+      "y": 292,
+      "row": "H",
+      "num": 2,
+      "section": "P",
+      "group": "silver",
+      "label": "Khu phải · Hàng H · Ghế 2"
+    },
+    {
+      "id": "P-H3",
+      "x": 788,
+      "y": 292,
+      "row": "H",
+      "num": 3,
+      "section": "P",
+      "group": "silver",
+      "label": "Khu phải · Hàng H · Ghế 3"
+    },
+    {
+      "id": "P-H4",
+      "x": 814,
+      "y": 292,
+      "row": "H",
+      "num": 4,
+      "section": "P",
+      "group": "silver",
+      "label": "Khu phải · Hàng H · Ghế 4"
+    },
+    {
+      "id": "P-H5",
+      "x": 840,
+      "y": 292,
+      "row": "H",
+      "num": 5,
+      "section": "P",
+      "group": "silver",
+      "label": "Khu phải · Hàng H · Ghế 5"
+    },
+    {
+      "id": "P-H6",
+      "x": 866,
+      "y": 292,
+      "row": "H",
+      "num": 6,
+      "section": "P",
+      "group": "silver",
+      "label": "Khu phải · Hàng H · Ghế 6"
+    },
+    {
+      "id": "P-H7",
+      "x": 892,
+      "y": 292,
+      "row": "H",
+      "num": 7,
+      "section": "P",
+      "group": "silver",
+      "label": "Khu phải · Hàng H · Ghế 7"
+    },
+    {
+      "id": "P-I1",
+      "x": 736,
+      "y": 318,
+      "row": "I",
+      "num": 1,
+      "section": "P",
+      "group": "silver",
+      "label": "Khu phải · Hàng I · Ghế 1"
+    },
+    {
+      "id": "P-I2",
+      "x": 762,
+      "y": 318,
+      "row": "I",
+      "num": 2,
+      "section": "P",
+      "group": "silver",
+      "label": "Khu phải · Hàng I · Ghế 2"
+    },
+    {
+      "id": "P-I3",
+      "x": 788,
+      "y": 318,
+      "row": "I",
+      "num": 3,
+      "section": "P",
+      "group": "silver",
+      "label": "Khu phải · Hàng I · Ghế 3"
+    },
+    {
+      "id": "P-I4",
+      "x": 814,
+      "y": 318,
+      "row": "I",
+      "num": 4,
+      "section": "P",
+      "group": "silver",
+      "label": "Khu phải · Hàng I · Ghế 4"
+    },
+    {
+      "id": "P-I5",
+      "x": 840,
+      "y": 318,
+      "row": "I",
+      "num": 5,
+      "section": "P",
+      "group": "silver",
+      "label": "Khu phải · Hàng I · Ghế 5"
+    },
+    {
+      "id": "P-I6",
+      "x": 866,
+      "y": 318,
+      "row": "I",
+      "num": 6,
+      "section": "P",
+      "group": "silver",
+      "label": "Khu phải · Hàng I · Ghế 6"
+    },
+    {
+      "id": "P-I7",
+      "x": 892,
+      "y": 318,
+      "row": "I",
+      "num": 7,
+      "section": "P",
+      "group": "silver",
+      "label": "Khu phải · Hàng I · Ghế 7"
+    },
+    {
+      "id": "P-J1",
+      "x": 736,
+      "y": 344,
+      "row": "J",
+      "num": 1,
+      "section": "P",
+      "group": "bronze",
+      "label": "Khu phải · Hàng J · Ghế 1"
+    },
+    {
+      "id": "P-J2",
+      "x": 762,
+      "y": 344,
+      "row": "J",
+      "num": 2,
+      "section": "P",
+      "group": "bronze",
+      "label": "Khu phải · Hàng J · Ghế 2"
+    },
+    {
+      "id": "P-J3",
+      "x": 788,
+      "y": 344,
+      "row": "J",
+      "num": 3,
+      "section": "P",
+      "group": "bronze",
+      "label": "Khu phải · Hàng J · Ghế 3"
+    },
+    {
+      "id": "P-J4",
+      "x": 814,
+      "y": 344,
+      "row": "J",
+      "num": 4,
+      "section": "P",
+      "group": "bronze",
+      "label": "Khu phải · Hàng J · Ghế 4"
+    },
+    {
+      "id": "P-J5",
+      "x": 840,
+      "y": 344,
+      "row": "J",
+      "num": 5,
+      "section": "P",
+      "group": "bronze",
+      "label": "Khu phải · Hàng J · Ghế 5"
+    },
+    {
+      "id": "P-J6",
+      "x": 866,
+      "y": 344,
+      "row": "J",
+      "num": 6,
+      "section": "P",
+      "group": "bronze",
+      "label": "Khu phải · Hàng J · Ghế 6"
+    },
+    {
+      "id": "P-J7",
+      "x": 892,
+      "y": 344,
+      "row": "J",
+      "num": 7,
+      "section": "P",
+      "group": "bronze",
+      "label": "Khu phải · Hàng J · Ghế 7"
+    },
+    {
+      "id": "P-K1",
+      "x": 736,
+      "y": 370,
+      "row": "K",
+      "num": 1,
+      "section": "P",
+      "group": "bronze",
+      "label": "Khu phải · Hàng K · Ghế 1"
+    },
+    {
+      "id": "P-K2",
+      "x": 762,
+      "y": 370,
+      "row": "K",
+      "num": 2,
+      "section": "P",
+      "group": "bronze",
+      "label": "Khu phải · Hàng K · Ghế 2"
+    },
+    {
+      "id": "P-K3",
+      "x": 788,
+      "y": 370,
+      "row": "K",
+      "num": 3,
+      "section": "P",
+      "group": "bronze",
+      "label": "Khu phải · Hàng K · Ghế 3"
+    },
+    {
+      "id": "P-K4",
+      "x": 814,
+      "y": 370,
+      "row": "K",
+      "num": 4,
+      "section": "P",
+      "group": "bronze",
+      "label": "Khu phải · Hàng K · Ghế 4"
+    },
+    {
+      "id": "P-K5",
+      "x": 840,
+      "y": 370,
+      "row": "K",
+      "num": 5,
+      "section": "P",
+      "group": "bronze",
+      "label": "Khu phải · Hàng K · Ghế 5"
+    },
+    {
+      "id": "P-K6",
+      "x": 866,
+      "y": 370,
+      "row": "K",
+      "num": 6,
+      "section": "P",
+      "group": "bronze",
+      "label": "Khu phải · Hàng K · Ghế 6"
+    },
+    {
+      "id": "P-K7",
+      "x": 892,
+      "y": 370,
+      "row": "K",
+      "num": 7,
+      "section": "P",
+      "group": "bronze",
+      "label": "Khu phải · Hàng K · Ghế 7"
+    },
+    {
+      "id": "P-L1",
+      "x": 736,
+      "y": 396,
+      "row": "L",
+      "num": 1,
+      "section": "P",
+      "group": "bronze",
+      "label": "Khu phải · Hàng L · Ghế 1"
+    },
+    {
+      "id": "P-L2",
+      "x": 762,
+      "y": 396,
+      "row": "L",
+      "num": 2,
+      "section": "P",
+      "group": "bronze",
+      "label": "Khu phải · Hàng L · Ghế 2"
+    },
+    {
+      "id": "P-L3",
+      "x": 788,
+      "y": 396,
+      "row": "L",
+      "num": 3,
+      "section": "P",
+      "group": "bronze",
+      "label": "Khu phải · Hàng L · Ghế 3"
+    },
+    {
+      "id": "P-L4",
+      "x": 814,
+      "y": 396,
+      "row": "L",
+      "num": 4,
+      "section": "P",
+      "group": "bronze",
+      "label": "Khu phải · Hàng L · Ghế 4"
+    },
+    {
+      "id": "P-L5",
+      "x": 840,
+      "y": 396,
+      "row": "L",
+      "num": 5,
+      "section": "P",
+      "group": "bronze",
+      "label": "Khu phải · Hàng L · Ghế 5"
+    },
+    {
+      "id": "P-L6",
+      "x": 866,
+      "y": 396,
+      "row": "L",
+      "num": 6,
+      "section": "P",
+      "group": "bronze",
+      "label": "Khu phải · Hàng L · Ghế 6"
+    },
+    {
+      "id": "P-L7",
+      "x": 892,
+      "y": 396,
+      "row": "L",
+      "num": 7,
+      "section": "P",
+      "group": "bronze",
+      "label": "Khu phải · Hàng L · Ghế 7"
+    },
+    {
+      "id": "B-M1",
+      "x": 128,
+      "y": 460,
+      "row": "M",
+      "num": 1,
+      "section": "B",
+      "group": "bronze",
+      "label": "Ban công · Hàng M · Ghế 1"
+    },
+    {
+      "id": "B-M2",
+      "x": 154,
+      "y": 460,
+      "row": "M",
+      "num": 2,
+      "section": "B",
+      "group": "bronze",
+      "label": "Ban công · Hàng M · Ghế 2"
+    },
+    {
+      "id": "B-M3",
+      "x": 180,
+      "y": 460,
+      "row": "M",
+      "num": 3,
+      "section": "B",
+      "group": "bronze",
+      "label": "Ban công · Hàng M · Ghế 3"
+    },
+    {
+      "id": "B-M4",
+      "x": 206,
+      "y": 460,
+      "row": "M",
+      "num": 4,
+      "section": "B",
+      "group": "bronze",
+      "label": "Ban công · Hàng M · Ghế 4"
+    },
+    {
+      "id": "B-M5",
+      "x": 232,
+      "y": 460,
+      "row": "M",
+      "num": 5,
+      "section": "B",
+      "group": "bronze",
+      "label": "Ban công · Hàng M · Ghế 5"
+    },
+    {
+      "id": "B-M6",
+      "x": 258,
+      "y": 460,
+      "row": "M",
+      "num": 6,
+      "section": "B",
+      "group": "bronze",
+      "label": "Ban công · Hàng M · Ghế 6"
+    },
+    {
+      "id": "B-M7",
+      "x": 284,
+      "y": 460,
+      "row": "M",
+      "num": 7,
+      "section": "B",
+      "group": "bronze",
+      "label": "Ban công · Hàng M · Ghế 7"
+    },
+    {
+      "id": "B-M8",
+      "x": 310,
+      "y": 460,
+      "row": "M",
+      "num": 8,
+      "section": "B",
+      "group": "bronze",
+      "label": "Ban công · Hàng M · Ghế 8"
+    },
+    {
+      "id": "B-M9",
+      "x": 336,
+      "y": 460,
+      "row": "M",
+      "num": 9,
+      "section": "B",
+      "group": "bronze",
+      "label": "Ban công · Hàng M · Ghế 9"
+    },
+    {
+      "id": "B-M10",
+      "x": 362,
+      "y": 460,
+      "row": "M",
+      "num": 10,
+      "section": "B",
+      "group": "bronze",
+      "label": "Ban công · Hàng M · Ghế 10"
+    },
+    {
+      "id": "B-M11",
+      "x": 388,
+      "y": 460,
+      "row": "M",
+      "num": 11,
+      "section": "B",
+      "group": "bronze",
+      "label": "Ban công · Hàng M · Ghế 11"
+    },
+    {
+      "id": "B-M12",
+      "x": 414,
+      "y": 460,
+      "row": "M",
+      "num": 12,
+      "section": "B",
+      "group": "bronze",
+      "label": "Ban công · Hàng M · Ghế 12"
+    },
+    {
+      "id": "B-M13",
+      "x": 440,
+      "y": 460,
+      "row": "M",
+      "num": 13,
+      "section": "B",
+      "group": "bronze",
+      "label": "Ban công · Hàng M · Ghế 13"
+    },
+    {
+      "id": "B-M14",
+      "x": 492,
+      "y": 460,
+      "row": "M",
+      "num": 14,
+      "section": "B",
+      "group": "bronze",
+      "label": "Ban công · Hàng M · Ghế 14"
+    },
+    {
+      "id": "B-M15",
+      "x": 518,
+      "y": 460,
+      "row": "M",
+      "num": 15,
+      "section": "B",
+      "group": "bronze",
+      "label": "Ban công · Hàng M · Ghế 15"
+    },
+    {
+      "id": "B-M16",
+      "x": 544,
+      "y": 460,
+      "row": "M",
+      "num": 16,
+      "section": "B",
+      "group": "bronze",
+      "label": "Ban công · Hàng M · Ghế 16"
+    },
+    {
+      "id": "B-M17",
+      "x": 570,
+      "y": 460,
+      "row": "M",
+      "num": 17,
+      "section": "B",
+      "group": "bronze",
+      "label": "Ban công · Hàng M · Ghế 17"
+    },
+    {
+      "id": "B-M18",
+      "x": 596,
+      "y": 460,
+      "row": "M",
+      "num": 18,
+      "section": "B",
+      "group": "bronze",
+      "label": "Ban công · Hàng M · Ghế 18"
+    },
+    {
+      "id": "B-M19",
+      "x": 622,
+      "y": 460,
+      "row": "M",
+      "num": 19,
+      "section": "B",
+      "group": "bronze",
+      "label": "Ban công · Hàng M · Ghế 19"
+    },
+    {
+      "id": "B-M20",
+      "x": 648,
+      "y": 460,
+      "row": "M",
+      "num": 20,
+      "section": "B",
+      "group": "bronze",
+      "label": "Ban công · Hàng M · Ghế 20"
+    },
+    {
+      "id": "B-M21",
+      "x": 674,
+      "y": 460,
+      "row": "M",
+      "num": 21,
+      "section": "B",
+      "group": "bronze",
+      "label": "Ban công · Hàng M · Ghế 21"
+    },
+    {
+      "id": "B-M22",
+      "x": 700,
+      "y": 460,
+      "row": "M",
+      "num": 22,
+      "section": "B",
+      "group": "bronze",
+      "label": "Ban công · Hàng M · Ghế 22"
+    },
+    {
+      "id": "B-M23",
+      "x": 726,
+      "y": 460,
+      "row": "M",
+      "num": 23,
+      "section": "B",
+      "group": "bronze",
+      "label": "Ban công · Hàng M · Ghế 23"
+    },
+    {
+      "id": "B-M24",
+      "x": 752,
+      "y": 460,
+      "row": "M",
+      "num": 24,
+      "section": "B",
+      "group": "bronze",
+      "label": "Ban công · Hàng M · Ghế 24"
+    },
+    {
+      "id": "B-M25",
+      "x": 778,
+      "y": 460,
+      "row": "M",
+      "num": 25,
+      "section": "B",
+      "group": "bronze",
+      "label": "Ban công · Hàng M · Ghế 25"
+    },
+    {
+      "id": "B-M26",
+      "x": 804,
+      "y": 460,
+      "row": "M",
+      "num": 26,
+      "section": "B",
+      "group": "bronze",
+      "label": "Ban công · Hàng M · Ghế 26"
+    },
+    {
+      "id": "B-N1",
+      "x": 128,
+      "y": 486,
+      "row": "N",
+      "num": 1,
+      "section": "B",
+      "group": "bronze",
+      "label": "Ban công · Hàng N · Ghế 1"
+    },
+    {
+      "id": "B-N2",
+      "x": 154,
+      "y": 486,
+      "row": "N",
+      "num": 2,
+      "section": "B",
+      "group": "bronze",
+      "label": "Ban công · Hàng N · Ghế 2"
+    },
+    {
+      "id": "B-N3",
+      "x": 180,
+      "y": 486,
+      "row": "N",
+      "num": 3,
+      "section": "B",
+      "group": "bronze",
+      "label": "Ban công · Hàng N · Ghế 3"
+    },
+    {
+      "id": "B-N4",
+      "x": 206,
+      "y": 486,
+      "row": "N",
+      "num": 4,
+      "section": "B",
+      "group": "bronze",
+      "label": "Ban công · Hàng N · Ghế 4"
+    },
+    {
+      "id": "B-N5",
+      "x": 232,
+      "y": 486,
+      "row": "N",
+      "num": 5,
+      "section": "B",
+      "group": "bronze",
+      "label": "Ban công · Hàng N · Ghế 5"
+    },
+    {
+      "id": "B-N6",
+      "x": 258,
+      "y": 486,
+      "row": "N",
+      "num": 6,
+      "section": "B",
+      "group": "bronze",
+      "label": "Ban công · Hàng N · Ghế 6"
+    },
+    {
+      "id": "B-N7",
+      "x": 284,
+      "y": 486,
+      "row": "N",
+      "num": 7,
+      "section": "B",
+      "group": "bronze",
+      "label": "Ban công · Hàng N · Ghế 7"
+    },
+    {
+      "id": "B-N8",
+      "x": 310,
+      "y": 486,
+      "row": "N",
+      "num": 8,
+      "section": "B",
+      "group": "bronze",
+      "label": "Ban công · Hàng N · Ghế 8"
+    },
+    {
+      "id": "B-N9",
+      "x": 336,
+      "y": 486,
+      "row": "N",
+      "num": 9,
+      "section": "B",
+      "group": "bronze",
+      "label": "Ban công · Hàng N · Ghế 9"
+    },
+    {
+      "id": "B-N10",
+      "x": 362,
+      "y": 486,
+      "row": "N",
+      "num": 10,
+      "section": "B",
+      "group": "bronze",
+      "label": "Ban công · Hàng N · Ghế 10"
+    },
+    {
+      "id": "B-N11",
+      "x": 388,
+      "y": 486,
+      "row": "N",
+      "num": 11,
+      "section": "B",
+      "group": "bronze",
+      "label": "Ban công · Hàng N · Ghế 11"
+    },
+    {
+      "id": "B-N12",
+      "x": 414,
+      "y": 486,
+      "row": "N",
+      "num": 12,
+      "section": "B",
+      "group": "bronze",
+      "label": "Ban công · Hàng N · Ghế 12"
+    },
+    {
+      "id": "B-N13",
+      "x": 440,
+      "y": 486,
+      "row": "N",
+      "num": 13,
+      "section": "B",
+      "group": "bronze",
+      "label": "Ban công · Hàng N · Ghế 13"
+    },
+    {
+      "id": "B-N14",
+      "x": 492,
+      "y": 486,
+      "row": "N",
+      "num": 14,
+      "section": "B",
+      "group": "bronze",
+      "label": "Ban công · Hàng N · Ghế 14"
+    },
+    {
+      "id": "B-N15",
+      "x": 518,
+      "y": 486,
+      "row": "N",
+      "num": 15,
+      "section": "B",
+      "group": "bronze",
+      "label": "Ban công · Hàng N · Ghế 15"
+    },
+    {
+      "id": "B-N16",
+      "x": 544,
+      "y": 486,
+      "row": "N",
+      "num": 16,
+      "section": "B",
+      "group": "bronze",
+      "label": "Ban công · Hàng N · Ghế 16"
+    },
+    {
+      "id": "B-N17",
+      "x": 570,
+      "y": 486,
+      "row": "N",
+      "num": 17,
+      "section": "B",
+      "group": "bronze",
+      "label": "Ban công · Hàng N · Ghế 17"
+    },
+    {
+      "id": "B-N18",
+      "x": 596,
+      "y": 486,
+      "row": "N",
+      "num": 18,
+      "section": "B",
+      "group": "bronze",
+      "label": "Ban công · Hàng N · Ghế 18"
+    },
+    {
+      "id": "B-N19",
+      "x": 622,
+      "y": 486,
+      "row": "N",
+      "num": 19,
+      "section": "B",
+      "group": "bronze",
+      "label": "Ban công · Hàng N · Ghế 19"
+    },
+    {
+      "id": "B-N20",
+      "x": 648,
+      "y": 486,
+      "row": "N",
+      "num": 20,
+      "section": "B",
+      "group": "bronze",
+      "label": "Ban công · Hàng N · Ghế 20"
+    },
+    {
+      "id": "B-N21",
+      "x": 674,
+      "y": 486,
+      "row": "N",
+      "num": 21,
+      "section": "B",
+      "group": "bronze",
+      "label": "Ban công · Hàng N · Ghế 21"
+    },
+    {
+      "id": "B-N22",
+      "x": 700,
+      "y": 486,
+      "row": "N",
+      "num": 22,
+      "section": "B",
+      "group": "bronze",
+      "label": "Ban công · Hàng N · Ghế 22"
+    },
+    {
+      "id": "B-N23",
+      "x": 726,
+      "y": 486,
+      "row": "N",
+      "num": 23,
+      "section": "B",
+      "group": "bronze",
+      "label": "Ban công · Hàng N · Ghế 23"
+    },
+    {
+      "id": "B-N24",
+      "x": 752,
+      "y": 486,
+      "row": "N",
+      "num": 24,
+      "section": "B",
+      "group": "bronze",
+      "label": "Ban công · Hàng N · Ghế 24"
+    },
+    {
+      "id": "B-N25",
+      "x": 778,
+      "y": 486,
+      "row": "N",
+      "num": 25,
+      "section": "B",
+      "group": "bronze",
+      "label": "Ban công · Hàng N · Ghế 25"
+    },
+    {
+      "id": "B-N26",
+      "x": 804,
+      "y": 486,
+      "row": "N",
+      "num": 26,
+      "section": "B",
+      "group": "bronze",
+      "label": "Ban công · Hàng N · Ghế 26"
+    },
+    {
+      "id": "B-O1",
+      "x": 128,
+      "y": 512,
+      "row": "O",
+      "num": 1,
+      "section": "B",
+      "group": "bronze",
+      "label": "Ban công · Hàng O · Ghế 1"
+    },
+    {
+      "id": "B-O2",
+      "x": 154,
+      "y": 512,
+      "row": "O",
+      "num": 2,
+      "section": "B",
+      "group": "bronze",
+      "label": "Ban công · Hàng O · Ghế 2"
+    },
+    {
+      "id": "B-O3",
+      "x": 180,
+      "y": 512,
+      "row": "O",
+      "num": 3,
+      "section": "B",
+      "group": "bronze",
+      "label": "Ban công · Hàng O · Ghế 3"
+    },
+    {
+      "id": "B-O4",
+      "x": 206,
+      "y": 512,
+      "row": "O",
+      "num": 4,
+      "section": "B",
+      "group": "bronze",
+      "label": "Ban công · Hàng O · Ghế 4"
+    },
+    {
+      "id": "B-O5",
+      "x": 232,
+      "y": 512,
+      "row": "O",
+      "num": 5,
+      "section": "B",
+      "group": "bronze",
+      "label": "Ban công · Hàng O · Ghế 5"
+    },
+    {
+      "id": "B-O6",
+      "x": 258,
+      "y": 512,
+      "row": "O",
+      "num": 6,
+      "section": "B",
+      "group": "bronze",
+      "label": "Ban công · Hàng O · Ghế 6"
+    },
+    {
+      "id": "B-O7",
+      "x": 284,
+      "y": 512,
+      "row": "O",
+      "num": 7,
+      "section": "B",
+      "group": "bronze",
+      "label": "Ban công · Hàng O · Ghế 7"
+    },
+    {
+      "id": "B-O8",
+      "x": 310,
+      "y": 512,
+      "row": "O",
+      "num": 8,
+      "section": "B",
+      "group": "bronze",
+      "label": "Ban công · Hàng O · Ghế 8"
+    },
+    {
+      "id": "B-O9",
+      "x": 336,
+      "y": 512,
+      "row": "O",
+      "num": 9,
+      "section": "B",
+      "group": "bronze",
+      "label": "Ban công · Hàng O · Ghế 9"
+    },
+    {
+      "id": "B-O10",
+      "x": 362,
+      "y": 512,
+      "row": "O",
+      "num": 10,
+      "section": "B",
+      "group": "bronze",
+      "label": "Ban công · Hàng O · Ghế 10"
+    },
+    {
+      "id": "B-O11",
+      "x": 388,
+      "y": 512,
+      "row": "O",
+      "num": 11,
+      "section": "B",
+      "group": "bronze",
+      "label": "Ban công · Hàng O · Ghế 11"
+    },
+    {
+      "id": "B-O12",
+      "x": 414,
+      "y": 512,
+      "row": "O",
+      "num": 12,
+      "section": "B",
+      "group": "bronze",
+      "label": "Ban công · Hàng O · Ghế 12"
+    },
+    {
+      "id": "B-O13",
+      "x": 440,
+      "y": 512,
+      "row": "O",
+      "num": 13,
+      "section": "B",
+      "group": "bronze",
+      "label": "Ban công · Hàng O · Ghế 13"
+    },
+    {
+      "id": "B-O14",
+      "x": 492,
+      "y": 512,
+      "row": "O",
+      "num": 14,
+      "section": "B",
+      "group": "bronze",
+      "label": "Ban công · Hàng O · Ghế 14"
+    },
+    {
+      "id": "B-O15",
+      "x": 518,
+      "y": 512,
+      "row": "O",
+      "num": 15,
+      "section": "B",
+      "group": "bronze",
+      "label": "Ban công · Hàng O · Ghế 15"
+    },
+    {
+      "id": "B-O16",
+      "x": 544,
+      "y": 512,
+      "row": "O",
+      "num": 16,
+      "section": "B",
+      "group": "bronze",
+      "label": "Ban công · Hàng O · Ghế 16"
+    },
+    {
+      "id": "B-O17",
+      "x": 570,
+      "y": 512,
+      "row": "O",
+      "num": 17,
+      "section": "B",
+      "group": "bronze",
+      "label": "Ban công · Hàng O · Ghế 17"
+    },
+    {
+      "id": "B-O18",
+      "x": 596,
+      "y": 512,
+      "row": "O",
+      "num": 18,
+      "section": "B",
+      "group": "bronze",
+      "label": "Ban công · Hàng O · Ghế 18"
+    },
+    {
+      "id": "B-O19",
+      "x": 622,
+      "y": 512,
+      "row": "O",
+      "num": 19,
+      "section": "B",
+      "group": "bronze",
+      "label": "Ban công · Hàng O · Ghế 19"
+    },
+    {
+      "id": "B-O20",
+      "x": 648,
+      "y": 512,
+      "row": "O",
+      "num": 20,
+      "section": "B",
+      "group": "bronze",
+      "label": "Ban công · Hàng O · Ghế 20"
+    },
+    {
+      "id": "B-O21",
+      "x": 674,
+      "y": 512,
+      "row": "O",
+      "num": 21,
+      "section": "B",
+      "group": "bronze",
+      "label": "Ban công · Hàng O · Ghế 21"
+    },
+    {
+      "id": "B-O22",
+      "x": 700,
+      "y": 512,
+      "row": "O",
+      "num": 22,
+      "section": "B",
+      "group": "bronze",
+      "label": "Ban công · Hàng O · Ghế 22"
+    },
+    {
+      "id": "B-O23",
+      "x": 726,
+      "y": 512,
+      "row": "O",
+      "num": 23,
+      "section": "B",
+      "group": "bronze",
+      "label": "Ban công · Hàng O · Ghế 23"
+    },
+    {
+      "id": "B-O24",
+      "x": 752,
+      "y": 512,
+      "row": "O",
+      "num": 24,
+      "section": "B",
+      "group": "bronze",
+      "label": "Ban công · Hàng O · Ghế 24"
+    },
+    {
+      "id": "B-O25",
+      "x": 778,
+      "y": 512,
+      "row": "O",
+      "num": 25,
+      "section": "B",
+      "group": "bronze",
+      "label": "Ban công · Hàng O · Ghế 25"
+    },
+    {
+      "id": "B-O26",
+      "x": 804,
+      "y": 512,
+      "row": "O",
+      "num": 26,
+      "section": "B",
+      "group": "bronze",
+      "label": "Ban công · Hàng O · Ghế 26"
+    },
+    {
+      "id": "B-P1",
+      "x": 128,
+      "y": 538,
+      "row": "P",
+      "num": 1,
+      "section": "B",
+      "group": "bronze",
+      "label": "Ban công · Hàng P · Ghế 1"
+    },
+    {
+      "id": "B-P2",
+      "x": 154,
+      "y": 538,
+      "row": "P",
+      "num": 2,
+      "section": "B",
+      "group": "bronze",
+      "label": "Ban công · Hàng P · Ghế 2"
+    },
+    {
+      "id": "B-P3",
+      "x": 180,
+      "y": 538,
+      "row": "P",
+      "num": 3,
+      "section": "B",
+      "group": "bronze",
+      "label": "Ban công · Hàng P · Ghế 3"
+    },
+    {
+      "id": "B-P4",
+      "x": 206,
+      "y": 538,
+      "row": "P",
+      "num": 4,
+      "section": "B",
+      "group": "bronze",
+      "label": "Ban công · Hàng P · Ghế 4"
+    },
+    {
+      "id": "B-P5",
+      "x": 232,
+      "y": 538,
+      "row": "P",
+      "num": 5,
+      "section": "B",
+      "group": "bronze",
+      "label": "Ban công · Hàng P · Ghế 5"
+    },
+    {
+      "id": "B-P6",
+      "x": 258,
+      "y": 538,
+      "row": "P",
+      "num": 6,
+      "section": "B",
+      "group": "bronze",
+      "label": "Ban công · Hàng P · Ghế 6"
+    },
+    {
+      "id": "B-P7",
+      "x": 284,
+      "y": 538,
+      "row": "P",
+      "num": 7,
+      "section": "B",
+      "group": "bronze",
+      "label": "Ban công · Hàng P · Ghế 7"
+    },
+    {
+      "id": "B-P8",
+      "x": 310,
+      "y": 538,
+      "row": "P",
+      "num": 8,
+      "section": "B",
+      "group": "bronze",
+      "label": "Ban công · Hàng P · Ghế 8"
+    },
+    {
+      "id": "B-P9",
+      "x": 336,
+      "y": 538,
+      "row": "P",
+      "num": 9,
+      "section": "B",
+      "group": "bronze",
+      "label": "Ban công · Hàng P · Ghế 9"
+    },
+    {
+      "id": "B-P10",
+      "x": 362,
+      "y": 538,
+      "row": "P",
+      "num": 10,
+      "section": "B",
+      "group": "bronze",
+      "label": "Ban công · Hàng P · Ghế 10"
+    },
+    {
+      "id": "B-P11",
+      "x": 388,
+      "y": 538,
+      "row": "P",
+      "num": 11,
+      "section": "B",
+      "group": "bronze",
+      "label": "Ban công · Hàng P · Ghế 11"
+    },
+    {
+      "id": "B-P12",
+      "x": 414,
+      "y": 538,
+      "row": "P",
+      "num": 12,
+      "section": "B",
+      "group": "bronze",
+      "label": "Ban công · Hàng P · Ghế 12"
+    },
+    {
+      "id": "B-P13",
+      "x": 440,
+      "y": 538,
+      "row": "P",
+      "num": 13,
+      "section": "B",
+      "group": "bronze",
+      "label": "Ban công · Hàng P · Ghế 13"
+    },
+    {
+      "id": "B-P14",
+      "x": 492,
+      "y": 538,
+      "row": "P",
+      "num": 14,
+      "section": "B",
+      "group": "bronze",
+      "label": "Ban công · Hàng P · Ghế 14"
+    },
+    {
+      "id": "B-P15",
+      "x": 518,
+      "y": 538,
+      "row": "P",
+      "num": 15,
+      "section": "B",
+      "group": "bronze",
+      "label": "Ban công · Hàng P · Ghế 15"
+    },
+    {
+      "id": "B-P16",
+      "x": 544,
+      "y": 538,
+      "row": "P",
+      "num": 16,
+      "section": "B",
+      "group": "bronze",
+      "label": "Ban công · Hàng P · Ghế 16"
+    },
+    {
+      "id": "B-P17",
+      "x": 570,
+      "y": 538,
+      "row": "P",
+      "num": 17,
+      "section": "B",
+      "group": "bronze",
+      "label": "Ban công · Hàng P · Ghế 17"
+    },
+    {
+      "id": "B-P18",
+      "x": 596,
+      "y": 538,
+      "row": "P",
+      "num": 18,
+      "section": "B",
+      "group": "bronze",
+      "label": "Ban công · Hàng P · Ghế 18"
+    },
+    {
+      "id": "B-P19",
+      "x": 622,
+      "y": 538,
+      "row": "P",
+      "num": 19,
+      "section": "B",
+      "group": "bronze",
+      "label": "Ban công · Hàng P · Ghế 19"
+    },
+    {
+      "id": "B-P20",
+      "x": 648,
+      "y": 538,
+      "row": "P",
+      "num": 20,
+      "section": "B",
+      "group": "bronze",
+      "label": "Ban công · Hàng P · Ghế 20"
+    },
+    {
+      "id": "B-P21",
+      "x": 674,
+      "y": 538,
+      "row": "P",
+      "num": 21,
+      "section": "B",
+      "group": "bronze",
+      "label": "Ban công · Hàng P · Ghế 21"
+    },
+    {
+      "id": "B-P22",
+      "x": 700,
+      "y": 538,
+      "row": "P",
+      "num": 22,
+      "section": "B",
+      "group": "bronze",
+      "label": "Ban công · Hàng P · Ghế 22"
+    },
+    {
+      "id": "B-P23",
+      "x": 726,
+      "y": 538,
+      "row": "P",
+      "num": 23,
+      "section": "B",
+      "group": "bronze",
+      "label": "Ban công · Hàng P · Ghế 23"
+    },
+    {
+      "id": "B-P24",
+      "x": 752,
+      "y": 538,
+      "row": "P",
+      "num": 24,
+      "section": "B",
+      "group": "bronze",
+      "label": "Ban công · Hàng P · Ghế 24"
+    },
+    {
+      "id": "B-P25",
+      "x": 778,
+      "y": 538,
+      "row": "P",
+      "num": 25,
+      "section": "B",
+      "group": "bronze",
+      "label": "Ban công · Hàng P · Ghế 25"
+    },
+    {
+      "id": "B-P26",
+      "x": 804,
+      "y": 538,
+      "row": "P",
+      "num": 26,
+      "section": "B",
+      "group": "bronze",
+      "label": "Ban công · Hàng P · Ghế 26"
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+import BlogSection from '@/components/sections/BlogSection'
+import CategoryRow from '@/components/sections/CategoryRow'
+import CityExplorer from '@/components/sections/CityExplorer'
+import CommunityEvents from '@/components/sections/CommunityEvents'
+import FeaturedEvents from '@/components/sections/FeaturedEvents'
+import FilterResults from '@/components/sections/FilterResults'
+import HeroBanner from '@/components/sections/HeroBanner'
+import TrendingEvents from '@/components/sections/TrendingEvents'
+import WeekendSchedule from '@/components/sections/WeekendSchedule'
+import { useTranslation } from 'react-i18next'
+
+/** Trang chủ "/" */
+export default function HomePage({ category, query, onClearFilter }) {
+  const { t } = useTranslation()
+  // Đang lọc (danh mục / tìm kiếm): chỉ hiện kết quả lọc, ẩn mọi phần khác của trang chủ
+  if (category || query) return <FilterResults category={category} query={query} onClear={onClearFilter} />
+  return (
+    <>
+      <HeroBanner />
+      <FeaturedEvents />
+      <CommunityEvents />
+      <TrendingEvents />
+      <CategoryRow id="nhac-song" title={t('Nhạc sống')} category="nhac-song" />
+      <CategoryRow id="san-khau" title={t('Sân khấu & Nghệ thuật')} category="san-khau" />
+      <WeekendSchedule />
+      <CityExplorer />
+      <BlogSection />
+    </>
+  )
+}

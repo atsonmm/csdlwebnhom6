@@ -1,0 +1,156 @@
+% =====================================================================
+\chapter{Transaction, xử lý đồng thời và hiệu năng}\label{ch:giaodich}
+
+\section{Đặt vé: một nghiệp vụ ghi nhiều bảng trong một transaction}
+Mỗi API ghi dữ liệu chạy trong \emph{một} transaction: controller gọi \code{commit} đúng một lần khi service xong, hoặc \code{rollback}
+khi có bất kỳ lỗi nào. Giữ chỗ (\code{POST /api/orders/hold}) là nghiệp vụ ghi nhiều bảng nhất:
+\begin{enumerate}
+\item Khoá dòng \code{users} của người mua (\code{SELECT ... FOR UPDATE}) để hai tab của cùng một tài khoản không cùng vượt hạn mức.
+\item Nhả các đơn \code{pending} đã hết hạn của suất này (\code{UPDATE ... WHERE status = 'pending' AND expires\_at <= now()}, chọn dòng bằng
+      \code{FOR UPDATE SKIP LOCKED} để bỏ qua đơn đang được thanh toán) và đơn đang giữ cũ của chính người này.
+\item Kiểm tra một hạng vé mỗi đơn, tối đa 10 vé, và hạn mức theo tài khoản (đếm vé đã có).
+\item \code{INSERT orders} với \code{status = 'pending'}, \code{expires\_at = now() + 15 phút} theo giờ CSDL.
+\item Khoá các dòng \code{tier\_stock} cần dùng bằng \emph{một} câu \code{SELECT ... FOR UPDATE} sắp theo \code{tier\_id}, trả kho của
+      đơn vừa nhả, rồi trừ kho bằng \code{UPDATE} có điều kiện.
+\item Ghế: \code{INSERT seat\_holds ... ON CONFLICT DO NOTHING RETURNING}; thiếu dòng trả về nghĩa là ghế đã có người lấy $\rightarrow$ 409.
+\item \code{INSERT order\_items}.
+\end{enumerate}
+Thanh toán (\code{POST /api/orders/\{id\}/confirm}) là một câu \code{UPDATE} có điều kiện đổi \code{pending} $\rightarrow$ \code{paid}
+(đúng chủ, còn hạn theo giờ CSDL) rồi sinh \code{tickets} trong cùng transaction. Gửi lại khi mất phản hồi thì trả lại đúng đơn đã thanh
+toán (idempotent), không tạo vé lần hai.
+
+Câu thứ nhất trừ kho, chỉ thành công khi còn đủ vé (ràng buộc \code{ck\_tier\_stock\_capacity} là lớp chặn cuối); câu thứ hai
+thanh toán, đảm bảo chỉ một bên thắng giữa ``người mua bấm trả tiền'' và ``tác vụ dọn đơn hết hạn'' (Đoạn mã~\ref{lst:dat}).
+
+\needspace{10\baselineskip}
+\begin{lstlisting}[language=PgSQL,caption={Hai câu lệnh quyết định của luồng đặt vé},label=lst:dat]
+UPDATE tier_stock SET sold = sold + :qty
+ WHERE event_id = :e AND show_id = :s AND tier_id = :t
+   AND presold + sold + :qty <= capacity;
+
+UPDATE orders SET status = 'paid', total = subtotal - :discount, ...
+ WHERE id = :id AND user_id = :u AND status = 'pending' AND expires_at > now()
+RETURNING id;
+\end{lstlisting}
+
+\subsection*{Thứ tự khoá để tránh deadlock}
+Mọi lượt giữ chỗ khoá theo cùng một thứ tự: \code{users} $\rightarrow$ \code{orders} $\rightarrow$ \code{seat\_holds} $\rightarrow$
+\code{tier\_stock} (các hạng sắp tăng dần theo \code{tier\_id}, khoá một lần). Vì không lượt nào giữ một dòng rồi chờ dòng mà lượt kia đang
+giữ theo chiều ngược lại, nên không thể tạo vòng chờ; người mua hai hạng khác nhau không phải chờ nhau.
+
+\section{Kiểm thử rollback giữa chừng}
+Để chứng minh ``không bao giờ ghi dở'', test chèn lỗi vào giữa nghiệp vụ (monkeypatch một bước ghi phía sau) rồi đọc lại bằng \emph{một kết
+nối khác}:
+\begin{itemize}
+\item \code{test\_booking\_rollback.py::test\_failure\_after\_stock\_taken\_rolls\_back\_order\_and\_stock}: lỗi sau khi đã \code{INSERT orders}
+      và trừ \code{tier\_stock} $\Rightarrow$ không còn đơn, kho trở về như cũ.
+\item \code{test\_booking\_rollback.py::test\_failure\_before\_tickets\_issued\_keeps\_order\_unpaid\_and\_no\_tickets}: lỗi sau khi đơn đã chuyển
+      \code{paid} nhưng chưa sinh vé $\Rightarrow$ đơn vẫn \code{pending}, không có vé nào.
+\item Tương tự cho huỷ sự kiện kèm hoàn tiền, tạo yêu cầu rút tiền và duyệt rút tiền: trạng thái và số dư giữ nguyên như trước lỗi.
+\end{itemize}
+
+\section{Tranh chấp thật bằng hai kết nối}
+Thông báo yêu cầu đồng thời \emph{thật}: gọi API hai lần lần lượt thì không được tính. Helper \code{backend/tests/concurrency.py} chạy hai
+thao tác trên hai luồng, mỗi luồng một \code{Session} (một kết nối PostgreSQL riêng), xuất phát cùng lúc nhờ \code{threading.Barrier}.
+Service gọi móc \code{\_after\_lock()} ngay sau khi giành được khoá; bên đến trước giữ khoá thêm 0,3 giây và test đo thời gian chờ của bên
+thua phải $\geq$ 0,25 giây. Nhờ vậy test chứng minh được bên thua \emph{thực sự bị chặn ở khoá}, chứ không phải tình cờ chạy lần lượt.
+
+\begin{table}[H]
+\centering\footnotesize
+\caption{Các kịch bản tranh chấp hai kết nối và kết quả}\label{tab:tranhchap}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{|p{3.6cm}|p{5cm}|p{4.6cm}|}
+\hline
+\textbf{Kịch bản} & \textbf{Cơ chế} & \textbf{Kết quả kiểm chứng}\\\hline
+Hai khách mua vé cuối cùng & \code{UPDATE tier\_stock} có điều kiện, khoá theo \code{tier\_id} & không bao giờ bán quá sức chứa\\\hline
+Hai khách chọn cùng một ghế & khoá chính \code{seat\_holds} + \code{ON CONFLICT DO NOTHING} & đúng một người thắng, người kia 409\\\hline
+Một tài khoản, hai tab & khoá dòng \code{users} \code{FOR UPDATE} & chỉ còn một đơn giữ chỗ, không vượt hạn mức\\\hline
+Thanh toán đúng lúc hết hạn & \code{UPDATE} có điều kiện + \code{SKIP LOCKED} ở tác vụ dọn & hoặc thanh toán thành công, hoặc 409 và kho trả đúng một lần\\\hline
+Ban tổ chức huỷ hai lần / Admin gỡ cùng lúc & \code{SELECT ... FROM events FOR UPDATE} & một bên thắng, mỗi đơn hoàn đúng một lần\\\hline
+Hai yêu cầu rút toàn bộ số dư & khoá \code{organizers} \code{FOR UPDATE} trước khi tính số dư & một thành công, một 409; hai yêu cầu nửa số dư đều thành công\\\hline
+Hai Admin duyệt cùng yêu cầu rút / hồ sơ & \code{UPDATE ... WHERE status = 'pending' RETURNING} & một thành công, một 409\\\hline
+Hai người mua cùng vé bán lại & khoá dòng tin \code{FOR UPDATE}, rồi \code{UPDATE} có điều kiện từng vé & một người mua được\\\hline
+Người bán gỡ tin lúc có người mua & khoá dòng tin \code{FOR UPDATE} & hoặc mua thành công, hoặc tin đã đóng\\\hline
+\end{tabular}
+\end{table}
+
+Soát vé cùng một mã ở hai cổng dùng \code{UPDATE tickets SET checked\_in\_at = now() WHERE ... AND checked\_in\_at IS NULL}, nên chỉ một
+lần ``vào'' được ghi nhận; tuy nhiên test của trường hợp này gọi hai lần \emph{lần lượt}, nên nhóm không tính nó là minh chứng tranh chấp
+hai kết nối.
+
+Các test nằm trong \code{test\_hold\_concurrency.py}, \code{test\_order\_limits\_concurrency.py}, \code{test\_resale\_concurrency.py},
+\code{test\_cancel\_concurrency.py}, \code{test\_withdrawal\_concurrency.py} và các file API tương ứng. Danh sách đầy đủ ở
+Phụ lục~\ref{pl:giaodich}.
+
+\section{Chỉ mục và hiệu năng}
+\subsection{Hai chỉ mục phục vụ truy vấn thật}
+Cả hai được thêm bằng migration có phiên bản \code{0008\_perf\_indexes.py}:
+\begin{itemize}
+\item \code{ix\_orders\_buyer\_trgm}: chỉ mục \textbf{GIN trigram} (extension \code{pg\_trgm}) trên biểu thức
+      \code{lower(id || ' ' || buyer\_name || ' ' || buyer\_email || ' ' || buyer\_phone)}. Ô tìm của sổ đơn (Q1) dùng
+      \code{LIKE '\%từ khoá\%'}; B-tree chỉ giúp khi tìm theo tiền tố, nên trước khi có chỉ mục PostgreSQL phải quét toàn bảng.
+\item \code{ix\_orders\_status\_created}: B-tree \code{(status, created\_at) INCLUDE (event\_id, total)} cho báo cáo doanh thu theo khoảng
+      ngày (Q2--Q4, view \code{v\_daily\_revenue}). Cột \code{INCLUDE} cho phép \emph{Index Only Scan}, không phải đọc bảng.
+\end{itemize}
+
+\subsection{Cách đo}
+Công cụ \code{backend/scripts/explain\_bench.py} chạy trên cùng CSDL và cùng dữ liệu: đọc định nghĩa chỉ mục từ \code{pg\_indexes},
+xoá chỉ mục, \code{VACUUM ANALYZE}, đo \code{EXPLAIN (ANALYZE, BUFFERS)} 5 lần; tạo lại chỉ mục bằng đúng định nghĩa đã đọc,
+\code{VACUUM ANALYZE}, đo lại 5 lần; lưu kế hoạch JSON đầy đủ vào
+\code{database/docs/plans/}. Bảng dùng \emph{trung vị} vì lần chạy đầu thường chậm do bộ nhớ đệm còn nguội. Máy đo: Intel Core
+i5-12500H, RAM 15,6\,GB, Windows 11, PostgreSQL 18.6 cấu hình mặc định; dữ liệu \code{ticketnhip\_large} (100\,000 đơn, 255\,908 vé).
+
+\begin{table}[H]
+\centering\small
+\caption{EXPLAIN (ANALYZE, BUFFERS) trước và sau chỉ mục -- \code{ticketnhip\_large}, migration 0025, ngày 2026-11-23}\label{tab:explain}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{|p{2.6cm}|p{1cm}|r|p{5.2cm}|r|}
+\hline
+\textbf{Truy vấn} & \textbf{Đợt} & \textbf{Trung vị (ms)} & \textbf{Nút chính trên \code{orders}} & \textbf{Shared hit}\\\hline
+Q1 tìm đơn & trước & 116,754 & Seq Scan & 4\,070\\\hline
+Q1 tìm đơn & sau & \textbf{0,647} & Bitmap Index Scan (\code{ix\_orders\_buyer\_trgm}) & 51\\\hline
+Q2 doanh thu 7 ngày & trước & 18,262 & Bitmap Index Scan (\code{ix\_orders\_event\_created}) & 2\,858\\\hline
+Q2 doanh thu 7 ngày & sau & \textbf{7,259} & Index Only Scan (\code{ix\_orders\_status\_created}) & 44\\\hline
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[ybar, bar width=16pt, width=0.8\linewidth, height=6cm, ymode=log, log origin=infty,
+  ymin=0.3, ymax=300, ylabel={thời gian trung vị (ms, thang log)},
+  symbolic x coords={Q1 tìm đơn,Q2 doanh thu}, xtick=data, enlarge x limits=0.45,
+  legend style={at={(0.5,1.03)},anchor=south,legend columns=2,font=\small},
+  nodes near coords, every node near coord/.append style={font=\scriptsize},
+  point meta=rawy]
+\addplot[fill=redc!70] coordinates {(Q1 tìm đơn,116.754) (Q2 doanh thu,18.262)};
+\addplot[fill=greenc!70] coordinates {(Q1 tìm đơn,0.647) (Q2 doanh thu,7.259)};
+\legend{trước chỉ mục, sau chỉ mục}
+\end{axis}
+\end{tikzpicture}
+\caption{Thời gian truy vấn trước và sau chỉ mục (thang logarit)}\label{fig:explain}
+\end{figure}
+
+\subsection{Nhận xét}
+\begin{itemize}
+\item \textbf{Q1} nhanh hơn khoảng \textbf{180 lần} (116,8 $\rightarrow$ 0,65\,ms); số block đọc giảm từ 4\,070 xuống 51. Đây là trường hợp
+      chỉ mục thay đổi hẳn cách thực thi: từ quét toàn bảng sang tra chỉ mục trigram.
+\item \textbf{Q2} nhanh hơn khoảng \textbf{2,5 lần} (18,3 $\rightarrow$ 7,3\,ms) nhưng số block đọc giảm tới 65 lần (2\,858 $\rightarrow$ 44)
+      nhờ Index Only Scan. Thời gian giảm ít hơn số block vì phần còn lại của kế hoạch (nối \code{events}, gom nhóm) không đổi.
+\item \textbf{Lần đo trước} (migration 0008, ngày 2026-11-08) cho kết quả cùng chiều: Q1 59,8 $\rightarrow$ 0,38\,ms, Q2 7,5 $\rightarrow$
+      4,0\,ms. Thời gian tuyệt đối lần sau chậm hơn vì máy đo khi đó thiếu bộ nhớ; so sánh trước và sau \emph{trong cùng một lần đo} vẫn có
+      giá trị.
+\item \textbf{Chi phí}: hai chỉ mục chiếm 17\,MB và 5\,MB (bảng \code{orders} 15\,MB) và làm chậm thao tác ghi đơn một chút; đổi lại hai màn
+      hình dùng nhiều nhất của Ban tổ chức và Quản trị nhanh rõ rệt.
+\item \textbf{Trường hợp chỉ mục chưa cải thiện}: \code{ix\_resale\_listings\_browse} (migration 0016) được planner dùng nhưng gần như không
+      nhanh hơn (4,5 $\rightarrow$ 3,8\,ms) vì bảng chỉ khoảng 8\,000 dòng. Nhóm báo cáo đúng như vậy, không suy ra mức tăng tốc cho trường
+      hợp này.
+\end{itemize}
+Kế hoạch thực thi đầy đủ và các lần đo khác ở Phụ lục~\ref{pl:hieunang}.
+
+\section*{Kết luận chương}
+\addcontentsline{toc}{section}{Kết luận chương}
+Tính đúng đắn khi nhiều người cùng thao tác dựa trên ba cơ chế của PostgreSQL: \code{UPDATE} có điều kiện (chỉ một bên thoả điều kiện),
+khoá dòng \code{FOR UPDATE} theo thứ tự cố định (tránh deadlock), và ràng buộc \code{UNIQUE}/khoá chính làm lớp chặn cuối. Mỗi cơ chế có test
+hai kết nối đo được thời gian chờ ở khoá. Về hiệu năng, hai chỉ mục mới được chứng minh bằng kế hoạch thực thi trước và sau trên 100\,000
+đơn, kèm nhận xét trung thực cả trường hợp chỉ mục chưa có lợi.

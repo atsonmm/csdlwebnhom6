@@ -1,0 +1,4932 @@
+{
+  "components": {
+    "schemas": {
+      "AnswersIn": {
+        "description": "Bước Bảng câu hỏi: người nhận vé + {mã câu hỏi: câu trả lời}",
+        "properties": {
+          "answers": {
+            "title": "Answers"
+          },
+          "buyer": {
+            "title": "Buyer"
+          }
+        },
+        "title": "AnswersIn",
+        "type": "object"
+      },
+      "Availability": {
+        "description": "Vé còn lại của một suất; unavailableSeats chỉ có với sự kiện bán theo ghế",
+        "properties": {
+          "show": {
+            "title": "Show",
+            "type": "string"
+          },
+          "tiers": {
+            "items": {
+              "$ref": "#/components/schemas/TierRemaining"
+            },
+            "title": "Tiers",
+            "type": "array"
+          },
+          "unavailableSeats": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unavailableseats"
+          }
+        },
+        "required": [
+          "show",
+          "tiers"
+        ],
+        "title": "Availability",
+        "type": "object"
+      },
+      "CancelIn": {
+        "properties": {
+          "reason": {
+            "title": "Reason"
+          }
+        },
+        "title": "CancelIn",
+        "type": "object"
+      },
+      "Category": {
+        "properties": {
+          "dot": {
+            "title": "Dot",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "dot"
+        ],
+        "title": "Category",
+        "type": "object"
+      },
+      "CategoryList": {
+        "properties": {
+          "categories": {
+            "items": {
+              "$ref": "#/components/schemas/Category"
+            },
+            "title": "Categories",
+            "type": "array"
+          }
+        },
+        "required": [
+          "categories"
+        ],
+        "title": "CategoryList",
+        "type": "object"
+      },
+      "ChatIn": {
+        "properties": {
+          "history": {
+            "items": {
+              "$ref": "#/components/schemas/Turn"
+            },
+            "maxItems": 6,
+            "title": "History",
+            "type": "array"
+          },
+          "message": {
+            "default": "",
+            "maxLength": 300,
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "title": "ChatIn",
+        "type": "object"
+      },
+      "CheckinIn": {
+        "properties": {
+          "code": {
+            "title": "Code"
+          }
+        },
+        "title": "CheckinIn",
+        "type": "object"
+      },
+      "ConfirmIn": {
+        "description": "Thanh toán đơn đang giữ chỗ: người mua (bỏ trống = dùng người mua đã lưu ở bước câu hỏi), phương thức, mã giảm giá",
+        "properties": {
+          "buyer": {
+            "title": "Buyer"
+          },
+          "coupon": {
+            "default": "",
+            "title": "Coupon"
+          },
+          "method": {
+            "default": "",
+            "title": "Method"
+          }
+        },
+        "title": "ConfirmIn",
+        "type": "object"
+      },
+      "CouponOut": {
+        "properties": {
+          "amount": {
+            "title": "Amount",
+            "type": "integer"
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "minOrder": {
+            "title": "Minorder",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "code",
+          "amount",
+          "minOrder"
+        ],
+        "title": "CouponOut",
+        "type": "object"
+      },
+      "DecideWithdrawalIn": {
+        "properties": {
+          "decision": {
+            "title": "Decision"
+          },
+          "note": {
+            "title": "Note"
+          }
+        },
+        "title": "DecideWithdrawalIn",
+        "type": "object"
+      },
+      "EventCard": {
+        "description": "Thẻ sự kiện (danh sách, trang chủ, sự kiện liên quan)",
+        "properties": {
+          "category": {
+            "title": "Category",
+            "type": "string"
+          },
+          "categoryLabel": {
+            "title": "Categorylabel",
+            "type": "string"
+          },
+          "city": {
+            "title": "City",
+            "type": "string"
+          },
+          "minPrice": {
+            "title": "Minprice",
+            "type": "integer"
+          },
+          "posterUrl": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Posterurl"
+          },
+          "resaleCount": {
+            "title": "Resalecount",
+            "type": "integer"
+          },
+          "saleOpensAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Saleopensat"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "start": {
+            "title": "Start",
+            "type": "string"
+          },
+          "startTime": {
+            "title": "Starttime",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "venue": {
+            "title": "Venue",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "title",
+          "category",
+          "categoryLabel",
+          "city",
+          "venue",
+          "start",
+          "startTime",
+          "minPrice",
+          "status",
+          "saleOpensAt",
+          "resaleCount"
+        ],
+        "title": "EventCard",
+        "type": "object"
+      },
+      "EventDetail": {
+        "properties": {
+          "address": {
+            "title": "Address",
+            "type": "string"
+          },
+          "bannerUrl": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bannerurl"
+          },
+          "category": {
+            "title": "Category",
+            "type": "string"
+          },
+          "categoryLabel": {
+            "title": "Categorylabel",
+            "type": "string"
+          },
+          "city": {
+            "title": "City",
+            "type": "string"
+          },
+          "description": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Description",
+            "type": "array"
+          },
+          "endTime": {
+            "title": "Endtime",
+            "type": "string"
+          },
+          "introImages": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Introimages",
+            "type": "array"
+          },
+          "isOnline": {
+            "default": false,
+            "title": "Isonline",
+            "type": "boolean"
+          },
+          "layout": {
+            "title": "Layout",
+            "type": "string"
+          },
+          "map": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Map"
+          },
+          "marker": {
+            "title": "Marker",
+            "type": "string"
+          },
+          "maxPerOrder": {
+            "title": "Maxperorder",
+            "type": "integer"
+          },
+          "minPrice": {
+            "title": "Minprice",
+            "type": "integer"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "organizer": {
+            "$ref": "#/components/schemas/OrganizerOut"
+          },
+          "posterUrl": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Posterurl"
+          },
+          "related": {
+            "items": {
+              "$ref": "#/components/schemas/EventCard"
+            },
+            "title": "Related",
+            "type": "array"
+          },
+          "resaleCount": {
+            "title": "Resalecount",
+            "type": "integer"
+          },
+          "saleEndsAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Saleendsat"
+          },
+          "saleOpensAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Saleopensat"
+          },
+          "shows": {
+            "items": {
+              "$ref": "#/components/schemas/ShowOut"
+            },
+            "title": "Shows",
+            "type": "array"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "soldOut": {
+            "title": "Soldout",
+            "type": "boolean"
+          },
+          "start": {
+            "title": "Start",
+            "type": "string"
+          },
+          "startTime": {
+            "title": "Starttime",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "terms": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Terms"
+          },
+          "tiers": {
+            "items": {
+              "$ref": "#/components/schemas/TierOut"
+            },
+            "title": "Tiers",
+            "type": "array"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "venue": {
+            "title": "Venue",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "title",
+          "category",
+          "categoryLabel",
+          "city",
+          "venue",
+          "start",
+          "startTime",
+          "minPrice",
+          "status",
+          "saleOpensAt",
+          "resaleCount",
+          "marker",
+          "address",
+          "endTime",
+          "shows",
+          "layout",
+          "map",
+          "organizer",
+          "description",
+          "notes",
+          "tiers",
+          "maxPerOrder",
+          "soldOut",
+          "related"
+        ],
+        "title": "EventDetail",
+        "type": "object"
+      },
+      "EventList": {
+        "properties": {
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/EventCard"
+            },
+            "title": "Events",
+            "type": "array"
+          }
+        },
+        "required": [
+          "events"
+        ],
+        "title": "EventList",
+        "type": "object"
+      },
+      "ForgotIn": {
+        "properties": {
+          "identifier": {
+            "default": "",
+            "title": "Identifier"
+          }
+        },
+        "title": "ForgotIn",
+        "type": "object"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "HoldIn": {
+        "properties": {
+          "qty": {
+            "title": "Qty"
+          },
+          "seatIds": {
+            "title": "Seatids"
+          }
+        },
+        "title": "HoldIn",
+        "type": "object"
+      },
+      "HomeCard": {
+        "properties": {
+          "category": {
+            "title": "Category",
+            "type": "string"
+          },
+          "categoryLabel": {
+            "title": "Categorylabel",
+            "type": "string"
+          },
+          "city": {
+            "title": "City",
+            "type": "string"
+          },
+          "meta": {
+            "additionalProperties": true,
+            "title": "Meta",
+            "type": "object"
+          },
+          "minPrice": {
+            "title": "Minprice",
+            "type": "integer"
+          },
+          "posterUrl": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Posterurl"
+          },
+          "resaleCount": {
+            "title": "Resalecount",
+            "type": "integer"
+          },
+          "saleOpensAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Saleopensat"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "start": {
+            "title": "Start",
+            "type": "string"
+          },
+          "startTime": {
+            "title": "Starttime",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "venue": {
+            "title": "Venue",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "title",
+          "category",
+          "categoryLabel",
+          "city",
+          "venue",
+          "start",
+          "startTime",
+          "minPrice",
+          "status",
+          "saleOpensAt",
+          "resaleCount",
+          "meta"
+        ],
+        "title": "HomeCard",
+        "type": "object"
+      },
+      "HomeOut": {
+        "properties": {
+          "sections": {
+            "additionalProperties": {
+              "items": {
+                "$ref": "#/components/schemas/HomeCard"
+              },
+              "type": "array"
+            },
+            "title": "Sections",
+            "type": "object"
+          }
+        },
+        "required": [
+          "sections"
+        ],
+        "title": "HomeOut",
+        "type": "object"
+      },
+      "ListingIn": {
+        "properties": {
+          "allowPartial": {
+            "default": true,
+            "title": "Allowpartial"
+          },
+          "price": {
+            "title": "Price"
+          },
+          "ticketCodes": {
+            "title": "Ticketcodes"
+          }
+        },
+        "title": "ListingIn",
+        "type": "object"
+      },
+      "LockIn": {
+        "properties": {
+          "locked": {
+            "title": "Locked"
+          },
+          "reason": {
+            "title": "Reason"
+          }
+        },
+        "title": "LockIn",
+        "type": "object"
+      },
+      "LoginIn": {
+        "properties": {
+          "identifier": {
+            "default": "",
+            "title": "Identifier"
+          },
+          "password": {
+            "default": "",
+            "title": "Password"
+          }
+        },
+        "title": "LoginIn",
+        "type": "object"
+      },
+      "OrderIn": {
+        "description": "Nhận mọi kiểu rồi tự kiểm tra, để câu báo lỗi giống hệt bản Node.\nGiá, tổng tiền, giảm giá client gửi lên đều bị bỏ qua — máy chủ tự tính.",
+        "properties": {
+          "buyer": {
+            "title": "Buyer"
+          },
+          "coupon": {
+            "default": "",
+            "title": "Coupon"
+          },
+          "items": {
+            "title": "Items"
+          },
+          "method": {
+            "default": "",
+            "title": "Method"
+          },
+          "seats": {
+            "title": "Seats"
+          },
+          "showId": {
+            "default": "",
+            "title": "Showid"
+          },
+          "slug": {
+            "default": "",
+            "title": "Slug"
+          }
+        },
+        "title": "OrderIn",
+        "type": "object"
+      },
+      "OrgEventIn": {
+        "properties": {
+          "address": {
+            "default": "",
+            "title": "Address"
+          },
+          "bannerUrl": {
+            "title": "Bannerurl"
+          },
+          "category": {
+            "default": "",
+            "title": "Category"
+          },
+          "city": {
+            "default": "",
+            "title": "City"
+          },
+          "date": {
+            "default": "",
+            "title": "Date"
+          },
+          "description": {
+            "default": "",
+            "title": "Description"
+          },
+          "endTime": {
+            "default": "",
+            "title": "Endtime"
+          },
+          "introImages": {
+            "title": "Introimages"
+          },
+          "isOnline": {
+            "default": false,
+            "title": "Isonline"
+          },
+          "layout": {
+            "default": "",
+            "title": "Layout"
+          },
+          "mapId": {
+            "title": "Mapid"
+          },
+          "organizer": {
+            "title": "Organizer"
+          },
+          "payout": {
+            "title": "Payout"
+          },
+          "perks": {
+            "title": "Perks"
+          },
+          "posterUrl": {
+            "title": "Posterurl"
+          },
+          "prices": {
+            "title": "Prices"
+          },
+          "provinceCode": {
+            "title": "Provincecode"
+          },
+          "saleEnd": {
+            "default": "",
+            "title": "Saleend"
+          },
+          "saleStart": {
+            "default": "",
+            "title": "Salestart"
+          },
+          "startTime": {
+            "default": "",
+            "title": "Starttime"
+          },
+          "street": {
+            "default": "",
+            "title": "Street"
+          },
+          "terms": {
+            "default": "",
+            "title": "Terms"
+          },
+          "tiers": {
+            "title": "Tiers"
+          },
+          "title": {
+            "default": "",
+            "title": "Title"
+          },
+          "venue": {
+            "default": "",
+            "title": "Venue"
+          },
+          "wardCode": {
+            "title": "Wardcode"
+          }
+        },
+        "title": "OrgEventIn",
+        "type": "object"
+      },
+      "OrganizerIn": {
+        "properties": {
+          "description": {
+            "default": "",
+            "title": "Description"
+          },
+          "orgName": {
+            "default": "",
+            "title": "Orgname"
+          },
+          "phone": {
+            "default": "",
+            "title": "Phone"
+          }
+        },
+        "title": "OrganizerIn",
+        "type": "object"
+      },
+      "OrganizerOut": {
+        "properties": {
+          "bio": {
+            "title": "Bio",
+            "type": "string"
+          },
+          "logoUrl": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Logourl"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "bio"
+        ],
+        "title": "OrganizerOut",
+        "type": "object"
+      },
+      "OrganizerProfileIn": {
+        "description": "PATCH /organizer/profile — khối Ban tổ chức (tên, thông tin, logo) dùng cho mọi sự kiện",
+        "properties": {
+          "description": {
+            "default": "",
+            "title": "Description"
+          },
+          "logoUrl": {
+            "title": "Logourl"
+          },
+          "orgName": {
+            "default": "",
+            "title": "Orgname"
+          }
+        },
+        "title": "OrganizerProfileIn",
+        "type": "object"
+      },
+      "QuestionsIn": {
+        "properties": {
+          "questions": {
+            "title": "Questions"
+          }
+        },
+        "title": "QuestionsIn",
+        "type": "object"
+      },
+      "ReasonIn": {
+        "properties": {
+          "reason": {
+            "title": "Reason"
+          }
+        },
+        "title": "ReasonIn",
+        "type": "object"
+      },
+      "RegisterIn": {
+        "description": "Nhận mọi kiểu rồi tự kiểm tra, để câu báo lỗi giống hệt bản Node",
+        "properties": {
+          "identifier": {
+            "default": "",
+            "title": "Identifier"
+          },
+          "name": {
+            "default": "",
+            "title": "Name"
+          },
+          "password": {
+            "default": "",
+            "title": "Password"
+          }
+        },
+        "title": "RegisterIn",
+        "type": "object"
+      },
+      "ResaleWithdrawalIn": {
+        "properties": {
+          "accountName": {
+            "title": "Accountname"
+          },
+          "accountNo": {
+            "title": "Accountno"
+          },
+          "amount": {
+            "title": "Amount"
+          },
+          "bankName": {
+            "title": "Bankname"
+          }
+        },
+        "title": "ResaleWithdrawalIn",
+        "type": "object"
+      },
+      "ResetIn": {
+        "properties": {
+          "password": {
+            "default": "",
+            "title": "Password"
+          },
+          "token": {
+            "default": "",
+            "title": "Token"
+          }
+        },
+        "title": "ResetIn",
+        "type": "object"
+      },
+      "ReviewIn": {
+        "properties": {
+          "decision": {
+            "default": "",
+            "title": "Decision"
+          },
+          "reason": {
+            "default": "",
+            "title": "Reason"
+          }
+        },
+        "title": "ReviewIn",
+        "type": "object"
+      },
+      "ShowOut": {
+        "properties": {
+          "closed": {
+            "title": "Closed",
+            "type": "boolean"
+          },
+          "endTime": {
+            "title": "Endtime",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "start": {
+            "title": "Start",
+            "type": "string"
+          },
+          "startTime": {
+            "title": "Starttime",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "start",
+          "startTime",
+          "endTime",
+          "closed"
+        ],
+        "title": "ShowOut",
+        "type": "object"
+      },
+      "TierOut": {
+        "properties": {
+          "capacity": {
+            "title": "Capacity",
+            "type": "integer"
+          },
+          "color": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Color"
+          },
+          "group": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Group"
+          },
+          "groupLabel": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Grouplabel"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "max": {
+            "title": "Max",
+            "type": "integer"
+          },
+          "minAge": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Minage"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "perks": {
+            "title": "Perks",
+            "type": "string"
+          },
+          "policy": {
+            "default": "",
+            "title": "Policy",
+            "type": "string"
+          },
+          "price": {
+            "title": "Price",
+            "type": "integer"
+          },
+          "remaining": {
+            "title": "Remaining",
+            "type": "integer"
+          },
+          "seated": {
+            "default": false,
+            "title": "Seated",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "price",
+          "perks",
+          "capacity",
+          "remaining",
+          "max",
+          "group",
+          "groupLabel",
+          "color"
+        ],
+        "title": "TierOut",
+        "type": "object"
+      },
+      "TierRemaining": {
+        "properties": {
+          "held": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Held"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "remaining": {
+            "title": "Remaining",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "remaining"
+        ],
+        "title": "TierRemaining",
+        "type": "object"
+      },
+      "Turn": {
+        "properties": {
+          "content": {
+            "maxLength": 5000,
+            "title": "Content",
+            "type": "string"
+          },
+          "role": {
+            "enum": [
+              "user",
+              "assistant"
+            ],
+            "title": "Role",
+            "type": "string"
+          }
+        },
+        "required": [
+          "role",
+          "content"
+        ],
+        "title": "Turn",
+        "type": "object"
+      },
+      "ValidationError": {
+        "properties": {
+          "ctx": {
+            "title": "Context",
+            "type": "object"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError",
+        "type": "object"
+      },
+      "VenueMapSpecIn": {
+        "description": "Spec v3 của trình dựng sơ đồ vector (0014); kiểm tra chi tiết ở services/map_builder.validate_spec",
+        "properties": {
+          "decor": {
+            "title": "Decor"
+          },
+          "groups": {
+            "title": "Groups"
+          },
+          "height": {
+            "title": "Height"
+          },
+          "imageOpacity": {
+            "title": "Imageopacity"
+          },
+          "imageUrl": {
+            "title": "Imageurl"
+          },
+          "name": {
+            "default": "",
+            "title": "Name"
+          },
+          "showImage": {
+            "title": "Showimage"
+          },
+          "version": {
+            "title": "Version"
+          },
+          "zones": {
+            "title": "Zones"
+          }
+        },
+        "title": "VenueMapSpecIn",
+        "type": "object"
+      },
+      "WithdrawalIn": {
+        "properties": {
+          "accountName": {
+            "title": "Accountname"
+          },
+          "accountNo": {
+            "title": "Accountno"
+          },
+          "amount": {
+            "title": "Amount"
+          },
+          "bankName": {
+            "title": "Bankname"
+          }
+        },
+        "title": "WithdrawalIn",
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "title": "TicketNhịp API",
+    "version": "0.1.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/api/admin/audit": {
+      "get": {
+        "description": "Nhật ký thao tác của Admin (mới trước, 20 dòng / trang), lọc theo loại thao tác",
+        "operationId": "admin_audit_api_admin_audit_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "action",
+            "required": false,
+            "schema": {
+              "default": "",
+              "title": "Action",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": "1",
+              "title": "Page",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Admin Audit Api Admin Audit Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Admin Audit",
+        "tags": [
+          "Quản trị sàn — vận hành"
+        ]
+      }
+    },
+    "/api/admin/events/stale": {
+      "get": {
+        "description": "Sự kiện đang mở bán nhưng không có đơn đã thanh toán trong `days` ngày (1–90, mặc định 7)",
+        "operationId": "admin_stale_events_api_admin_events_stale_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "days",
+            "required": false,
+            "schema": {
+              "default": "7",
+              "title": "Days",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Admin Stale Events Api Admin Events Stale Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Admin Stale Events",
+        "tags": [
+          "Quản trị sàn — vận hành"
+        ]
+      }
+    },
+    "/api/admin/events/{event_id}": {
+      "get": {
+        "description": "Xem trước hồ sơ sự kiện ở MỌI trạng thái: event (cùng JSON trang khán giả, related rỗng), summary, organizer",
+        "operationId": "admin_event_preview_api_admin_events__event_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "event_id",
+            "required": true,
+            "schema": {
+              "title": "Event Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Admin Event Preview Api Admin Events  Event Id  Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Admin Event Preview",
+        "tags": [
+          "Quản trị sàn — vận hành"
+        ]
+      }
+    },
+    "/api/admin/events/{event_id}/cancel": {
+      "post": {
+        "description": "Gỡ / huỷ sự kiện vi phạm: luôn huỷ mềm (không xoá), lý do 5–300 ký tự bắt buộc, hoàn mọi đơn đã trả",
+        "operationId": "admin_cancel_event_api_admin_events__event_id__cancel_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "event_id",
+            "required": true,
+            "schema": {
+              "title": "Event Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/CancelIn"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Admin Cancel Event Api Admin Events  Event Id  Cancel Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Admin Cancel Event",
+        "tags": [
+          "Quản trị sàn — vận hành"
+        ]
+      }
+    },
+    "/api/admin/events/{event_id}/review": {
+      "post": {
+        "description": "Duyệt (approve) hoặc trả lại (reject, kèm lý do) sự kiện của Ban tổ chức",
+        "operationId": "admin_review_api_admin_events__event_id__review_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "event_id",
+            "required": true,
+            "schema": {
+              "title": "Event Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Admin Review Api Admin Events  Event Id  Review Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Admin Review",
+        "tags": [
+          "Ban tổ chức & Quản trị"
+        ]
+      }
+    },
+    "/api/admin/orders": {
+      "get": {
+        "description": "Sổ đơn toàn sàn: cùng tham số với /organizer/orders, thêm organizerId; mỗi đơn kèm orgName (null = sàn tự bán)",
+        "operationId": "admin_orders_api_admin_orders_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "default": "",
+              "title": "Q",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "eventId",
+            "required": false,
+            "schema": {
+              "default": "",
+              "title": "Eventid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "organizerId",
+            "required": false,
+            "schema": {
+              "default": "",
+              "title": "Organizerid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "default": "all",
+              "title": "Status",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "from",
+            "required": false,
+            "schema": {
+              "default": "",
+              "title": "From",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "to",
+            "required": false,
+            "schema": {
+              "default": "",
+              "title": "To",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": "1",
+              "title": "Page",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "pageSize",
+            "required": false,
+            "schema": {
+              "default": "20",
+              "title": "Pagesize",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Admin Orders Api Admin Orders Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Admin Orders",
+        "tags": [
+          "Quản trị sàn — vận hành"
+        ]
+      }
+    },
+    "/api/admin/organizers": {
+      "get": {
+        "description": "Danh sách Ban tổ chức trên sàn",
+        "operationId": "admin_organizers_api_admin_organizers_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Admin Organizers Api Admin Organizers Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Admin Organizers",
+        "tags": [
+          "Quản trị sàn — vận hành"
+        ]
+      }
+    },
+    "/api/admin/organizers/{organizer_id}/events": {
+      "get": {
+        "description": "Sự kiện của một Ban tổ chức (mọi trạng thái) kèm số vé, doanh thu, phase",
+        "operationId": "admin_organizer_events_api_admin_organizers__organizer_id__events_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizer_id",
+            "required": true,
+            "schema": {
+              "title": "Organizer Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Admin Organizer Events Api Admin Organizers  Organizer Id  Events Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Admin Organizer Events",
+        "tags": [
+          "Quản trị sàn — vận hành"
+        ]
+      }
+    },
+    "/api/admin/overview": {
+      "get": {
+        "description": "Hồ sơ chờ duyệt, 10 đơn mới nhất, số liệu toàn sàn",
+        "operationId": "admin_overview_api_admin_overview_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Admin Overview Api Admin Overview Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Admin Overview",
+        "tags": [
+          "Ban tổ chức & Quản trị"
+        ]
+      }
+    },
+    "/api/admin/reports": {
+      "get": {
+        "description": "Báo cáo toàn sàn: như /organizer/reports, thêm byOrganizer (sàn tự bán = organizerId null) và totals.platformRevenue",
+        "operationId": "admin_reports_api_admin_reports_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "from",
+            "required": false,
+            "schema": {
+              "default": "",
+              "title": "From",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "to",
+            "required": false,
+            "schema": {
+              "default": "",
+              "title": "To",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "eventId",
+            "required": false,
+            "schema": {
+              "default": "",
+              "title": "Eventid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "organizerId",
+            "required": false,
+            "schema": {
+              "default": "",
+              "title": "Organizerid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "groupBy",
+            "required": false,
+            "schema": {
+              "default": "day",
+              "title": "Groupby",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Admin Reports Api Admin Reports Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Admin Reports",
+        "tags": [
+          "Quản trị sàn — vận hành"
+        ]
+      }
+    },
+    "/api/admin/resale-listings": {
+      "get": {
+        "description": "Tin bán lại toàn sàn; flag=low chỉ lấy tin giá < 50% giá gốc; mỗi tin kèm flags (low_price, new_seller)",
+        "operationId": "admin_resale_listings_api_admin_resale_listings_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "flag",
+            "required": false,
+            "schema": {
+              "default": "low",
+              "title": "Flag",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "default": "listed",
+              "title": "Status",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Admin Resale Listings Api Admin Resale Listings Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Admin Resale Listings",
+        "tags": [
+          "Quản trị sàn — vận hành"
+        ]
+      }
+    },
+    "/api/admin/resale-listings/{listing_id}/remove": {
+      "post": {
+        "description": "Gỡ tin bán lại vi phạm (lý do 5–300 ký tự): vé mở khoá, người đang giữ chỗ được nhả",
+        "operationId": "admin_remove_listing_api_admin_resale_listings__listing_id__remove_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "listing_id",
+            "required": true,
+            "schema": {
+              "title": "Listing Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReasonIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Admin Remove Listing Api Admin Resale Listings  Listing Id  Remove Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Admin Remove Listing",
+        "tags": [
+          "Quản trị sàn — vận hành"
+        ]
+      }
+    },
+    "/api/admin/resale-withdrawals": {
+      "get": {
+        "description": "Yêu cầu rút tiền bán lại của người bán (khách) toàn sàn",
+        "operationId": "admin_resale_withdrawals_api_admin_resale_withdrawals_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "default": "pending",
+              "title": "Status",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Admin Resale Withdrawals Api Admin Resale Withdrawals Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Admin Resale Withdrawals",
+        "tags": [
+          "Quản trị sàn — vận hành"
+        ]
+      }
+    },
+    "/api/admin/resale-withdrawals/{withdrawal_id}/decide": {
+      "post": {
+        "description": "Đánh dấu đã chuyển / từ chối (kèm lý do) một yêu cầu rút tiền bán lại",
+        "operationId": "admin_decide_resale_withdrawal_api_admin_resale_withdrawals__withdrawal_id__decide_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "withdrawal_id",
+            "required": true,
+            "schema": {
+              "title": "Withdrawal Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DecideWithdrawalIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Admin Decide Resale Withdrawal Api Admin Resale Withdrawals  Withdrawal Id  Decide Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Admin Decide Resale Withdrawal",
+        "tags": [
+          "Quản trị sàn — vận hành"
+        ]
+      }
+    },
+    "/api/admin/tickets/{code}": {
+      "get": {
+        "description": "Tra cứu mã vé (chỉ xem): vé + đơn + sự kiện, kể cả đơn đã hoàn",
+        "operationId": "admin_ticket_api_admin_tickets__code__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "code",
+            "required": true,
+            "schema": {
+              "title": "Code",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Admin Ticket Api Admin Tickets  Code  Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Admin Ticket",
+        "tags": [
+          "Quản trị sàn — vận hành"
+        ]
+      }
+    },
+    "/api/admin/users": {
+      "get": {
+        "description": "Danh sách tài khoản: tìm tên / email / SĐT, lọc vai trò và trạng thái khoá",
+        "operationId": "admin_users_api_admin_users_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "default": "",
+              "title": "Q",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "role",
+            "required": false,
+            "schema": {
+              "default": "",
+              "title": "Role",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "locked",
+            "required": false,
+            "schema": {
+              "default": "",
+              "title": "Locked",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": "1",
+              "title": "Page",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Admin Users Api Admin Users Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Admin Users",
+        "tags": [
+          "Quản trị sàn — vận hành"
+        ]
+      }
+    },
+    "/api/admin/users/{user_id}/lock": {
+      "post": {
+        "description": "Khoá (locked=true, bắt buộc lý do 5–300 ký tự) hoặc mở khoá tài khoản; khoá thu hồi mọi phiên đăng nhập",
+        "operationId": "admin_lock_user_api_admin_users__user_id__lock_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "title": "User Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LockIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Admin Lock User Api Admin Users  User Id  Lock Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Admin Lock User",
+        "tags": [
+          "Quản trị sàn — vận hành"
+        ]
+      }
+    },
+    "/api/admin/withdrawals": {
+      "get": {
+        "description": "Yêu cầu rút tiền toàn sàn (status = pending | paid | rejected | all), kèm tên + số dư khả dụng của BTC",
+        "operationId": "admin_withdrawals_api_admin_withdrawals_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "default": "pending",
+              "title": "Status",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Admin Withdrawals Api Admin Withdrawals Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Admin Withdrawals",
+        "tags": [
+          "Quản trị sàn — vận hành"
+        ]
+      }
+    },
+    "/api/admin/withdrawals/{withdrawal_id}/decide": {
+      "post": {
+        "description": "Đánh dấu đã chuyển (paid) hoặc từ chối (rejected, cần lý do 3–300 ký tự); chỉ xử lý được yêu cầu đang chờ",
+        "operationId": "admin_decide_withdrawal_api_admin_withdrawals__withdrawal_id__decide_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "withdrawal_id",
+            "required": true,
+            "schema": {
+              "title": "Withdrawal Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DecideWithdrawalIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Admin Decide Withdrawal Api Admin Withdrawals  Withdrawal Id  Decide Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Admin Decide Withdrawal",
+        "tags": [
+          "Quản trị sàn — vận hành"
+        ]
+      }
+    },
+    "/api/auth/forgot": {
+      "post": {
+        "operationId": "forgot_api_auth_forgot_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ForgotIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Forgot Api Auth Forgot Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Forgot",
+        "tags": [
+          "Tài khoản"
+        ]
+      }
+    },
+    "/api/auth/login": {
+      "post": {
+        "operationId": "login_api_auth_login_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Login Api Auth Login Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Login",
+        "tags": [
+          "Tài khoản"
+        ]
+      }
+    },
+    "/api/auth/logout": {
+      "post": {
+        "operationId": "logout_api_auth_logout_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Logout Api Auth Logout Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Logout",
+        "tags": [
+          "Tài khoản"
+        ]
+      }
+    },
+    "/api/auth/me": {
+      "get": {
+        "operationId": "me_api_auth_me_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Me Api Auth Me Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Me",
+        "tags": [
+          "Tài khoản"
+        ]
+      }
+    },
+    "/api/auth/register": {
+      "post": {
+        "operationId": "register_api_auth_register_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Register Api Auth Register Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Register",
+        "tags": [
+          "Tài khoản"
+        ]
+      }
+    },
+    "/api/auth/reset": {
+      "post": {
+        "operationId": "reset_api_auth_reset_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResetIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Reset Api Auth Reset Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Reset",
+        "tags": [
+          "Tài khoản"
+        ]
+      }
+    },
+    "/api/categories": {
+      "get": {
+        "operationId": "categories_api_categories_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CategoryList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Categories",
+        "tags": [
+          "Danh mục"
+        ]
+      }
+    },
+    "/api/chatbot": {
+      "post": {
+        "description": "{reply, mode: \"ai\" | \"offline\", tools: [công cụ đã gọi]}",
+        "operationId": "chat_api_chatbot_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChatIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Chat Api Chatbot Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Chat",
+        "tags": [
+          "Chatbot"
+        ]
+      }
+    },
+    "/api/coupons/{code}": {
+      "get": {
+        "operationId": "coupon_api_coupons__code__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "code",
+            "required": true,
+            "schema": {
+              "title": "Code",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CouponOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Coupon",
+        "tags": [
+          "Danh mục"
+        ]
+      }
+    },
+    "/api/events": {
+      "get": {
+        "operationId": "event_list_api_events_get",
+        "parameters": [
+          {
+            "description": "Tìm không dấu theo tên, thành phố, địa điểm, thể loại",
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 100,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Tìm không dấu theo tên, thành phố, địa điểm, thể loại",
+              "title": "Q"
+            }
+          },
+          {
+            "in": "query",
+            "name": "category",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Category"
+            }
+          },
+          {
+            "in": "query",
+            "name": "city",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "City"
+            }
+          },
+          {
+            "description": "Chỉ sự kiện do Ban tổ chức tạo",
+            "in": "query",
+            "name": "organizer",
+            "required": false,
+            "schema": {
+              "default": false,
+              "description": "Chỉ sự kiện do Ban tổ chức tạo",
+              "title": "Organizer",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "sort",
+            "required": false,
+            "schema": {
+              "default": "start",
+              "enum": [
+                "start",
+                "reviewed"
+              ],
+              "title": "Sort",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 60,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Event List",
+        "tags": [
+          "Danh mục"
+        ]
+      }
+    },
+    "/api/events/{slug}": {
+      "get": {
+        "operationId": "event_detail_api_events__slug__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Event Detail",
+        "tags": [
+          "Danh mục"
+        ]
+      }
+    },
+    "/api/events/{slug}/availability": {
+      "get": {
+        "description": "Vé còn lại theo hạng; đăng nhập thì có thêm `held` (vé bạn đang giữ — hạn mức theo tài khoản)",
+        "operationId": "event_availability_api_events__slug__availability_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "show",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Show"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Availability"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Event Availability",
+        "tags": [
+          "Danh mục"
+        ]
+      }
+    },
+    "/api/events/{slug}/questions": {
+      "get": {
+        "description": "Câu hỏi hiển thị ở bước Bảng câu hỏi (sự kiện công khai)",
+        "operationId": "public_questions_api_events__slug__questions_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Public Questions Api Events  Slug  Questions Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Public Questions",
+        "tags": [
+          "Bảng câu hỏi khi đặt vé"
+        ]
+      }
+    },
+    "/api/events/{slug}/resale": {
+      "get": {
+        "description": "Vé bán lại của một sự kiện (chợ sang tay, migration 0016): lọc suất / hạng / chỉ tin cho mua lẻ, sắp theo giá",
+        "operationId": "event_resale_api_events__slug__resale_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "show",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Show"
+            }
+          },
+          {
+            "in": "query",
+            "name": "tier",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Tier"
+            }
+          },
+          {
+            "in": "query",
+            "name": "sort",
+            "required": false,
+            "schema": {
+              "default": "price_asc",
+              "enum": [
+                "price_asc",
+                "price_desc",
+                "newest"
+              ],
+              "title": "Sort",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "partial",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Partial",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Event Resale Api Events  Slug  Resale Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Event Resale",
+        "tags": [
+          "Danh mục"
+        ]
+      }
+    },
+    "/api/health": {
+      "get": {
+        "operationId": "health_api_health_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Health Api Health Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Health",
+        "tags": [
+          "Hệ thống"
+        ]
+      }
+    },
+    "/api/home": {
+      "get": {
+        "operationId": "home_api_home_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HomeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Home",
+        "tags": [
+          "Danh mục"
+        ]
+      }
+    },
+    "/api/locations/provinces": {
+      "get": {
+        "description": "34 tỉnh / thành (từ 01/07/2025), sắp theo tên; shortName là tên lưu ở events.city",
+        "operationId": "list_provinces_api_locations_provinces_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response List Provinces Api Locations Provinces Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Provinces",
+        "tags": [
+          "Địa giới hành chính"
+        ]
+      }
+    },
+    "/api/locations/provinces/{code}/wards": {
+      "get": {
+        "description": "Phường / xã / đặc khu của một tỉnh, sắp theo tên",
+        "operationId": "list_wards_api_locations_provinces__code__wards_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "code",
+            "required": true,
+            "schema": {
+              "title": "Code",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response List Wards Api Locations Provinces  Code  Wards Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Wards",
+        "tags": [
+          "Địa giới hành chính"
+        ]
+      }
+    },
+    "/api/maps/{map_id}": {
+      "get": {
+        "operationId": "venue_map_api_maps__map_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "map_id",
+            "required": true,
+            "schema": {
+              "title": "Map Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Venue Map Api Maps  Map Id  Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Venue Map",
+        "tags": [
+          "Danh mục"
+        ]
+      }
+    },
+    "/api/orders": {
+      "get": {
+        "description": "Đơn của chính người dùng, mới nhất trước",
+        "operationId": "my_orders_api_orders_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response My Orders Api Orders Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "My Orders",
+        "tags": [
+          "Đặt vé"
+        ]
+      },
+      "post": {
+        "description": "Tạo đơn: bán theo loại vé / khu {slug, showId, items:[{tierId, qty}]} hoặc theo ghế {slug, showId, seats:[...]}.\nGiá, số vé còn lại, mã giảm giá đều do máy chủ kiểm tra; cả đơn trong một transaction.",
+        "operationId": "create_api_orders_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrderIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Create Api Orders Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create",
+        "tags": [
+          "Đặt vé"
+        ]
+      }
+    },
+    "/api/orders/hold": {
+      "post": {
+        "description": "Giữ chỗ 15 phút: cùng thân với POST /orders nhưng chưa cần buyer / method. Trừ kho và giữ ghế ngay, chưa sinh vé.",
+        "operationId": "hold_api_orders_hold_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrderIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Hold Api Orders Hold Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Hold",
+        "tags": [
+          "Đặt vé"
+        ]
+      }
+    },
+    "/api/orders/hold/active": {
+      "get": {
+        "description": "Đơn đang giữ chỗ (còn hạn) mới nhất của tôi ở sự kiện `slug`: {\"hold\": {...}} hoặc {\"hold\": null}.",
+        "operationId": "active_hold_api_orders_hold_active_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Active Hold Api Orders Hold Active Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Active Hold",
+        "tags": [
+          "Đặt vé"
+        ]
+      }
+    },
+    "/api/orders/{order_id}/answers": {
+      "post": {
+        "description": "Lưu người nhận vé + câu trả lời bảng câu hỏi vào đơn đang giữ (thay lần lưu trước). 409 nếu hết hạn.",
+        "operationId": "save_answers_api_orders__order_id__answers_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "order_id",
+            "required": true,
+            "schema": {
+              "title": "Order Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnswersIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Save Answers Api Orders  Order Id  Answers Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Save Answers",
+        "tags": [
+          "Đặt vé"
+        ]
+      }
+    },
+    "/api/orders/{order_id}/confirm": {
+      "post": {
+        "description": "Thanh toán đơn đang giữ: 409 nếu hết hạn. Thành công → đơn 'paid' kèm vé.",
+        "operationId": "confirm_api_orders__order_id__confirm_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "order_id",
+            "required": true,
+            "schema": {
+              "title": "Order Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Confirm Api Orders  Order Id  Confirm Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Confirm",
+        "tags": [
+          "Đặt vé"
+        ]
+      }
+    },
+    "/api/orders/{order_id}/hold": {
+      "delete": {
+        "description": "\"Chọn lại vé\" / \"Hủy đơn\": nhả kho và ghế ngay",
+        "operationId": "cancel_hold_api_orders__order_id__hold_delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "order_id",
+            "required": true,
+            "schema": {
+              "title": "Order Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Cancel Hold",
+        "tags": [
+          "Đặt vé"
+        ]
+      },
+      "get": {
+        "description": "Đọc lại đơn đang giữ (tải lại trang vẫn tiếp tục được). Hết hạn / không còn giữ → 410.",
+        "operationId": "get_hold_api_orders__order_id__hold_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "order_id",
+            "required": true,
+            "schema": {
+              "title": "Order Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Get Hold Api Orders  Order Id  Hold Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Hold",
+        "tags": [
+          "Đặt vé"
+        ]
+      }
+    },
+    "/api/organizer/checkin": {
+      "post": {
+        "description": "Soát một mã vé (QR hoặc gõ tay): checked-in lần đầu, already nếu đã soát (kèm giờ soát đầu)",
+        "operationId": "organizer_checkin_api_organizer_checkin_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CheckinIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Organizer Checkin Api Organizer Checkin Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Organizer Checkin",
+        "tags": [
+          "Ban tổ chức — vận hành"
+        ]
+      }
+    },
+    "/api/organizer/checkins": {
+      "get": {
+        "description": "Xem lại việc soát vé: các lượt soát gần nhất (mới nhất trước) + tiến độ từng suất đang/sắp diễn. Chỉ đọc.",
+        "operationId": "organizer_checkins_api_organizer_checkins_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": "50",
+              "title": "Limit",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Organizer Checkins Api Organizer Checkins Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Organizer Checkins",
+        "tags": [
+          "Ban tổ chức — vận hành"
+        ]
+      }
+    },
+    "/api/organizer/events": {
+      "post": {
+        "description": "Tạo sự kiện mới → trạng thái chờ duyệt",
+        "operationId": "organizer_create_event_api_organizer_events_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrgEventIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Organizer Create Event Api Organizer Events Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Organizer Create Event",
+        "tags": [
+          "Ban tổ chức & Quản trị"
+        ]
+      }
+    },
+    "/api/organizer/events/{event_id}": {
+      "delete": {
+        "description": "Huỷ sự kiện: chưa có đơn → xoá hẳn; có đơn → huỷ (ẩn, ngừng bán) + hoàn tiền mọi đơn đã trả. Bắt buộc lý do khi có đơn.",
+        "operationId": "organizer_cancel_event_api_organizer_events__event_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "event_id",
+            "required": true,
+            "schema": {
+              "title": "Event Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/CancelIn"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Organizer Cancel Event Api Organizer Events  Event Id  Delete",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Organizer Cancel Event",
+        "tags": [
+          "Ban tổ chức — vận hành"
+        ]
+      },
+      "get": {
+        "description": "Chi tiết một sự kiện của chính Ban tổ chức (ngăn kéo trên dashboard)",
+        "operationId": "organizer_event_api_organizer_events__event_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "event_id",
+            "required": true,
+            "schema": {
+              "title": "Event Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Organizer Event Api Organizer Events  Event Id  Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Organizer Event",
+        "tags": [
+          "Ban tổ chức & Quản trị"
+        ]
+      },
+      "patch": {
+        "description": "Sửa sự kiện: chưa duyệt → sửa toàn bộ; đã duyệt chưa diễn → chỉ phần không ảnh hưởng người đã mua",
+        "operationId": "organizer_update_event_api_organizer_events__event_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "event_id",
+            "required": true,
+            "schema": {
+              "title": "Event Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrgEventIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Organizer Update Event Api Organizer Events  Event Id  Patch",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Organizer Update Event",
+        "tags": [
+          "Ban tổ chức — vận hành"
+        ]
+      }
+    },
+    "/api/organizer/events/{event_id}/questions": {
+      "get": {
+        "description": "Câu hỏi của sự kiện (của chính BTC); sự kiện nào cũng có sẵn câu Điều khoản và điều kiện",
+        "operationId": "organizer_questions_api_organizer_events__event_id__questions_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "event_id",
+            "required": true,
+            "schema": {
+              "title": "Event Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Organizer Questions Api Organizer Events  Event Id  Questions Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Organizer Questions",
+        "tags": [
+          "Bảng câu hỏi khi đặt vé"
+        ]
+      },
+      "put": {
+        "description": "Lưu toàn bộ danh sách theo thứ tự gửi. 400 sai dữ liệu · 409 xoá / đổi loại câu đã có người trả lời",
+        "operationId": "organizer_replace_questions_api_organizer_events__event_id__questions_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "event_id",
+            "required": true,
+            "schema": {
+              "title": "Event Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QuestionsIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Organizer Replace Questions Api Organizer Events  Event Id  Questions Put",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Organizer Replace Questions",
+        "tags": [
+          "Bảng câu hỏi khi đặt vé"
+        ]
+      }
+    },
+    "/api/organizer/me": {
+      "get": {
+        "description": "Hồ sơ + sự kiện (kèm số vé bán, doanh thu) + hoá đơn mới của chính Ban tổ chức",
+        "operationId": "organizer_me_api_organizer_me_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Organizer Me Api Organizer Me Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Organizer Me",
+        "tags": [
+          "Ban tổ chức & Quản trị"
+        ]
+      }
+    },
+    "/api/organizer/orders": {
+      "get": {
+        "description": "Sổ đơn: tìm theo mã đơn / tên / email / SĐT, lọc sự kiện, trạng thái, khoảng ngày (giờ VN), phân trang",
+        "operationId": "organizer_orders_api_organizer_orders_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "default": "",
+              "title": "Q",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "eventId",
+            "required": false,
+            "schema": {
+              "default": "",
+              "title": "Eventid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "default": "all",
+              "title": "Status",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "from",
+            "required": false,
+            "schema": {
+              "default": "",
+              "title": "From",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "to",
+            "required": false,
+            "schema": {
+              "default": "",
+              "title": "To",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": "1",
+              "title": "Page",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "pageSize",
+            "required": false,
+            "schema": {
+              "default": "20",
+              "title": "Pagesize",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Organizer Orders Api Organizer Orders Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Organizer Orders",
+        "tags": [
+          "Ban tổ chức — vận hành"
+        ]
+      }
+    },
+    "/api/organizer/profile": {
+      "patch": {
+        "description": "Khối Ban tổ chức: tên, thông tin (≤ 500 ký tự), logo 275×275 — dùng cho mọi sự kiện",
+        "operationId": "organizer_update_profile_api_organizer_profile_patch",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrganizerProfileIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Organizer Update Profile Api Organizer Profile Patch",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Organizer Update Profile",
+        "tags": [
+          "Ban tổ chức & Quản trị"
+        ]
+      }
+    },
+    "/api/organizer/register": {
+      "post": {
+        "description": "Khách đăng ký trở thành Ban tổ chức (đăng ký lại = cập nhật hồ sơ)",
+        "operationId": "organizer_register_api_organizer_register_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrganizerIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Organizer Register Api Organizer Register Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Organizer Register",
+        "tags": [
+          "Ban tổ chức & Quản trị"
+        ]
+      }
+    },
+    "/api/organizer/reports": {
+      "get": {
+        "description": "Báo cáo doanh thu (mặc định 30 ngày đến hôm nay, giờ VN): tổng, chuỗi theo ngày/tuần/tháng, theo sự kiện, theo hạng vé",
+        "operationId": "organizer_reports_api_organizer_reports_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "from",
+            "required": false,
+            "schema": {
+              "default": "",
+              "title": "From",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "to",
+            "required": false,
+            "schema": {
+              "default": "",
+              "title": "To",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "eventId",
+            "required": false,
+            "schema": {
+              "default": "",
+              "title": "Eventid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "groupBy",
+            "required": false,
+            "schema": {
+              "default": "day",
+              "title": "Groupby",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Organizer Reports Api Organizer Reports Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Organizer Reports",
+        "tags": [
+          "Ban tổ chức — vận hành"
+        ]
+      }
+    },
+    "/api/organizer/stats": {
+      "get": {
+        "description": "Doanh thu + số vé theo ngày (giờ VN) của các sự kiện thuộc Ban tổ chức — cho biểu đồ dashboard",
+        "operationId": "organizer_stats_api_organizer_stats_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "days",
+            "required": false,
+            "schema": {
+              "default": 7,
+              "maximum": 31,
+              "minimum": 1,
+              "title": "Days",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Organizer Stats Api Organizer Stats Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Organizer Stats",
+        "tags": [
+          "Ban tổ chức & Quản trị"
+        ]
+      }
+    },
+    "/api/organizer/top-customers": {
+      "get": {
+        "description": "Top 10 hạng khách chi nhiều nhất cho các sự kiện của Ban tổ chức trong khoảng ngày (DENSE_RANK)",
+        "operationId": "organizer_top_customers_api_organizer_top_customers_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "from",
+            "required": false,
+            "schema": {
+              "default": "",
+              "title": "From",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "to",
+            "required": false,
+            "schema": {
+              "default": "",
+              "title": "To",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Organizer Top Customers Api Organizer Top Customers Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Organizer Top Customers",
+        "tags": [
+          "Ban tổ chức — vận hành"
+        ]
+      }
+    },
+    "/api/organizer/upload": {
+      "post": {
+        "description": "Upload ảnh poster (720×958) / banner (1280×720): multipart, trường `file`, ≤ 2 MB, JPG / PNG / WebP",
+        "operationId": "organizer_upload_api_organizer_upload_post",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "kind",
+            "required": false,
+            "schema": {
+              "default": "",
+              "title": "Kind",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Organizer Upload Api Organizer Upload Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Organizer Upload",
+        "tags": [
+          "Ảnh sự kiện"
+        ]
+      }
+    },
+    "/api/organizer/venue-maps": {
+      "get": {
+        "description": "Sơ đồ của tôi (kể cả mẫu sự kiện cũ đang dùng) + 5 sơ đồ mẫu của sàn (chỉ tham khảo)",
+        "operationId": "organizer_venue_maps_api_organizer_venue_maps_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Organizer Venue Maps Api Organizer Venue Maps Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Organizer Venue Maps",
+        "tags": [
+          "Ban tổ chức — vận hành"
+        ]
+      },
+      "post": {
+        "description": "Tạo sơ đồ khu / ghế: máy chủ tự sinh hình vẽ",
+        "operationId": "organizer_venue_map_create_api_organizer_venue_maps_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VenueMapSpecIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Organizer Venue Map Create Api Organizer Venue Maps Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Organizer Venue Map Create",
+        "tags": [
+          "Ban tổ chức — vận hành"
+        ]
+      }
+    },
+    "/api/organizer/venue-maps/{map_id}": {
+      "delete": {
+        "description": "Xoá sơ đồ của mình chưa gắn sự kiện nào",
+        "operationId": "organizer_venue_map_delete_api_organizer_venue_maps__map_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "map_id",
+            "required": true,
+            "schema": {
+              "title": "Map Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Organizer Venue Map Delete Api Organizer Venue Maps  Map Id  Delete",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Organizer Venue Map Delete",
+        "tags": [
+          "Ban tổ chức — vận hành"
+        ]
+      },
+      "put": {
+        "description": "Thay toàn bộ sơ đồ của mình; đang được sự kiện dùng → 409 (nhân bản để sửa)",
+        "operationId": "organizer_venue_map_update_api_organizer_venue_maps__map_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "map_id",
+            "required": true,
+            "schema": {
+              "title": "Map Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VenueMapSpecIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Organizer Venue Map Update Api Organizer Venue Maps  Map Id  Put",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Organizer Venue Map Update",
+        "tags": [
+          "Ban tổ chức — vận hành"
+        ]
+      }
+    },
+    "/api/organizer/venue-maps/{map_id}/duplicate": {
+      "post": {
+        "description": "\"Nhân bản để sửa\": bản sao sơ đồ của mình",
+        "operationId": "organizer_venue_map_duplicate_api_organizer_venue_maps__map_id__duplicate_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "map_id",
+            "required": true,
+            "schema": {
+              "title": "Map Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Organizer Venue Map Duplicate Api Organizer Venue Maps  Map Id  Duplicate Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Organizer Venue Map Duplicate",
+        "tags": [
+          "Ban tổ chức — vận hành"
+        ]
+      }
+    },
+    "/api/organizer/withdrawals": {
+      "get": {
+        "description": "Số dư (đã quyết toán / tạm giữ / chờ rút / đã rút / khả dụng) + lịch sử yêu cầu rút tiền (mới trước)",
+        "operationId": "organizer_withdrawals_api_organizer_withdrawals_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Organizer Withdrawals Api Organizer Withdrawals Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Organizer Withdrawals",
+        "tags": [
+          "Ban tổ chức — vận hành"
+        ]
+      },
+      "post": {
+        "description": "Gửi yêu cầu rút tiền về ngân hàng: tối thiểu 50.000 ₫, không quá số dư khả dụng",
+        "operationId": "organizer_request_withdrawal_api_organizer_withdrawals_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WithdrawalIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Organizer Request Withdrawal Api Organizer Withdrawals Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Organizer Request Withdrawal",
+        "tags": [
+          "Ban tổ chức — vận hành"
+        ]
+      }
+    },
+    "/api/resale/earnings": {
+      "get": {
+        "description": "Tiền bán lại (escrow): số dư giữ / rút được / đã rút, sổ từng đơn mua lại, các yêu cầu rút",
+        "operationId": "earnings_api_resale_earnings_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Earnings Api Resale Earnings Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Earnings",
+        "tags": [
+          "Bán lại vé"
+        ]
+      }
+    },
+    "/api/resale/listings": {
+      "post": {
+        "description": "Đăng bán {ticketCodes, price, allowPartial}: vé của mình, cùng suất + hạng, giá ≤ giá gốc",
+        "operationId": "create_api_resale_listings_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ListingIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Create Api Resale Listings Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create",
+        "tags": [
+          "Bán lại vé"
+        ]
+      }
+    },
+    "/api/resale/listings/{listing_id}": {
+      "delete": {
+        "description": "Gỡ tin (chỉ người bán); vé chưa bán được mở khoá",
+        "operationId": "cancel_api_resale_listings__listing_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "listing_id",
+            "required": true,
+            "schema": {
+              "title": "Listing Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Cancel Api Resale Listings  Listing Id  Delete",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Cancel",
+        "tags": [
+          "Bán lại vé"
+        ]
+      }
+    },
+    "/api/resale/listings/{listing_id}/buy": {
+      "post": {
+        "description": "Đã bỏ mua một bước: dùng /hold rồi /orders/{id}/confirm (giống luồng đặt vé thường)",
+        "operationId": "buy_api_resale_listings__listing_id__buy_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "listing_id",
+            "required": true,
+            "schema": {
+              "title": "Listing Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "410": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Buy Api Resale Listings  Listing Id  Buy Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Buy",
+        "tags": [
+          "Bán lại vé"
+        ]
+      }
+    },
+    "/api/resale/listings/{listing_id}/hold": {
+      "post": {
+        "description": "Giữ chỗ mua lại {qty? | seatIds?}: đơn 'pending' kind 'resale' hạn 15 phút, rồi thanh toán bằng /orders/{id}/confirm",
+        "operationId": "hold_api_resale_listings__listing_id__hold_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "listing_id",
+            "required": true,
+            "schema": {
+              "title": "Listing Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HoldIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Hold Api Resale Listings  Listing Id  Hold Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Hold",
+        "tags": [
+          "Bán lại vé"
+        ]
+      }
+    },
+    "/api/resale/mine": {
+      "get": {
+        "description": "Vé có thể bán lại, các tin của tôi, tổng tiền đã nhận",
+        "operationId": "mine_api_resale_mine_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Mine Api Resale Mine Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Mine",
+        "tags": [
+          "Bán lại vé"
+        ]
+      }
+    },
+    "/api/resale/withdrawals": {
+      "post": {
+        "description": "Yêu cầu rút tiền bán lại {amount, bankName, accountNo, accountName}: tối thiểu 50.000 ₫, không quá số dư rút được",
+        "operationId": "request_withdrawal_api_resale_withdrawals_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResaleWithdrawalIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Request Withdrawal Api Resale Withdrawals Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Request Withdrawal",
+        "tags": [
+          "Bán lại vé"
+        ]
+      }
+    },
+    "/api/uploads/{name}": {
+      "get": {
+        "operationId": "uploaded_file_api_uploads__name__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "title": "Name",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Uploaded File",
+        "tags": [
+          "Ảnh sự kiện"
+        ]
+      }
+    }
+  }
+}
