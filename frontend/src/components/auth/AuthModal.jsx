@@ -67,7 +67,7 @@ function useSubmit() {
 }
 
 /* ==================== Google ==================== */
-/** Nút Google; email đã có tài khoản mật khẩu (409) → hỏi mật khẩu một lần để liên kết. children: form thường, ẩn khi đang liên kết */
+/** Form thường, bên dưới là nút Google; email đã có tài khoản mật khẩu (409) → hỏi mật khẩu một lần để liên kết. children: form thường, ẩn khi đang liên kết */
 function WithGoogle({ onViewChange, onSuccess, children }) {
   const { t: tr } = useTranslation()
   const toast = useToast()
@@ -111,9 +111,9 @@ function WithGoogle({ onViewChange, onSuccess, children }) {
   }
   return (
     <>
-      {error && <div className="mb-4"><FormError message={error} /></div>}
-      <GoogleSignIn onCredential={(token) => signIn(token, '')} />
       {children}
+      <GoogleSignIn onCredential={(token) => signIn(token, '')} />
+      {error && <div className="mt-4"><FormError message={error} /></div>}
     </>
   )
 }

@@ -34,13 +34,13 @@ test('chưa cấu hình Google: không hiện nút, form mật khẩu vẫn dùn
   const { fetch } = open(null)
   await waitFor(() => expect(fetch).toHaveBeenCalled())
   expect(window.google.accounts.id.renderButton).not.toHaveBeenCalled()
-  expect(screen.queryByText('hoặc')).toBeNull()
+  expect(screen.queryByText('Hoặc')).toBeNull()
   expect(screen.getByLabelText(/Nhập mật khẩu/)).toBeInTheDocument()
 })
 
 test('chọn tài khoản Google → đăng nhập', async () => {
   const { fetch, onSuccess } = open('id-thu')
-  await screen.findByText('hoặc')
+  await screen.findByText('Hoặc')
   replies.push(reply(200, { user: { id: 1, name: 'An' } }))
   googleCallback({ credential: 'token-google' })
   await waitFor(() => expect(onSuccess).toHaveBeenCalledWith({ id: 1, name: 'An' }))
@@ -49,7 +49,7 @@ test('chọn tài khoản Google → đăng nhập', async () => {
 
 test('email đã có tài khoản: hỏi mật khẩu rồi liên kết', async () => {
   const { fetch, onSuccess } = open('id-thu')
-  await screen.findByText('hoặc')
+  await screen.findByText('Hoặc')
   replies.push(reply(409, { error: 'cần liên kết' }), reply(401, { error: 'Mật khẩu không đúng' }), reply(200, { user: { id: 1, name: 'An' } }))
   googleCallback({ credential: 'token-google' })
   const button = await screen.findByRole('button', { name: 'Liên kết và đăng nhập' })

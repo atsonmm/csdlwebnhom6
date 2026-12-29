@@ -46,9 +46,10 @@ export default function GoogleSignIn({ onCredential }) {
         if (!alive || !box.current) return
         google.accounts.id.initialize({ client_id: googleClientId, callback: (r) => callback.current(r.credential) })
         google.accounts.id.renderButton(box.current, {
-          theme: 'outline',
+          theme: 'filled_blue',
           size: 'large',
-          text: 'continue_with',
+          text: 'signin_with',
+          logo_alignment: 'left',
           width: Math.min(box.current.parentElement.clientWidth || 320, 400),
           locale: i18n.language,
         })
@@ -63,11 +64,11 @@ export default function GoogleSignIn({ onCredential }) {
   }, [i18n.language])
 
   return (
-    <div className={ready ? 'mb-5' : undefined}>
-      <div ref={box} className="flex justify-center" />
+    <div className={ready ? 'mt-5' : undefined}>
       {ready && (
-        <p className="mt-5 flex items-center gap-3 text-xs text-muted before:h-px before:flex-1 before:bg-line after:h-px after:flex-1 after:bg-line">{t('hoặc')}</p>
+        <p className="mb-4 flex items-center gap-3 text-sm text-muted before:h-px before:flex-1 before:bg-line after:h-px after:flex-1 after:bg-line">{t('Hoặc')}</p>
       )}
+      <div ref={box} className="flex justify-center" />
     </div>
   )
 }
