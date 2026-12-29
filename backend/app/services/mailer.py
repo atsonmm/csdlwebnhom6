@@ -2,6 +2,8 @@
 import logging
 import smtplib
 import ssl
+from collections.abc import Iterator
+from contextlib import contextmanager
 from email.message import EmailMessage
 
 from app.config.settings import settings
@@ -14,11 +16,22 @@ def configured() -> bool:
     return bool(settings.smtp_host and (settings.smtp_from or settings.smtp_user))
 
 
-def deliver(to: str, subject: str, body: str) -> None:
-    """Gửi một email chữ thường; lỗi thì ném ra (app/check_mail.py dùng để báo rõ nguyên nhân)"""
+def compose(to: str, subject: str, body: str, html: str | None = None, images: dict[str, bytes] | None = None) -> EmailMessage:
+    """Dựng một email: bản chữ thường, kèm bản HTML nếu có. images: {cid: PNG} — ảnh nhúng, HTML gọi bằng src="cid:..." """
     msg = EmailMessage()
     msg["Subject"], msg["From"], msg["To"] = subject, settings.smtp_from or settings.smtp_user, to
     msg.set_content(body)
+    if html is not None:
+        msg.add_alternative(html, subtype="html")
+        part = msg.get_payload()[1]
+        for cid, png in (images or {}).items():
+            part.add_related(png, "image", "png", cid=f"<{cid}>")
+    return msg
+
+
+@contextmanager
+def _connect() -> Iterator[smtplib.SMTP]:
+    """Kết nối đã bật TLS và đăng nhập"""
     tls = ssl.create_default_context()
     if settings.smtp_port == 465:
         server = smtplib.SMTP_SSL(settings.smtp_host, settings.smtp_port, timeout=TIMEOUT, context=tls)
@@ -29,7 +42,32 @@ def deliver(to: str, subject: str, body: str) -> None:
             server.starttls(context=tls)  # máy chủ không hỗ trợ TLS → lỗi, không gửi mật khẩu dạng chữ thường
         if settings.smtp_user:
             server.login(settings.smtp_user, settings.smtp_password.get_secret_value())
+        yield server
+
+
+def deliver(to: str, subject: str, body: str) -> None:
+    """Gửi một email chữ thường; lỗi thì ném ra (app/check_mail.py dùng để báo rõ nguyên nhân)"""
+    msg = compose(to, subject, body)
+    with _connect() as server:
         server.send_message(msg)
+
+
+def send_all(messages: list[EmailMessage]) -> int:
+    """Gửi nhiều email trong MỘT kết nối → số email đã gửi. Một địa chỉ bị từ chối không chặn các email còn lại. Không ném lỗi (chạy nền)."""
+    sent = 0
+    try:
+        with _connect() as server:
+            for msg in messages:
+                try:
+                    server.send_message(msg)
+                    sent += 1
+                except smtplib.SMTPServerDisconnected:
+                    raise
+                except (smtplib.SMTPException, ValueError) as e:
+                    log.error("Không gửi được email: %s", type(e).__name__)
+    except (OSError, smtplib.SMTPException) as e:
+        log.error("Dừng gửi email (%s): đã gửi %d/%d", type(e).__name__, sent, len(messages))
+    return sent
 
 
 def send(to: str, subject: str, body: str) -> bool:

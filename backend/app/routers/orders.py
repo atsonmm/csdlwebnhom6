@@ -1,6 +1,6 @@
 """API đơn hàng — giống /api/orders của server Node
 Router chỉ khai báo đường dẫn + quyền; xử lý nằm ở app/controllers/orders_controller.py"""
-from fastapi import APIRouter, Depends, Response
+from fastapi import APIRouter, BackgroundTasks, Depends, Response
 from sqlalchemy.orm import Session
 from app.middlewares.auth import require_user
 from app.config.database import get_db
@@ -19,10 +19,10 @@ def my_orders(user: User = Depends(require_user), db: Session = Depends(get_db))
 
 
 @router.post("", status_code=201)
-def create(body: booking.OrderIn, user: User = Depends(require_user), db: Session = Depends(get_db)) -> dict:
+def create(body: booking.OrderIn, tasks: BackgroundTasks, user: User = Depends(require_user), db: Session = Depends(get_db)) -> dict:
     """Tạo đơn: bán theo loại vé / khu {slug, showId, items:[{tierId, qty}]} hoặc theo ghế {slug, showId, seats:[...]}.
     Giá, số vé còn lại, mã giảm giá đều do máy chủ kiểm tra; cả đơn trong một transaction."""
-    return ctrl.create(body, user, db)
+    return ctrl.create(body, user, db, tasks)
 
 
 @router.post("/hold", status_code=201)
@@ -51,9 +51,9 @@ def cancel_hold(order_id: str, user: User = Depends(require_user), db: Session =
 
 
 @router.post("/{order_id}/confirm")
-def confirm(order_id: str, body: ConfirmIn, user: User = Depends(require_user), db: Session = Depends(get_db)) -> dict:
+def confirm(order_id: str, body: ConfirmIn, tasks: BackgroundTasks, user: User = Depends(require_user), db: Session = Depends(get_db)) -> dict:
     """Thanh toán đơn đang giữ: 409 nếu hết hạn. Thành công → đơn 'paid' kèm vé."""
-    return ctrl.confirm(order_id, body, user, db)
+    return ctrl.confirm(order_id, body, user, db, tasks)
 
 
 @router.post("/{order_id}/answers")

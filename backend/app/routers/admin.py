@@ -1,7 +1,7 @@
 """API Quản trị sàn (giai đoạn 2): sổ đơn toàn sàn, Ban tổ chức, báo cáo, tra mã vé, xem trước / gỡ sự kiện, rút tiền.
 Mọi route chỉ dành cho vai trò admin.
 Router chỉ khai báo đường dẫn + quyền; xử lý nằm ở app/controllers/admin_controller.py"""
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, BackgroundTasks, Depends, Query
 from sqlalchemy.orm import Session
 from app.middlewares.auth import require_role
 from app.config.database import get_db
@@ -47,10 +47,10 @@ def admin_ticket(code: str, _admin: User = Depends(ADMIN), db: Session = Depends
 
 
 @router.post("/admin/events/{event_id}/cancel")
-def admin_cancel_event(event_id: str, body: CancelIn | None = None, _admin: User = Depends(ADMIN),
+def admin_cancel_event(event_id: str, tasks: BackgroundTasks, body: CancelIn | None = None, _admin: User = Depends(ADMIN),
                        db: Session = Depends(get_db)) -> dict:
     """Gỡ / huỷ sự kiện vi phạm: luôn huỷ mềm (không xoá), lý do 5–300 ký tự bắt buộc, hoàn mọi đơn đã trả"""
-    return ctrl.admin_cancel_event(event_id, body, _admin, db)
+    return ctrl.admin_cancel_event(event_id, body, _admin, db, tasks)
 
 
 @router.get("/admin/withdrawals")
@@ -60,10 +60,10 @@ def admin_withdrawals(status: str = "pending", _admin: User = Depends(ADMIN), db
 
 
 @router.post("/admin/withdrawals/{withdrawal_id}/decide")
-def admin_decide_withdrawal(withdrawal_id: str, body: DecideWithdrawalIn, _admin: User = Depends(ADMIN),
+def admin_decide_withdrawal(withdrawal_id: str, body: DecideWithdrawalIn, tasks: BackgroundTasks, _admin: User = Depends(ADMIN),
                             db: Session = Depends(get_db)) -> dict:
     """Đánh dấu đã chuyển (paid) hoặc từ chối (rejected, cần lý do 3–300 ký tự); chỉ xử lý được yêu cầu đang chờ"""
-    return ctrl.admin_decide_withdrawal(withdrawal_id, body, _admin, db)
+    return ctrl.admin_decide_withdrawal(withdrawal_id, body, _admin, db, tasks)
 
 
 @router.get("/admin/events/stale")
@@ -85,10 +85,10 @@ def admin_resale_withdrawals(status: str = "pending", _admin: User = Depends(ADM
 
 
 @router.post("/admin/resale-withdrawals/{withdrawal_id}/decide")
-def admin_decide_resale_withdrawal(withdrawal_id: str, body: DecideWithdrawalIn, _admin: User = Depends(ADMIN),
+def admin_decide_resale_withdrawal(withdrawal_id: str, body: DecideWithdrawalIn, tasks: BackgroundTasks, _admin: User = Depends(ADMIN),
                                    db: Session = Depends(get_db)) -> dict:
     """Đánh dấu đã chuyển / từ chối (kèm lý do) một yêu cầu rút tiền bán lại"""
-    return ctrl.admin_decide_resale_withdrawal(withdrawal_id, body, _admin, db)
+    return ctrl.admin_decide_resale_withdrawal(withdrawal_id, body, _admin, db, tasks)
 
 
 @router.get("/admin/audit")

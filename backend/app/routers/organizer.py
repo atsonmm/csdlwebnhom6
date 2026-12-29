@@ -1,6 +1,6 @@
 """API vận hành của Ban tổ chức (giai đoạn 2): sổ đơn, báo cáo, soát vé, sửa/huỷ sự kiện, rút tiền
 Router chỉ khai báo đường dẫn + quyền; xử lý nằm ở app/controllers/organizer_controller.py"""
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, BackgroundTasks, Depends, Query
 from sqlalchemy.orm import Session
 from app.middlewares.auth import require_role
 from app.config.database import get_db
@@ -39,10 +39,10 @@ def organizer_checkins(limit: str = "50", user: User = Depends(require_role("org
     return ctrl.organizer_checkins(limit, user, db)
 
 @router.delete("/organizer/events/{event_id}")
-def organizer_cancel_event(event_id: str, body: CancelIn | None = None, user: User = Depends(require_role("organizer")),
+def organizer_cancel_event(event_id: str, tasks: BackgroundTasks, body: CancelIn | None = None, user: User = Depends(require_role("organizer")),
                            db: Session = Depends(get_db)) -> dict:
     """Huỷ sự kiện: chưa có đơn → xoá hẳn; có đơn → huỷ (ẩn, ngừng bán) + hoàn tiền mọi đơn đã trả. Bắt buộc lý do khi có đơn."""
-    return ctrl.organizer_cancel_event(event_id, body, user, db)
+    return ctrl.organizer_cancel_event(event_id, body, user, db, tasks)
 
 
 @router.patch("/organizer/events/{event_id}")

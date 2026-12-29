@@ -1,14 +1,14 @@
 """Trang cá nhân người dùng, trang công khai Ban tổ chức, hồ sơ người dùng cho Quản trị"""
 from typing import Any
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
 from app.config.database import get_db
 from app.middlewares.auth import current_user, require_role
 from app.models.users import User
-from app.services import profiles
+from app.services import notify, profiles
 
 router = APIRouter(tags=["Trang cá nhân"])
 ADMIN = require_role("admin")
@@ -50,9 +50,10 @@ def patch_profile(body: ProfileIn, user: User | None = Depends(current_user), db
 
 
 @router.post("/auth/password")
-def post_password(body: PasswordIn, user: User | None = Depends(current_user), db: Session = Depends(get_db)) -> dict:
+def post_password(body: PasswordIn, tasks: BackgroundTasks, user: User | None = Depends(current_user), db: Session = Depends(get_db)) -> dict:
     out = profiles.change_password(db, _login(user), body)
     db.commit()
+    notify.password_changed(tasks, db, user.email)
     return out
 
 

@@ -1,9 +1,10 @@
 """Controller — xử lý request/response cho routers/organizer.py: API vận hành của Ban tổ chức (giai đoạn 2): sổ đơn, báo cáo, soát vé, sửa/huỷ sự kiện, rút tiền"""
 import re
+from fastapi import BackgroundTasks
 from sqlalchemy.orm import Session
 from app.middlewares.errors import not_found
 from app.models.users import User
-from app.services import checkin, manage, org_events, org_maps, org_orders, org_reports, withdrawals
+from app.services import checkin, manage, notify, org_events, org_maps, org_orders, org_reports, withdrawals
 from app.schemas.organizer import CheckinIn, CancelIn, VenueMapSpecIn, WithdrawalIn
 
 
@@ -42,7 +43,7 @@ def organizer_checkin(body: CheckinIn, user: User, db: Session) -> dict:
     return result
 
 
-def organizer_cancel_event(event_id: str, body: CancelIn | None, user: User, db: Session) -> dict:
+def organizer_cancel_event(event_id: str, body: CancelIn | None, user: User, db: Session, tasks: BackgroundTasks) -> dict:
     # DELETE /organizer/events/{event_id}
     eid = parse_event_id(event_id, manage.EVENT_NOT_FOUND)
     try:
@@ -51,6 +52,8 @@ def organizer_cancel_event(event_id: str, body: CancelIn | None, user: User, db:
     except Exception:
         db.rollback()
         raise
+    if not result["deleted"]:
+        notify.event_cancelled(tasks, db, eid)
     return result
 
 

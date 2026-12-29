@@ -1,9 +1,9 @@
 """Controller — xử lý request/response cho routers/orders.py: API đơn hàng — giống /api/orders của server Node"""
-from fastapi import HTTPException
+from fastapi import BackgroundTasks, HTTPException
 from sqlalchemy.orm import Session
 from app.models.users import User
 from app.schemas.booking import AnswersIn, ConfirmIn
-from app.services import booking
+from app.services import booking, notify
 
 
 def my_orders(user: User, db: Session) -> dict:
@@ -11,7 +11,7 @@ def my_orders(user: User, db: Session) -> dict:
     return {"orders": booking.user_orders(db, user.id)}
 
 
-def create(body: booking.OrderIn, user: User, db: Session) -> dict:
+def create(body: booking.OrderIn, user: User, db: Session, tasks: BackgroundTasks) -> dict:
     # POST 
     try:
         order = booking.create_order(db, user, body)
@@ -22,6 +22,7 @@ def create(body: booking.OrderIn, user: User, db: Session) -> dict:
     except Exception:
         db.rollback()
         raise
+    notify.order_paid(tasks, db, result["order"])
     return result
 
 
@@ -71,7 +72,7 @@ def cancel_hold(order_id: str, user: User, db: Session) -> None:
         raise
 
 
-def confirm(order_id: str, body: ConfirmIn, user: User, db: Session) -> dict:
+def confirm(order_id: str, body: ConfirmIn, user: User, db: Session, tasks: BackgroundTasks) -> dict:
     # POST /orders/{id}/confirm
     try:
         order = booking.confirm_order(db, user, order_id, buyer=body.buyer, method=body.method, coupon=body.coupon,
@@ -81,6 +82,8 @@ def confirm(order_id: str, body: ConfirmIn, user: User, db: Session) -> dict:
     except Exception:
         db.rollback()
         raise
+    if getattr(order, "just_paid", False):
+        notify.order_paid(tasks, db, result["order"])
     return result
 
 

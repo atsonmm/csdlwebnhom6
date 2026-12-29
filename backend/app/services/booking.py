@@ -493,6 +493,7 @@ def confirm_order(db: Session, user: User, order_id: str, *, buyer: Any, method:
         raise HTTPException(409, HOLD_GONE)
     _after_lock()  # móc cho test tranh chấp (xác nhận ↔ hết hạn): đang giữ khoá dòng đơn
     db.refresh(order)
+    order.just_paid = True  # không phải cột: chỉ lần xác nhận thật mới gửi email vé, gọi lại đơn đã trả thì không
     if order.kind == "resale":  # chuyển nhượng vé của tin thay vì sinh vé từ kho BTC
         from app.services import resale  # import muộn: resale import booking
 

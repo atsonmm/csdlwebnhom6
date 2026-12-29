@@ -10,7 +10,7 @@ from app.middlewares.auth import create_session, destroy_session, new_token, pub
 from app.config.settings import settings
 from app.models.users import PasswordReset, User, UserSession
 from app.middlewares.ratelimit import LoginLimiter
-from app.services import mailer
+from app.services import mailer, notify
 from app.utils.security import hash_password, verify_password
 from app.utils.validators import as_str, check_password, parse_identifier
 from app.schemas.auth import RegisterIn, LoginIn, ForgotIn, ResetIn
@@ -51,7 +51,7 @@ def me(user: User | None) -> dict:
     return {"user": public_user(user)}
 
 
-def register(body: RegisterIn, response: Response, db: Session) -> dict:
+def register(body: RegisterIn, response: Response, db: Session, tasks: BackgroundTasks) -> dict:
     # POST /register
     name = as_str(body.name).strip()
     if not 2 <= len(name) <= 80:
@@ -73,7 +73,9 @@ def register(body: RegisterIn, response: Response, db: Session) -> dict:
         raise _duplicate(ident) from None
     create_session(db, response, user.id)
     db.commit()
-    return {"user": public_user(user)}
+    result = {"user": public_user(user)}
+    notify.welcome(tasks, db, user.email)
+    return result
 
 
 def logout(request: Request, response: Response, db: Session) -> dict:
@@ -136,7 +138,7 @@ def forgot(body: ForgotIn, request: Request, db: Session, tasks: BackgroundTasks
     return out
 
 
-def reset(body: ResetIn, response: Response, db: Session) -> dict:
+def reset(body: ResetIn, response: Response, db: Session, tasks: BackgroundTasks) -> dict:
     # POST /reset
     token = as_str(body.token)
     token_hash = sha256_hex(token) if token else None
@@ -165,4 +167,6 @@ def reset(body: ResetIn, response: Response, db: Session) -> dict:
     db.execute(delete(UserSession).where(UserSession.user_id == user.id))
     create_session(db, response, user.id)
     db.commit()
-    return {"user": public_user(user)}
+    result = {"user": public_user(user)}
+    notify.password_changed(tasks, db, user.email)
+    return result

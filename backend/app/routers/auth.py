@@ -18,8 +18,8 @@ def me(user: User | None = Depends(current_user)) -> dict:
 
 
 @router.post("/register", status_code=201, dependencies=[Depends(register_quota)])
-def register(body: RegisterIn, response: Response, db: Session = Depends(get_db)) -> dict:
-    return ctrl.register(body, response, db)
+def register(body: RegisterIn, response: Response, tasks: BackgroundTasks, db: Session = Depends(get_db)) -> dict:
+    return ctrl.register(body, response, db, tasks)
 
 
 @router.post("/logout")
@@ -39,5 +39,5 @@ def forgot(body: ForgotIn, request: Request, tasks: BackgroundTasks, db: Session
 
 
 @router.post("/reset")
-def reset(body: ResetIn, response: Response, db: Session = Depends(get_db)) -> dict:
-    return ctrl.reset(body, response, db)
+def reset(body: ResetIn, response: Response, tasks: BackgroundTasks, db: Session = Depends(get_db)) -> dict:
+    return ctrl.reset(body, response, db, tasks)
