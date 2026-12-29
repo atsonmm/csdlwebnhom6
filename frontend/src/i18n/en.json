@@ -377,6 +377,9 @@
   "ĐANG MỞ BÁN": "ON SALE",
   "SẮP MỞ BÁN": "COMING SOON",
   "MỚI MỞ BÁN": "NEWLY ON SALE",
+  "SẮP HẾT VÉ": "ALMOST GONE",
+  "ĐÃ DIỄN RA": "ENDED",
+  "Xem chi tiết": "View details",
   "Đã bỏ lưu sự kiện": "Event unsaved",
   "Đã lưu sự kiện ♥": "Event saved ♥",
   "Lưu": "Save",
@@ -483,6 +486,7 @@
   "Xem vé của tôi": "View my tickets",
   "Bằng việc tiến hành đặt mua, bạn đã đồng ý với": "By placing this order, you agree to the",
   "của nền tảng TicketNow": "of the TicketNow platform",
+  "Điều khoản của sự kiện": "Event terms",
   "Đang xử lý thanh toán…": "Processing payment…",
   "Thanh toán {{v0}}": "Pay {{v0}}",
   "Quay lại bảng câu hỏi": "Back to questionnaire",
@@ -575,7 +579,7 @@
   "THỨ BẢY": "SATURDAY",
   "Chọn khu vực trên sơ đồ": "Choose a zone on the map",
   "Chọn ghế trên sơ đồ": "Choose seats on the map",
-  "Chọn khu đứng hoặc ghế trên sơ đồ": "Choose a standing zone or seats on the map",
+  "Chọn khu hoặc ghế trên sơ đồ": "Choose a zone or seats on the map",
   "Chủ nhật": "Sunday",
   "Thứ hai": "Monday",
   "Thứ ba": "Tuesday",
@@ -765,5 +769,10 @@
   "Trang đã ngừng cập nhật quá 2 phút nên chỗ của bạn được nhường cho người sau. Bạn có thể xếp hàng lại từ cuối hàng.": "This page stopped updating for more than 2 minutes, so your place went to the next person. You can queue again from the end of the line.",
   "Xếp hàng lại": "Queue again",
   "Về trang sự kiện": "Back to the event page",
-  "Đã hết thời gian chọn vé": "Your time to pick tickets is over"
+  "Đã hết thời gian chọn vé": "Your time to pick tickets is over",
+  "Hình ảnh": "Photos",
+  "Hình ảnh {{title}}": "Photos of {{title}}",
+  "Ảnh trước": "Previous photo",
+  "Ảnh sau": "Next photo",
+  "Xem ảnh {{n}}": "View photo {{n}}"
 }

@@ -17,6 +17,7 @@ from app.config.database import make_engine
 from app.config.settings import settings
 from app.models.catalog import Event
 from app.seed import CATALOG_FILE
+from app.seed_ha_an_huy import DEMO
 
 BLANK = re.compile(r"\[[A-ZĐÀ-Ỹ ]{3,}\]")
 
@@ -36,8 +37,10 @@ def fill(db: Session, catalog: dict, *, dry_run: bool = False) -> list[str]:
             new["street"] = src["address"]
         if BLANK.search(ev.host_name or ""):
             new["host_name"] = src["hostName"]
-        if len(ev.description) == len(src["description"]) and any(BLANK.search(p) for p in ev.description):
-            new["description"] = [s if BLANK.search(p) else p for p, s in zip(ev.description, src["description"])]
+        lead = [p for p in ev.description[:1] if p == DEMO]  # câu "Sự kiện mô phỏng" thêm sau, không có trong catalog.json
+        body = ev.description[len(lead):]
+        if len(body) == len(src["description"]) and any(BLANK.search(p) for p in body):
+            new["description"] = lead + [s if BLANK.search(p) else p for p, s in zip(body, src["description"])]
         if not new:
             continue
         done.append(ev.slug)

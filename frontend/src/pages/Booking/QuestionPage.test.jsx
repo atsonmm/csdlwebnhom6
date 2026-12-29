@@ -50,8 +50,8 @@ test('shows the event, a running timer, the ticket summary and every question of
   expect(await screen.findByRole('heading', { name: 'Kịch: Hẹn Anh Ở Bến Sông' })).toBeInTheDocument()
   expect(screen.getByRole('timer', { name: 'Thời gian còn lại' }).textContent).toMatch(/^1[34]:\d\d$/)
   expect(screen.getByText('Vé thường')).toBeInTheDocument()
-  expect(await screen.findByRole('checkbox', { name: /Đồng ý điều khoản\?/ })).toBeInTheDocument()
-  expect(screen.getByRole('radio', { name: 'Bạn bè' })).toBeInTheDocument()
+  expect(await screen.findByRole('radio', { name: 'Bạn bè' })).toBeInTheDocument()
+  expect(screen.queryByText('Đồng ý điều khoản?')).toBeNull() // hỏi một lần ở bước Thanh toán
   expect(screen.getByLabelText('Ghi chú cho ban tổ chức')).toBeInTheDocument()
   expect(screen.getByLabelText('Email nhận vé')).toHaveValue(USER.email) // điền sẵn từ tài khoản
 })
@@ -59,10 +59,8 @@ test('shows the event, a running timer, the ticket summary and every question of
 test('Continue stays disabled until every required question is answered, then saves and goes to payment', async () => {
   serve()
   open()
-  const consent = await screen.findByRole('checkbox', { name: /Đồng ý điều khoản\?/ })
-  const next = screen.getByRole('button', { name: 'Tiếp tục' })
-  expect(next).toBeDisabled()
-  await userEvent.click(consent)
+  const next = await screen.findByRole('button', { name: 'Tiếp tục' })
+  await screen.findByRole('radio', { name: 'Bạn bè' })
   expect(next).toBeDisabled() // còn thiếu câu "Bạn đi cùng ai?"
   await userEvent.click(screen.getByRole('radio', { name: 'Bạn bè' }))
   await userEvent.type(screen.getByLabelText('Ghi chú cho ban tổ chức'), 'Gần cửa')
@@ -78,8 +76,7 @@ test('Continue stays disabled until every required question is answered, then sa
 test('reload keeps the saved answers and buyer', async () => {
   serve(makeHold({ buyer: { name: 'Người Nhận', email: 'nhan@x.vn', phone: '0987654321' }, answers: { terms: 'true', who: 'Một mình' } }))
   open()
-  expect(await screen.findByRole('checkbox', { name: /Đồng ý điều khoản\?/ })).toBeChecked()
-  expect(screen.getByRole('radio', { name: 'Một mình' })).toBeChecked()
+  expect(await screen.findByRole('radio', { name: 'Một mình' })).toBeChecked()
   expect(screen.getByLabelText('Email nhận vé')).toHaveValue('nhan@x.vn')
   expect(screen.getByRole('button', { name: 'Tiếp tục' })).toBeEnabled()
 })
@@ -186,4 +183,14 @@ test('resale order: only the recipient details, no organizer questions are fetch
   expect(screen.getByText('Vé bán lại từ người dùng, không phải từ BTC')).toBeInTheDocument()
   expect(screen.queryByText('Đồng ý điều khoản?')).toBeNull()
   expect(api.mock.calls.some(([path]) => path.endsWith('/questions'))).toBe(false)
+})
+
+test('an event with only the built-in terms question asks just for the recipient and still saves', async () => {
+  serve(makeHold(), [QUESTIONS[0]])
+  open()
+  expect(await screen.findByRole('heading', { name: 'Thông tin người nhận vé' })).toBeInTheDocument()
+  expect(screen.queryByRole('checkbox')).toBeNull()
+  await userEvent.click(screen.getByRole('button', { name: 'Tiếp tục' }))
+  expect(await screen.findByText('TRANG THANH TOAN')).toBeInTheDocument()
+  expect(saved.answers).toEqual({ terms: 'true' })
 })

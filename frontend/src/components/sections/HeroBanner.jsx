@@ -11,6 +11,7 @@ import { cn } from '@/utils/utils'
 import Button from '@/components/common/Button'
 import Container from '@/components/common/Container'
 import ImagePlaceholder from '@/components/common/ImagePlaceholder'
+import EventBadge from '@/components/cards/EventBadge'
 import { useTranslation } from 'react-i18next'
 
 /** Một banner toàn rộng: ảnh nền, tiêu đề serif lớn, ngày giờ, địa điểm và nút xem chi tiết */
@@ -30,9 +31,10 @@ function Banner({ banner }) {
       <div aria-hidden className="absolute inset-0 bg-gradient-to-r from-black/75 via-black/35 to-black/10" />
       <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
       <Container className="relative flex h-full flex-col justify-end pb-12 md:pb-16">
-        <span className="text-xs font-semibold uppercase tracking-[0.12em] text-white/85">
-          № {banner.no} · {banner.status}
-        </span>
+        <div className="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.12em] text-white/85">
+          <EventBadge state={banner.state} label={banner.status} />
+          <span>№ {banner.no}</span>
+        </div>
         <h2 className="mt-4 max-w-3xl font-display text-[40px] font-medium leading-[1] tracking-tight md:text-7xl">{banner.title}</h2>
         <p className="mt-4 flex flex-wrap gap-x-6 gap-y-1 text-sm text-white/90 md:text-base">
           <span>
@@ -61,8 +63,8 @@ function NavButton({ dir, onClick }) {
       aria-label={dir === 'prev' ? t('Banner trước') : t('Banner tiếp theo')}
       onClick={onClick}
       className={cn(
-        'absolute top-1/2 z-20 hidden size-11 -translate-y-1/2 place-items-center rounded-full border border-white/50 bg-black/30 text-xl text-white transition-colors hover:bg-white hover:text-ink md:grid',
-        dir === 'prev' ? 'left-4 lg:left-6' : 'right-4 lg:right-6',
+        'absolute bottom-5 z-20 hidden size-11 place-items-center rounded-full border border-white/50 bg-black/30 text-xl text-white transition-colors hover:bg-white hover:text-ink md:grid',
+        dir === 'prev' ? 'right-[calc(50%+7.5rem)]' : 'left-[calc(50%+7.5rem)]', // hai bên hàng vạch, để không đè lên tiêu đề
       )}
     >
       {dir === 'prev' ? '‹' : '›'}

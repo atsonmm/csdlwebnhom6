@@ -4,6 +4,7 @@ import json
 from app.fill_venues import BLANK, fill
 from app.models.catalog import Event
 from app.seed import CATALOG_FILE
+from app.seed_ha_an_huy import DEMO
 from tests.conftest import event_kwargs
 
 SAMPLE = {"slug": "mau", "venue": "Nhà hát Mới", "address": "Phường Cửa Nam, Hà Nội", "hostName": "Đoàn Mới",
@@ -31,3 +32,11 @@ def test_fills_only_blanks_of_sample_events(db, make_category):
     assert ev.description == ["Câu đã sửa tay.", "Diễn tại Nhà hát Mới."]
     assert other.venue == blank["venue"]
     assert fill(db, catalog) == []
+
+
+def test_fills_the_description_when_it_starts_with_the_simulated_event_line(db, make_category):
+    ev = Event(**event_kwargs(make_category.id, slug="mau", description=[DEMO, "Câu đã sửa tay.", "Diễn tại Nhà hát [ĐỊA ĐIỂM]."]))
+    db.add(ev)
+    db.flush()
+    assert fill(db, {"events": [SAMPLE]}) == ["mau"]
+    assert ev.description == [DEMO, "Câu đã sửa tay.", "Diễn tại Nhà hát Mới."]

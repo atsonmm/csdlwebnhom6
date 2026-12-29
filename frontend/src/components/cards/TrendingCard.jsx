@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { eventPath, slugPath } from '@/utils/eventFormat'
 import ImagePlaceholder from '@/components/common/ImagePlaceholder'
+import EventBadge from './EventBadge'
 import { useTranslation } from 'react-i18next'
 
 /** Thẻ xếp hạng "Đang lên nhịp": ảnh 16:9, số hạng serif lớn ở góc dưới trái */
@@ -13,6 +14,7 @@ export default function TrendingCard({ item }) {
           <span aria-hidden className="absolute bottom-1 left-3 font-display text-7xl font-medium leading-none text-white drop-shadow-[0_2px_8px_rgb(0_0_0/0.45)]">
             {item.rank}
           </span>
+          {item.state && item.state !== 'on-sale' && <EventBadge state={item.state} size="sm" className="absolute left-2.5 top-2.5" />}
         </ImagePlaceholder>
       </div>
       <p className="mt-3 text-[13px] font-semibold text-accent">

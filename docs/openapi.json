@@ -225,6 +225,10 @@
             ],
             "title": "Saleopensat"
           },
+          "saleState": {
+            "title": "Salestate",
+            "type": "string"
+          },
           "slug": {
             "title": "Slug",
             "type": "string"
@@ -261,6 +265,7 @@
           "startTime",
           "minPrice",
           "status",
+          "saleState",
           "saleOpensAt",
           "resaleCount"
         ],
@@ -401,6 +406,10 @@
             ],
             "title": "Saleopensat"
           },
+          "saleState": {
+            "title": "Salestate",
+            "type": "string"
+          },
           "shows": {
             "items": {
               "$ref": "#/components/schemas/ShowOut"
@@ -466,6 +475,7 @@
           "startTime",
           "minPrice",
           "status",
+          "saleState",
           "saleOpensAt",
           "resaleCount",
           "marker",
@@ -599,6 +609,10 @@
             ],
             "title": "Saleopensat"
           },
+          "saleState": {
+            "title": "Salestate",
+            "type": "string"
+          },
           "slug": {
             "title": "Slug",
             "type": "string"
@@ -635,6 +649,7 @@
           "startTime",
           "minPrice",
           "status",
+          "saleState",
           "saleOpensAt",
           "resaleCount",
           "meta"

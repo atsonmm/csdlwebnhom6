@@ -41,7 +41,7 @@ export function priceGroups(tiers) {
   return [...m.values()].sort((a, b) => b.price - a.price)
 }
 
-export const LAYOUT_LABEL = { zones: 'Chọn khu vực trên sơ đồ', seats: 'Chọn ghế trên sơ đồ', mixed: 'Chọn khu đứng hoặc ghế trên sơ đồ', list: 'Chọn loại vé' }
+export const LAYOUT_LABEL = { zones: 'Chọn khu vực trên sơ đồ', seats: 'Chọn ghế trên sơ đồ', mixed: 'Chọn khu hoặc ghế trên sơ đồ', list: 'Chọn loại vé' }
 
 /* ---------- Định dạng ngày ---------- */
 const WEEKDAYS = ['Chủ nhật', 'Thứ hai', 'Thứ ba', 'Thứ tư', 'Thứ năm', 'Thứ sáu', 'Thứ bảy']

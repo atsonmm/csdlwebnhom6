@@ -7,6 +7,7 @@ import { formatVND } from '@/utils/format'
 import { cn } from '@/utils/utils'
 import { paragraphImage } from '@/pages/Organizer/create/contentBlocks'
 import Button from '@/components/common/Button'
+import EventGallery from './EventGallery'
 import ImagePlaceholder from '@/components/common/ImagePlaceholder'
 import { useToast } from '@/components/common/Toast'
 import { useAuth } from '@/context/AuthProvider'
@@ -49,54 +50,63 @@ export function EventTerms({ terms }) {
 export function EventAbout({ event }) {
   const { t } = useTranslation()
   const [expanded, setExpanded] = useState(false)
+  const images = event.introImages || []
+  const gallery = images.length > 3 // nhiều ảnh: gom thành lưới riêng để phần chữ không bị đẩy xuống quá xa
   return (
-    <Panel id="gioi-thieu" title={t('Giới thiệu')}>
-      <div className={cn('relative overflow-hidden px-5 py-6 sm:px-8', !expanded && 'max-h-[560px]')}>
-        <h3 className="text-center font-display text-2xl font-medium tracking-tight sm:text-3xl">{event.title}</h3>
-        <p className="mt-2 text-center font-semibold text-muted">
-          {t('Diễn ra ngày')} {formatShortDate(event.start)} {t('tại')} {event.venue}
-        </p>
-        {event.introImages?.length > 0 && (
-          <div className="mt-5 space-y-4">
-            {event.introImages.map((src, i) => (
-              <img
-                key={src}
-                src={src}
-                alt={t('Ảnh giới thiệu {{title}}', { title: event.title }) + (event.introImages.length > 1 ? ` (${i + 1}/${event.introImages.length})` : '')}
-                loading="lazy"
-                className="h-auto w-full rounded-sm border border-line bg-surface"
-              />
-            ))}
+    <>
+      <Panel id="gioi-thieu" title={t('Giới thiệu')}>
+        <div className={cn('relative overflow-hidden px-5 py-6 sm:px-8', !expanded && 'max-h-[560px]')}>
+          <h3 className="text-center font-display text-2xl font-medium tracking-tight sm:text-3xl">{event.title}</h3>
+          <p className="mt-2 text-center font-semibold text-muted">
+            {t('Diễn ra ngày')} {formatShortDate(event.start)} {t('tại')} {event.venue}
+          </p>
+          {images.length > 0 && !gallery && (
+            <div className="mt-5 space-y-4">
+              {images.map((src, i) => (
+                <img
+                  key={src}
+                  src={src}
+                  alt={t('Ảnh giới thiệu {{title}}', { title: event.title }) + (images.length > 1 ? ` (${i + 1}/${images.length})` : '')}
+                  loading="lazy"
+                  className="h-auto w-full rounded-sm border border-line bg-surface"
+                />
+              ))}
+            </div>
+          )}
+          <div className="mt-5 space-y-3 text-[15px] leading-relaxed">
+            {event.description.map((p, i) => {
+              const src = paragraphImage(p)
+              return src ? (
+                <img key={`${i}-${src}`} src={src} alt={t('Ảnh giới thiệu {{title}}', { title: event.title })} loading="lazy" className="h-auto w-full rounded-sm border border-line bg-surface" />
+              ) : (
+                <p key={`${i}-${p.slice(0, 24)}`}>{p}</p>
+              )
+            })}
           </div>
-        )}
-        <div className="mt-5 space-y-3 text-[15px] leading-relaxed">
-          {event.description.map((p, i) => {
-            const src = paragraphImage(p)
-            return src ? (
-              <img key={`${i}-${src}`} src={src} alt={t('Ảnh giới thiệu {{title}}', { title: event.title })} loading="lazy" className="h-auto w-full rounded-sm border border-line bg-surface" />
-            ) : (
-              <p key={`${i}-${p.slice(0, 24)}`}>{p}</p>
-            )
-          })}
+          <h4 className="mt-6 font-bold">{t('Lưu ý khi tham gia')}</h4>
+          <ul className="mt-2 list-disc space-y-1.5 pl-5 text-sm text-muted">
+            {event.notes.map((n) => (
+              <li key={n}>{n}</li>
+            ))}
+          </ul>
+          {!expanded && <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-surface to-transparent" />}
         </div>
-        <h4 className="mt-6 font-bold">{t('Lưu ý khi tham gia')}</h4>
-        <ul className="mt-2 list-disc space-y-1.5 pl-5 text-sm text-muted">
-          {event.notes.map((n) => (
-            <li key={n}>{n}</li>
-          ))}
-        </ul>
-        {!expanded && <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-surface to-transparent" />}
-      </div>
-      <button
-        type="button"
-        onClick={() => setExpanded((e) => !e)}
-        aria-expanded={expanded}
-        className="flex w-full items-center justify-center gap-1.5 border-t border-line py-3 text-sm font-bold transition-colors hover:bg-bg"
-      >
-        {expanded ? t('Thu gọn') : t('Xem thêm')}
-        <ChevronDown className={cn('size-4 transition-transform', expanded && '')} />
-      </button>
-    </Panel>
+        <button
+          type="button"
+          onClick={() => setExpanded((e) => !e)}
+          aria-expanded={expanded}
+          className="flex w-full items-center justify-center gap-1.5 border-t border-line py-3 text-sm font-bold transition-colors hover:bg-bg"
+        >
+          {expanded ? t('Thu gọn') : t('Xem thêm')}
+          <ChevronDown className={cn('size-4 transition-transform', expanded && '')} />
+        </button>
+      </Panel>
+      {gallery && (
+        <Panel id="hinh-anh" title={t('Hình ảnh')}>
+          <EventGallery images={images} title={event.title} />
+        </Panel>
+      )}
+    </>
   )
 }
 

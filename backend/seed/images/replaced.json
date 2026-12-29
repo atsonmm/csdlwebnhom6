@@ -21,13 +21,15 @@
   "912a6db5535330fa9545556f5023c2f88ea980bc6bf50576a9534f5310bc3536"
  ],
  "fanmeeting-ve-nha": [
-  "584ed2087bef9ff753154dce1f058108d692d16ce4124fc194b478b011bebcf2"
+  "584ed2087bef9ff753154dce1f058108d692d16ce4124fc194b478b011bebcf2",
+  "664ce4bfb4eed8899f9b5cbef9991a5dbb0b673f433376ba6074413dbd3b9047"
  ],
  "birthday-show-bach-khanh": [
   "d11d493b7ec0f55bb7feb6d28f7bac67f3d2048627c76844026cb54c47cca91c"
  ],
  "concert-anh-em-vuot-nui": [
-  "c32a3796c23b9cb6fcc9781dd6e0973e7c25581dfbccfe8a5377e98d0fb5ad95"
+  "c32a3796c23b9cb6fcc9781dd6e0973e7c25581dfbccfe8a5377e98d0fb5ad95",
+  "c590e9b22472c22c300e5ddba890dc96dcf0cf26cea02214d6cdb5550c574fb5"
  ],
  "hoi-thao-am-thanh-san-khau": [
   "f5b2a2d7eed53d42a37455d6aabff9aa20ad4f127ba57084eeed9335bc6a12b6"
@@ -60,7 +62,8 @@
   "16bef9b8014700a1e78537c89d030acdcb46a447e61a17862a66b28cd5f5762c"
  ],
  "le-hoi-am-nhac-thanh-pho": [
-  "987ee7344b6b37dfea68d0aa19cae796a8a42d48f1f585aa4ce1c7685730be46"
+  "987ee7344b6b37dfea68d0aa19cae796a8a42d48f1f585aa4ce1c7685730be46",
+  "68207fac752f14a486a98d2300916e12cdcf7e5cab91cb384aa6bbdb8f4a5dd8"
  ],
  "mua-thang-sau": [
   "c925cb82e8ea5a7e188a9d2e1dc6066658232d9fbf5c423c71a48490377d2b9a"
@@ -79,5 +82,8 @@
  ],
  "live-concert-vu-tru-do-2026": [
   "c1ec1d1d5843ffbf9ae936da8a3c8675ce727768bf374e5ee6ea3c90cdd9cb2b"
+ ],
+ "concert-dem-4-hen-giua-tinh-ha": [
+  "7ffefacacf375746ccabe2956431e2dd176ed33d7a3da2b275ef133c281a4394"
  ]
 }

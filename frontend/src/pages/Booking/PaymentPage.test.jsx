@@ -4,6 +4,7 @@ import { beforeEach, expect, test, vi } from 'vitest'
 import { api } from '@/services/api'
 import { fixture } from '@/test/fixtures'
 import { fakeApi, renderPage } from '@/test/renderApp'
+import { DEFAULT_TERMS } from '@/pages/Organizer/create/questions'
 import { USER, makeHold } from './checkoutFixtures'
 import PaymentPage from './PaymentPage'
 
@@ -19,7 +20,7 @@ const PAID = {
   tickets: [{ code: 'AAAA-BBBB', name: 'Vé thường', price: 360000, seat: null }],
 }
 
-function serve({ confirm, hold = makeHold({ buyer: BUYER, answers: { terms: 'true' } }) } = {}) {
+function serve({ confirm, eventTerms = null, termsQuestion = DEFAULT_TERMS, hold = makeHold({ buyer: BUYER, answers: { terms: 'true' } }) } = {}) {
   api.mockImplementation(fakeApi({
     '/auth/me': { user: USER },
     '/orders': { orders: [] },
@@ -34,6 +35,8 @@ function serve({ confirm, hold = makeHold({ buyer: BUYER, answers: { terms: 'tru
       confirmed = opts.body
       return confirm ? confirm() : { order: PAID }
     },
+    '/events/ev-1': { terms: eventTerms },
+    '/events/ev-1/questions': { questions: [termsQuestion] },
     '/coupons/NHIP50': fixture('coupon-NHIP50'),
   }))
 }
@@ -310,4 +313,31 @@ test('free order: nothing to transfer, confirmed straight away', async () => {
   await openQr()
   await waitFor(() => expect(confirmed).toEqual({ method: 'qr', coupon: '' }))
   expect(api.mock.calls.some(([path]) => path === '/orders/TNHOLD0001/payment')).toBe(false)
+})
+
+test('the event terms open for reading right at the payment step without ticking the box', async () => {
+  serve({ eventTerms: 'Không hoàn vé.\n\nMang CCCD.' })
+  open()
+  await userEvent.click(await screen.findByRole('button', { name: 'Điều khoản của sự kiện' }))
+  const dialog = screen.getByRole('dialog', { name: 'Điều khoản của sự kiện' })
+  expect(dialog).toHaveTextContent('Không hoàn vé.')
+  expect(dialog).toHaveTextContent('Mang CCCD.')
+  expect(dialog).not.toHaveTextContent(DEFAULT_TERMS.label)
+  await userEvent.keyboard('{Escape}')
+  expect(screen.queryByRole('dialog')).toBeNull()
+  expect(screen.getByRole('checkbox', { name: CONSENT })).not.toBeChecked()
+})
+
+test('terms the organizer wrote into the built-in question are shown at payment', async () => {
+  serve({ termsQuestion: { ...DEFAULT_TERMS, label: 'Tôi đủ 18 tuổi và đồng ý nội quy', help: 'Mang giấy tờ' } })
+  open()
+  await userEvent.click(await screen.findByRole('button', { name: 'Điều khoản của sự kiện' }))
+  expect(screen.getByRole('dialog')).toHaveTextContent('Tôi đủ 18 tuổi và đồng ý nội quyMang giấy tờ')
+})
+
+test('no event terms link when the event has none', async () => {
+  serve()
+  open()
+  await screen.findByRole('checkbox', { name: CONSENT })
+  expect(screen.queryByRole('button', { name: 'Điều khoản của sự kiện' })).toBeNull()
 })

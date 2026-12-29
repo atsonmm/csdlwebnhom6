@@ -5,6 +5,7 @@ import LoginGate from '@/components/auth/LoginGate'
 import { SpamHint } from '@/components/auth/MailNotice'
 import { Steps } from '@/components/booking/BookingParts'
 import CheckoutFrame from '@/components/booking/CheckoutFrame'
+import EventTermsDialog from '@/components/booking/EventTermsDialog'
 import ETicket from '@/components/booking/ETicket'
 import PaymentStep from '@/components/booking/PaymentStep'
 import { CardPayment, QrPayment } from '@/components/booking/PaymentGateway'
@@ -16,7 +17,10 @@ import { useOrders } from '@/context/OrdersProvider'
 import { POLICIES } from '@/constants/policies'
 import { useCheckout } from '@/hooks/useCheckout'
 import { useCoupon } from '@/hooks/useCoupon'
-import { confirmOrder, getPaymentStatus, startPayment } from '@/services/checkout'
+import { api } from '@/services/api'
+import { confirmOrder, getPaymentStatus, getQuestions, startPayment } from '@/services/checkout'
+import { DEFAULT_TERMS } from '@/pages/Organizer/create/questions'
+import { TERMS_QUESTION } from './buyerFields'
 import { formatVND } from '@/utils/format'
 import { useTranslation } from 'react-i18next'
 
@@ -33,6 +37,8 @@ export default function PaymentPage() {
   const [paying, setPaying] = useState(false)
   const [resaleOk, setResaleOk] = useState(false) // đơn mua lại: đã hiểu mã QR cũ của người bán bị huỷ, không đổi trả
   const [agreed, setAgreed] = useState(false) // đã tích đồng ý Điều khoản / Chính sách đổi trả (dưới tổng tiền)
+  const [eventTerms, setEventTerms] = useState(null) // { terms, question } điều khoản riêng của sự kiện (nếu có)
+  const [reading, setReading] = useState(false) // đang mở bảng đọc điều khoản của sự kiện
   const [stage, setStage] = useState(null) // null = chọn phương thức; 'qr' | 'wallet' | 'card' = trang thanh toán của phương thức đó
   const [transfer, setTransfer] = useState(null) // thông tin chuyển khoản thật máy chủ trả về; null = mô phỏng
   // paying: đang chờ máy chủ trả lời thanh toán → KHÔNG canh giờ / nhả đơn (đồng hồ máy khách luôn về 0 sớm hơn máy chủ một
@@ -45,6 +51,22 @@ export default function PaymentPage() {
   useEffect(() => {
     if (missingBuyer) navigate(questionsPath, { replace: true })
   }, [missingBuyer, navigate, questionsPath])
+
+  const slug = co.hold?.slug
+  useEffect(() => {
+    if (!slug) return undefined
+    let alive = true
+    Promise.all([
+      api(`/events/${encodeURIComponent(slug)}`).then((d) => d.terms, () => null),
+      getQuestions(slug).then((qs) => qs.find((q) => q.id === TERMS_QUESTION), () => null),
+    ]).then(([terms, q]) => {
+      const question = q && (q.help || q.label !== DEFAULT_TERMS.label) ? q : null // chỉ hiện khi ban tổ chức viết lại câu này
+      if (alive && (terms || question)) setEventTerms({ terms, question })
+    })
+    return () => {
+      alive = false
+    }
+  }, [slug])
 
   const finish = (paid) => {
     addOrder(paid)
@@ -137,6 +159,7 @@ export default function PaymentPage() {
   }
 
   return (
+    <>
     <CheckoutFrame
       co={co}
       step={3}
@@ -153,6 +176,12 @@ export default function PaymentPage() {
               {' '}{t('và')}{' '}
               <a href={POLICIES.refund.path} target="_blank" rel="noreferrer" className="font-semibold text-accent underline">{t('Chính sách đổi trả vé')}</a>
               {' '}{t('của nền tảng TicketNow')}
+              {eventTerms && (
+                <>
+                  {' '}{t('và')}{' '}
+                  <button type="button" onClick={() => setReading(true)} className="font-semibold text-accent underline">{t('Điều khoản của sự kiện')}</button>
+                </>
+              )}
             </span>
           </label>}
           {isResale && !stage && (
@@ -228,5 +257,7 @@ export default function PaymentPage() {
       </>
       )}
     </CheckoutFrame>
+    <EventTermsDialog open={reading} {...eventTerms} onClose={() => setReading(false)} />
+    </>
   )
 }

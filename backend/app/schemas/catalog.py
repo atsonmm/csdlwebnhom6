@@ -36,6 +36,8 @@ class EventCard(CamelModel):
     start_time: str
     min_price: int
     status: str  # "coming" (chưa tới giờ mở bán) hoặc "on-sale"
+    # nhãn trên thẻ: coming | new | on-sale | low | sold-out | closed | ended (services/catalog.sale_state)
+    sale_state: str
     sale_opens_at: str | None
     resale_count: int
     poster_url: str | None = None  # ảnh poster 720×958 do BTC upload (migration 0009); None → thẻ dùng ảnh giữ chỗ

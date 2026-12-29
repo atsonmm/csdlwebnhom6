@@ -9,7 +9,6 @@ import { formatVND } from '@/utils/format'
 import { cn } from '@/utils/utils'
 import { useAuth } from '@/context/AuthProvider'
 import TicketCard from '@/components/cards/TicketCard'
-import TermsDialog from '@/components/booking/TermsDialog'
 import EventHero, { isEventEnded } from '@/components/event/EventHero'
 import { EventAbout, EventTerms, OrganizerInfo, TicketInfo } from '@/components/event/EventSections'
 import Button from '@/components/common/Button'
@@ -99,10 +98,9 @@ function EventView({ event: baseEvent }) {
   const ended = isEventEnded(event) // mọi suất đã qua: hiện "Đã diễn ra" thay vì "Hết vé"
   const related = event.related
 
-  /** Mua vé một suất: đăng nhập → đọc & đồng ý điều khoản dịch vụ → trang chọn vé.
+  /** Mua vé một suất: đăng nhập → trang chọn vé (đồng ý điều khoản nằm ở bước Thanh toán).
    *  Nút ở đầu trang: 1 suất → mua luôn, nhiều suất → cuộn tới Lịch diễn */
-  const [termsFor, setTermsFor] = useState(null) // showId đang chờ đồng ý điều khoản
-  const buyShow = (showId) => requireAuth(() => setTermsFor(showId))
+  const buyShow = (showId) => requireAuth(() => navigate(bookingPath(event.slug, showId)))
   const buy = () => (openShows.length > 1 ? scrollToId('ve') : buyShow(firstOpen.id))
 
   return (
@@ -146,13 +144,6 @@ function EventView({ event: baseEvent }) {
           <Sidebar event={event} />
         </div>
       </Container>
-
-      <TermsDialog
-        open={termsFor != null}
-        eventTerms={event.terms}
-        onClose={() => setTermsFor(null)}
-        onAccept={() => navigate(bookingPath(event.slug, termsFor))}
-      />
 
       {related.length > 0 && (
         <Section title={tr('Có thể bạn cũng thích')} className="mt-4">

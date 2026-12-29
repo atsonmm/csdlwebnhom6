@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { eventPath, slugPath } from '@/utils/eventFormat'
 import ImagePlaceholder from '@/components/common/ImagePlaceholder'
+import EventBadge from './EventBadge'
 import { useTranslation } from 'react-i18next'
 
 /** Thẻ sự kiện ảnh dọc 3:4: ngày (xanh rêu), tên serif, địa điểm. `status` là nhãn trạng thái ("Sắp mở bán"…). */
@@ -14,11 +15,7 @@ export default function EventCard({ event }) {
     >
       <div className="overflow-hidden">
         <ImagePlaceholder ratio="3:4" label={t('ẢNH SỰ KIỆN')} src={event.poster} alt={title} className="transition-transform duration-500 group-hover:scale-[1.03]">
-          {status && (
-            <span className="absolute left-0 top-3 bg-accent px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.06em] text-white">
-              {status}
-            </span>
-          )}
+          {status && <EventBadge state={event.state} label={status} className="absolute left-3 top-3" />}
         </ImagePlaceholder>
       </div>
       <p className="mt-3.5 text-[13px] font-semibold tracking-[0.02em] text-accent">

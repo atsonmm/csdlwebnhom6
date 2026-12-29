@@ -1,4 +1,5 @@
 import { renderHook, screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { beforeEach, expect, test, vi } from 'vitest'
 import { useEvent } from '@/hooks/useEvent'
 import { api } from '@/services/api'
@@ -155,4 +156,18 @@ test('organizer section shows the uploaded logo', async () => {
   }))
   renderPage(<EventPage />, { path: '/su-kien/:slug', route: '/su-kien/co-logo' })
   expect(await screen.findByRole('img', { name: `Logo ${ORG.organizer.name}` })).toHaveAttribute('src', LOGO)
+})
+
+test('"Mua vé ngay" goes straight to choosing tickets, with no terms dialog in between', async () => {
+  const base = api.getMockImplementation()
+  const later = new Date(Date.now() + 30 * 86_400_000).toISOString()
+  api.mockImplementation((path, opts = {}) => {
+    if (path === '/auth/me') return Promise.resolve({ user: { id: 1, name: 'A', email: 'a@x.vn', phone: '', role: 'customer' } })
+    if (path === '/events/wizard-co-anh') return Promise.resolve({ ...WIZARD, status: 'on-sale', soldOut: false, start: later, shows: [{ ...WIZARD.shows[0], start: later, soldOut: false }] })
+    return base(path, opts)
+  })
+  renderPage(<EventPage />, { path: '/su-kien/:slug', route: '/su-kien/wizard-co-anh', also: [['/su-kien/:slug/dat-ve', <div>TRANG CHON VE</div>]] })
+  await userEvent.click((await screen.findAllByRole('button', { name: 'Mua vé ngay' }))[0])
+  expect(await screen.findByText('TRANG CHON VE')).toBeInTheDocument()
+  expect(screen.queryByRole('dialog')).toBeNull()
 })
