@@ -1,7 +1,7 @@
 """Người dùng, phiên đăng nhập, khôi phục mật khẩu, hồ sơ Ban tổ chức"""
-from datetime import datetime
+from datetime import date, datetime
 
-from sqlalchemy import Boolean, CheckConstraint, DateTime, ForeignKey, Integer, String, Text, func
+from sqlalchemy import Boolean, CheckConstraint, Date, DateTime, ForeignKey, Integer, String, Text, func
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.config.database import Base
@@ -13,6 +13,7 @@ class User(Base):
         CheckConstraint("role IN ('customer','organizer','admin')", name="ck_users_role"),
         CheckConstraint("email IS NOT NULL OR phone IS NOT NULL", name="ck_users_contact"),
         CheckConstraint("locked_at IS NOT NULL OR locked_reason IS NULL", name="ck_users_locked_reason"),
+        CheckConstraint("gender IN ('male','female','other')", name="ck_users_gender"),
     )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
@@ -26,6 +27,10 @@ class User(Base):
     locked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     locked_reason: Mapped[str | None] = mapped_column(Text)
     google_sub: Mapped[str | None] = mapped_column(String(255), unique=True)  # tài khoản Google đã liên kết (migration 0026)
+    # Trang cá nhân (migration 0027)
+    avatar_url: Mapped[str | None] = mapped_column(Text)
+    birth_date: Mapped[date | None] = mapped_column(Date)
+    gender: Mapped[str | None] = mapped_column(String(6))
 
 
 class UserSession(Base):

@@ -775,7 +775,11 @@ CREATE TABLE public.users (
     locked_at timestamp with time zone,
     locked_reason text,
     google_sub character varying(255),
+    avatar_url text,
+    birth_date date,
+    gender character varying(6),
     CONSTRAINT ck_users_contact CHECK (((email IS NOT NULL) OR (phone IS NOT NULL))),
+    CONSTRAINT ck_users_gender CHECK (((gender)::text = ANY ((ARRAY['male'::character varying, 'female'::character varying, 'other'::character varying])::text[]))),
     CONSTRAINT ck_users_locked_reason CHECK (((locked_at IS NOT NULL) OR (locked_reason IS NULL))),
     CONSTRAINT ck_users_role CHECK (((role)::text = ANY ((ARRAY['customer'::character varying, 'organizer'::character varying, 'admin'::character varying])::text[])))
 );
