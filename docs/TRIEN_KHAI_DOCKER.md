@@ -211,7 +211,7 @@ Email Google trùng với tài khoản đã đăng ký bằng mật khẩu: web 
 
 Khách quét QR, chuyển tiền thật vào tài khoản của nhóm; SePay báo về máy chủ và web tự sinh vé. Bản demo chỉ thu tối đa `PAY_AMOUNT` (mặc định 5.000 ₫) mỗi đơn dù giá vé cao hơn; sổ đơn và báo cáo doanh thu vẫn ghi theo giá vé.
 
-1. Đăng ký https://my.sepay.vn và liên kết tài khoản ngân hàng nhận tiền. Có ngân hàng SePay chỉ nhận qua tài khoản ảo (VA): khi đó `BANK_ACCOUNT` là số VA.
+1. Đăng ký https://my.sepay.vn và liên kết tài khoản ngân hàng nhận tiền. Có ngân hàng SePay chỉ nhận qua tài khoản ảo (VA), ví dụ **BIDV**: khi đó `BANK_ACCOUNT` phải là số VA. Điền số tài khoản chính thì tiền vẫn về nhưng SePay không báo, khách trả rồi mà không có vé.
 2. Tạo một khoá ngẫu nhiên: `openssl rand -hex 24`.
 3. Trên SePay, tạo webhook: sự kiện **tiền vào**, URL `https://ten.duckdns.org/api/payments/sepay`, chứng thực **API Key** = khoá ở bước 2, kiểu nội dung **application/json**.
 4. Trên VM-BE, thêm vào `.env`:
@@ -237,5 +237,7 @@ Tiền về mà không ra vé (thiếu tiền, đơn hết 15 phút, chuyển ha
 ```sql
 SELECT received_at, amount, order_id, status, content FROM bank_transactions WHERE status <> 'matched' ORDER BY id DESC;
 ```
+
+Tên miền phải trỏ tới IP công khai thì SePay mới gọi được webhook. Chạy 3 laptop qua hotspot (`192.168.137.x`) thì tiền về nhưng vé không tự hiện.
 
 Huỷ sự kiện chỉ đổi trạng thái trong hệ thống, không tự chuyển tiền lại cho khách.
