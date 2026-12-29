@@ -84,6 +84,22 @@ Kết quả cùng chiều: Q1 82,8 → 0,52 ms; Q2 17,4 → 5,9 ms. Kế hoạch
 
   **Nhận xét trung thực:** planner có dùng chỉ mục, nhưng cải thiện gần như không đáng kể (4,5 → 3,8 ms, nằm trong dao động giữa các lần chạy) vì `resale_listings` chỉ khoảng 864 kB (8 000 dòng) và Seq Scan đọc cả bảng vẫn rất nhanh; thời gian chủ yếu nằm ở `JOIN shows` và sắp xếp 405 dòng. Chỉ mục này chỉ thật sự có lợi khi bảng tin lớn hơn nhiều (hàng trăm nghìn tin); với quy mô đồ án, **không dùng nó làm bằng chứng tăng tốc** — hai bằng chứng chính vẫn là Q1 và Q2 ở trên.
 
+## Đo lại trên migration 0026 — `ticketnhip_large` (2026-12-29)
+
+- Môi trường: Intel Core i5-13500H, RAM 15,6 GB, Windows 11, **PostgreSQL 18.7** (cụm mới, locale `English_United States.1258`, cổng 5434). `ticketnhip_large` dựng mới từ `alembic upgrade head` đến **0026**, `app.seed`, rồi `seed_large --scale 1.0 --seed 42` (26,0 giây). Số dòng giữ nguyên như lần trước (xem `du-lieu-lon.md`).
+- Lệnh: `explain_bench.py --database-url …/ticketnhip_large --runs 5 --out database/docs/plans/lan-do-2026-12-29`. Kế hoạch đầy đủ ở thư mục đó.
+
+| Truy vấn | Đợt | Trung vị (ms) | Min | Max | Node chính trên `orders` | Shared hit |
+|---|---|---|---|---|---|---|
+| Q1 tìm đơn | trước | 61,485 | 59,203 | 62,085 | Seq Scan | 2 148 |
+| Q1 tìm đơn | **sau** | **0,397** | 0,355 | 0,500 | Bitmap Index Scan (`ix_orders_buyer_trgm`) | 59 |
+| Q2 doanh thu 7 ngày | trước | 8,584 | 8,564 | 11,387 | Bitmap Index Scan (`ix_orders_event_created`) | 2 923 |
+| Q2 doanh thu 7 ngày | **sau** | **3,956** | 3,889 | 8,608 | Index Only Scan (`ix_orders_status_created`) | 45 |
+
+- Cùng chiều với các lần đo trước: Q1 nhanh khoảng **155 lần** (61,5 → 0,40 ms), Q2 khoảng **2,2 lần** (8,6 → 4,0 ms); số block đọc của Q2 giảm từ 2 923 xuống 45.
+- Thời gian tuyệt đối khác lần 2026-11-23 vì máy, phiên bản PostgreSQL và tình trạng bộ nhớ khác; so sánh trước/sau chỉ có giá trị trong cùng một lần đo.
+- **Chưa đo lại Q3** (duyệt tin bán lại): `explain_bench.py` chỉ đo Q1 và Q2. Số Q3 vẫn là của lần 2026-11-23 ở mục trên.
+
 ## Nhận xét
 
 - **Q1:** nhanh hơn khoảng **157 lần** (59,8 → 0,38 ms); số block đọc giảm từ 2 036 xuống 59.
