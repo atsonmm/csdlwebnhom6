@@ -477,13 +477,9 @@ def confirm_order(db: Session, user: User, order_id: str, *, buyer: Any, method:
     if not buyer and order.buyer_email:  # người mua đã lưu ở bước Bảng câu hỏi
         buyer = {"name": order.buyer_name, "email": order.buyer_email, "phone": order.buyer_phone}
     name, email, phone, pay_method = validate_buyer(buyer, method)
-    if order.kind == "resale":
-        if isinstance(coupon, str) and coupon.strip():
-            raise HTTPException(400, "Mã giảm giá không áp dụng cho vé bán lại")
-        coupon = None  # vé bán lại: không mã giảm giá, không câu hỏi của BTC
-    elif require_answers:
+    if require_answers and order.kind != "resale":
         _require_answers(db, order)
-    discount, coupon_code = _discount(db, coupon, order.subtotal)
+    discount, coupon_code = order_discount(db, order, coupon)
     won = db.scalar(update(Order).where(Order.id == order_id, Order.user_id == user.id, Order.status == "pending",
                                         Order.expires_at > func.now())
                     .values(status="paid", buyer_name=name, buyer_email=email, buyer_phone=phone, method=pay_method,
@@ -517,6 +513,22 @@ def confirm_order(db: Session, user: User, order_id: str, *, buyer: Any, method:
                           price=it.price, seat_id=seat_id))
     db.flush()
     return order
+
+
+def order_discount(db: Session, order: Order, coupon: Any) -> tuple[int, str | None]:
+    """(số tiền giảm, mã) của một đơn đang giữ; vé bán lại không dùng mã giảm giá"""
+    if order.kind == "resale":
+        if isinstance(coupon, str) and coupon.strip():
+            raise HTTPException(400, "Mã giảm giá không áp dụng cho vé bán lại")
+        return 0, None
+    return _discount(db, coupon, order.subtotal)
+
+
+def check_ready(db: Session, order: Order) -> None:
+    """Đơn đang giữ đã đủ người nhận vé + câu trả lời bắt buộc (kiểm trước khi khách chuyển tiền)"""
+    validate_buyer_info({"name": order.buyer_name, "email": order.buyer_email, "phone": order.buyer_phone})
+    if order.kind != "resale":  # BTC không hỏi người mua lại
+        _require_answers(db, order)
 
 
 def _require_answers(db: Session, order: Order) -> None:
@@ -651,6 +663,7 @@ def hold_json(db: Session, order: Order) -> dict:
     from app.models.questions import OrderAnswer  # import muộn: tránh vòng import khi nạp services
 
     from app.models.questions import EventQuestion
+    from app.services import payments  # import muộn: payments import booking
 
     answers = {qid: (json.loads(value) if kind == "multi" else value)  # nhiều lựa chọn: trả về danh sách
                for qid, value, kind in db.execute(
@@ -665,4 +678,5 @@ def hold_json(db: Session, order: Order) -> dict:
         "startTime": hhmm(show.starts_at), "endTime": hhmm(show.end_time), "venue": ev.venue, "address": ev.address, "banner": ev.banner_url or (ev.intro_images[0] if ev.intro_images else None) or ev.poster_url,
         "items": items, "seats": seats, "subtotal": order.subtotal, "discount": order.discount,
         "coupon": order.coupon_code, "total": order.total, "buyer": buyer, "answers": answers,
+        "payment": payments.public_config(),
     }

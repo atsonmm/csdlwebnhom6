@@ -924,6 +924,16 @@
         "title": "PasswordIn",
         "type": "object"
       },
+      "PaymentStartIn": {
+        "properties": {
+          "coupon": {
+            "default": "",
+            "title": "Coupon"
+          }
+        },
+        "title": "PaymentStartIn",
+        "type": "object"
+      },
       "ProfileIn": {
         "properties": {
           "birthDate": {
@@ -1029,6 +1039,58 @@
           }
         },
         "title": "ReviewIn",
+        "type": "object"
+      },
+      "SepayIn": {
+        "description": "Các trường SePay gửi mà mình dùng (các trường khác bị bỏ qua)",
+        "properties": {
+          "content": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": "",
+            "title": "Content"
+          },
+          "id": {
+            "maximum": 9.223372036854776e+18,
+            "minimum": 1.0,
+            "title": "Id",
+            "type": "integer"
+          },
+          "referenceCode": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Referencecode"
+          },
+          "transferAmount": {
+            "maximum": 9.223372036854776e+18,
+            "minimum": 0.0,
+            "title": "Transferamount",
+            "type": "integer"
+          },
+          "transferType": {
+            "title": "Transfertype",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "transferType",
+          "transferAmount"
+        ],
+        "title": "SepayIn",
         "type": "object"
       },
       "ShowOut": {
@@ -3850,6 +3912,104 @@
         ]
       }
     },
+    "/api/orders/{order_id}/payment": {
+      "get": {
+        "description": "Giao diện hỏi định kỳ: tiền đã về chưa. {\"status\": \"pending\" | \"paid\" | \"expired\"…, \"order\": đơn kèm vé nếu đã trả}",
+        "operationId": "payment_status_api_orders__order_id__payment_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "order_id",
+            "required": true,
+            "schema": {
+              "title": "Order Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Payment Status Api Orders  Order Id  Payment Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Payment Status",
+        "tags": [
+          "Đặt vé"
+        ]
+      },
+      "post": {
+        "description": "Chốt mã giảm giá và lấy mã VietQR để chuyển khoản cho đơn đang giữ. 409 nếu hết hạn.",
+        "operationId": "start_payment_api_orders__order_id__payment_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "order_id",
+            "required": true,
+            "schema": {
+              "title": "Order Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PaymentStartIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Start Payment Api Orders  Order Id  Payment Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Start Payment",
+        "tags": [
+          "Đặt vé"
+        ]
+      }
+    },
     "/api/organizer/checkin": {
       "post": {
         "description": "Soát một mã vé (QR hoặc gõ tay): checked-in lần đầu, already nếu đã soát (kèm giờ soát đầu)",
@@ -5000,6 +5160,68 @@
         "summary": "Get Organizer",
         "tags": [
           "Trang cá nhân"
+        ]
+      }
+    },
+    "/api/payments/sepay": {
+      "post": {
+        "description": "SePay gọi khi tài khoản có biến động, kèm \"Authorization: Apikey <khoá>\". Gửi lại cùng giao dịch không xử lý hai lần.",
+        "operationId": "sepay_api_payments_sepay_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SepayIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Sepay Api Payments Sepay Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Sepay",
+        "tags": [
+          "Thanh toán"
         ]
       }
     },
