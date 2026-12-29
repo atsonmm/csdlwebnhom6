@@ -708,5 +708,12 @@
   "Danh sách sự kiện": "Event list",
   "Vé còn lại của sự kiện": "Event ticket availability",
   "Báo cáo doanh thu": "Revenue report",
-  "Chính sách của sàn": "Platform policy"
+  "Chính sách của sàn": "Platform policy",
+  "hoặc": "or",
+  "Email này đã có tài khoản. Nhập mật khẩu của tài khoản để liên kết với Google.": "This email already has an account. Enter its password to link it with Google.",
+  "Liên kết và đăng nhập": "Link and sign in",
+  "Mật khẩu không đúng": "Incorrect password",
+  "Email này đã liên kết với một tài khoản Google khác": "This email is linked to a different Google account",
+  "Không xác minh được tài khoản Google. Vui lòng thử lại.": "We could not verify your Google account. Please try again.",
+  "Chưa kết nối được tới Google. Vui lòng thử lại sau.": "Could not reach Google. Please try again later."
 }
