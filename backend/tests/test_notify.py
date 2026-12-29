@@ -35,7 +35,8 @@ def html_of(msg) -> str:
 
 
 def pngs(msg) -> list[bytes]:
-    return [p.get_content() for p in msg.walk() if p.get_content_type() == "image/png"]
+    """Ảnh QR trong thư (không tính logo)"""
+    return [p.get_content() for p in msg.walk() if p.get_content_type() == "image/png" and "logo@ticketnow" not in p["Content-ID"]]
 
 
 def hold(c, api_db, qty=2) -> str:

@@ -9,7 +9,7 @@ import smtplib
 import sys
 
 from app.config.settings import settings
-from app.services import mailer
+from app.services import mail_layout, mailer
 
 
 def problems() -> list[str]:
@@ -35,8 +35,9 @@ def main(argv: list[str] | None = None) -> int:
     if missing:
         print("Chưa đủ cấu hình trong .env:\n- " + "\n- ".join(missing))
         return 1
+    title, text = "Email thử từ TicketNow", "Cấu hình gửi email của TicketNow đã hoạt động."
     try:
-        mailer.deliver(args.to, "Email thử từ TicketNow", "Cấu hình gửi email của TicketNow đã hoạt động.\n")
+        mailer.deliver(args.to, title, text + "\n", mail_layout.render(title, text), {mail_layout.LOGO_CID: mail_layout.logo_png()})
     except smtplib.SMTPAuthenticationError:
         print("Máy chủ email từ chối đăng nhập: kiểm tra SMTP_USER và SMTP_PASSWORD (Gmail phải dùng mật khẩu ứng dụng).")
         return 1

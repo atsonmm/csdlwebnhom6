@@ -60,7 +60,9 @@ def test_reset_link_is_emailed_over_tls_and_works(c, registered, smtp, caplog):
     assert r.json() == {"ok": True}
     msg, = smtp.sent
     assert msg["To"] == "an@x.vn" and msg["From"] == "san@ve.test" and smtp.calls == ["tls", ("login", SECRET)]
-    link = next(x for x in msg.get_content().splitlines() if x.startswith("https://ve.example.vn/?reset="))
+    link = next(x for x in msg.get_body(("plain",)).get_content().splitlines() if x.startswith("https://ve.example.vn/?reset="))
+    html = msg.get_body(("html",)).get_content()
+    assert f'href="{link}"' in html and "cid:logo@ticketnow" in html
     token = link.split("reset=")[1]
     assert token not in caplog.text and SECRET not in caplog.text  # log không được chứa liên kết
     assert c.post("/api/auth/reset", json={"token": token, "password": "matkhaumoi"}).status_code == 200

@@ -7,6 +7,7 @@ from contextlib import contextmanager
 from email.message import EmailMessage
 
 from app.config.settings import settings
+from app.services import mail_layout
 
 log = logging.getLogger("ticketnhip.mail")
 TIMEOUT = 15  # giây
@@ -45,9 +46,9 @@ def _connect() -> Iterator[smtplib.SMTP]:
         yield server
 
 
-def deliver(to: str, subject: str, body: str) -> None:
-    """Gửi một email chữ thường; lỗi thì ném ra (app/check_mail.py dùng để báo rõ nguyên nhân)"""
-    msg = compose(to, subject, body)
+def deliver(to: str, subject: str, body: str, html: str | None = None, images: dict[str, bytes] | None = None) -> None:
+    """Gửi một email; lỗi thì ném ra (app/check_mail.py dùng để báo rõ nguyên nhân)"""
+    msg = compose(to, subject, body, html, images)
     with _connect() as server:
         server.send_message(msg)
 
@@ -70,10 +71,10 @@ def send_all(messages: list[EmailMessage]) -> int:
     return sent
 
 
-def send(to: str, subject: str, body: str) -> bool:
+def send(to: str, subject: str, body: str, html: str | None = None, images: dict[str, bytes] | None = None) -> bool:
     """Như deliver, nhưng lỗi → ghi loại lỗi ra log, trả False (không ném: hàm chạy nền, sau khi đã trả lời khách)"""
     try:
-        deliver(to, subject, body)
+        deliver(to, subject, body, html, images)
     except (OSError, smtplib.SMTPException, ValueError) as e:  # ValueError: địa chỉ có ký tự xuống dòng
         log.error("Không gửi được email: %s", type(e).__name__)  # không ghi nội dung: có liên kết đặt lại mật khẩu
         return False
@@ -81,12 +82,16 @@ def send(to: str, subject: str, body: str) -> bool:
 
 
 def send_password_reset(to: str, name: str, url: str, minutes: int) -> bool:
-    return send(to, "Đặt lại mật khẩu TicketNow", f"""Chào {name},
+    subject = "Đặt lại mật khẩu TicketNow"
+    note = (f"Liên kết có hiệu lực {minutes} phút và chỉ dùng được một lần. "
+            "Nếu bạn không yêu cầu, hãy bỏ qua email này; mật khẩu của bạn không thay đổi.")
+    html = mail_layout.render(subject, f"Chào {name}, bạn (hoặc ai đó) vừa yêu cầu đặt lại mật khẩu TicketNow. Bấm nút dưới đây để đặt mật khẩu mới.",
+                              button=("Đặt mật khẩu mới", url), note=note, home=settings.public_url.rstrip("/"))
+    return send(to, subject, f"""Chào {name},
 
 Bạn (hoặc ai đó) vừa yêu cầu đặt lại mật khẩu TicketNow. Mở liên kết dưới đây để đặt mật khẩu mới:
 
 {url}
 
-Liên kết có hiệu lực {minutes} phút và chỉ dùng được một lần.
-Nếu bạn không yêu cầu, hãy bỏ qua email này; mật khẩu của bạn không thay đổi.
-""")
+{note}
+""", html, {mail_layout.LOGO_CID: mail_layout.logo_png()})
