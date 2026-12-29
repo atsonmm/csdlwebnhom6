@@ -37,6 +37,10 @@ class Settings(BaseSettings):
     # Giữ vé khi đặt (migration 0018): số phút một đơn 'pending' được giữ chỗ; vòng dọn nền chạy mỗi sweeper_seconds giây (0 = tắt)
     hold_minutes: int = 15
     hold_sweeper_seconds: float = 60.0
+    # Phòng chờ theo sự kiện (services/event_queue.py): số phút chọn vé mỗi lượt; đang chờ mà trang ngừng hỏi quá số giây này → mất chỗ.
+    # Trình duyệt chỉ cho tab ẩn chạy khoảng mỗi phút một lần nên đừng đặt dưới 90.
+    queue_pick_minutes: int = 5
+    queue_absent_seconds: int = 120
     # Chống treo khi đông khách (middlewares/overload.py), tính cho MỖI tiến trình uvicorn: số request xử lý cùng lúc và số giây xếp hàng tối đa.
     # Số kết nối CSDL mỗi tiến trình = max_active_requests + 5; tổng mọi tiến trình phải dưới max_connections của PostgreSQL (100).
     max_active_requests: int = 15

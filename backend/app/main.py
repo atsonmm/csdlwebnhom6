@@ -16,7 +16,7 @@ from app.middlewares.request_guard import install_request_guard
 from app.middlewares.security_headers import install_security_headers
 from app.middlewares.security_log import install_security_log
 from app.utils.spa import install_spa
-from app.routers import admin, auth, catalog, chatbot, locations, manage, orders, organizer, profiles, questions, resale, uploads
+from app.routers import admin, auth, catalog, chatbot, locations, manage, orders, organizer, profiles, questions, queue, resale, uploads
 from app.services import hold_sweeper
 
 
@@ -65,6 +65,7 @@ app.include_router(resale.router, prefix="/api")
 app.include_router(questions.router, prefix="/api")
 app.include_router(chatbot.router, prefix="/api")
 app.include_router(profiles.router, prefix="/api")
+app.include_router(queue.router, prefix="/api")
 
 
 DIST = Path(__file__).resolve().parents[2] / "frontend" / "dist"

@@ -13,6 +13,7 @@ import DashboardShell from '@/components/layout/DashboardShell'
 import CancelEventDialog from '@/pages/Organizer/components/CancelEventDialog'
 import GateView from '@/pages/Organizer/components/GateView'
 import OrdersView from '@/pages/Organizer/components/OrdersView'
+import QueueLimit from '@/pages/Organizer/components/QueueLimit'
 import ReportsView from '@/pages/Organizer/components/ReportsView'
 import EventWizard from '@/pages/Organizer/create/EventWizard'
 import { removeDraft } from '@/hooks/useDraftState'
@@ -268,6 +269,7 @@ function DrawerDetail({ ev, onEdit, onCancel }) {
               )}
             </div>
           )}
+          {['on-sale', 'upcoming-sale'].includes(ev.phase) && <QueueLimit eventId={ev.id} />}
           <div className="flex flex-wrap gap-3">
             {approved && (
               <>

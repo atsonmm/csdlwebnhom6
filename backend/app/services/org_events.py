@@ -13,7 +13,7 @@ from app.config.rules import TIER_MAX_PER_ORDER
 from app.services.stock import tier_stats
 from app.utils.textnorm import search_text_for
 from app.utils.timefmt import VN, hhmm
-from app.services import manage
+from app.services import event_queue, manage
 from app.utils.validators import as_str
 
 REASON_MSG = "Vui lòng nhập lý do huỷ (5–300 ký tự)"
@@ -62,6 +62,7 @@ def _expire_pending_orders(db: Session, event_id: int) -> int:
 def cancel_event(db: Session, organizer_id: int | None, event_id: int, reason: Any, by: str = "organizer") -> dict:
     """Huỷ sự kiện. Chưa có đơn nào → xoá hẳn (chỉ BTC). Có đơn → status 'cancelled' + hoàn mọi đơn đã trả.
     Cả hai bước nằm trong transaction của người gọi (router commit một lần) — lỗi giữa chừng thì không ghi gì."""
+    event_queue.lock_event(db, event_id)  # trước dòng sự kiện: người đang vào hàng cũng khoá theo thứ tự này
     ev = _lock_event(db, organizer_id, event_id)
     if ev.status == "cancelled":
         raise HTTPException(409, ALREADY_CANCELLED)
@@ -88,6 +89,7 @@ def cancel_event(db: Session, organizer_id: int | None, event_id: int, reason: A
     # dòng tin) → khi tới bước hoàn, đơn bán lại vừa commit và vé vừa chuyển nhượng đều đã thấy được.
     close_event_listings(db, ev.id)
     _expire_pending_orders(db, ev.id)
+    event_queue.clear_event(db, ev.id)
     n, amount = _refund_paid_orders(db, ev.id)
     db.refresh(ev)
     return {"deleted": False, "refundedOrders": n, "refundedAmount": amount, "event": manage.event_summaries(db, [ev])[0]}

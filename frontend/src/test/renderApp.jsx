@@ -38,3 +38,11 @@ export function fakeApi(routes) {
     throw err
   }
 }
+
+/** Như fakeApi, thêm phòng chờ luôn còn chỗ (GET / POST / DELETE /events/{slug}/queue) — cho test trang chọn vé */
+export function fakeBookingApi(routes) {
+  const rest = fakeApi(routes)
+  const turn = { state: 'active', code: 'HC-000001', ahead: 0, aheadAtJoin: 0, soldOut: false, pollAfter: 3,
+    serverNow: '2099-01-01T00:00:00+07:00', pickUntil: '2099-01-01T00:05:00+07:00' }
+  return async (path, opts) => (/^\/events\/[^/]+\/queue$/.test(path) ? turn : rest(path, opts))
+}

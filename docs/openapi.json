@@ -957,6 +957,15 @@
         "title": "QuestionsIn",
         "type": "object"
       },
+      "QueueLimitIn": {
+        "properties": {
+          "limit": {
+            "title": "Limit"
+          }
+        },
+        "title": "QueueLimitIn",
+        "type": "object"
+      },
       "ReasonIn": {
         "properties": {
           "reason": {
@@ -3247,6 +3256,128 @@
         ]
       }
     },
+    "/api/events/{slug}/queue": {
+      "delete": {
+        "description": "Rời hàng chờ hoặc thôi chọn vé: trả chỗ ngay (đang giữ vé thì chỗ còn tới khi hủy đơn hoặc hết giờ)",
+        "operationId": "leave_api_events__slug__queue_delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Leave",
+        "tags": [
+          "Phòng chờ"
+        ]
+      },
+      "get": {
+        "description": "Trang chờ hỏi định kỳ (sau pollAfter giây): số người đứng trước, đã tới lượt chưa. none = không ở trong hàng.",
+        "operationId": "status_api_events__slug__queue_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Status Api Events  Slug  Queue Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Status",
+        "tags": [
+          "Phòng chờ"
+        ]
+      },
+      "post": {
+        "description": "Vào hàng, hoặc trả lại chỗ đang có. Còn chỗ thì state = active ngay, kèm pickUntil (hạn chọn vé).",
+        "operationId": "join_api_events__slug__queue_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Join Api Events  Slug  Queue Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Join",
+        "tags": [
+          "Phòng chờ"
+        ]
+      }
+    },
     "/api/events/{slug}/resale": {
       "get": {
         "description": "Vé bán lại của một sự kiện (chợ sang tay, migration 0016): lọc suất / hạng / chỉ tin cho mua lẻ, sắp theo giá",
@@ -4237,6 +4368,104 @@
         "summary": "Organizer Replace Questions",
         "tags": [
           "Bảng câu hỏi khi đặt vé"
+        ]
+      }
+    },
+    "/api/organizer/events/{event_id}/queue": {
+      "get": {
+        "description": "Mức số người mua cùng lúc, số đang mua, số đang chờ",
+        "operationId": "organizer_queue_api_organizer_events__event_id__queue_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "event_id",
+            "required": true,
+            "schema": {
+              "title": "Event Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Organizer Queue Api Organizer Events  Event Id  Queue Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Organizer Queue",
+        "tags": [
+          "Phòng chờ"
+        ]
+      },
+      "put": {
+        "description": "Đổi mức số người mua cùng lúc (1–1000); không phải duyệt lại sự kiện",
+        "operationId": "organizer_set_limit_api_organizer_events__event_id__queue_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "event_id",
+            "required": true,
+            "schema": {
+              "title": "Event Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QueueLimitIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Organizer Set Limit Api Organizer Events  Event Id  Queue Put",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Organizer Set Limit",
+        "tags": [
+          "Phòng chờ"
         ]
       }
     },

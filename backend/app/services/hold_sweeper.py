@@ -10,7 +10,7 @@ from typing import Callable
 from sqlalchemy.orm import Session
 
 from app.config.database import SessionLocal
-from app.services import booking
+from app.services import booking, event_queue
 
 log = logging.getLogger("ticketnhip.hold_sweeper")
 
@@ -19,6 +19,8 @@ def sweep_once(session_factory: Callable[[], Session] = SessionLocal) -> int:
     """Nhả mọi đơn 'pending' đã quá hạn bằng một session riêng; trả về số đơn đã nhả"""
     with session_factory() as db:
         released = booking.release_expired(db)
+        db.commit()
+        event_queue.sweep(db)  # dòng phòng chờ đã hết hạn / bỏ đi
         db.commit()
         return len(released)
 

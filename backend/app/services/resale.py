@@ -23,7 +23,7 @@ from app.models.sales import Order, OrderItem, SeatHold, Ticket
 from app.config.rules import RESALE_CUTOFF_HOURS, RESALE_FEE_PCT
 from app.config.settings import settings
 from app.models.users import User
-from app.services import manage, resale_payouts
+from app.services import event_queue, manage, resale_payouts
 from app.utils.timefmt import hhmm, iso_vn
 
 PRICE_MIN = 10_000
@@ -285,6 +285,8 @@ def _select(db: Session, user: User, listing_id: Any, qty: Any, seat_ids: Any):
                                                 Order.show_id == listing.show_id, Order.status == "pending")
                             .values(status="expired").returning(Order.id)))
     booking.release_orders(db, freed)
+    if db.scalar(select(exists().where(Order.id.in_(freed), Order.kind == "primary"))):
+        event_queue.release(db, user.id, listing.event_id)  # bỏ vé thường để mua vé bán lại: trả chỗ phòng chờ
 
     open_rows = db.execute(
         select(ResaleListingTicket.ticket_code, Ticket.seat_id)

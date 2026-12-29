@@ -124,6 +124,13 @@ def get_event_detail(db: Session, slug: str) -> EventDetail | None:
     return build_event_detail(db, ev)
 
 
+def is_sold_out(db: Session, ev: Event) -> bool:
+    """Mọi suất chưa diễn đều hết vé (tính cả vé đang được giữ)"""
+    now = datetime.now(timezone.utc)
+    open_ids = {s.id for s in _active_shows(db, [ev.id])[ev.id] if s.starts_at > now}
+    return not any(st.remaining > 0 for (_e, sid, _t), st in show_stats(db, [ev]).items() if sid in open_ids)
+
+
 def build_event_detail(db: Session, ev: Event, *, with_related: bool = True) -> EventDetail:
     """JSON trang sự kiện cho MỘT sự kiện bất kỳ trạng thái (bản công khai lọc trước bằng public_events_query;
     Admin xem trước hồ sơ chờ duyệt dùng with_related=False)"""

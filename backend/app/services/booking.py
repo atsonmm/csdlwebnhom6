@@ -16,6 +16,7 @@ from app.models.users import User
 from app.schemas.booking import OrderIn  # noqa: F401  (body request, dùng lại tên booking.OrderIn)
 from app.config.rules import MAX_PER_ORDER
 from app.config.settings import settings
+from app.services import event_queue
 from app.services.catalog import public_events_query
 from app.utils.timefmt import hhmm, iso_vn
 from app.utils.validators import as_str, is_email, is_phone, normalize_phone
@@ -370,11 +371,13 @@ def _lock_stock(db: Session, event_id: int, show_id: str, tier_ids: set[str]) ->
 
 def cancel_hold(db: Session, user: User, order_id: str) -> None:
     """"Chọn lại vé" / "Hủy đơn": chủ đơn nhả giữ chỗ ngay. Đơn không phải 'pending' của user → 404."""
-    ids = list(db.scalars(update(Order).where(Order.id == order_id, Order.user_id == user.id, Order.status == "pending")
-                          .values(status="expired").returning(Order.id)))
-    if not ids:
+    row = db.execute(update(Order).where(Order.id == order_id, Order.user_id == user.id, Order.status == "pending")
+                     .values(status="expired").returning(Order.event_id, Order.kind)).one_or_none()
+    if row is None:
         raise HTTPException(404, "Không tìm thấy đơn giữ chỗ")
-    release_orders(db, ids)
+    release_orders(db, [order_id])
+    if row.kind == "primary":
+        event_queue.release(db, user.id, row.event_id)
 
 
 def hold_order(db: Session, user: User, body: OrderIn) -> Order:
@@ -383,15 +386,25 @@ def hold_order(db: Session, user: User, body: OrderIn) -> Order:
     return _hold(db, user, body, check_buyer=False)
 
 
-def _hold(db: Session, user: User, body: OrderIn, *, check_buyer: bool) -> Order:
-    ev = db.scalar(public_events_query().where(Event.slug == as_str(body.slug)))
+EVENT_NOT_FOUND = "Sự kiện không tồn tại"
+
+
+def sellable_event(db: Session, slug: Any) -> Event:
+    """Sự kiện công khai đang trong giờ bán, hoặc báo lỗi (dùng chung cho giữ vé và phòng chờ)"""
+    ev = db.scalar(public_events_query().where(Event.slug == as_str(slug)))
     if ev is None:
-        raise HTTPException(404, "Sự kiện không tồn tại")
+        raise HTTPException(404, EVENT_NOT_FOUND)
     now = datetime.now(timezone.utc)
     if ev.sale_start is not None and ev.sale_start > now:
         raise HTTPException(400, "Sự kiện chưa mở bán")
     if ev.ticket_sale_end_at is not None and ev.ticket_sale_end_at <= now:  # giờ đóng bán (wizard, migration 0009)
         raise HTTPException(409, "Đã hết thời gian bán vé")
+    return ev
+
+
+def _hold(db: Session, user: User, body: OrderIn, *, check_buyer: bool) -> Order:
+    ev = sellable_event(db, body.slug)
+    now = datetime.now(timezone.utc)
     shows = db.scalars(select(Show).where(Show.event_id == ev.id, Show.active).order_by(Show.starts_at, Show.id)).all()
     sid = as_str(body.showId)
     show = next((s for s in shows if s.id == sid), None) if sid else (shows[0] if shows else None)
@@ -516,6 +529,7 @@ def confirm_order(db: Session, user: User, order_id: str, *, buyer: Any, method:
             db.add(Ticket(code=next(codes), order_id=order.id, event_id=order.event_id, tier_id=it.tier_id,
                           price=it.price, seat_id=seat_id))
     db.flush()
+    event_queue.release(db, user.id, order.event_id)  # trả chỗ phòng chờ, khoá sau cùng
     return order
 
 

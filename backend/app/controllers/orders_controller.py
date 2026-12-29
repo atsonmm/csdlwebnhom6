@@ -3,7 +3,7 @@ from fastapi import BackgroundTasks, HTTPException
 from sqlalchemy.orm import Session
 from app.models.users import User
 from app.schemas.booking import AnswersIn, ConfirmIn
-from app.services import booking, notify
+from app.services import booking, event_queue, notify
 
 
 def my_orders(user: User, db: Session) -> dict:
@@ -14,6 +14,7 @@ def my_orders(user: User, db: Session) -> dict:
 def create(body: booking.OrderIn, user: User, db: Session, tasks: BackgroundTasks) -> dict:
     # POST 
     try:
+        event_queue.require_turn(db, user.id, booking.sellable_event(db, body.slug).id)
         order = booking.create_order(db, user, body)
         # Dựng JSON TRƯỚC khi commit: nếu bước này lỗi thì đơn bị huỷ luôn,
         # không có chuyện đơn đã lưu mà khách lại thấy báo lỗi rồi bấm mua lần nữa
@@ -29,7 +30,10 @@ def create(body: booking.OrderIn, user: User, db: Session, tasks: BackgroundTask
 def hold(body: booking.OrderIn, user: User, db: Session) -> dict:
     # POST /orders/hold — JSON dựng trước khi commit (cùng lý do với create)
     try:
-        result = {"hold": booking.hold_json(db, booking.hold_order(db, user, body))}
+        event_queue.require_turn(db, user.id, booking.sellable_event(db, body.slug).id)
+        order = booking.hold_order(db, user, body)
+        event_queue.mark_holding(db, user.id, order.event_id, order.expires_at)
+        result = {"hold": booking.hold_json(db, order)}
         db.commit()
     except Exception:
         db.rollback()
