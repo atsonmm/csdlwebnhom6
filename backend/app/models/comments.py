@@ -29,5 +29,6 @@ TABLE_COMMENTS = {
     "admin_audit_log": "Nhật ký thao tác của Admin: duyệt / huỷ sự kiện, chuyển tiền, khoá tài khoản, gỡ tin bán lại — ghi cùng transaction với thao tác",
     "resale_earnings": "Sổ tiền bán lại (escrow): mỗi đơn mua lại đã trả một dòng gross / phí / net cho người bán; sàn giữ tới khi sự kiện diễn xong",
     "resale_withdrawals": "Yêu cầu rút tiền bán lại của người bán (khách thường): chờ xử lý → Admin đánh dấu đã chuyển hoặc từ chối",
+    "bank_transactions": "Tiền chuyển khoản SePay báo về: khớp đơn nào, hay cần đối soát (thiếu tiền, trễ hạn, trùng, không rõ)",
     "withdrawals": "Yêu cầu rút tiền của Ban tổ chức: chờ xử lý → Admin đánh dấu đã chuyển hoặc từ chối (kèm lý do)",
 }

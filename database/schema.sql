@@ -90,6 +90,51 @@ CREATE TABLE public.alembic_version (
 
 
 --
+-- Name: bank_transactions; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.bank_transactions (
+    id integer NOT NULL,
+    provider_id bigint NOT NULL,
+    order_id character varying(20),
+    amount bigint NOT NULL,
+    content character varying(500) NOT NULL,
+    reference character varying(100),
+    status character varying(10) NOT NULL,
+    received_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT ck_bank_transactions_amount CHECK ((amount > 0)),
+    CONSTRAINT ck_bank_transactions_status CHECK (((status)::text = ANY ((ARRAY['matched'::character varying, 'short'::character varying, 'late'::character varying, 'duplicate'::character varying, 'unknown'::character varying])::text[])))
+);
+
+
+--
+-- Name: TABLE bank_transactions; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON TABLE public.bank_transactions IS 'Tiền chuyển khoản SePay báo về: khớp đơn nào, hay cần đối soát (thiếu tiền, trễ hạn, trùng, không rõ)';
+
+
+--
+-- Name: bank_transactions_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.bank_transactions_id_seq
+    AS integer
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: bank_transactions_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.bank_transactions_id_seq OWNED BY public.bank_transactions.id;
+
+
+--
 -- Name: categories; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -961,6 +1006,13 @@ ALTER TABLE ONLY public.admin_audit_log ALTER COLUMN id SET DEFAULT nextval('pub
 
 
 --
+-- Name: bank_transactions id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.bank_transactions ALTER COLUMN id SET DEFAULT nextval('public.bank_transactions_id_seq'::regclass);
+
+
+--
 -- Name: events id; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -1009,6 +1061,22 @@ ALTER TABLE ONLY public.admin_audit_log
 
 ALTER TABLE ONLY public.alembic_version
     ADD CONSTRAINT alembic_version_pkc PRIMARY KEY (version_num);
+
+
+--
+-- Name: bank_transactions bank_transactions_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.bank_transactions
+    ADD CONSTRAINT bank_transactions_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: bank_transactions bank_transactions_provider_id_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.bank_transactions
+    ADD CONSTRAINT bank_transactions_provider_id_key UNIQUE (provider_id);
 
 
 --
@@ -1314,6 +1382,13 @@ CREATE INDEX ix_admin_audit_created ON public.admin_audit_log USING btree (creat
 
 
 --
+-- Name: ix_bank_transactions_order_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_bank_transactions_order_id ON public.bank_transactions USING btree (order_id);
+
+
+--
 -- Name: ix_events_organizer_id; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -1445,6 +1520,14 @@ CREATE UNIQUE INDEX uq_resale_ticket_listed ON public.resale_listing_tickets USI
 
 ALTER TABLE ONLY public.admin_audit_log
     ADD CONSTRAINT admin_audit_log_admin_id_fkey FOREIGN KEY (admin_id) REFERENCES public.users(id) ON DELETE SET NULL;
+
+
+--
+-- Name: bank_transactions bank_transactions_order_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.bank_transactions
+    ADD CONSTRAINT bank_transactions_order_id_fkey FOREIGN KEY (order_id) REFERENCES public.orders(id) ON DELETE SET NULL;
 
 
 --
