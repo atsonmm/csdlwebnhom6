@@ -17,7 +17,7 @@ export default function ImageCreditsPage() {
     <Container className="py-10 md:py-14">
       <h1 className="font-display text-3xl font-medium md:text-4xl">{t('Nguồn ảnh')}</h1>
       <p className="mt-3 max-w-3xl text-sm text-ink-2">
-        {t('Ảnh minh hoạ dùng theo giấy phép mở, đã cắt và thu nhỏ. Người và chương trình trong ảnh không liên quan tới sự kiện được minh hoạ.')}
+        {t('Ảnh minh hoạ dùng theo giấy phép cho phép sử dụng lại, đã cắt và thu nhỏ. Người và chương trình trong ảnh không liên quan tới sự kiện được minh hoạ.')}
       </p>
       <ul className="mt-6 divide-y divide-line border-y border-line">
         {CREDITS.map((c) => (
