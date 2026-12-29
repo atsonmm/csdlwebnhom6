@@ -73,7 +73,7 @@ def register(body: RegisterIn, response: Response, db: Session, tasks: Backgroun
         raise _duplicate(ident) from None
     create_session(db, response, user.id)
     db.commit()
-    result = {"user": public_user(user)}
+    result = {"user": public_user(user), "mailed": mailer.configured() and user.email is not None}
     notify.welcome(tasks, db, user.email)
     return result
 
@@ -149,7 +149,7 @@ def google(body: GoogleIn, request: Request, response: Response, db: Session, li
         raise HTTPException(503, TRY_AGAIN) from None
     create_session(db, response, user.id)
     db.commit()
-    result = {"user": public_user(user)}
+    result = {"user": public_user(user), "mailed": created and mailer.configured()}
     if created:
         notify.welcome(tasks, db, user.email)
     return result

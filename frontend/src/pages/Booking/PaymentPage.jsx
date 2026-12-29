@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { ArrowLeft, CheckCircle2 } from 'lucide-react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import LoginGate from '@/components/auth/LoginGate'
+import { SpamHint } from '@/components/auth/MailNotice'
 import { Steps } from '@/components/booking/BookingParts'
 import CheckoutFrame from '@/components/booking/CheckoutFrame'
 import ETicket from '@/components/booking/ETicket'
@@ -79,6 +80,7 @@ export default function PaymentPage() {
             <p className="mt-2 text-sm text-muted">
               {order.tickets.length} {t('vé, mỗi vé một mã check-in riêng, đã được gửi tới')} <b className="text-ink">{order.buyer.email}</b>{t('. Bạn cũng có thể xem lại trong “Vé của tôi”.')}
             </p>
+            <SpamHint className="mt-1" />
           </div>
           <ETicket order={order} />
           <div className="flex flex-col justify-center gap-3 sm:flex-row">

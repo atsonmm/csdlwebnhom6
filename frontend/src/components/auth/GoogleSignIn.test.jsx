@@ -41,9 +41,9 @@ test('chưa cấu hình Google: không hiện nút, form mật khẩu vẫn dùn
 test('chọn tài khoản Google → đăng nhập', async () => {
   const { fetch, onSuccess } = open('id-thu')
   await screen.findByText('Hoặc')
-  replies.push(reply(200, { user: { id: 1, name: 'An' } }))
+  replies.push(reply(200, { user: { id: 1, name: 'An' }, mailed: true }))
   googleCallback({ credential: 'token-google' })
-  await waitFor(() => expect(onSuccess).toHaveBeenCalledWith({ id: 1, name: 'An' }))
+  await waitFor(() => expect(onSuccess).toHaveBeenCalledWith({ id: 1, name: 'An' }, true))
   expect(JSON.parse(fetch.mock.calls.at(-1)[1].body)).toEqual({ credential: 'token-google', password: '' })
 })
 

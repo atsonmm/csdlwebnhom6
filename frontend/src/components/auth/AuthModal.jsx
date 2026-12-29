@@ -7,6 +7,7 @@ import { cn } from '@/utils/utils'
 import { useToast } from '@/components/common/Toast'
 import { PasswordStrength, SubmitButton, TextField, validateIdentifier, validatePassword } from './fields'
 import GoogleSignIn from './GoogleSignIn'
+import { SpamHint } from './MailNotice'
 import { useTranslation } from 'react-i18next'
 
 const TITLES = {
@@ -78,8 +79,8 @@ function WithGoogle({ onViewChange, onSuccess, children }) {
   const signIn = (token, pass) =>
     run(async () => {
       try {
-        const { user } = await api('/auth/google', { method: 'POST', body: { credential: token, password: pass } })
-        onSuccess(user)
+        const { user, mailed } = await api('/auth/google', { method: 'POST', body: { credential: token, password: pass } })
+        onSuccess(user, mailed)
         toast(tr('Xin chào, {{name}}! 🎉', { name: user.name }))
       } catch (err) {
         if (err.status !== 409) throw err
@@ -203,11 +204,11 @@ function RegisterForm({ onViewChange, onSuccess, onPolicy }) {
     setTouched({ name: true, id: true, password: true, confirm: true })
     if (Object.values(errors).some(Boolean)) return
     run(async () => {
-      const { user } = await api('/auth/register', {
+      const { user, mailed } = await api('/auth/register', {
         method: 'POST',
         body: { name: form.name.trim(), identifier: form.id, password: form.password },
       })
-      onSuccess(user)
+      onSuccess(user, mailed)
       toast(tr('Tạo tài khoản thành công! Chào mừng bạn đến với TicketNow 🎟️'))
     })
   }
@@ -277,6 +278,7 @@ function ForgotForm({ onViewChange }) {
         <p className="text-sm text-muted">
           {tr('Nếu')} <b className="text-ink">{id.trim()}</b> {tr('đã đăng ký, liên kết đặt lại mật khẩu (hiệu lực 15 phút) đã được gửi tới đó.')}
         </p>
+        <SpamHint />
         {sent.devResetUrl && (
           <div className="rounded-sm border border-dashed border-line bg-bg p-3 text-left text-xs">
             <p className="tabular-nums font-semibold text-danger">{tr('CHẾ ĐỘ PHÁT TRIỂN')}</p>
