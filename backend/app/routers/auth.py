@@ -6,7 +6,7 @@ from app.middlewares.auth import current_user
 from app.config.database import get_db
 from app.models.users import User
 from app.middlewares.ratelimit import LoginLimiter, forgot_quota, get_login_limiter, login_quota, register_quota
-from app.schemas.auth import RegisterIn, LoginIn, ForgotIn, ResetIn
+from app.schemas.auth import RegisterIn, LoginIn, GoogleIn, ForgotIn, ResetIn
 from app.controllers import auth_controller as ctrl
 
 router = APIRouter(prefix="/auth", tags=["Tài khoản"])
@@ -31,6 +31,19 @@ def logout(request: Request, response: Response, db: Session = Depends(get_db)) 
 def login(body: LoginIn, request: Request, response: Response, db: Session = Depends(get_db),
           limiter: LoginLimiter = Depends(get_login_limiter)) -> dict:
     return ctrl.login(body, request, response, db, limiter)
+
+
+@router.get("/config")
+def config() -> dict:
+    """Cấu hình công khai cho hộp đăng nhập: googleClientId = null → không hiện nút Google"""
+    return ctrl.config()
+
+
+@router.post("/google", dependencies=[Depends(login_quota)])
+def google(body: GoogleIn, request: Request, response: Response, tasks: BackgroundTasks, db: Session = Depends(get_db),
+           limiter: LoginLimiter = Depends(get_login_limiter)) -> dict:
+    """Đăng nhập / đăng ký bằng Google. 409 = email đã có tài khoản mật khẩu: gửi lại kèm `password` để liên kết"""
+    return ctrl.google(body, request, response, db, limiter, tasks)
 
 
 @router.post("/forgot", dependencies=[Depends(forgot_quota)])

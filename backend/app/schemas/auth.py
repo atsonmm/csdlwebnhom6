@@ -14,6 +14,10 @@ class LoginIn(BaseModel):
     identifier: Any = ""
     password: Any = ""
 
+class GoogleIn(BaseModel):
+    credential: Any = ""  # ID token từ nút Google
+    password: Any = ""  # chỉ cần khi liên kết với tài khoản đã đăng ký bằng mật khẩu
+
 class ForgotIn(BaseModel):
     identifier: Any = ""
 

@@ -10,10 +10,10 @@ from app.middlewares.auth import create_session, destroy_session, new_token, pub
 from app.config.settings import settings
 from app.models.users import PasswordReset, User, UserSession
 from app.middlewares.ratelimit import LoginLimiter
-from app.services import mailer, notify
+from app.services import google_auth, mailer, notify
 from app.utils.security import hash_password, verify_password
 from app.utils.validators import as_str, check_password, parse_identifier
-from app.schemas.auth import RegisterIn, LoginIn, ForgotIn, ResetIn
+from app.schemas.auth import RegisterIn, LoginIn, GoogleIn, ForgotIn, ResetIn
 
 
 BAD_NAME = "Vui lòng nhập họ và tên (2–80 ký tự)"
@@ -107,6 +107,67 @@ def login(body: LoginIn, request: Request, response: Response, db: Session, limi
     create_session(db, response, user.id)
     db.commit()
     return {"user": public_user(user)}
+
+
+NEED_LINK = "Email này đã có tài khoản. Nhập mật khẩu của tài khoản để liên kết với Google."
+WRONG_PASSWORD = "Mật khẩu không đúng"
+OTHER_GOOGLE = "Email này đã liên kết với một tài khoản Google khác"
+TRY_AGAIN = "Hệ thống đang bận, vui lòng thử lại"
+
+
+def config() -> dict:
+    # GET /config
+    return {"googleClientId": settings.google_client_id or None}
+
+
+def google(body: GoogleIn, request: Request, response: Response, db: Session, limiter: LoginLimiter,
+           tasks: BackgroundTasks) -> dict:
+    # POST /google
+    info = google_auth.verify(as_str(body.credential))
+    user = db.scalar(select(User).where(User.google_sub == info["sub"]))
+    created = False
+    if user is None:
+        ident = parse_identifier(info["email"])
+        if ident is None or "email" not in ident:
+            raise HTTPException(400, BAD_IDENTIFIER)
+        user = find_user(db, ident)
+        if user is not None:
+            _link_google(user, info["sub"], as_str(body.password), request, limiter)
+        else:
+            name = " ".join(info["name"].split())[:80]
+            user = User(name=name if len(name) >= 2 else ident["email"].split("@")[0][:80].ljust(2, "_"), email=ident["email"],
+                        google_sub=info["sub"], password_hash=hash_password(secrets.token_urlsafe(32)))  # mật khẩu ngẫu nhiên, không ai biết
+            db.add(user)
+            created = True
+    if user.locked_at is not None:
+        raise HTTPException(403, LOCKED)
+    try:
+        db.flush()
+    except IntegrityError:  # hai yêu cầu đầu tiên của cùng một người chạy song song
+        db.rollback()
+        raise HTTPException(503, TRY_AGAIN) from None
+    create_session(db, response, user.id)
+    db.commit()
+    result = {"user": public_user(user)}
+    if created:
+        notify.welcome(tasks, db, user.email)
+    return result
+
+
+def _link_google(user: User, sub: str, password: str, request: Request, limiter: LoginLimiter) -> None:
+    """Email đã có tài khoản: phải nhập đúng mật khẩu mới liên kết. Web không xác minh email khi đăng ký, nên nếu tự liên kết thì
+    kẻ đăng ký trước bằng email của người khác sẽ dùng chung được tài khoản với chủ email thật."""
+    if user.google_sub is not None:
+        raise HTTPException(403, OTHER_GOOGLE)
+    if not password:
+        raise HTTPException(409, NEED_LINK)
+    key = f"{request.client.host if request.client else '?'}|{user.email}"  # chung bộ đếm với đăng nhập mật khẩu
+    limiter.check(key)
+    if not verify_password(password, user.password_hash):
+        limiter.fail(key)
+        raise HTTPException(401, WRONG_PASSWORD)
+    limiter.clear(key)
+    user.google_sub = sub
 
 
 def forgot(body: ForgotIn, request: Request, db: Session, tasks: BackgroundTasks) -> dict:

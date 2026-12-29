@@ -35,6 +35,7 @@ def no_real_email(monkeypatch):
     """Test không bao giờ gửi email thật, kể cả khi backend/.env đã cấu hình SMTP"""
     monkeypatch.setattr(settings, "smtp_host", "")
     monkeypatch.setattr(settings, "public_url", "")
+    monkeypatch.setattr(settings, "google_client_id", "")
 
 
 @pytest.fixture(scope="session")

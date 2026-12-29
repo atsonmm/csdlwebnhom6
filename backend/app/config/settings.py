@@ -29,6 +29,8 @@ class Settings(BaseSettings):
     smtp_user: str = ""
     smtp_password: SecretStr = SecretStr("")
     smtp_from: str = ""  # để trống = SMTP_USER
+    # Đăng nhập bằng Google: OAuth Client ID (công khai, không phải khoá bí mật). Để trống → không hiện nút Google.
+    google_client_id: str = ""
     admin_email: str = "admin@ticketnhip.vn"
     admin_password: str | None = None
     # Ảnh sự kiện do BTC upload (migration 0009) — ngoài mã nguồn; Docker đặt UPLOAD_DIR=/data/uploads (volume)
