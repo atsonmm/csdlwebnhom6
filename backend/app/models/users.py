@@ -25,6 +25,7 @@ class User(Base):
     # Admin khoá tài khoản (migration 0025): không đăng nhập được, mọi phiên bị thu hồi
     locked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     locked_reason: Mapped[str | None] = mapped_column(Text)
+    google_sub: Mapped[str | None] = mapped_column(String(255), unique=True)  # tài khoản Google đã liên kết (migration 0026)
 
 
 class UserSession(Base):

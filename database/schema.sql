@@ -774,6 +774,7 @@ CREATE TABLE public.users (
     created_at timestamp with time zone DEFAULT now() NOT NULL,
     locked_at timestamp with time zone,
     locked_reason text,
+    google_sub character varying(255),
     CONSTRAINT ck_users_contact CHECK (((email IS NOT NULL) OR (phone IS NOT NULL))),
     CONSTRAINT ck_users_locked_reason CHECK (((locked_at IS NOT NULL) OR (locked_reason IS NULL))),
     CONSTRAINT ck_users_role CHECK (((role)::text = ANY ((ARRAY['customer'::character varying, 'organizer'::character varying, 'admin'::character varying])::text[])))
@@ -1244,6 +1245,14 @@ ALTER TABLE ONLY public.wards
 
 ALTER TABLE ONLY public.users
     ADD CONSTRAINT users_email_key UNIQUE (email);
+
+
+--
+-- Name: users users_google_sub_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.users
+    ADD CONSTRAINT users_google_sub_key UNIQUE (google_sub);
 
 
 --
