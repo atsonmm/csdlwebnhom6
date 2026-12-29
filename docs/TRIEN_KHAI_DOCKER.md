@@ -159,7 +159,7 @@ docker compose up -d --build --no-deps backend    # VM-BE: sửa API; tự chạ
 
 Sao lưu CSDL (mục C) trước khi cập nhật bản có migration. Web gián đoạn vài giây lúc container khởi động lại.
 
-## H. Gửi email "Quên mật khẩu" bằng Gmail
+## H. Gửi email bằng Gmail
 
 1. Tài khoản Gmail dùng để gửi (nên lập riêng cho nhóm): bật **Xác minh 2 bước**, rồi vào https://myaccount.google.com/apppasswords tạo **mật khẩu ứng dụng**. Google chỉ hiện 16 ký tự này một lần.
 2. Trên VM-BE, sửa `.env` (KHÔNG commit, KHÔNG gửi qua chat):
@@ -179,3 +179,16 @@ Sao lưu CSDL (mục C) trước khi cập nhật bản có migration. Web gián
 4. Trên web: **Đăng nhập → Quên mật khẩu?**, nhập email đã đăng ký, mở liên kết trong thư (hiệu lực 15 phút, dùng một lần).
 
 Tài khoản chỉ có số điện thoại chưa nhận được liên kết (chưa có SMS).
+
+Khi đã cấu hình SMTP, hệ thống còn tự gửi các email sau (`backend/app/services/notify.py`):
+
+| Khi nào | Gửi cho ai |
+|---|---|
+| Đăng ký tài khoản, đổi / đặt lại mật khẩu | Chủ tài khoản |
+| Thanh toán xong: vé kèm mã QR | Email nhận vé của đơn |
+| Vé bán lại có người mua | Người bán |
+| Huỷ sự kiện: lý do, số tiền hoàn | Từng đơn đã mua; Ban tổ chức nếu Quản trị gỡ |
+| Duyệt / trả lại sự kiện | Ban tổ chức |
+| Chuyển / từ chối yêu cầu rút tiền | Ban tổ chức hoặc người bán lại |
+
+Email gửi nền sau khi giao dịch đã lưu; gửi lỗi chỉ ghi log, không ảnh hưởng đơn hàng và không tự gửi lại. Gmail giới hạn số thư mỗi ngày (khoảng 500).
