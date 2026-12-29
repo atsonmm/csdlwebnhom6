@@ -14,23 +14,28 @@ def configured() -> bool:
     return bool(settings.smtp_host and (settings.smtp_from or settings.smtp_user))
 
 
+def deliver(to: str, subject: str, body: str) -> None:
+    """Gửi một email chữ thường; lỗi thì ném ra (app/check_mail.py dùng để báo rõ nguyên nhân)"""
+    msg = EmailMessage()
+    msg["Subject"], msg["From"], msg["To"] = subject, settings.smtp_from or settings.smtp_user, to
+    msg.set_content(body)
+    tls = ssl.create_default_context()
+    if settings.smtp_port == 465:
+        server = smtplib.SMTP_SSL(settings.smtp_host, settings.smtp_port, timeout=TIMEOUT, context=tls)
+    else:
+        server = smtplib.SMTP(settings.smtp_host, settings.smtp_port, timeout=TIMEOUT)
+    with server:
+        if settings.smtp_port != 465:
+            server.starttls(context=tls)  # máy chủ không hỗ trợ TLS → lỗi, không gửi mật khẩu dạng chữ thường
+        if settings.smtp_user:
+            server.login(settings.smtp_user, settings.smtp_password.get_secret_value())
+        server.send_message(msg)
+
+
 def send(to: str, subject: str, body: str) -> bool:
-    """Gửi một email chữ thường. Lỗi → ghi loại lỗi ra log, trả False (không ném: hàm chạy nền, sau khi đã trả lời khách)"""
+    """Như deliver, nhưng lỗi → ghi loại lỗi ra log, trả False (không ném: hàm chạy nền, sau khi đã trả lời khách)"""
     try:
-        msg = EmailMessage()
-        msg["Subject"], msg["From"], msg["To"] = subject, settings.smtp_from or settings.smtp_user, to
-        msg.set_content(body)
-        tls = ssl.create_default_context()
-        if settings.smtp_port == 465:
-            server = smtplib.SMTP_SSL(settings.smtp_host, settings.smtp_port, timeout=TIMEOUT, context=tls)
-        else:
-            server = smtplib.SMTP(settings.smtp_host, settings.smtp_port, timeout=TIMEOUT)
-        with server:
-            if settings.smtp_port != 465:
-                server.starttls(context=tls)  # máy chủ không hỗ trợ TLS → lỗi, không gửi mật khẩu dạng chữ thường
-            if settings.smtp_user:
-                server.login(settings.smtp_user, settings.smtp_password.get_secret_value())
-            server.send_message(msg)
+        deliver(to, subject, body)
     except (OSError, smtplib.SMTPException, ValueError) as e:  # ValueError: địa chỉ có ký tự xuống dòng
         log.error("Không gửi được email: %s", type(e).__name__)  # không ghi nội dung: có liên kết đặt lại mật khẩu
         return False
