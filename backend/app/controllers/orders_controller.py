@@ -3,7 +3,7 @@ from fastapi import BackgroundTasks, HTTPException
 from sqlalchemy.orm import Session
 from app.models.users import User
 from app.schemas.booking import AnswersIn, ConfirmIn
-from app.services import booking, event_queue, notify
+from app.services import booking, event_queue, notify, payments
 
 
 def my_orders(user: User, db: Session) -> dict:
@@ -13,6 +13,8 @@ def my_orders(user: User, db: Session) -> dict:
 
 def create(body: booking.OrderIn, user: User, db: Session, tasks: BackgroundTasks) -> dict:
     # POST 
+    if payments.auto_confirm():  # đặt vé một bước không có chỗ chờ tiền về
+        raise HTTPException(409, "Vui lòng giữ chỗ rồi chuyển khoản để nhận vé")
     try:
         event_queue.require_turn(db, user.id, booking.sellable_event(db, body.slug).id)
         order = booking.create_order(db, user, body)
@@ -79,6 +81,7 @@ def cancel_hold(order_id: str, user: User, db: Session) -> None:
 def confirm(order_id: str, body: ConfirmIn, user: User, db: Session, tasks: BackgroundTasks) -> dict:
     # POST /orders/{id}/confirm
     try:
+        payments.guard_unpaid(db, user, order_id, body.coupon)
         order = booking.confirm_order(db, user, order_id, buyer=body.buyer, method=body.method, coupon=body.coupon,
                                       require_answers=True)
         result = {"order": booking.orders_json(db, [order])[0]}

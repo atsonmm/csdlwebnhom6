@@ -38,6 +38,15 @@ def no_real_email(monkeypatch):
     monkeypatch.setattr(settings, "google_client_id", "")
 
 
+@pytest.fixture(autouse=True)
+def no_real_bank(monkeypatch):
+    """Test chạy ở chế độ thanh toán mô phỏng, trừ test tự bật tài khoản nhận tiền"""
+    from pydantic import SecretStr
+
+    monkeypatch.setattr(settings, "bank_account", "")
+    monkeypatch.setattr(settings, "sepay_webhook_key", SecretStr(""))
+
+
 @pytest.fixture(scope="session")
 def engine():
     eng = make_engine(settings.test_database_url)

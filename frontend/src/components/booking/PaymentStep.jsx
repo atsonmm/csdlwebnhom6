@@ -12,8 +12,8 @@ const METHODS = [
 ]
 
 /** Bước 2: đồng hồ giữ vé + thông tin người nhận + phương thức thanh toán + mã giảm giá
- *  (hold / onApplyCoupon bỏ trống → ẩn phần tương ứng — mua lại vé không giữ chỗ, không dùng mã; showBuyer=false → ẩn ô người nhận vé: bước Thanh toán đã lưu người mua ở bước Bảng câu hỏi) */
-export default function PaymentStep({ hold, showBuyer = true, buyer, setBuyer, errors, touched, method, setMethod, coupon, couponInput, setCouponInput, couponError, onApplyCoupon, discount }) {
+ *  (hold / onApplyCoupon bỏ trống → ẩn phần tương ứng — mua lại vé không giữ chỗ, không dùng mã; onlyQr: đã nối tài khoản ngân hàng thật → chỉ còn chuyển khoản QR; showBuyer=false → ẩn ô người nhận vé: bước Thanh toán đã lưu người mua ở bước Bảng câu hỏi) */
+export default function PaymentStep({ hold, showBuyer = true, buyer, setBuyer, errors, touched, method, setMethod, coupon, couponInput, setCouponInput, couponError, onApplyCoupon, discount, onlyQr = false }) {
   const { t } = useTranslation()
   const set = (k) => (e) => setBuyer((b) => ({ ...b, [k]: e.target.value }))
 
@@ -33,7 +33,7 @@ export default function PaymentStep({ hold, showBuyer = true, buyer, setBuyer, e
       <section className="rounded-sm border border-line bg-surface p-5 sm:p-6">
         <h2 className="font-display text-xl font-medium">{t('Phương thức thanh toán')}</h2>
         <div role="radiogroup" className="mt-4 space-y-3">
-          {METHODS.map(({ id, label, desc, icon: Icon }) => {
+          {METHODS.filter((m) => !onlyQr || m.id === 'qr').map(({ id, label, desc, icon: Icon }) => {
             const active = method === id
             return (
               <button

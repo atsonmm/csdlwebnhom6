@@ -8,6 +8,8 @@ from app.models.users import User
 from app.schemas.booking import AnswersIn, ConfirmIn
 from app.services import booking
 from app.controllers import orders_controller as ctrl
+from app.controllers import payments_controller
+from app.schemas.payments import PaymentStartIn
 
 router = APIRouter(prefix="/orders", tags=["Đặt vé"])
 
@@ -54,6 +56,18 @@ def cancel_hold(order_id: str, user: User = Depends(require_user), db: Session =
 def confirm(order_id: str, body: ConfirmIn, tasks: BackgroundTasks, user: User = Depends(require_user), db: Session = Depends(get_db)) -> dict:
     """Thanh toán đơn đang giữ: 409 nếu hết hạn. Thành công → đơn 'paid' kèm vé."""
     return ctrl.confirm(order_id, body, user, db, tasks)
+
+
+@router.post("/{order_id}/payment")
+def start_payment(order_id: str, body: PaymentStartIn, user: User = Depends(require_user), db: Session = Depends(get_db)) -> dict:
+    """Chốt mã giảm giá và lấy mã VietQR để chuyển khoản cho đơn đang giữ. 409 nếu hết hạn."""
+    return payments_controller.start(order_id, body, user, db)
+
+
+@router.get("/{order_id}/payment")
+def payment_status(order_id: str, user: User = Depends(require_user), db: Session = Depends(get_db)) -> dict:
+    """Giao diện hỏi định kỳ: tiền đã về chưa. {"status": "pending" | "paid" | "expired"…, "order": đơn kèm vé nếu đã trả}"""
+    return payments_controller.status(order_id, user, db)
 
 
 @router.post("/{order_id}/answers")
