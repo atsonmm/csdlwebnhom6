@@ -206,3 +206,36 @@ Email gửi nền sau khi giao dịch đã lưu; gửi lỗi chỉ ghi log, khô
 5. Sao lưu CSDL (mục C, vì có migration 0026), rồi `docker compose up -d --build --no-deps backend` và `docker compose up -d --build --no-deps frontend`. VM-BE phải ra được Internet để tải khoá công khai của Google.
 
 Email Google trùng với tài khoản đã đăng ký bằng mật khẩu: web hỏi mật khẩu **một lần** để liên kết. Google báo `origin_mismatch` nghĩa là địa chỉ ở bước 3 chưa khớp (đổi xong có thể mất vài phút).
+
+## J. Thanh toán chuyển khoản VietQR (tự xác nhận bằng SePay)
+
+Khách quét QR, chuyển tiền thật vào tài khoản của nhóm; SePay báo về máy chủ và web tự sinh vé. Bản demo chỉ thu tối đa `PAY_AMOUNT` (mặc định 5.000 ₫) mỗi đơn dù giá vé cao hơn; sổ đơn và báo cáo doanh thu vẫn ghi theo giá vé.
+
+1. Đăng ký https://my.sepay.vn và liên kết tài khoản ngân hàng nhận tiền. Có ngân hàng SePay chỉ nhận qua tài khoản ảo (VA): khi đó `BANK_ACCOUNT` là số VA.
+2. Tạo một khoá ngẫu nhiên: `openssl rand -hex 24`.
+3. Trên SePay, tạo webhook: sự kiện **tiền vào**, URL `https://ten.duckdns.org/api/payments/sepay`, chứng thực **API Key** = khoá ở bước 2, kiểu nội dung **application/json**.
+4. Trên VM-BE, thêm vào `.env`:
+
+   ```
+   BANK_CODE=MB
+   BANK_ACCOUNT=<số tài khoản>
+   BANK_HOLDER=<TÊN CHỦ TÀI KHOẢN KHÔNG DẤU>
+   PAY_AMOUNT=5000
+   SEPAY_WEBHOOK_KEY=<khoá ở bước 2>
+   ```
+5. Sao lưu CSDL (mục C, vì có migration 0028), rồi build lại backend và frontend.
+6. Đặt thử một vé và chuyển 5.000 ₫. Vé phải tự hiện trong vài giây.
+
+| Cấu hình | Kết quả |
+|---|---|
+| Trống `BANK_ACCOUNT` | Thanh toán mô phỏng như trước |
+| Có tài khoản, trống `SEPAY_WEBHOOK_KEY` | QR thật, nhưng khách tự bấm "Tôi đã chuyển khoản" là có vé (**không** kiểm tra tiền) |
+| Có đủ | Chỉ sinh vé khi tiền về; ẩn và chặn thẻ, ví |
+
+Tiền về mà không ra vé (thiếu tiền, đơn hết 15 phút, chuyển hai lần, sai nội dung) vẫn được ghi lại để hoàn tay:
+
+```sql
+SELECT received_at, amount, order_id, status, content FROM bank_transactions WHERE status <> 'matched' ORDER BY id DESC;
+```
+
+Huỷ sự kiện chỉ đổi trạng thái trong hệ thống, không tự chuyển tiền lại cho khách.

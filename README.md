@@ -63,7 +63,9 @@ Kiểm tra nhanh sau khi dựng / deploy (chỉ đọc): `python scripts/smoke_r
 
 Danh sách API đầy đủ: `backend/README.md` (mục 8–11) hoặc collection Postman `backend/postman/ticketnhip.postman_collection.json`.
 
-**Chưa làm (cần tài khoản dịch vụ bên ngoài):** cổng thanh toán thật (VNPay/MoMo…), gửi email/SMS.
+**Thanh toán:** chuyển khoản VietQR, tự sinh vé khi SePay báo tiền về; bản demo chỉ thu tối đa 5.000 ₫ mỗi đơn. Cách bật: `docs/TRIEN_KHAI_DOCKER.md` mục J. Chưa cấu hình thì thanh toán là mô phỏng.
+
+**Chưa làm:** thanh toán thẻ / ví điện tử thật (VNPay, MoMo…), gửi SMS.
 
 ## 3 giao diện & phân quyền
 
