@@ -46,6 +46,8 @@ cd backend
 ```
 
 Gắn ảnh minh hoạ cho sự kiện mẫu chưa có ảnh (không đụng ảnh Ban tổ chức tải lên): `cd backend && .venv/Scripts/python.exe -m app.seed_images --apply`.
+
+CSDL cũ còn hiện `[ĐỊA ĐIỂM]`, `[BAN TỔ CHỨC]`: `cd backend && .venv/Scripts/python.exe -m app.fill_venues --apply` (không đụng ngày diễn, vé, đơn). Địa điểm và ban tổ chức mẫu là hư cấu.
 Ảnh ở `backend/seed/images/`, giấy phép mở; tác giả và giấy phép hiện ở trang `/nguon-anh`. Thêm ảnh thì thêm dòng vào `frontend/src/constants/imageCredits.json`.
 
 Kiểm tra nhanh sau khi dựng / deploy (chỉ đọc): `python scripts/smoke_release.py --base-url http://localhost:5173`

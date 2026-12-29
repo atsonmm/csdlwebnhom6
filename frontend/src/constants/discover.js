@@ -45,7 +45,7 @@ export const blogPosts = [
     kicker: 'VỀ SỰ KIỆN',
     title: '“Về Nhà” — đêm gặp gỡ mở bán vé từ 799.000 ₫',
     excerpt:
-      'Có những đêm nhạc để nghe, và có những đêm để gặp lại nhau. Buổi fanmeeting tại [ĐỊA ĐIỂM] hứa hẹn một khoảng cách gần hơn bao giờ hết…',
+      'Có những đêm nhạc để nghe, và có những đêm để gặp lại nhau. Buổi fanmeeting tại Nhà hát Hoa Mộc hứa hẹn một khoảng cách gần hơn bao giờ hết…',
     body: [
       'Fanmeeting “Về Nhà” chính thức mở bán vé trên TicketNow với ba hạng vé, giá từ 799.000 ₫. Chương trình gồm phần giao lưu, trò chơi cùng khán giả và một mini live nhiều ca khúc chưa từng biểu diễn.',
       'Mỗi tài khoản được mua tối đa 4 vé cho mỗi hạng. Khán giả nên đăng nhập trước giờ mở bán và chuẩn bị sẵn phương thức thanh toán để giữ chỗ nhanh nhất.',

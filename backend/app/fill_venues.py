@@ -1,0 +1,66 @@
+"""Thay địa điểm / địa chỉ / ban tổ chức còn dạng [ĐỊA ĐIỂM]… của sự kiện mẫu ĐÃ nằm trong CSDL, lấy từ seed/catalog.json.
+
+    python -m app.fill_venues            # xem trước
+    python -m app.fill_venues --apply    # ghi
+
+Chỉ đụng sự kiện mẫu (theo slug) và chỉ thay ô còn chỗ trống trong ngoặc vuông: nội dung người dùng đã sửa, ngày diễn, vé,
+đơn hàng giữ nguyên. Chạy lại bao nhiêu lần cũng an toàn."""
+import argparse
+import json
+import re
+import sys
+
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.config.database import make_engine
+from app.config.settings import settings
+from app.models.catalog import Event
+from app.seed import CATALOG_FILE
+
+BLANK = re.compile(r"\[[A-ZĐÀ-Ỹ ]{3,}\]")
+
+
+def fill(db: Session, catalog: dict, *, dry_run: bool = False) -> list[str]:
+    """Thay trong transaction hiện tại (người gọi commit) → slug các sự kiện được thay"""
+    sample = {e["slug"]: e for e in catalog["events"]}
+    done = []
+    for ev in db.scalars(select(Event).where(Event.slug.in_(sample)).order_by(Event.id)):
+        src = sample[ev.slug]
+        new = {}
+        if BLANK.search(ev.venue):
+            new |= {"venue": src["venue"], "search_text": src["searchText"]}
+        if BLANK.search(ev.address):
+            new["address"] = src["address"]
+        if BLANK.search(ev.street or ""):  # migration 0011 chép địa chỉ cũ sang ô số nhà, tên đường
+            new["street"] = src["address"]
+        if BLANK.search(ev.host_name or ""):
+            new["host_name"] = src["hostName"]
+        if len(ev.description) == len(src["description"]) and any(BLANK.search(p) for p in ev.description):
+            new["description"] = [s if BLANK.search(p) else p for p, s in zip(ev.description, src["description"])]
+        if not new:
+            continue
+        done.append(ev.slug)
+        if not dry_run:
+            for field, value in new.items():
+                setattr(ev, field, value)
+    db.flush()
+    return done
+
+
+def main() -> None:
+    sys.stdout.reconfigure(encoding="utf-8")
+    ap = argparse.ArgumentParser(description="Điền địa điểm, địa chỉ, ban tổ chức cho sự kiện mẫu")
+    ap.add_argument("--apply", action="store_true", help="ghi vào CSDL (mặc định chỉ xem trước)")
+    args = ap.parse_args()
+    engine = make_engine(settings.database_url)
+    engine.echo = False
+    with Session(engine) as db:
+        done = fill(db, json.loads(CATALOG_FILE.read_text(encoding="utf-8")), dry_run=not args.apply)
+        if args.apply:
+            db.commit()
+    print(f"{'Đã thay' if args.apply else 'Sẽ thay'} {len(done)} sự kiện: {', '.join(done) or '(không có)'}")
+
+
+if __name__ == "__main__":
+    main()
