@@ -11,7 +11,7 @@ from app.config.settings import settings
 from app.models.users import PasswordReset, User, UserSession
 from app.middlewares.ratelimit import LoginLimiter
 from app.services import google_auth, mailer, notify
-from app.utils.security import hash_password, verify_password
+from app.utils.security import NO_PASSWORD, hash_password, verify_password
 from app.utils.validators import as_str, check_password, parse_identifier
 from app.schemas.auth import RegisterIn, LoginIn, GoogleIn, ForgotIn, ResetIn
 
@@ -97,7 +97,8 @@ def login(body: LoginIn, request: Request, response: Response, db: Session, limi
     limiter.check(key)
 
     user = find_user(db, ident)
-    ok = verify_password(password, user.password_hash if user else DUMMY_HASH)
+    # chưa có mật khẩu (tạo bằng Google) cũng băm thử, để thời gian trả lời không lộ loại tài khoản
+    ok = verify_password(password, (user.password_hash if user else None) or DUMMY_HASH)
     if user is None or not ok:
         limiter.fail(key)
         raise HTTPException(401, BAD_CREDENTIALS)
@@ -136,7 +137,7 @@ def google(body: GoogleIn, request: Request, response: Response, db: Session, li
         else:
             name = " ".join(info["name"].split())[:80]
             user = User(name=name if len(name) >= 2 else ident["email"].split("@")[0][:80].ljust(2, "_"), email=ident["email"],
-                        google_sub=info["sub"], password_hash=hash_password(secrets.token_urlsafe(32)))  # mật khẩu ngẫu nhiên, không ai biết
+                        google_sub=info["sub"], password_hash=NO_PASSWORD)  # muốn có mật khẩu thì dùng "Quên mật khẩu"
             db.add(user)
             created = True
     if user.locked_at is not None:

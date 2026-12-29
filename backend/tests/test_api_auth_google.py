@@ -86,6 +86,19 @@ def test_existing_password_account_needs_password_to_link(c, auth_db):
     assert post(c, token(sub="g-2")).status_code == 403
 
 
+def test_google_account_has_no_password_until_reset(c, monkeypatch):
+    """Tạo bằng Google: trang cá nhân ẩn phần đổi mật khẩu (hasPassword = false); muốn có mật khẩu thì dùng Quên mật khẩu"""
+    post(c, token())
+    assert c.get("/api/auth/profile").json()["user"]["hasPassword"] is False
+    for guess in ("", PASSWORD):  # chưa có mật khẩu: không đoán được, cũng không đổi được
+        assert c.post("/api/auth/login", json={"identifier": "an@x.vn", "password": guess}).status_code in (400, 401)
+        assert c.post("/api/auth/password", json={"current": guess, "password": "matkhau2"}).status_code == 400
+    monkeypatch.setattr(settings, "env", "dev")
+    url = c.post("/api/auth/forgot", json={"identifier": "an@x.vn"}).json()["devResetUrl"]
+    assert c.post("/api/auth/reset", json={"token": url.split("reset=")[1], "password": PASSWORD}).status_code == 200
+    assert c.get("/api/auth/profile").json()["user"]["hasPassword"] is True
+
+
 def test_locked_account_403(c, auth_db):
     post(c, token())
     c.cookies.clear()

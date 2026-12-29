@@ -1,14 +1,16 @@
 """Trang cá nhân người dùng, trang công khai Ban tổ chức, hồ sơ người dùng cho Quản trị"""
 from typing import Any
 
-from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
+from starlette.concurrency import run_in_threadpool
 
 from app.config.database import get_db
 from app.middlewares.auth import current_user, require_role
+from app.middlewares.ratelimit import upload_quota
 from app.models.users import User
-from app.services import notify, profiles
+from app.services import notify, profiles, uploads
 
 router = APIRouter(tags=["Trang cá nhân"])
 ADMIN = require_role("admin")
@@ -18,6 +20,8 @@ class ProfileIn(BaseModel):
     name: Any = ""
     email: Any = ""
     phone: Any = ""
+    birthDate: Any = None  # "YYYY-MM-DD"; "" = xoá
+    gender: Any = None  # male | female | other; "" = xoá
 
 
 class PasswordIn(BaseModel):
@@ -47,6 +51,19 @@ def patch_profile(body: ProfileIn, user: User | None = Depends(current_user), db
     out = profiles.update_profile(db, _login(user), body)
     db.commit()
     return out
+
+
+@router.post("/auth/avatar", status_code=201)
+async def post_avatar(request: Request, user: User | None = Depends(current_user), db: Session = Depends(get_db)) -> dict:
+    """Đổi ảnh đại diện: multipart, trường `file`, ≤ 2 MB, JPG / PNG / WebP"""
+    _login(user)
+    upload_quota.hit(str(user.id))
+    form = await request.form(max_files=1, max_fields=2)
+    file = form.get("file")
+    if file is None or isinstance(file, str):
+        raise HTTPException(400, "Thiếu tệp ảnh")
+    data = await file.read(uploads.MAX_BYTES + 1)
+    return await run_in_threadpool(profiles.change_avatar, db, user, data)
 
 
 @router.post("/auth/password")

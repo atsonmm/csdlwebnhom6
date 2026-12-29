@@ -926,9 +926,15 @@
       },
       "ProfileIn": {
         "properties": {
+          "birthDate": {
+            "title": "Birthdate"
+          },
           "email": {
             "default": "",
             "title": "Email"
+          },
+          "gender": {
+            "title": "Gender"
           },
           "name": {
             "default": "",
@@ -2446,6 +2452,30 @@
         "summary": "Admin Decide Withdrawal",
         "tags": [
           "Quản trị sàn — vận hành"
+        ]
+      }
+    },
+    "/api/auth/avatar": {
+      "post": {
+        "description": "Đổi ảnh đại diện: multipart, trường `file`, ≤ 2 MB, JPG / PNG / WebP",
+        "operationId": "post_avatar_api_auth_avatar_post",
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Post Avatar Api Auth Avatar Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Post Avatar",
+        "tags": [
+          "Trang cá nhân"
         ]
       }
     },

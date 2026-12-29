@@ -19,8 +19,8 @@ location /api/ {
     client_max_body_size 64k;  # backend tự chặn body > 20KB
 }
 
-# Upload ảnh sự kiện (wizard, migration 0009): ảnh tối đa 2 MB — backend tự kiểm tra lại
-location = /api/organizer/upload {
+# Tải ảnh lên (ảnh sự kiện: 0009, ảnh đại diện: 0027): ảnh tối đa 2 MB — backend tự kiểm tra lại
+location ~ ^/api/(organizer/upload|auth/avatar)$ {
     proxy_pass ${BACKEND_URL};
     proxy_http_version 1.1;
     proxy_set_header Host $host;
