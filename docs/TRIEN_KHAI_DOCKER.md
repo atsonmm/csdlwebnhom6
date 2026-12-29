@@ -192,3 +192,17 @@ Khi đã cấu hình SMTP, hệ thống còn tự gửi các email sau (`backend
 | Chuyển / từ chối yêu cầu rút tiền | Ban tổ chức hoặc người bán lại |
 
 Email gửi nền sau khi giao dịch đã lưu; gửi lỗi chỉ ghi log, không ảnh hưởng đơn hàng và không tự gửi lại. Gmail giới hạn số thư mỗi ngày (khoảng 500).
+
+## I. Đăng nhập bằng Google
+
+1. Vào https://console.cloud.google.com, tạo một project (vd. `TicketNow`).
+2. Mở **Google Auth Platform** (OAuth consent screen): nhập tên ứng dụng và email hỗ trợ, chọn đối tượng **External**. Bấm **Publish app** để mọi tài khoản Google đều đăng nhập được; để ở chế độ Testing thì chỉ các email trong danh sách thử dùng được.
+3. **Clients → Create client → Web application**. Ở **Authorized JavaScript origins**, thêm đúng địa chỉ web (không có `/` ở cuối):
+   - `https://ten.duckdns.org`
+   - `http://localhost` và `http://localhost:<cổng>` nếu muốn thử trên máy cá nhân
+
+   Không cần điền *Authorized redirect URIs*.
+4. Chép **Client ID** vào `.env` trên VM-BE: `GOOGLE_CLIENT_ID=....apps.googleusercontent.com`. Client ID là thông tin công khai; **không dùng** client secret.
+5. Sao lưu CSDL (mục C, vì có migration 0026), rồi `docker compose up -d --build --no-deps backend` và `docker compose up -d --build --no-deps frontend`. VM-BE phải ra được Internet để tải khoá công khai của Google.
+
+Email Google trùng với tài khoản đã đăng ký bằng mật khẩu: web hỏi mật khẩu **một lần** để liên kết. Google báo `origin_mismatch` nghĩa là địa chỉ ở bước 3 chưa khớp (đổi xong có thể mất vài phút).
