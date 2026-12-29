@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 from app.config.settings import settings
 from app.config.database import get_db
 from app.middlewares.errors import install_error_handlers
+from app.middlewares.overload import install_overload_gate
 from app.middlewares.request_guard import install_request_guard
 from app.middlewares.security_headers import install_security_headers
 from app.middlewares.security_log import install_security_log
@@ -37,6 +38,7 @@ async def lifespan(_app: FastAPI):
 app = FastAPI(title="TicketNhịp API", lifespan=lifespan)
 install_error_handlers(app)
 
+install_overload_gate(app)  # gắn đầu tiên = lớp trong cùng: phản hồi 503 vẫn được ghi log và có header bảo mật
 install_request_guard(app)
 install_security_log(app)  # sau request_guard: ghi được cả request bị chặn
 install_security_headers(app)  # gắn sau cùng = lớp ngoài cùng: phản hồi bị chặn (413, 415) cũng có header

@@ -37,6 +37,10 @@ class Settings(BaseSettings):
     # Giữ vé khi đặt (migration 0018): số phút một đơn 'pending' được giữ chỗ; vòng dọn nền chạy mỗi sweeper_seconds giây (0 = tắt)
     hold_minutes: int = 15
     hold_sweeper_seconds: float = 60.0
+    # Chống treo khi đông khách (middlewares/overload.py), tính cho MỖI tiến trình uvicorn: số request xử lý cùng lúc và số giây xếp hàng tối đa.
+    # Số kết nối CSDL mỗi tiến trình = max_active_requests + 5; tổng mọi tiến trình phải dưới max_connections của PostgreSQL (100).
+    max_active_requests: int = 15
+    overload_wait_seconds: float = 10.0
     # Chatbot AI (Claude): khoá chỉ đọc từ biến môi trường ANTHROPIC_API_KEY (backend/.env), KHÔNG ghi vào mã. Để trống → chatbot dùng bộ luật dự phòng.
     anthropic_api_key: SecretStr = SecretStr("")  # SecretStr: repr / log / model_dump đều hiện ********, không lộ khoá
     chatbot_model: str = "claude-opus-5-5"  # đổi sang "claude-haiku-5-5" nếu muốn rẻ hơn
