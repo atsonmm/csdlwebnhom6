@@ -35,7 +35,7 @@ export async function api(path, { method = 'GET', body } = {}) {
 }
 
 /**
- * Gửi tệp (multipart/form-data, trường `file`) — chỉ dùng cho POST /api/organizer/upload (ảnh poster / banner).
+ * Gửi tệp (multipart/form-data, trường `file`) — chỉ dùng cho POST /api/organizer/upload (ảnh sự kiện) và /api/auth/avatar (ảnh đại diện).
  * upload('/organizer/upload?kind=poster', file) → { url }
  */
 export async function upload(path, file) {

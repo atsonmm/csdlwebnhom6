@@ -7,21 +7,28 @@ import ETicket from '@/components/booking/ETicket'
 import { useOrders } from '@/context/OrdersProvider'
 import Button from '@/components/common/Button'
 import Container from '@/components/common/Container'
+import AccountLayout from '@/components/layout/AccountLayout'
 import Tabs from '@/components/common/Tabs'
 import { useTranslation } from 'react-i18next'
+import { cn } from '@/utils/utils'
 
-const TABS = [
-  { id: 'upcoming', label: 'Sắp diễn ra' },
-  { id: 'past', label: 'Đã qua' },
+const STATUSES = [
+  { id: 'all', label: 'Tất cả' },
+  { id: 'paid', label: 'Thành công' },
   { id: 'cancelled', label: 'Đã huỷ' },
 ]
-const EMPTY = { upcoming: 'Chưa có vé nào', past: 'Chưa có sự kiện đã qua', cancelled: 'Không có đơn nào bị huỷ' }
+const TABS = [
+  { id: 'upcoming', label: 'Sắp diễn ra' },
+  { id: 'past', label: 'Đã kết thúc' },
+]
+const EMPTY = { upcoming: 'Chưa có vé nào', past: 'Chưa có sự kiện đã qua' }
 
 /** Trang /ve-cua-toi — vé điện tử của tài khoản đang đăng nhập (lấy từ máy chủ) */
 export default function MyTicketsPage() {
   const { t: tr } = useTranslation()
   const { user, ready } = useAuth()
   const { orders, loading, reload } = useOrders()
+  const [status, setStatus] = useState('all')
   const [tab, setTab] = useState('upcoming')
 
   // Mở trang và mỗi lần quay lại tab trình duyệt → tải lại (vé vừa được soát, đơn bị hoàn…)
@@ -48,31 +55,40 @@ export default function MyTicketsPage() {
   }
 
   const now = Date.now()
-  // Hai tab đầu chỉ có đơn còn hiệu lực; đơn bị hoàn / huỷ (vd. Ban tổ chức huỷ sự kiện) gom vào tab "Đã huỷ"
-  const inTab = (o, id) => {
-    if (id === 'cancelled') return o.status !== 'paid'
-    if (o.status !== 'paid') return false
-    const t = new Date(o.start).getTime()
-    return id === 'upcoming' ? t >= now : t < now
-  }
-  const list = orders.filter((o) => inTab(o, tab))
-  const tabs = TABS.map((x) => ({ ...x, count: loading ? null : orders.filter((o) => inTab(o, x.id)).length }))
-  const validTickets = orders.filter((o) => inTab(o, 'upcoming')).reduce((n, o) => n + (o.tickets?.length || 0), 0)
+  // Đơn đang giữ chỗ không có ở đây (máy chủ chỉ trả đơn đã thanh toán hoặc đã hoàn / huỷ)
+  const hasStatus = (o, id) => id === 'all' || (o.status === 'paid') === (id === 'paid')
+  const inTab = (o, id) => (new Date(o.start).getTime() >= now) === (id === 'upcoming')
+  const shown = orders.filter((o) => hasStatus(o, status))
+  const list = shown.filter((o) => inTab(o, tab))
+  const tabs = TABS.map((x) => ({ ...x, count: loading ? null : shown.filter((o) => inTab(o, x.id)).length }))
+  const validTickets = orders.filter((o) => hasStatus(o, 'paid') && inTab(o, 'upcoming')).reduce((n, o) => n + (o.tickets?.length || 0), 0)
 
   return (
-    <Container className="py-10 md:py-14">
-      <h1 className="font-display text-5xl font-medium tracking-tight md:text-6xl">{tr('Vé của tôi')}</h1>
-      <p className="mt-3 text-muted">
-        {user.name}
-        {!loading && ` · ${validTickets} ${tr('vé')}`}
-      </p>
-      <Tabs items={tabs} value={tab} onChange={setTab} label={tr('Lọc vé')} className="mb-8 mt-8" />
+    <AccountLayout title={tr('Vé của tôi')}>
+      <div role="group" aria-label={tr('Trạng thái đơn')} className="grid grid-cols-3 gap-2 sm:gap-3">
+        {STATUSES.map((s) => (
+          <button
+            key={s.id}
+            type="button"
+            aria-pressed={status === s.id}
+            onClick={() => setStatus(s.id)}
+            className={cn(
+              'h-11 rounded-full border text-sm font-semibold transition-colors',
+              status === s.id ? 'border-accent bg-accent text-white' : 'border-line bg-surface text-muted hover:border-ink hover:text-ink',
+            )}
+          >
+            {tr(s.label)}
+          </button>
+        ))}
+      </div>
+      <Tabs items={tabs} value={tab} onChange={setTab} label={tr('Lọc vé')} className="mb-6 mt-5 justify-center" />
+      {!loading && validTickets > 0 && <p className="mb-4 text-sm text-muted">{tr('Vé còn hiệu lực')}: <b className="text-ink">{validTickets}</b></p>}
       {loading ? (
         <div className="grid place-items-center py-16">
           <Loader2 className="size-8 animate-spin text-muted" />
         </div>
       ) : list.length ? (
-        <div key={tab} className="animate-pop space-y-7">
+        <div key={status + tab} className="animate-pop space-y-7">
           {list.map((o) => (
             <ETicket key={o.id} order={o} />
           ))}
@@ -80,13 +96,13 @@ export default function MyTicketsPage() {
       ) : (
         <div className="rounded-sm border border-dashed border-line bg-surface/60 p-10 text-center">
           <Ticket className="mx-auto size-10 text-muted" />
-          <p className="mt-3 font-display text-2xl font-medium">{tr(EMPTY[tab])}</p>
+          <p className="mt-3 font-display text-2xl font-medium">{tr(status === 'cancelled' ? 'Không có đơn nào bị huỷ' : EMPTY[tab])}</p>
           <p className="mt-1 text-sm text-muted">{tr('Vé bạn mua sẽ xuất hiện ở đây kèm mã QR để check-in.')}</p>
           <Button as={Link} to="/" variant="accent" className="mt-5">
             {tr('Khám phá sự kiện')}
           </Button>
         </div>
       )}
-    </Container>
+    </AccountLayout>
   )
 }

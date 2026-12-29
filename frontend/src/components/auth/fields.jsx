@@ -46,7 +46,7 @@ export function TextField({ label, error, hint, type = 'text', className, ...pro
           placeholder={label}
           className={cn(
             'h-12 w-full rounded-sm border bg-white px-4 pr-11 text-[15px] text-ink outline-none transition focus:border-accent',
-            'placeholder:text-muted/70',
+            'placeholder:text-muted/70 disabled:cursor-not-allowed disabled:border-line disabled:bg-ink/5 disabled:text-muted',
             error ? 'border-danger focus:border-danger' : 'border-line hover:border-ink focus:border-accent',
           )}
           {...props}
