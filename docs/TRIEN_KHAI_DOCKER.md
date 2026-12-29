@@ -40,7 +40,7 @@ Ví dụ IP: VM-DB `192.168.56.11`, VM-BE `192.168.56.12`, VM-FE `192.168.56.13`
   - nếu đặt thêm proxy HTTPS **trước** nginx này, khai báo `set_real_ip_from <IP proxy>;` và `real_ip_header X-Forwarded-For;`, nếu không mọi người dùng bị tính chung một IP.
 - Mật khẩu CSDL dùng trong `DATABASE_URL`: nếu có ký tự đặc biệt (`@ : / ?`), phải mã hoá URL (vd. `@` → `%40`).
 - Đặt `PUBLIC_URL` trên VM-BE đúng địa chỉ người dùng gõ, ví dụ `http://<IP máy frontend>:8080`. Để trống thì liên kết đặt lại mật khẩu lấy theo header `Host`, kẻ tấn công đổi được.
-- Muốn "Quên mật khẩu" hoạt động thì đặt `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` trên VM-BE, cùng với `PUBLIC_URL`. Dùng Gmail thì phải bật xác minh 2 bước rồi tạo "mật khẩu ứng dụng".
+- Muốn "Quên mật khẩu" hoạt động thì đặt `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` trên VM-BE, cùng với `PUBLIC_URL`. Dùng Gmail thì phải bật xác minh 2 bước rồi tạo "mật khẩu ứng dụng". Các bước: mục H.
 - Có HTTPS thì đặt `COOKIE_SECURE=true`. Chạy `http://IP` thì để `false`; nếu không, trình duyệt bỏ cookie phiên và mọi trang cần đăng nhập đều lỗi.
 
 ## C. Sao lưu / khôi phục trong Docker
@@ -158,3 +158,24 @@ docker compose up -d --build --no-deps backend    # VM-BE: sửa API; tự chạ
 ```
 
 Sao lưu CSDL (mục C) trước khi cập nhật bản có migration. Web gián đoạn vài giây lúc container khởi động lại.
+
+## H. Gửi email "Quên mật khẩu" bằng Gmail
+
+1. Tài khoản Gmail dùng để gửi (nên lập riêng cho nhóm): bật **Xác minh 2 bước**, rồi vào https://myaccount.google.com/apppasswords tạo **mật khẩu ứng dụng**. Google chỉ hiện 16 ký tự này một lần.
+2. Trên VM-BE, sửa `.env` (KHÔNG commit, KHÔNG gửi qua chat):
+   ```
+   PUBLIC_URL=https://ten.duckdns.org
+   SMTP_HOST=smtp.gmail.com
+   SMTP_PORT=587
+   SMTP_USER=<địa chỉ Gmail>
+   SMTP_PASSWORD=<16 ký tự, viết liền>
+   ```
+3. Nạp cấu hình mới rồi gửi email thử:
+   ```bash
+   docker compose up -d --build --no-deps backend
+   docker compose exec backend python -m app.check_mail --to <email của bạn>
+   ```
+   Lệnh báo rõ biến nào còn thiếu hoặc vì sao gửi lỗi.
+4. Trên web: **Đăng nhập → Quên mật khẩu?**, nhập email đã đăng ký, mở liên kết trong thư (hiệu lực 15 phút, dùng một lần).
+
+Tài khoản chỉ có số điện thoại chưa nhận được liên kết (chưa có SMS).
