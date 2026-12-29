@@ -5,6 +5,9 @@ import { AuthProvider } from '@/context/AuthProvider'
 import { OrdersProvider } from '@/context/OrdersProvider'
 import AppRoutes from '@/routes/AppRoutes'
 
+// Tải lại trang (F5) thì về đầu trang: không để trình duyệt tự khôi phục vị trí cuộn cũ
+window.history.scrollRestoration = 'manual'
+
 /** Cuộn lên đầu khi đổi trang; nếu URL có #id thì cuộn tới phần tử đó */
 function ScrollManager() {
   const { pathname, hash } = useLocation()
@@ -15,7 +18,7 @@ function ScrollManager() {
       }, 80)
       return () => clearTimeout(t)
     }
-    window.scrollTo(0, 0)
+    window.scrollTo({ top: 0, behavior: 'instant' }) // không chạy hiệu ứng cuộn (index.css đặt smooth) khi sang trang mới
   }, [pathname, hash])
   return null
 }
