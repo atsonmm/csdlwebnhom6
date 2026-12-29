@@ -15,7 +15,7 @@ import { useOrders } from '@/context/OrdersProvider'
 import { POLICIES } from '@/constants/policies'
 import { useCheckout } from '@/hooks/useCheckout'
 import { useCoupon } from '@/hooks/useCoupon'
-import { confirmOrder } from '@/services/checkout'
+import { confirmOrder, getPaymentStatus, startPayment } from '@/services/checkout'
 import { formatVND } from '@/utils/format'
 import { useTranslation } from 'react-i18next'
 
@@ -33,6 +33,7 @@ export default function PaymentPage() {
   const [resaleOk, setResaleOk] = useState(false) // đơn mua lại: đã hiểu mã QR cũ của người bán bị huỷ, không đổi trả
   const [agreed, setAgreed] = useState(false) // đã tích đồng ý Điều khoản / Chính sách đổi trả (dưới tổng tiền)
   const [stage, setStage] = useState(null) // null = chọn phương thức; 'qr' | 'wallet' | 'card' = trang thanh toán của phương thức đó
+  const [transfer, setTransfer] = useState(null) // thông tin chuyển khoản thật máy chủ trả về; null = mô phỏng
   // paying: đang chờ máy chủ trả lời thanh toán → KHÔNG canh giờ / nhả đơn (đồng hồ máy khách luôn về 0 sớm hơn máy chủ một
   // khoảng bằng độ trễ mạng; nhả lúc này có thể làm mất đơn vừa trả hoặc báo "hết giờ" sai)
   const questionsPath = `/dat-ve/${orderId}/cau-hoi`
@@ -44,23 +45,66 @@ export default function PaymentPage() {
     if (missingBuyer) navigate(questionsPath, { replace: true })
   }, [missingBuyer, navigate, questionsPath])
 
+  const finish = (paid) => {
+    addOrder(paid)
+    setOrder(paid)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+    toast(t('Thanh toán thành công! 🎉'))
+  }
+  // Đang mở mã QR tự xác nhận: hỏi máy chủ mỗi 3 giây xem tiền đã về chưa (SePay báo cho máy chủ, không báo cho trình duyệt)
+  const waiting = Boolean(stage && transfer?.auto && !order)
+  useEffect(() => {
+    if (!waiting) return undefined
+    let alive = true
+    let timer
+    const ask = async () => {
+      const res = await getPaymentStatus(orderId).catch(() => null) // mất mạng: lượt sau hỏi lại
+      if (!alive) return
+      if (res?.order) finish(res.order)
+      else timer = setTimeout(ask, 3000)
+    }
+    timer = setTimeout(ask, 3000)
+    return () => {
+      alive = false
+      clearTimeout(timer)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [waiting, orderId])
+
   if (!ready) return <Container className="py-20 text-center text-sm text-muted">{t('Đang tải…')}</Container>
   if (!user) return <Container className="py-10"><LoginGate title={t('Đăng nhập để thanh toán')} desc={t('Đơn giữ chỗ gắn với tài khoản của bạn.')} /></Container>
 
   const isResale = co.hold?.kind === 'resale'
+  const coupon = !isResale && cp.discount ? cp.coupon.code : ''
+  const total = co.hold ? co.hold.subtotal - (isResale ? 0 : cp.discount) : 0
+  const failed = (err) => {
+    toast(err.message)
+    if (err.status === 400 && /trả lời/i.test(err.message)) navigate(questionsPath) // vào thẳng URL, chưa trả lời
+    else if (err.status === 409 || err.status === 410) navigate(co.pickPath, { replace: true }) // hết giờ / hết vé
+  }
+  /** "Tiếp tục thanh toán": sang trang của phương thức; chỉ xác nhận đơn sau khi khách xác nhận đã trả / tiền về */
+  const next = async () => {
+    if (co.hold.payment) {
+      if (total === 0) return pay() // vé miễn phí / mã giảm hết tiền: không có gì để chuyển
+      setPaying(true)
+      try {
+        setTransfer(await startPayment(orderId, coupon))
+      } catch (err) {
+        return failed(err)
+      } finally {
+        setPaying(false)
+      }
+    }
+    setStage(method)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
   const pay = async () => {
     setPaying(true)
     try {
       // Người mua + câu trả lời đã lưu ở bước trước; ở đây chỉ gửi phương thức + mã giảm giá (máy chủ tính lại tiền)
-      const paid = await confirmOrder(orderId, { method, coupon: !isResale && cp.discount ? cp.coupon.code : '' })
-      addOrder(paid)
-      setOrder(paid)
-      window.scrollTo({ top: 0, behavior: 'smooth' })
-      toast(t('Thanh toán thành công! 🎉'))
+      finish(await confirmOrder(orderId, { method, coupon }))
     } catch (err) {
-      toast(err.message)
-      if (err.status === 400 && /trả lời/i.test(err.message)) navigate(questionsPath) // vào thẳng URL, chưa trả lời
-      else if (err.status === 409 || err.status === 410) navigate(co.pickPath, { replace: true }) // hết giờ / hết vé
+      failed(err)
     } finally {
       setPaying(false)
     }
@@ -90,7 +134,6 @@ export default function PaymentPage() {
     )
   }
 
-  const total = co.hold ? co.hold.subtotal - (isResale ? 0 : cp.discount) : 0
   return (
     <CheckoutFrame
       co={co}
@@ -118,7 +161,7 @@ export default function PaymentPage() {
           )}
           {stage ? (
             <p className="rounded-sm border border-dashed border-line bg-bg p-3 text-center text-xs text-muted">
-              {stage === 'card' ? t('Điền thông tin thẻ và xác nhận để nhận vé.') : t('Chuyển khoản xong, bấm “Tôi đã chuyển khoản” để nhận vé.')}
+              {waiting ? t('Chuyển khoản xong, vé tự hiện sau vài giây.') : stage === 'card' ? t('Điền thông tin thẻ và xác nhận để nhận vé.') : t('Chuyển khoản xong, bấm “Tôi đã chuyển khoản” để nhận vé.')}
             </p>
           ) : (
             <Button
@@ -126,10 +169,7 @@ export default function PaymentPage() {
               size="lg"
               className="w-full"
               disabled={paying || !agreed || (isResale && !resaleOk)}
-              onClick={() => {
-                setStage(method) // sang trang thanh toán đúng phương thức; chỉ xác nhận đơn sau khi khách xác nhận đã trả
-                window.scrollTo({ top: 0, behavior: 'smooth' })
-              }}
+              onClick={next}
             >
               {t('Tiếp tục thanh toán {{v0}}', { v0: formatVND(total) })}
             </Button>
@@ -145,7 +185,7 @@ export default function PaymentPage() {
       {stage === 'card' ? (
         <CardPayment amount={total} busy={paying} onConfirm={pay} onBack={() => setStage(null)} />
       ) : stage ? (
-        <QrPayment orderId={orderId} amount={total} wallet={stage === 'wallet'} busy={paying} onConfirm={pay} onBack={() => setStage(null)} />
+        <QrPayment orderId={orderId} amount={total} transfer={transfer} wallet={stage === 'wallet'} busy={paying} onConfirm={pay} onBack={() => setStage(null)} />
       ) : (
       <>
       <section className="mb-6 rounded-sm border border-line bg-surface p-5 sm:p-6">
@@ -173,6 +213,7 @@ export default function PaymentPage() {
       <PaymentStep
         hold={null}
         showBuyer={false}
+        onlyQr={Boolean(co.hold?.payment)}
         method={method}
         setMethod={setMethod}
         coupon={cp.coupon}

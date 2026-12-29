@@ -734,6 +734,10 @@
   "Email này đã có tài khoản. Nhập mật khẩu của tài khoản để liên kết với Google.": "This email already has an account. Enter its password to link it with Google.",
   "Liên kết và đăng nhập": "Link and sign in",
   "Mật khẩu không đúng": "Incorrect password",
+  "Web đồ án: đơn {{total}} nhưng bạn chỉ cần chuyển {{amount}}. Đây là tiền thật, sự kiện là dữ liệu mẫu.": "Student project: the order is {{total}} but you only transfer {{amount}}. This is real money; the events are sample data.",
+  "Đang dùng điện thoại? Chụp màn hình mã QR rồi chọn ảnh đó trong mục quét QR của ứng dụng ngân hàng.": "On your phone? Take a screenshot of the QR code and pick that image in your banking app's QR scanner.",
+  "Đang chờ tiền về… Vé sẽ tự hiện ở đây, đừng đóng trang.": "Waiting for your transfer… Your tickets will appear here, please keep this page open.",
+  "Chuyển khoản xong, vé tự hiện sau vài giây.": "Once you have transferred, your tickets appear within seconds.",
   "Email này đã liên kết với một tài khoản Google khác": "This email is linked to a different Google account",
   "Không xác minh được tài khoản Google. Vui lòng thử lại.": "We could not verify your Google account. Please try again.",
   "Chưa kết nối được tới Google. Vui lòng thử lại sau.": "Could not reach Google. Please try again later."
