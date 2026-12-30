@@ -48,6 +48,11 @@ function setup({ stats = STATS, route = '/ban-to-chuc' } = {}) {
 }
 
 beforeEach(() => setup())
+/** Mở thẳng trang "Sự kiện của tôi" */
+const onEvents = () => {
+  cleanup()
+  setup({ route: '/ban-to-chuc?muc=events' })
+}
 
 test('chart uses real stats; "Số vé" tab switches the values', async () => {
   const best = STATS.days.reduce((a, b) => (b.revenue > a.revenue ? b : a))
@@ -64,23 +69,26 @@ test('no orders in 7 days → empty state, never NaN', async () => {
 })
 
 test('filter tabs show counts and filter the drawer list via ?loc=', async () => {
+  onEvents()
   const tab = await screen.findByRole('tab', { name: 'Sắp mở bán (1)' }) // chờ dữ liệu về rồi mới có số đếm
   await userEvent.click(tab)
-  expect(screen.getByTestId('where')).toHaveTextContent('/ban-to-chuc?loc=sap-mo-ban')
-  const list = screen.getByRole('list', { name: 'Ngăn kéo sự kiện' })
+  expect(screen.getByTestId('where')).toHaveTextContent('/ban-to-chuc?muc=events&loc=sap-mo-ban')
+  const list = screen.getByRole('list', { name: 'Danh sách sự kiện' })
   expect(within(list).getByText(UPCOMING.title)).toBeInTheDocument()
   expect(within(list).queryByText(ON_SALE.title)).toBeNull()
   expect(within(list).getByText(/^Sắp mở bán · \d{2}\/\d{2} 10:00$/)).toBeInTheDocument()
 })
 
 test('"Chờ duyệt" tab includes rejected events with their reason', async () => {
+  onEvents()
   await userEvent.click(await screen.findByRole('tab', { name: 'Chờ duyệt (2)' }))
-  const list = screen.getByRole('list', { name: 'Ngăn kéo sự kiện' })
+  const list = screen.getByRole('list', { name: 'Danh sách sự kiện' })
   expect(within(list).getAllByRole('listitem')).toHaveLength(2)
   expect(within(list).getByText(/Thiếu ảnh bìa/)).toBeInTheDocument()
 })
 
 test('clicking an event opens its drawer with money from the API; clicking again closes it', async () => {
+  onEvents()
   const toggle = await screen.findByRole('button', { name: new RegExp(ON_SALE.title) })
   expect(toggle).toHaveAttribute('aria-expanded', 'false')
   await userEvent.click(toggle)
@@ -134,6 +142,7 @@ test('empty "Mở bán lúc" sends an empty saleStart (server: open when approve
 test('open drawer refreshes when the 15-second dashboard refresh brings new sales', async () => {
   vi.useFakeTimers({ shouldAdvanceTime: true })
   try {
+    onEvents()
     const toggle = await screen.findByRole('button', { name: new RegExp(ON_SALE.title) })
     await userEvent.click(toggle)
     const panel = await screen.findByRole('region', { name: `Chi tiết ${ON_SALE.title}` })
@@ -200,7 +209,7 @@ const SOLD_TIERS = [
 ]
 let calls
 
-function setupEdit({ mode = 'limited', target = ON_SALE, patchError = null, orders = DETAIL.money.orders, route = '/ban-to-chuc' } = {}) {
+function setupEdit({ mode = 'limited', target = ON_SALE, patchError = null, orders = DETAIL.money.orders, route = '/ban-to-chuc?muc=events' } = {}) {
   cleanup() // bỏ cây render của beforeEach
   calls = []
   resetEventDetailCache()
@@ -346,7 +355,7 @@ test('the section being viewed lives in the address, so a reload stays on it', a
   cleanup()
   setup({ route: '/ban-to-chuc?muc=reports' }) // tải lại trang ở đúng địa chỉ đó
   expect(await screen.findByRole('heading', { level: 1, name: 'Báo cáo doanh thu' })).toBeInTheDocument()
-  expect(screen.queryByRole('list', { name: 'Ngăn kéo sự kiện' })).toBeNull()
+  expect(screen.queryByRole('list', { name: 'Danh sách sự kiện' })).toBeNull()
 })
 
 test('reload on the edit screen loads the event again and reopens the wizard', async () => {
@@ -359,4 +368,32 @@ test('phone top bar has a one-tap "Soát vé" link to the full-screen gate scann
   await screen.findByText(ON_SALE.title)
   const link = screen.getByRole('link', { name: 'Soát vé' })
   expect(link).toHaveAttribute('href', '/ban-to-chuc/soat-ve')
+})
+test('"Sổ cái hôm nay" and "Sự kiện của tôi" are two different pages', async () => {
+  const ledger = await screen.findByRole('list', { name: 'Sự kiện đang theo dõi' })
+  expect(within(ledger).getAllByRole('listitem').length).toBeLessThanOrEqual(4)
+  expect(screen.getByText('Hoá đơn mới')).toBeInTheDocument()
+  expect(screen.queryByRole('list', { name: 'Danh sách sự kiện' })).toBeNull()
+
+  const item = screen.getAllByRole('button', { name: /^Sự kiện của tôi/ })[0]
+  await userEvent.click(item)
+  expect(screen.getByTestId('where')).toHaveTextContent('/ban-to-chuc?muc=events')
+  expect(screen.getByRole('heading', { level: 1, name: 'Sự kiện của tôi' })).toBeInTheDocument()
+  expect(within(screen.getByRole('list', { name: 'Danh sách sự kiện' })).getAllByRole('listitem')).toHaveLength(ME.events.length)
+  expect(screen.queryByText('Hoá đơn mới')).toBeNull()
+  expect(item).toHaveAttribute('aria-current', 'page')
+})
+
+test('an event in the ledger opens on the events page with its details', async () => {
+  const ledger = await screen.findByRole('list', { name: 'Sự kiện đang theo dõi' })
+  await userEvent.click(within(ledger).getByRole('button', { name: new RegExp(ON_SALE.title) }))
+  expect(screen.getByTestId('where')).toHaveTextContent('/ban-to-chuc?muc=events')
+  expect(await screen.findByRole('region', { name: `Chi tiết ${ON_SALE.title}` })).toBeInTheDocument()
+})
+
+test('old ?loc= links still open the filtered event list', async () => {
+  cleanup()
+  setup({ route: '/ban-to-chuc?loc=sap-mo-ban' })
+  expect(await screen.findByRole('heading', { level: 1, name: 'Sự kiện của tôi' })).toBeInTheDocument()
+  expect(await screen.findByRole('tab', { name: 'Sắp mở bán (1)' })).toHaveAttribute('aria-selected', 'true')
 })

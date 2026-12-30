@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { AlertCircle, Ban, ChevronDown, ExternalLink, Pencil } from 'lucide-react'
+import { AlertCircle, Ban, ChevronDown, ChevronRight, ExternalLink, Pencil } from 'lucide-react'
 import { Link, Navigate, useSearchParams } from 'react-router-dom'
 import { categories } from '@/constants/navigation'
 import { cn } from '@/utils/utils'
@@ -32,9 +32,9 @@ const NAV = [
   { id: 'withdrawals', label: 'Rút tiền' },
 ]
 
-/** Các mục mở thành trang riêng trong bảng điều khiển (mục còn lại cuộn / báo sắp có) */
-const VIEWS = ['ledger', 'create', 'orders', 'reports', 'gate', 'withdrawals']
-const VIEW_TITLE = { create: 'In một xấp vé mới.', orders: 'Hoá đơn & đơn hàng', reports: 'Báo cáo doanh thu', gate: 'Soát vé tại cổng', edit: 'Sửa sự kiện', withdrawals: 'Rút tiền về ngân hàng' }
+/** Mỗi mục trong menu là một trang riêng */
+const VIEWS = ['ledger', 'create', 'events', 'orders', 'reports', 'gate', 'withdrawals']
+const VIEW_TITLE = { create: 'In một xấp vé mới.', events: 'Sự kiện của tôi', orders: 'Hoá đơn & đơn hàng', reports: 'Báo cáo doanh thu', gate: 'Soát vé tại cổng', edit: 'Sửa sự kiện', withdrawals: 'Rút tiền về ngân hàng' }
 
 const money = (n) => Math.round(n).toLocaleString('vi-VN')
 const compact = (n) => (n >= 1e9 ? `${(n / 1e9).toLocaleString('vi-VN', { maximumFractionDigits: 2 })} tỷ` : n >= 1e6 ? `${(n / 1e6).toLocaleString('vi-VN', { maximumFractionDigits: 1 })} tr` : `${money(n)} ₫`)
@@ -216,7 +216,7 @@ function EventDrawer({ ev, open, onToggle, onEdit, onCancel }) {
   const cat = categories.find((c) => c.id === ev.category)
 
   return (
-    <li className="overflow-hidden rounded-sm border border-line bg-surface">
+    <li id={`su-kien-${ev.id}`} className="scroll-mt-20 overflow-hidden rounded-sm border border-line bg-surface">
       <button type="button" aria-expanded={open} aria-controls={`ngan-keo-${ev.id}`} onClick={onToggle}
         className="grid w-full text-left transition-colors hover:bg-bg/50 sm:grid-cols-[130px_1fr]">
         <div className={cn('flex items-center justify-center gap-3 border-b border-dashed border-line py-3 sm:flex-col sm:gap-0 sm:border-b-0 sm:border-r', st.date)}>
@@ -254,6 +254,57 @@ function EventDrawer({ ev, open, onToggle, onEdit, onCancel }) {
   )
 }
 
+/** Sổ cái chỉ nhắc vài sự kiện: bị trả lại (phải sửa) trước, rồi đang / sắp bán theo ngày diễn, rồi chờ duyệt */
+const WATCH_ORDER = ['rejected', 'on-sale', 'upcoming-sale', 'pending']
+const WATCH_MAX = 4
+const watchList = (events) => {
+  const group = (e) => (e.phase === 'upcoming-sale' ? 1 : WATCH_ORDER.indexOf(e.phase))
+  return events.filter((e) => WATCH_ORDER.includes(e.phase)).sort((a, b) => group(a) - group(b) || a.date.localeCompare(b.date)).slice(0, WATCH_MAX)
+}
+
+function WatchList({ events, onOpen, onAll }) {
+  const rows = watchList(events)
+  return (
+    <Panel
+      title="Sự kiện đang theo dõi"
+      action={
+        <Button variant="light" size="sm" onClick={onAll}>
+          Xem tất cả ({events.length})
+        </Button>
+      }
+    >
+      {rows.length ? (
+        <ul aria-label="Sự kiện đang theo dõi" className="divide-y divide-line border-y border-line">
+          {rows.map((ev) => {
+            const st = STATUS[ev.phase] || STATUS.pending
+            const [, month, day] = ev.date.split('-')
+            return (
+              <li key={ev.id}>
+                <button type="button" onClick={() => onOpen(ev.id)} className="group grid w-full grid-cols-[52px_minmax(0,1fr)] items-baseline gap-x-4 gap-y-2 px-1 py-3.5 text-left hover:bg-ink/[0.03] md:grid-cols-[52px_minmax(0,1fr)_140px_110px_190px_20px] md:items-center">
+                  <span className="text-sm text-muted tabular-nums">
+                    {day}/{month}
+                  </span>
+                  <span className="min-w-0 font-semibold underline-offset-4 md:truncate group-hover:underline">{ev.title}</span>
+                  <span className="hidden whitespace-nowrap text-right text-sm text-muted tabular-nums md:block">
+                    {money(ev.sold)}/{money(ev.capacity)} vé
+                  </span>
+                  <span className="hidden text-right text-sm font-semibold tabular-nums md:block">{compact(ev.revenue)}</span>
+                  <span className="col-start-2 justify-self-start md:col-start-auto md:justify-self-end">
+                    <Stamp tone={st.tone}>{stamp(ev)}</Stamp>
+                  </span>
+                  <ChevronRight aria-hidden className="hidden size-4 text-muted md:block" />
+                </button>
+              </li>
+            )
+          })}
+        </ul>
+      ) : (
+        <p className="rounded-sm border border-dashed border-line py-8 text-center text-sm text-muted">{events.length ? 'Không có sự kiện nào đang bán hay chờ duyệt.' : 'Bạn chưa có sự kiện nào.'}</p>
+      )}
+    </Panel>
+  )
+}
+
 /** Mở lại màn sửa sau khi tải lại trang: chỉ còn mã sự kiện trên địa chỉ → tải chi tiết rồi mới dựng wizard */
 function EditLoader({ id, children }) {
   const { detail, error } = useEventDetail(id)
@@ -277,9 +328,10 @@ function OrganizerDesk() {
   // Mục đang xem nằm trên địa chỉ (?muc=…, sửa: thêm &id=…) → tải lại trang vẫn ở đúng mục, nút Back của trình duyệt đi lùi từng mục
   const editId = Number(params.get('id')) || null
   const muc = params.get('muc')
-  const view = muc === 'edit' ? (editId ? 'edit' : 'ledger') : VIEWS.includes(muc) ? muc : 'ledger'
+  // ?loc=… không kèm mục = liên kết cũ tới danh sách sự kiện
+  const view = muc === 'edit' ? (editId ? 'edit' : 'events') : VIEWS.includes(muc) ? muc : params.has('loc') ? 'events' : 'ledger'
   const keepLoc = loc === 'tat-ca' ? {} : { loc }
-  const setView = (v, id) => setParams(v === 'ledger' ? keepLoc : v === 'edit' ? { ...keepLoc, muc: v, id: String(id) } : { ...keepLoc, muc: v })
+  const setView = (v, id) => setParams(v === 'ledger' ? {} : v === 'edit' ? { ...keepLoc, muc: v, id: String(id) } : v === 'events' ? { ...keepLoc, muc: v } : { muc: v })
   const orgCode = data?.organizer?.code
   const editDraftKey = (id) => `event-edit:${orgCode}:${id}`
 
@@ -297,19 +349,21 @@ function OrganizerDesk() {
   }
 
   const onNav = (id) => {
-    if (VIEWS.includes(id)) return setView(id)
-    if (id === 'events') {
-      setView('ledger')
-      return setTimeout(() => document.getElementById('ngan-keo')?.scrollIntoView({ behavior: 'smooth' }), 50)
-    }
-    toast(`“${NAV.find((n) => n.id === id).label}” sẽ có ở bước tiếp theo`)
+    setView(id)
+    window.scrollTo(0, 0)
+  }
+  /** Từ sổ cái: sang trang sự kiện, mở sẵn và cuộn tới đúng sự kiện */
+  const openEvent = (id) => {
+    setOpenId(id)
+    setParams({ muc: 'events' })
+    setTimeout(() => document.getElementById(`su-kien-${id}`)?.scrollIntoView({ block: 'start' }), 50)
   }
 
   const events = useMemo(() => data?.events || [], [data])
   const shown = useMemo(() => filterEvents(events, loc), [events, loc])
   const counts = useMemo(() => countByFilter(events), [events])
   const visibleOpenId = shown.some((e) => e.id === openId) ? openId : null // bị lọc mất → đóng ngăn kéo
-  const pickLoc = (id) => setParams(id === 'tat-ca' ? {} : { loc: id }, { replace: true })
+  const pickLoc = (id) => setParams(id === 'tat-ca' ? { muc: 'events' } : { muc: 'events', loc: id }, { replace: true })
 
   const revenue = events.reduce((s, e) => s + e.revenue, 0)
   const sold = events.reduce((s, e) => s + e.sold, 0)
@@ -342,14 +396,14 @@ function OrganizerDesk() {
     <DashboardShell
       role="Ban tổ chức"
       nav={nav}
-      active={view}
+      active={view === 'edit' ? 'events' : view}
       onNav={onNav}
       footer={footer}
       quickLink={{ to: '/ban-to-chuc/soat-ve', label: 'Soát vé' }}
       eyebrow={data ? `${data.organizer.orgName} · ${data.organizer.code}` : 'Đang tải…'}
       title={VIEW_TITLE[view] ?? `${greeting()}, đây là sổ cái của bạn.`}
       action={
-        view === 'ledger' && (
+        (view === 'ledger' || view === 'events') && (
           <Button variant="accent" size="lg" onClick={() => setView('create')}>
             + In vé mới
           </Button>
@@ -383,9 +437,9 @@ function OrganizerDesk() {
                 payout={data.organizer?.payout}
                 organizer={data.organizer}
                 draftKey={editDraftKey(editId)}
-                onCancel={() => setView('ledger')}
+                onCancel={() => setView('events')}
                 onDone={() => {
-                  setView('ledger')
+                  setView('events')
                   setEditing(null)
                   reload()
                 }}
@@ -398,12 +452,39 @@ function OrganizerDesk() {
           payout={data?.organizer?.payout}
           organizer={data?.organizer}
           draftKey={`event-create:${orgCode}`}
-          onCancel={() => setView('ledger')}
+          onCancel={() => setView('events')}
           onDone={() => {
-            setView('ledger')
+            setView('events')
             reload()
           }}
         />
+      ) : view === 'events' ? (
+        <section aria-label="Sự kiện của tôi" className="space-y-5">
+          <Toggle items={FILTERS.map((f) => ({ id: f.id, label: `${f.label} (${counts[f.id]})` }))} value={loc} onChange={pickLoc} />
+          {!data ? (
+            <p className="text-sm text-muted">Đang tải…</p>
+          ) : events.length ? (
+            shown.length ? (
+              <ul aria-label="Danh sách sự kiện" className="space-y-5">
+                {shown.map((ev) => (
+                  <EventDrawer key={ev.id} ev={ev} open={visibleOpenId === ev.id}
+                    onToggle={() => setOpenId((cur) => (cur === ev.id ? null : ev.id))}
+                    onEdit={startEdit} onCancel={(e, detail) => setCancelling({ ev: e, detail })} />
+                ))}
+              </ul>
+            ) : (
+              <p className="rounded-sm border border-dashed border-line bg-surface/60 p-8 text-center text-sm text-muted">Không có sự kiện nào ở mục này.</p>
+            )
+          ) : (
+            <div className="rounded-sm border border-dashed border-line bg-surface/60 p-10 text-center">
+              <p className="font-display text-2xl font-medium">Chưa có sự kiện nào</p>
+              <p className="mt-1 text-sm text-muted">Tạo sự kiện đầu tiên, sàn duyệt xong là khách mua được ngay.</p>
+              <Button variant="accent" className="mt-5" onClick={() => setView('create')}>
+                + In vé mới
+              </Button>
+            </div>
+          )}
+        </section>
       ) : (
         <>
           <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
@@ -467,35 +548,7 @@ function OrganizerDesk() {
             </section>
           </div>
 
-          <section id="ngan-keo" className="scroll-mt-6">
-            <div className="mb-4 flex flex-wrap items-end justify-between gap-4">
-              <h2 className="font-display text-3xl font-medium tracking-tight">Ngăn kéo sự kiện</h2>
-              <Toggle items={FILTERS.map((f) => ({ id: f.id, label: `${f.label} (${counts[f.id]})` }))} value={loc} onChange={pickLoc} />
-            </div>
-            {!data ? (
-              <p className="text-sm text-muted">Đang tải…</p>
-            ) : events.length ? (
-              shown.length ? (
-                <ul aria-label="Ngăn kéo sự kiện" className="space-y-5">
-                  {shown.map((ev) => (
-                    <EventDrawer key={ev.id} ev={ev} open={visibleOpenId === ev.id}
-                      onToggle={() => setOpenId((cur) => (cur === ev.id ? null : ev.id))}
-                      onEdit={startEdit} onCancel={(e, detail) => setCancelling({ ev: e, detail })} />
-                  ))}
-                </ul>
-              ) : (
-                <p className="rounded-sm border border-dashed border-line bg-surface/60 p-8 text-center text-sm text-muted">Không có sự kiện nào ở mục này.</p>
-              )
-            ) : (
-              <div className="rounded-sm border border-dashed border-line bg-surface/60 p-10 text-center">
-                <p className="font-display text-2xl font-medium">Ngăn kéo còn trống</p>
-                <p className="mt-1 text-sm text-muted">Tạo sự kiện đầu tiên, sàn duyệt xong là khách mua được ngay.</p>
-                <Button variant="accent" className="mt-5" onClick={() => setView('create')}>
-                  + In vé mới
-                </Button>
-              </div>
-            )}
-          </section>
+          {data && <WatchList events={events} onOpen={openEvent} onAll={() => onNav('events')} />}
         </>
       )}
       {withdrawing && bal && (
