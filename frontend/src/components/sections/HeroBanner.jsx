@@ -98,6 +98,7 @@ export default function HeroBanner() {
             onSwiper={setSwiper}
             onSlideChange={(s) => setActive(s.realIndex)}
             loop
+            loopPreventsSliding={false} // bấm nhanh khi hiệu ứng trước chưa xong vẫn chuyển, không nuốt cú bấm
             keyboard={{ enabled: true }}
             autoplay={{ delay: 5000, disableOnInteraction: false, pauseOnMouseEnter: true }}
             slidesPerView={1}
