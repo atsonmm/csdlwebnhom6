@@ -7,6 +7,7 @@ import { useEventStock } from '@/hooks/useEventStock'
 import { eventListPath } from '@/utils/eventFilter'
 import { bookingPath, slugPath } from '@/utils/eventFormat'
 import { formatVND } from '@/utils/format'
+import { mapQuery } from '@/utils/maps'
 import { cn } from '@/utils/utils'
 import { useAuth } from '@/context/AuthProvider'
 import TicketCard from '@/components/cards/TicketCard'
@@ -14,6 +15,7 @@ import EventHero, { allStarted, isEventEnded } from '@/components/event/EventHer
 import { EventAbout, EventTerms, OrganizerInfo, TicketInfo } from '@/components/event/EventSections'
 import Button from '@/components/common/Button'
 import Container from '@/components/common/Container'
+import EventLocation from '@/components/event/EventLocation'
 import EventSkeleton from '@/components/event/EventSkeleton'
 import LoadFailed from '@/components/common/LoadFailed'
 import ScrollRow from '@/components/common/ScrollRow'
@@ -26,6 +28,7 @@ import { usePageTitle } from '@/hooks/usePageTitle'
 
 const SUB_NAV = [
   { id: 'gioi-thieu', label: 'Giới thiệu' },
+  { id: 'dia-diem', label: 'Địa điểm' },
   { id: 've', label: 'Lịch diễn & giá vé' },
   { id: 'ban-to-chuc', label: 'Ban tổ chức' },
 ]
@@ -126,7 +129,7 @@ function EventView({ event: baseEvent }) {
 
         {/* Thanh mục con */}
         <div className="sticky top-[112px] z-20 -mx-4 mt-8 flex gap-6 overflow-x-auto border-b border-line bg-bg/95 px-4 no-scrollbar backdrop-blur sm:-mx-6 sm:px-6 md:top-[126px] lg:mx-0 lg:px-0">
-          {SUB_NAV.map((s) => (
+          {SUB_NAV.filter((s) => s.id !== 'dia-diem' || mapQuery(event)).map((s) => (
             <button
               key={s.id}
               type="button"
@@ -141,6 +144,7 @@ function EventView({ event: baseEvent }) {
         <div className="mt-4 grid gap-6 lg:grid-cols-[1fr_320px] lg:items-start lg:gap-8">
           <div className="min-w-0 space-y-6">
             <EventAbout event={event} />
+            <EventLocation event={event} />
             <TicketInfo event={event} onBuy={buyShow} onSale={onSale && !soldOut} saleClosed={saleClosed} />
             <EventTerms terms={event.terms} />
             <OrganizerInfo organizer={event.organizer} />
