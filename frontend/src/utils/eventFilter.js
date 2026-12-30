@@ -31,13 +31,17 @@ export const SORTS = [
   { id: 'gia-giam', label: 'Giá cao → thấp' },
 ]
 
-const PARAM = { category: 'danh-muc', query: 'q', day: 'ngay', from: 'tu', to: 'den', price: 'gia', city: 'thanh-pho', status: 'trang-thai', sort: 'sap-xep' }
+/** Số sự kiện hiện thêm mỗi lần bấm "Xem thêm"; ?trang=2 = đang hiện 2 lần như vậy */
+export const PAGE_SIZE = 12
+
+const PARAM = { category: 'danh-muc', query: 'q', day: 'ngay', from: 'tu', to: 'den', price: 'gia', city: 'thanh-pho', status: 'trang-thai', sort: 'sap-xep', page: 'trang' }
 
 /** Bộ lọc → địa chỉ trang danh sách; không lọc gì → /su-kien (tất cả sự kiện). Có danh mục thì bỏ từ khoá; ngày từ–đến chỉ đi với "Tự chọn ngày" */
 export function eventListPath(filter = {}) {
   const f = { ...filter }
   if (f.category) f.query = ''
   if (f.day !== 'tu-chon') f.from = f.to = ''
+  if (!(f.page > 1)) f.page = ''
   const params = new URLSearchParams()
   for (const [key, name] of Object.entries(PARAM)) if (f[key]) params.set(name, f[key])
   return params.size ? `/su-kien?${params}` : '/su-kien'
@@ -62,6 +66,7 @@ export function readEventFilter(params) {
     city: (get('city') || '').trim(),
     status: known(STATUSES, get('status')),
     sort: known(SORTS, get('sort')),
+    page: /^[1-9]\d{0,2}$/.test(get('page') || '') ? Number(get('page')) : 1,
   }
 }
 

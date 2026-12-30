@@ -14,7 +14,7 @@ export default function EventListPage() {
   const { category, query } = filter
   const cat = categories.find((c) => c.id === category)
   usePageTitle(cat ? t(cat.label) : query ? t('Kết quả cho “{{query}}”', { query }) : t('Tất cả sự kiện'))
-  // Gõ ngày thì thay địa chỉ tại chỗ, còn lại mỗi lần chọn là một bước Back
-  const change = (patch) => navigate(eventListPath({ ...filter, ...patch }), { replace: 'from' in patch || 'to' in patch })
+  // Đổi bộ lọc hay thứ tự → về phần đầu danh sách. Gõ ngày và "Xem thêm" thì thay địa chỉ tại chỗ, còn lại mỗi lần chọn là một bước Back
+  const change = (patch) => navigate(eventListPath({ ...filter, page: 1, ...patch }), { replace: ['from', 'to', 'page'].some((k) => k in patch) })
   return <FilterResults category={category} query={query} filter={filter} onFilter={change} onClear={() => navigate('/su-kien')} />
 }

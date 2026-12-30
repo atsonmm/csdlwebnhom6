@@ -43,7 +43,7 @@ function PublicSite() {
   const activeCategory = category ?? (onList && !query ? 'all' : null)
   // Đổi danh mục giữ các ô lọc đang bật; bấm danh mục đang chọn hoặc "Tất cả" → trang tất cả sự kiện, bỏ mọi bộ lọc
   const changeCategory = (id) => {
-    navigate(eventListPath(id && onList ? { ...filter, category: id } : { category: id }))
+    navigate(eventListPath(id && onList ? { ...filter, category: id, page: 1 } : { category: id }))
     window.scrollTo({ top: 0 })
   }
   // Link cũ đã gửi đi: /?danh-muc=nhac-song → trang danh sách
