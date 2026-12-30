@@ -40,7 +40,7 @@ Tệp: \texttt{backend/\allowbreak{}alembic/\allowbreak{}versions/\allowbreak{}0
 \end{enumerate}
 Lệnh: \texttt{cd backend \&\& .venv/\allowbreak{}Scripts/\allowbreak{}python.exe -m pytest tests/\allowbreak{}test\_\allowbreak{}migrations.py -v}
 
-\subsection{Chạy trên CSDL dev (\texttt{ticketnhip}, đã có dữ liệu demo)}
+\subsection{Chạy trên CSDL dev (\texttt{ticketnow}, đã có dữ liệu demo)}
 \begin{quote}Chưa chạy — chờ người dùng đồng ý (plan: không tự \texttt{alembic upgrade} trên CSDL dev). Khi chạy, ghi lại bảng dưới.\end{quote}
 \begin{Verbatim}[breaklines=true,breakanywhere=true,fontsize=\scriptsize,frame=single,framesep=2mm]
 -- trước và sau khi nâng cấp
@@ -62,7 +62,7 @@ Minh chứng học phần mục III.6. Mô tả thay đổi, kiểm tra dữ li�
 
 \begin{itemize}[nosep]
 \item Thời điểm: 2026-11-08 09:57:25 +0700
-\item CSDL: \texttt{ticketnhip} · PostgreSQL 18.6 · Windows 11
+\item CSDL: \texttt{ticketnow} · PostgreSQL 18.6 · Windows 11
 \item Lệnh: \texttt{cd backend \&\& .venv/\allowbreak{}Scripts/\allowbreak{}python.exe -m alembic upgrade head} (sinh bởi script ghi biên bản, chạy 0.87 s)
 \item Phiên bản: \texttt{0006} $\rightarrow$ \texttt{0006}
 \item Kết luận: số dòng và phân bố trạng thái không đổi giữa hai lần đọc, \textbf{nhưng đây CHƯA phải biên bản trước/sau của lần nâng cấp}: CSDL dev đã ở \texttt{0006} trước khi script chạy (một phiên làm việc khác đã chạy \texttt{alembic upgrade head} 0005 $\rightarrow$ 0006 ngay trước 09:57 cùng ngày để chạy thử web — không ghi số dòng lúc đó), nên lệnh \texttt{upgrade head} không làm gì.
@@ -136,16 +136,16 @@ INFO  [alembic.runtime.migration] Will assume transactional DDL.
 \end{itemize}
 \item \textbf{\texttt{verify}}: chỉ so số dòng, không khôi phục.
 \item Bản sao lưu nằm trong \texttt{.data/\allowbreak{}backups/\allowbreak{}}. Thư mục này đã được gitignore, nên dữ liệu không bị đưa lên GitHub.
-\item CSDL đích \texttt{ticketnhip\_\allowbreak{}restore} được tạo trống, do role \texttt{ticketnhip} sở hữu, bằng \texttt{database/\allowbreak{}create\_\allowbreak{}extra\_\allowbreak{}dbs.sql}.
+\item CSDL đích \texttt{ticketnow\_\allowbreak{}restore} được tạo trống, do role \texttt{ticketnow} sở hữu, bằng \texttt{database/\allowbreak{}create\_\allowbreak{}extra\_\allowbreak{}dbs.sql}.
 \end{itemize}
 \begin{Verbatim}[breaklines=true,breakanywhere=true,fontsize=\scriptsize,frame=single,framesep=2mm]
 cd backend
-B=postgresql+psycopg://ticketnhip:ticketnhip@localhost:5432
-.venv/Scripts/python.exe scripts/backup_restore.py backup  --database-url $B/ticketnhip
-.venv/Scripts/python.exe scripts/backup_restore.py restore --file ../.data/backups/<tên>.dump --database-url $B/ticketnhip_restore
+B=postgresql+psycopg://ticketnow:ticketnow@localhost:5432
+.venv/Scripts/python.exe scripts/backup_restore.py backup  --database-url $B/ticketnow
+.venv/Scripts/python.exe scripts/backup_restore.py restore --file ../.data/backups/<tên>.dump --database-url $B/ticketnow_restore
 \end{Verbatim}
-\subsection{Lần 1 — CSDL dev \texttt{ticketnhip} (bộ demo, migration 0008) $\rightarrow$ \texttt{ticketnhip\_\allowbreak{}restore} (trống)}
-Ngày 2026-11-08. Bản sao lưu \texttt{ticketnhip\_\allowbreak{}20261108-173655.dump}: 0,1 MB, \texttt{pg\_\allowbreak{}dump} chạy 0,13 s. Khôi phục mất 0,3 s.
+\subsection{Lần 1 — CSDL dev \texttt{ticketnow} (bộ demo, migration 0008) $\rightarrow$ \texttt{ticketnow\_\allowbreak{}restore} (trống)}
+Ngày 2026-11-08. Bản sao lưu \texttt{ticketnow\_\allowbreak{}20261108-173655.dump}: 0,1 MB, \texttt{pg\_\allowbreak{}dump} chạy 0,13 s. Khôi phục mất 0,3 s.
 
 {\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.15}
 \begin{longtable}{@{}p{0.430\linewidth}p{0.270\linewidth}p{0.270\linewidth}@{}}
@@ -178,9 +178,9 @@ withdrawals & 0 & 0 \\
 \textbf{Kiểm thêm nội dung}, không chỉ số dòng. Hai bên giống nhau hoàn toàn ở mọi chỉ số:
 
 {\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.15}
-\begin{longtable}{@{}p{0.422\linewidth}p{0.268\linewidth}p{0.280\linewidth}@{}}
+\begin{longtable}{@{}p{0.423\linewidth}p{0.267\linewidth}p{0.280\linewidth}@{}}
 \toprule
-\textbf{Chỉ số} & \textbf{\texttt{ticketnhip}} & \textbf{\texttt{ticketnhip\_\allowbreak{}restore}} \\ \midrule \endhead
+\textbf{Chỉ số} & \textbf{\texttt{ticketnow}} & \textbf{\texttt{ticketnow\_\allowbreak{}restore}} \\ \midrule \endhead
 MD5 toàn bộ dòng \texttt{orders} (theo \texttt{id}) & \texttt{81bce90d2ac7e495473d183f58f822a1} & \texttt{81bce90d2ac7e495473d183f58f822a1} \\
 MD5 toàn bộ dòng \texttt{tickets} (theo \texttt{code}) & \texttt{c33ec8dc69b3956fcca570a8f7cc44c9} & \texttt{c33ec8dc69b3956fcca570a8f7cc44c9} \\
 MD5 toàn bộ dòng \texttt{users} (theo \texttt{id}) & \texttt{4bead5d0311043b76971551d95ea13b9} & \texttt{4bead5d0311043b76971551d95ea13b9} \\
@@ -192,8 +192,8 @@ Giá trị sequence \texttt{users\_\allowbreak{}id\_\allowbreak{}seq} / \texttt{
 \end{longtable}}
 Sequence được khôi phục đúng giá trị, nên các bản ghi tạo mới sau khi khôi phục sẽ không bị trùng khoá chính.
 
-\subsection{Lần 2 — bộ dữ liệu lớn \texttt{ticketnhip\_\allowbreak{}large} $\rightarrow$ \texttt{ticketnhip\_\allowbreak{}restore} (ghi đè bằng \texttt{--clean})}
-Ngày 2026-11-08. Bản sao lưu \texttt{ticketnhip\_\allowbreak{}large\_\allowbreak{}20261108-173816.dump}: \textbf{8,6 MB} cho 507 096 dòng, \texttt{pg\_\allowbreak{}dump} chạy 1,13 s. Khôi phục mất \textbf{4,8 s}. CSDL đích lúc này đang chứa dữ liệu của lần 1; \texttt{--clean} xoá đối tượng cũ trước khi nạp.
+\subsection{Lần 2 — bộ dữ liệu lớn \texttt{ticketnow\_\allowbreak{}large} $\rightarrow$ \texttt{ticketnow\_\allowbreak{}restore} (ghi đè bằng \texttt{--clean})}
+Ngày 2026-11-08. Bản sao lưu \texttt{ticketnow\_\allowbreak{}large\_\allowbreak{}20261108-173816.dump}: \textbf{8,6 MB} cho 507 096 dòng, \texttt{pg\_\allowbreak{}dump} chạy 1,13 s. Khôi phục mất \textbf{4,8 s}. CSDL đích lúc này đang chứa dữ liệu của lần 1; \texttt{--clean} xoá đối tượng cũ trước khi nạp.
 
 {\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.15}
 \begin{longtable}{@{}p{0.427\linewidth}p{0.266\linewidth}p{0.276\linewidth}@{}}
@@ -208,9 +208,9 @@ users & 12 061 & 12 061 \\
 \bottomrule
 \end{longtable}}
 {\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.15}
-\begin{longtable}{@{}p{0.273\linewidth}p{0.345\linewidth}p{0.352\linewidth}@{}}
+\begin{longtable}{@{}p{0.275\linewidth}p{0.344\linewidth}p{0.351\linewidth}@{}}
 \toprule
-\textbf{Chỉ số} & \textbf{\texttt{ticketnhip\_\allowbreak{}large}} & \textbf{\texttt{ticketnhip\_\allowbreak{}restore}} \\ \midrule \endhead
+\textbf{Chỉ số} & \textbf{\texttt{ticketnow\_\allowbreak{}large}} & \textbf{\texttt{ticketnow\_\allowbreak{}restore}} \\ \midrule \endhead
 MD5 toàn bộ dòng \texttt{orders} & \texttt{50e91dfd2e410656f5caeebe7142fb69} & \texttt{50e91dfd2e410656f5caeebe7142fb69} \\
 MD5 toàn bộ dòng \texttt{tickets} & \texttt{3acf530c6e00b4d33aa43e9cdb4549d4} & \texttt{3acf530c6e00b4d33aa43e9cdb4549d4} \\
 \texttt{sum(orders.total)} (₫) & 120 387 600 000 & 120 387 600 000 \\
@@ -228,5 +228,5 @@ Script kết luận: \textbf{\textquotedbl{}KHỚP — mọi bảng giữ nguyê
 \item chạy \texttt{restore};
 \item chỉ trỏ ứng dụng sang CSDL mới khi lệnh trả mã thoát 0.
 \end{enumerate}
-\item Trước mỗi lần migrate CSDL dev hay production, sao lưu trước. Lần nâng dev 0006 $\rightarrow$ 0008 ngày 2026-11-08 đã có bản sao lưu \texttt{ticketnhip\_\allowbreak{}20261108-173112.dump} (ở 0006).
+\item Trước mỗi lần migrate CSDL dev hay production, sao lưu trước. Lần nâng dev 0006 $\rightarrow$ 0008 ngày 2026-11-08 đã có bản sao lưu \texttt{ticketnow\_\allowbreak{}20261108-173112.dump} (ở 0006).
 \end{itemize}

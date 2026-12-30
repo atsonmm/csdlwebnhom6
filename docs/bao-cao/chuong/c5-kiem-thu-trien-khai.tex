@@ -2,7 +2,7 @@
 \chapter{Kiểm thử, triển khai và vận hành}\label{ch:vanhanh}
 
 \section{Kiểm thử tự động}
-Backend có 93 file test chạy trên PostgreSQL thật (CSDL riêng \code{ticketnhip\_test}), không dùng CSDL giả lập, vì phần lớn quy tắc
+Backend có 93 file test chạy trên PostgreSQL thật (CSDL riêng \code{ticketnow\_test}), không dùng CSDL giả lập, vì phần lớn quy tắc
 nằm trong ràng buộc và khoá của PostgreSQL. Giao diện được kiểm bằng Vitest và Testing Library với dữ liệu mẫu chụp từ API thật.
 
 \begin{table}[H]
@@ -53,13 +53,13 @@ Migration 0006 (huỷ sự kiện) được chạy trên CSDL đang có đơn v�
 10 bảng nghiệp vụ và phân bố trạng thái sự kiện, đơn hàng trước khi nâng, chạy \code{alembic upgrade head}, rồi chụp lại để chứng minh không
 mất hay đổi dữ liệu; kết quả ghi thẳng vào \code{database/docs/migration-0006-proof.md}. Đường quay lui (\code{downgrade}) của mọi
 migration được kiểm bằng test tự động.
-Các migration về sau cũng chạy lần lượt trên CSDL dev, CSDL trong Docker và \code{ticketnhip\_large} (0008 $\rightarrow$ 0025), luôn có bản sao
+Các migration về sau cũng chạy lần lượt trên CSDL dev, CSDL trong Docker và \code{ticketnow\_large} (0008 $\rightarrow$ 0025), luôn có bản sao
 lưu trước khi nâng. Biên bản ở Phụ lục~\ref{pl:migration}.
 
 \section{Sao lưu và khôi phục}
 Script \code{backend/scripts/backup\_restore.py} bọc \code{pg\_dump -Fc} và \code{pg\_restore --clean --if-exists --exit-on-error}. Lúc
 sao lưu, script ghi kèm số dòng thật của từng bảng và phiên bản \code{alembic\_version}; lúc khôi phục vào một CSDL trống
-(\code{ticketnhip\_restore}), script so lại từng bảng và trả mã thoát khác 0 nếu lệch. Đã chạy thử trên bộ demo (2\,238 dòng, khớp toàn bộ,
+(\code{ticketnow\_restore}), script so lại từng bảng và trả mã thoát khác 0 nếu lệch. Đã chạy thử trên bộ demo (2\,238 dòng, khớp toàn bộ,
 khớp cả MD5 nội dung bảng \code{orders}) và trên bộ dữ liệu lớn (số dòng và checksum khớp hoàn toàn). Bản sao lưu nằm trong
 \code{.data/backups/}, đã được loại khỏi Git.
 

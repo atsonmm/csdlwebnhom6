@@ -5,7 +5,7 @@
 - KHÔNG merge. Tạo PR, người khác duyệt và merge.
 - KHÔNG thêm dòng `Co-Authored-By` hay bất kỳ chữ ghi công AI nào vào thông điệp commit.
 - KHÔNG commit `.env`, `backend/.env`, `_backup_truoc_tai_cau_truc_2026-11-08/`.
-- Mọi lệnh git chạy trong thư mục `ticketnhip/` (thư mục `WeB` gốc không phải repo git).
+- Mọi lệnh git chạy trong thư mục `ticketnow/` (thư mục `WeB` gốc không phải repo git).
 
 Lưu ý: README ghi nhánh của Người 3 là `feat/home-sections` (phần giao diện). Phần database dùng nhánh riêng `feat/database` để không lẫn với nhánh đó.
 

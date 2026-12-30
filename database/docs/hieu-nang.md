@@ -38,13 +38,13 @@ Hai chỉ mục mới (ngoài khoá chính / UNIQUE), mỗi cái phục vụ **m
   - `test_bench_measures_before_and_after`.
 - **Máy đo:** Intel Core i5-12500H, RAM 15,6 GB, Windows 11, PostgreSQL 18.6 (x86_64-windows), cấu hình mặc định.
 
-## Kết quả chính thức — `ticketnhip_large` (100 000 đơn, 255 908 vé; 2026-11-08)
+## Kết quả chính thức — `ticketnow_large` (100 000 đơn, 255 908 vé; 2026-11-08)
 
 - Dữ liệu: `seed_large --scale 1.0 --seed 42`, xem `du-lieu-lon.md`.
 - Lệnh đo:
   ```bash
   cd backend
-  .venv/Scripts/python.exe scripts/explain_bench.py --database-url postgresql+psycopg://ticketnhip:ticketnhip@localhost:5432/ticketnhip_large --runs 5
+  .venv/Scripts/python.exe scripts/explain_bench.py --database-url postgresql+psycopg://ticketnow:ticketnow@localhost:5432/ticketnow_large --runs 5
   ```
 - Kích thước: bảng `orders` 15 MB; `ix_orders_buyer_trgm` 17 MB; `ix_orders_status_created` 5 MB.
 - Kế hoạch đầy đủ: `database/docs/plans/q1_order_search_{before,after}.json`, `q2_revenue_report_{before,after}.json`.
@@ -62,10 +62,10 @@ Max 139,7 ms ở đợt trước của Q1 là lần chạy đầu tiên, ngay sa
 
 Kết quả cùng chiều: Q1 82,8 → 0,52 ms; Q2 17,4 → 5,9 ms. Kế hoạch lưu ở `database/docs/plans/thu-csdl-test/`.
 
-## Đo lại trên migration 0025 — `ticketnhip_large` (2026-11-23)
+## Đo lại trên migration 0025 — `ticketnow_large` (2026-11-23)
 
-- `ticketnhip_large` đã nâng 0008 → **0025** (sao lưu trước: `_backup_db/ticketnhip_large_truoc_0025_2026-11-23.dump`), chạy lại `seed_large --scale 1.0 --seed 42`; số dòng giữ nguyên (xem `du-lieu-lon.md`).
-- Lệnh: `explain_bench.py --database-url …/ticketnhip_large --runs 5 --out database/docs/plans/lan-do-2026-11-23`. Kế hoạch đầy đủ ở thư mục đó.
+- `ticketnow_large` đã nâng 0008 → **0025** (sao lưu trước: `_backup_db/ticketnow_large_truoc_0025_2026-11-23.dump`), chạy lại `seed_large --scale 1.0 --seed 42`; số dòng giữ nguyên (xem `du-lieu-lon.md`).
+- Lệnh: `explain_bench.py --database-url …/ticketnow_large --runs 5 --out database/docs/plans/lan-do-2026-11-23`. Kế hoạch đầy đủ ở thư mục đó.
 
 | Truy vấn | Đợt | Trung vị (ms) | Min | Max | Node chính trên `orders` | Shared hit |
 |---|---|---|---|---|---|---|
@@ -106,4 +106,4 @@ Kết quả cùng chiều: Q1 82,8 → 0,52 ms; Q2 17,4 → 5,9 ms. Kế hoạch
 - **Chỉ mục:** `ix_resale_listings_browse (event_id, show_id, status, price)`; kiểm tra vé dùng khoá chính `resale_listing_tickets (listing_id, …)`; mỗi vé chỉ nằm trong một tin đang mở nhờ `uq_resale_ticket_listed` (UNIQUE một phần).
 - **Đo trên CSDL dev** (8 tin bán lại demo): planner chọn **Seq Scan** — đúng, vì cả bảng nằm trong 1 block; thực thi **0,20 ms** (9 block, toàn shared hit).
 - **Kiểm tra chỉ mục dùng được** (`SET enable_seqscan = off`, chỉ để xác nhận): `Index Scan using ix_resale_listings_browse`, `Index Cond: event_id = … AND status = 'listed'`, 0,29 ms. Khi bảng lớn (hàng nghìn tin / nhiều sự kiện) planner sẽ tự chuyển sang chỉ mục này.
-- **Đã đo trên `ticketnhip_large`** (2026-11-23, sau khi nâng lên 0025 và sinh 7 983 tin bán lại): xem mục "Đo lại trên migration 0025" ở trên — chỉ mục được dùng nhưng bảng quá nhỏ nên lợi ích không đáng kể.
+- **Đã đo trên `ticketnow_large`** (2026-11-23, sau khi nâng lên 0025 và sinh 7 983 tin bán lại): xem mục "Đo lại trên migration 0025" ở trên — chỉ mục được dùng nhưng bảng quá nhỏ nên lợi ích không đáng kể.

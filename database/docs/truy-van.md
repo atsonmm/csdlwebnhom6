@@ -2,7 +2,7 @@
 
 Mỗi truy vấn là một file trong `backend/sql/queries/`, chạy qua `app/services/sql_queries.py` bằng **tham số bind** (`:ten`, không ghép chuỗi). Đầu mỗi file ghi mục đích, đầu vào, API dùng và người phụ trách. Kiểm thử: `backend/tests/test_sql_queries.py` — mỗi truy vấn được so với một cách tính độc lập bằng Python.
 
-Kết quả mẫu: chạy chỉ-đọc trên CSDL demo `ticketnhip` ngày 2026-11-08 (khoảng 30 ngày 2026-10-10 → 2026-11-08; tối đa 5 dòng).
+Kết quả mẫu: chạy chỉ-đọc trên CSDL demo `ticketnow` ngày 2026-11-08 (khoảng 30 ngày 2026-10-10 → 2026-11-08; tối đa 5 dòng).
 
 | # | File | Kỹ thuật | API / màn hình | Người phụ trách |
 |---|---|---|---|---|

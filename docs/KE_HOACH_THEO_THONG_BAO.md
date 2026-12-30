@@ -1,13 +1,13 @@
 # Kế hoạch hoàn thiện theo Thông báo Project cuối kỳ 2026
 
 Căn cứ: `huongdancuathay/Thong_bao_Project_cuoi_ky_2026 (1).pdf` + báo cáo đối chiếu repo ngày 2026-11-23.
-Nguyên tắc: mỗi việc = 1 Issue -> 1 nhánh -> PR có người khác review. Không push/merge vào `main`. Repo chấm là clone `csdlwebnhom6`, không phải thư mục `ticketnhip/` này.
+Nguyên tắc: mỗi việc = 1 Issue -> 1 nhánh -> PR có người khác review. Không push/merge vào `main`. Repo chấm là clone `csdlwebnhom6`, không phải thư mục `ticketnow/` này.
 
 ## Nhóm 1 - Bắt buộc / điểm G (làm trước)
 | # | Việc | Điểm liên quan | Đầu ra |
 |---|---|---|---|
 | 1 | Dựng 3 VM thật (FE / BE / DB+storage), có mạng riêng, CSDL không mở công khai, backup/restore còn dữ liệu sau khởi động lại | Bắt buộc (mục V) | Biên bản dựng + ảnh/log minh chứng trong `docs/` |
-| 2 | Nâng `ticketnhip_large` lên head 0025, chạy lại seed lớn + `row_counts.sql`, đo lại `explain_bench`/`perf_bench` (gồm index resale 0016+) | Dữ liệu 1,5 / Hiệu năng 0,7 | Cập nhật `du-lieu-lon.md`, `hieu-nang.md`, plans JSON |
+| 2 | Nâng `ticketnow_large` lên head 0025, chạy lại seed lớn + `row_counts.sql`, đo lại `explain_bench`/`perf_bench` (gồm index resale 0016+) | Dữ liệu 1,5 / Hiệu năng 0,7 | Cập nhật `du-lieu-lon.md`, `hieu-nang.md`, plans JSON |
 | 3 | Chạy lại toàn bộ test (backend + frontend), cập nhật số "633 passed" | Kiểm thử 0,7 | Kết quả mới trong `giao-dich-dong-thoi.md` |
 | 4 | Sinh lại ERD (`generate_erd.py`), đối chiếu tên bảng với model và `schema.sql` (thiếu 5 bảng từ migration 0016-0025) | Thiết kế 1,5 | `erd.svg/png/pdf` khớp schema |
 | 5 | `truy-van.md`: thêm Q9 `resale_balance`, điền "Người phụ trách" (doc + header từng `.sql`) | SQL/view 1,5 | Tài liệu đủ 9 truy vấn, 2 view (nêu rõ view nào app dùng) |

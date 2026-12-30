@@ -17,7 +17,7 @@ from pathlib import Path
 from md2tex import convert
 
 HERE = Path(__file__).resolve().parent
-ROOT = HERE.parent.parent  # thư mục ticketnhip/
+ROOT = HERE.parent.parent  # thư mục ticketnow/
 DOCS = ROOT / "database" / "docs"
 
 # (file, tiêu đề, nhãn, nguồn, cấp): "chapter" = Phụ lục riêng (A), "section" = một mục của Phụ lục B "Minh chứng chi tiết".

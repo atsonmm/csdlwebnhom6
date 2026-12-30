@@ -22,7 +22,7 @@ def test_health_returns_503_quickly_when_postgres_unreachable():
     from app.main import app
     from sqlalchemy.orm import Session
 
-    eng = make_engine("postgresql+psycopg://ticketnhip:ticketnhip@127.0.0.1:5999/ticketnhip")
+    eng = make_engine("postgresql+psycopg://ticketnow:ticketnow@127.0.0.1:5999/ticketnow")
 
     def override():
         with Session(eng) as s:

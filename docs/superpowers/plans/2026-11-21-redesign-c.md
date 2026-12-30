@@ -1,4 +1,4 @@
-# Làm lại giao diện TicketNhịp theo mẫu C — Kế hoạch triển khai
+# Làm lại giao diện TicketNow theo mẫu C — Kế hoạch triển khai
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -8,7 +8,7 @@
 
 **Tech Stack:** React 19, Vite 8, Tailwind v4, react-router-dom 7, Vitest + Testing Library, i18next.
 
-**Spec:** `docs/superpowers/specs/2026-11-21-redesign-c-design.md` (bản gốc `../mockup-ticketnhip/HANDOFF.md`). Mẫu tham chiếu: `../mockup-ticketnhip/c/*.html`, ảnh `../mockup-ticketnhip/anh/c-*.png`.
+**Spec:** `docs/superpowers/specs/2026-11-21-redesign-c-design.md` (bản gốc `../mockup-ticketnow/HANDOFF.md`). Mẫu tham chiếu: `../mockup-ticketnow/c/*.html`, ảnh `../mockup-ticketnow/anh/c-*.png`.
 
 ## Global Constraints
 - Chỉ đổi giao diện. Không đổi API, hook, luồng Booking → Question → Payment, giữ chỗ **15 phút**, chọn ghế/khu bằng sơ đồ.
@@ -41,7 +41,7 @@
 
 - [ ] **Step 1:** Trong `frontend`, chạy `npm test -- --run`. Ghi số file/test đạt (và test nào đang lỗi sẵn, nếu có) vào file baseline.
 - [ ] **Step 2:** Chạy `npm run i18n:check` và `npm run build`. Ghi kết quả vào baseline. Mong đợi: build thành công.
-- [ ] **Step 3:** Xác nhận `../../TicketNhip_lam_lai_UI_C.zip` mở được và chứa `ticketnhip/frontend/src` (đây là bản quay lại).
+- [ ] **Step 3:** Xác nhận `../../TicketNhip_lam_lai_UI_C.zip` mở được và chứa `ticketnow/frontend/src` (đây là bản quay lại).
 
 ### Task 1: Token, font và test quét kiểu cũ
 

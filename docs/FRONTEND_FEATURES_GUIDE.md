@@ -1,6 +1,6 @@
-# TicketNhịp — Bản đồ tính năng Frontend
+# TicketNow — Bản đồ tính năng Frontend
 
-Tài liệu này liệt kê **toàn bộ tính năng giao diện** của TicketNhịp theo ba nhóm: đã xong, đang làm, sắp làm. Mỗi tính năng ghi rõ màn hình hoặc component nằm ở đâu, có những nút, form, bảng và trạng thái nào, và gọi API nào. Dùng tài liệu này làm "kim chỉ nam" khi tự thiết kế lại giao diện: giữ nguyên **hợp đồng dữ liệu** (API và trạng thái), còn bố cục, màu sắc, chữ và component thì tuỳ ý thay.
+Tài liệu này liệt kê **toàn bộ tính năng giao diện** của TicketNow theo ba nhóm: đã xong, đang làm, sắp làm. Mỗi tính năng ghi rõ màn hình hoặc component nằm ở đâu, có những nút, form, bảng và trạng thái nào, và gọi API nào. Dùng tài liệu này làm "kim chỉ nam" khi tự thiết kế lại giao diện: giữ nguyên **hợp đồng dữ liệu** (API và trạng thái), còn bố cục, màu sắc, chữ và component thì tuỳ ý thay.
 
 > Cập nhật: 2026-11-09 — giao diện TẠM (bản demo hiện tại) đã nối đủ các API của mục 2 để bấm thử thật; nhóm vẫn thay bằng giao diện mới, giữ nguyên hợp đồng API.
 > Trước đó: 2026-11-08, sau Task F4 của plan (phần máy chủ) `docs/plans/2026-11-07-organizer-dashboard-phase-2.md`.

@@ -3,9 +3,9 @@
 
 \section{Hai bộ dữ liệu}
 \begin{itemize}
-\item \textbf{Bộ demo} (\code{ticketnhip}): catalog 42 sự kiện, vài tài khoản thử và đơn mua của 7 ngày gần nhất, dùng khi chạy giao
+\item \textbf{Bộ demo} (\code{ticketnow}): catalog 42 sự kiện, vài tài khoản thử và đơn mua của 7 ngày gần nhất, dùng khi chạy giao
       diện và trình diễn. Nạp bằng \code{python -m app.seed --demo}.
-\item \textbf{Bộ lớn} (\code{ticketnhip\_large}): sinh bằng \code{backend/app/seed\_large.py} ở \code{--scale 1.0 --seed 42}, dùng để đo
+\item \textbf{Bộ lớn} (\code{ticketnow\_large}): sinh bằng \code{backend/app/seed\_large.py} ở \code{--scale 1.0 --seed 42}, dùng để đo
       hiệu năng và kiểm tra quy mô. Toàn bộ sinh trong \emph{một transaction} bằng \code{INSERT ... SELECT ... FROM generate\_series},
       không lặp từng dòng trong Python; \code{setseed()} giúp chạy lại cho đúng dữ liệu cũ; script chỉ xoá những gì chính nó tạo.
 \end{itemize}

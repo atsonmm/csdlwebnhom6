@@ -7,7 +7,7 @@ from fastapi.responses import JSONResponse
 from sqlalchemy.exc import DataError, OperationalError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-log = logging.getLogger("ticketnhip")
+log = logging.getLogger("ticketnow")
 
 DB_DOWN = "Không kết nối được CSDL. Kiểm tra PostgreSQL đang chạy và DATABASE_URL."
 NOT_FOUND_API = "Không tìm thấy API"

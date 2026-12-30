@@ -21,7 +21,7 @@
 ## Global Constraints
 
 - **Không tạo git commit** (người dùng yêu cầu). Không sửa `server/`, `src/`.
-- Đường dẫn NFD: `cd /c/Users/khact/OneDrive/Ta*/WeB/ticketnhip`. Ghi file qua Write vào scratchpad rồi `cp`/ghép bằng Python. Gọi script với đường dẫn có dấu cách thì đặt trong ngoặc kép. Lệnh có tham số `/…` thì đặt `MSYS_NO_PATHCONV=1`.
+- Đường dẫn NFD: `cd /c/Users/khact/OneDrive/Ta*/WeB/ticketnow`. Ghi file qua Write vào scratchpad rồi `cp`/ghép bằng Python. Gọi script với đường dẫn có dấu cách thì đặt trong ngoặc kép. Lệnh có tham số `/…` thì đặt `MSYS_NO_PATHCONV=1`.
 - Test: `cd backend && .venv/Scripts/python.exe -m pytest -p no:cacheprovider`.
 - Câu báo lỗi (chép nguyên văn từ Node):
   - 404 `Sự kiện không tồn tại`
@@ -185,8 +185,8 @@ def test_parallel_overlapping_seat_sets_no_double_sale(api, api_db, customers):
 
 **Interfaces — Produces:**
 - `seed.load_demo(db, *, days: int = 7, orders_per_day: tuple[int, int] = (3, 8), rng_seed: int = 7) -> int`. Trả số đơn đã tạo.
-  - Tạo (hoặc dùng lại) 5 khách `khach{1..5}@demo.ticketnhip.vn` (mật khẩu `demo123456`).
-  - **Xoá các đơn demo cũ** trước khi tạo, gồm cả việc trả lại kho: các đơn của tài khoản `@demo.ticketnhip.vn`.
+  - Tạo (hoặc dùng lại) 5 khách `khach{1..5}@demo.ticketnow.vn` (mật khẩu `demo123456`).
+  - **Xoá các đơn demo cũ** trước khi tạo, gồm cả việc trả lại kho: các đơn của tài khoản `@demo.ticketnow.vn`.
   - Tạo đơn qua **chính `create_order`**, chọn ngẫu nhiên sự kiện bán theo loại vé hoặc theo khu còn vé và suất chưa diễn. Khoảng 1/4 số đơn dùng mã `NHIP50` khi đủ điều kiện.
   - Đổi `created_at` lùi về ngày tương ứng trong 7 ngày gần nhất (giờ VN, có cả hôm nay).
   - Sự kiện "sắp mở bán" bị `create_order` từ chối thì bỏ qua.

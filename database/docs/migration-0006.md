@@ -38,7 +38,7 @@ Tệp: `backend/alembic/versions/0006_event_cancel.py` (Alembic, `down_revision 
 
 Lệnh: `cd backend && .venv/Scripts/python.exe -m pytest tests/test_migrations.py -v`
 
-## Chạy trên CSDL dev (`ticketnhip`, đã có dữ liệu demo)
+## Chạy trên CSDL dev (`ticketnow`, đã có dữ liệu demo)
 
 > Chưa chạy — chờ người dùng đồng ý (plan: không tự `alembic upgrade` trên CSDL dev). Khi chạy, ghi lại bảng dưới.
 

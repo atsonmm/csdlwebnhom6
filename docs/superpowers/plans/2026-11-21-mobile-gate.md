@@ -11,7 +11,7 @@
 **Spec:** `docs/superpowers/specs/2026-11-21-mobile-gate-design.md` (phong cách: `2026-11-21-redesign-c-design.md`).
 
 ## Global Constraints
-- Chỉ sửa `ticketnhip/frontend`. **Không đổi backend**; dùng `POST /api/organizer/checkin` như hiện tại (`{ code }` → `{ result: 'checked-in' | 'already', ticket, showToday, progress }`, lỗi → `ApiError` có `message`).
+- Chỉ sửa `ticketnow/frontend`. **Không đổi backend**; dùng `POST /api/organizer/checkin` như hiện tại (`{ code }` → `{ result: 'checked-in' | 'already', ticket, showToday, progress }`, lỗi → `ApiError` có `message`).
 - Mẫu C: màu theo token (`accent`, `danger`, `ok`, `dark`…), tiêu đề serif, nhãn Inter; thêm token **không** vượt `danger #a8321f`; cảnh báo "đã soát" dùng amber `#a87400` đã có.
 - Điện thoại: vùng chạm ≥ **44px**; ô nhập chữ ≥ **16px** (tránh iOS phóng to); chữ thân bài ≥ **14px**, nhãn ≥ 11px; không cuộn ngang ở **320/360/390**; thanh dính ở đáy chừa `env(safe-area-inset-bottom)`.
 - Soát vé: mã trùng trong **3000 ms** bị bỏ qua; mã đang chờ máy chủ bị bỏ qua (giữ); xanh tự tắt sau **2500 ms**; vàng/đỏ nằm tới khi chạm; rung: hợp lệ 1×80 ms, đã soát 2×120 ms, lỗi 3×200 ms (cách nhau 80 ms); âm: hợp lệ 1 tiếng cao ngắn, đã soát 2 tiếng, lỗi 1 tiếng thấp dài; lựa chọn âm/rung lưu `localStorage` khoá `gate.feedback`.

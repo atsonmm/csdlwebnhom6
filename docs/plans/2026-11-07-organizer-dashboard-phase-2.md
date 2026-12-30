@@ -29,9 +29,9 @@
 - **Kiểm thử đồng thời dùng 2 kết nối CSDL thật** (học phần: "gọi lần lượt hai lần không được tính"): helper `tests/concurrency.py` → `race(engine, fn_a, fn_b, hold=0.3)` chạy 2 luồng, mỗi luồng một `Session(engine)` (kết nối riêng), cùng xuất phát qua `threading.Barrier`; bên giành được khoá dòng giữ khoá thêm `hold` giây (móc `_after_lock` trong service, mặc định không làm gì) để chứng minh bên kia **thực sự bị chặn** (đo thời gian chờ ≥ `hold − 0.05` s) rồi mới nhận 409. Kết quả trả về `[(status|result, elapsed), …]`.
 - **Kiểm thử rollback**: mỗi nghiệp vụ ghi ≥ 2 bảng (huỷ sự kiện + hoàn tiền, tạo yêu cầu rút tiền, duyệt rút tiền) có một test chèn lỗi giữa chừng (monkeypatch một bước ghi sau để ném lỗi) rồi đọc lại bằng **kết nối khác**: không bảng nào bị đổi.
 - Python venv: `backend/.venv/Scripts/python.exe`. Test backend chạy trong `backend/`: `.venv/Scripts/python.exe -m pytest <file> -v`. Test frontend chạy ở gốc: `npx vitest run <file>`.
-- Chuỗi tiếng Việt truyền qua file, không qua tham số dòng lệnh (Windows làm hỏng dấu). Thư mục "Tài liệu" là NFD — vào dự án bằng `cd /c/Users/khact/OneDrive/Ta*/WeB/ticketnhip`.
+- Chuỗi tiếng Việt truyền qua file, không qua tham số dòng lệnh (Windows làm hỏng dấu). Thư mục "Tài liệu" là NFD — vào dự án bằng `cd /c/Users/khact/OneDrive/Ta*/WeB/ticketnow`.
 - Không tự khởi động lại dev server và không tự chạy `alembic upgrade` trên CSDL dev; cần thì hỏi người dùng.
-- Mỗi endpoint mới phải có request trong `backend/postman/ticketnhip.postman_collection.json`, URL bắt đầu bằng `{{baseUrl}}/`.
+- Mỗi endpoint mới phải có request trong `backend/postman/ticketnow.postman_collection.json`, URL bắt đầu bằng `{{baseUrl}}/`.
 - Fixture frontend chụp từ API thật bằng `frontend/scripts/capture-fixtures.mjs` (thêm tên mới vào script); test React mock `@/lib/api` bằng `fakeApi` (xem `frontend/src/pages/Organizer/OrganizerDashboard.test.jsx`).
 
 ## Review Focus
@@ -220,7 +220,7 @@
 **Interfaces:**
 - Consumes: `org_reports.report(organizer_id=None)` (B1), `event_summaries` (S1), `fee_of`.
 - Produces:
-  - `GET /api/admin/reports` — JSON như B1, thêm `byOrganizer: [{"organizerId","orgName","revenue","fee","net","tickets","orders"}]` (sàn tự bán là một dòng `organizerId: null`, `orgName: "Sàn TicketNhịp"`, `fee: 0`) và `totals.platformRevenue`.
+  - `GET /api/admin/reports` — JSON như B1, thêm `byOrganizer: [{"organizerId","orgName","revenue","fee","net","tickets","orders"}]` (sàn tự bán là một dòng `organizerId: null`, `orgName: "Sàn TicketNow"`, `fee: 0`) và `totals.platformRevenue`.
   - `GET /api/admin/organizers` → `{"organizers": [{"userId","code","orgName","email","phone","createdAt","events","live","pending","revenue","fee"}]}` (E2 thêm `available`, `held`, `pendingWithdrawals`).
   - `GET /api/admin/organizers/{id}/events` → `{"events": event_summaries(...)}` của BTC đó.
   - Biểu đồ Admin = `GET /api/admin/reports?groupBy=week` 6 tuần gần nhất; Bục vinh danh = 5 dòng đầu `byEvent`.
@@ -444,12 +444,12 @@ Căn cứ: `docs/Thong_bao_Project_cuoi_ky_2026.md` mục III.2 (quy mô dữ li
   | `tickets` | ≥ 200 000 | mỗi vé một mã duy nhất; ~70% vé của sự kiện đã diễn có `checked_in_at` |
   | `withdrawals` | ~ 1 000 | chỉ trên tiền của sự kiện đã diễn, đúng quy tắc số dư |
   `tier_stock.sold` khớp tổng vé đã bán (đơn `paid` + `refunded` — vé không quay lại kho).
-- Sinh bằng SQL theo lô (`INSERT … SELECT … FROM generate_series`) + `COPY` khi cần, trong **một transaction**; chạy lại được (xoá dữ liệu do chính script tạo — đánh dấu email `@lon.ticketnhip.vn`, mã đơn tiền tố `TL`). Không chạm dữ liệu catalog/demo.
-- Bộ dữ liệu lớn chạy trên CSDL riêng `ticketnhip_large` (cùng schema bằng `alembic upgrade head`); bộ demo giữ nguyên ở `ticketnhip`.
+- Sinh bằng SQL theo lô (`INSERT … SELECT … FROM generate_series`) + `COPY` khi cần, trong **một transaction**; chạy lại được (xoá dữ liệu do chính script tạo — đánh dấu email `@lon.ticketnow.vn`, mã đơn tiền tố `TL`). Không chạm dữ liệu catalog/demo.
+- Bộ dữ liệu lớn chạy trên CSDL riêng `ticketnow_large` (cùng schema bằng `alembic upgrade head`); bộ demo giữ nguyên ở `ticketnow`.
 
 - [ ] **Step 1: Test thất bại** (chạy `scale=0.01` trên CSDL test): `test_counts_scale_linearly`; `test_constraints_hold` (không vi phạm FK/CHECK — chèn thành công là đủ; thêm kiểm tra `orders.total = subtotal − discount`); `test_stock_matches_sold_tickets`; `test_withdrawals_never_exceed_settled_net` (dùng `withdrawals.balance` của E1); `test_rerun_is_idempotent` (chạy 2 lần → cùng số dòng); `test_demo_data_untouched`.
 - [ ] **Step 2–4:** FAIL → cài đặt → PASS.
-- [ ] **Step 5:** Hỏi người dùng rồi tạo `ticketnhip_large`, chạy `scale=1.0`, ghi thời gian chạy + kết quả `scripts/row_counts.sql` vào `database/docs/du-lieu-lon.md` (bảng: tên – vai trò – số dòng demo – số dòng lớn – cách sinh – truy vấn sử dụng).
+- [ ] **Step 5:** Hỏi người dùng rồi tạo `ticketnow_large`, chạy `scale=1.0`, ghi thời gian chạy + kết quả `scripts/row_counts.sql` vào `database/docs/du-lieu-lon.md` (bảng: tên – vai trò – số dòng demo – số dòng lớn – cách sinh – truy vấn sử dụng).
 - [ ] **Checkpoint:** `pytest -q`.
 
 ### Task G2: Hai chỉ mục + đo EXPLAIN (ANALYZE, BUFFERS) trước/sau
@@ -462,10 +462,10 @@ Căn cứ: `docs/Thong_bao_Project_cuoi_ky_2026.md` mục III.2 (quy mô dữ li
 - Chỉ mục (ngoài PK/UNIQUE), mỗi cái phục vụ một truy vấn thật đã có:
   1. `CREATE EXTENSION IF NOT EXISTS pg_trgm` + `ix_orders_buyer_trgm` — GIN `gin_trgm_ops` trên `lower(buyer_name || ' ' || buyer_email || ' ' || buyer_phone)` → ô tìm của sổ đơn (A1/A3, `ILIKE '%…%'`); sửa `org_orders._conditions` để so khớp đúng biểu thức này.
   2. `ix_orders_status_created` — B-tree `(status, created_at) INCLUDE (event_id, total)` → báo cáo doanh thu theo khoảng ngày (B1/B3) và `v_daily_revenue`.
-- `explain_bench.py --database-url … --runs 5`: với mỗi truy vấn trong `backend/perf/*.sql` (kèm tham số cố định ghi trong file), chạy `EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON)` N lần **trước** (đã `DROP INDEX`) và **sau** khi tạo chỉ mục, cùng CSDL `ticketnhip_large`, `VACUUM ANALYZE` trước mỗi đợt; xuất bảng trung vị/min/max thời gian, loại node, shared hit/read, và lưu kế hoạch đầy đủ vào `database/docs/plans/`.
+- `explain_bench.py --database-url … --runs 5`: với mỗi truy vấn trong `backend/perf/*.sql` (kèm tham số cố định ghi trong file), chạy `EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON)` N lần **trước** (đã `DROP INDEX`) và **sau** khi tạo chỉ mục, cùng CSDL `ticketnow_large`, `VACUUM ANALYZE` trước mỗi đợt; xuất bảng trung vị/min/max thời gian, loại node, shared hit/read, và lưu kế hoạch đầy đủ vào `database/docs/plans/`.
 - [ ] **Step 1: Test thất bại:** `test_migration_0008_up_down`; `test_plans_use_new_indexes` (CSDL test + `scale=0.05`, `SET enable_seqscan = off` không dùng — chỉ `ANALYZE`; kế hoạch q1 có `Bitmap Index Scan on ix_orders_buyer_trgm`, q2 có `ix_orders_status_created`); `test_search_results_unchanged` (cùng kết quả A1 trước/sau đổi biểu thức tìm).
 - [ ] **Step 2–4:** FAIL → cài đặt → PASS.
-- [ ] **Step 5:** Hỏi người dùng rồi chạy `explain_bench.py` trên `ticketnhip_large`; viết `database/docs/hieu-nang.md`: SQL, tham số, quy mô dữ liệu, máy đo (CPU/RAM/PostgreSQL 18), kế hoạch trước/sau, thời gian, nhận xét trung thực (kể cả khi chỉ mục không giúp).
+- [ ] **Step 5:** Hỏi người dùng rồi chạy `explain_bench.py` trên `ticketnow_large`; viết `database/docs/hieu-nang.md`: SQL, tham số, quy mô dữ liệu, máy đo (CPU/RAM/PostgreSQL 18), kế hoạch trước/sau, thời gian, nhận xét trung thực (kể cả khi chỉ mục không giúp).
 - [ ] **Checkpoint:** `pytest -q`.
 
 ### Task G3: 8 truy vấn nghiệp vụ nâng cao (CTE, hàm cửa sổ, EXISTS, phân trang) phục vụ API

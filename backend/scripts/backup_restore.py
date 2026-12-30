@@ -1,11 +1,11 @@
-"""Sao lưu / khôi phục CSDL PostgreSQL của TicketNhịp bằng pg_dump / pg_restore + đối chiếu số dòng.
+"""Sao lưu / khôi phục CSDL PostgreSQL của TicketNow bằng pg_dump / pg_restore + đối chiếu số dòng.
 
     cd backend
     # sao lưu (định dạng custom -Fc, nén) + ghi kèm file đếm dòng <file>.counts.json
-    .venv/Scripts/python.exe scripts/backup_restore.py backup  --database-url postgresql+psycopg://ticketnhip:ticketnhip@localhost/ticketnhip
+    .venv/Scripts/python.exe scripts/backup_restore.py backup  --database-url postgresql+psycopg://ticketnow:ticketnow@localhost/ticketnow
     # khôi phục vào một CSDL ĐÃ TẠO SẴN (nên rỗng), rồi so số dòng với lúc sao lưu
-    .venv/Scripts/python.exe scripts/backup_restore.py restore --file ../.data/backups/ticketnhip_20261108-1030.dump \
-        --database-url postgresql+psycopg://ticketnhip:ticketnhip@localhost/ticketnhip_restore
+    .venv/Scripts/python.exe scripts/backup_restore.py restore --file ../.data/backups/ticketnow_20261108-1030.dump \
+        --database-url postgresql+psycopg://ticketnow:ticketnow@localhost/ticketnow_restore
     # chỉ so số dòng của một CSDL với file đếm
     .venv/Scripts/python.exe scripts/backup_restore.py verify --file <dump> --database-url <url>
 
@@ -97,7 +97,7 @@ def restore(url: str, dump: Path) -> bool:
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="Sao lưu / khôi phục CSDL TicketNhịp (pg_dump / pg_restore)")
+    ap = argparse.ArgumentParser(description="Sao lưu / khôi phục CSDL TicketNow (pg_dump / pg_restore)")
     ap.add_argument("action", choices=["backup", "restore", "verify"])
     ap.add_argument("--database-url", required=True)
     ap.add_argument("--file", type=Path)

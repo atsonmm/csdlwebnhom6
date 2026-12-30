@@ -1,6 +1,6 @@
 # Tối ưu điện thoại & chế độ soát vé tại cổng — thiết kế
 
-Ngày: 2026-11-21. Phạm vi: `ticketnhip/frontend` (giữ nguyên backend ở bản đầu). Phong cách: mẫu C (xem `2026-11-21-redesign-c-design.md`).
+Ngày: 2026-11-21. Phạm vi: `ticketnow/frontend` (giữ nguyên backend ở bản đầu). Phong cách: mẫu C (xem `2026-11-21-redesign-c-design.md`).
 
 ## 1. Mục tiêu và lý do
 - Khách mua vé chủ yếu dùng điện thoại: xem sự kiện, chọn ghế, thanh toán trong 15 phút, rồi **đưa mã QR cho nhân viên soát**. Mọi bước phải dùng được bằng một tay, trên mạng yếu, màn hình 320–430px.

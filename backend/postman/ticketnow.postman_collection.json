@@ -1,6 +1,6 @@
 {
   "info": {
-    "name": "TicketNhịp API (FastAPI)",
+    "name": "TicketNow API (FastAPI)",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -226,7 +226,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\"name\": \"Khách Postman\", \"identifier\": \"postman@ticketnhip.vn\", \"password\": \"matkhau123\"}",
+              "raw": "{\"name\": \"Khách Postman\", \"identifier\": \"postman@ticketnow.vn\", \"password\": \"matkhau123\"}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -311,7 +311,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\"identifier\": \"postman@ticketnhip.vn\", \"password\": \"matkhau123\"}",
+              "raw": "{\"identifier\": \"postman@ticketnow.vn\", \"password\": \"matkhau123\"}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -344,7 +344,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\"identifier\": \"postman@ticketnhip.vn\", \"password\": \"sai\"}",
+              "raw": "{\"identifier\": \"postman@ticketnow.vn\", \"password\": \"sai\"}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -377,7 +377,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\"identifier\": \"postman@ticketnhip.vn\"}",
+              "raw": "{\"identifier\": \"postman@ticketnow.vn\"}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -449,7 +449,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\"identifier\": \"khach1@demo.ticketnhip.vn\", \"password\": \"demo123456\"}",
+              "raw": "{\"identifier\": \"khach1@demo.ticketnow.vn\", \"password\": \"demo123456\"}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -482,7 +482,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\"slug\": \"kich-hen-anh-o-ben-song\", \"items\": [{\"tierId\": \"vip\", \"qty\": 2}], \"buyer\": {\"name\": \"Nguyễn Minh Anh\", \"email\": \"khach1@demo.ticketnhip.vn\", \"phone\": \"0900000001\"}, \"method\": \"qr\", \"coupon\": \"NHIP50\"}",
+              "raw": "{\"slug\": \"kich-hen-anh-o-ben-song\", \"items\": [{\"tierId\": \"vip\", \"qty\": 2}], \"buyer\": {\"name\": \"Nguyễn Minh Anh\", \"email\": \"khach1@demo.ticketnow.vn\", \"phone\": \"0900000001\"}, \"method\": \"qr\", \"coupon\": \"NHIP50\"}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -535,7 +535,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\"slug\": \"anh-kim-reunion\", \"seats\": [\"B-M11\"], \"buyer\": {\"name\": \"Nguyễn Minh Anh\", \"email\": \"khach1@demo.ticketnhip.vn\", \"phone\": \"0900000001\"}, \"method\": \"card\"}",
+              "raw": "{\"slug\": \"anh-kim-reunion\", \"seats\": [\"B-M11\"], \"buyer\": {\"name\": \"Nguyễn Minh Anh\", \"email\": \"khach1@demo.ticketnow.vn\", \"phone\": \"0900000001\"}, \"method\": \"card\"}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -573,7 +573,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\"identifier\": \"postman@ticketnhip.vn\", \"password\": \"matkhau123\"}",
+              "raw": "{\"identifier\": \"postman@ticketnow.vn\", \"password\": \"matkhau123\"}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -692,7 +692,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\"identifier\": \"admin@ticketnhip.vn\", \"password\": \"admin123456\"}",
+              "raw": "{\"identifier\": \"admin@ticketnow.vn\", \"password\": \"admin123456\"}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -782,7 +782,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\"identifier\": \"postman@ticketnhip.vn\", \"password\": \"matkhau123\"}",
+              "raw": "{\"identifier\": \"postman@ticketnow.vn\", \"password\": \"matkhau123\"}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -858,7 +858,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\"identifier\": \"postman@ticketnhip.vn\", \"password\": \"matkhau123\"}",
+              "raw": "{\"identifier\": \"postman@ticketnow.vn\", \"password\": \"matkhau123\"}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1372,7 +1372,7 @@
             "url": "{{baseUrl}}/organizer/events",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"title\": \"Đêm nhạc theo sơ đồ (Postman)\",\n  \"category\": \"nhac-song\",\n  \"city\": \"Hà Nội\",\n  \"venue\": \"Sân khấu Arena\",\n  \"address\": \"\",\n  \"date\": \"2027-03-15\",\n  \"startTime\": \"19:30\",\n  \"endTime\": \"22:00\",\n  \"description\": \"Sự kiện thử bán theo sơ đồ khu có sẵn của sàn TicketNhịp.\",\n  \"layout\": \"zones\",\n  \"mapId\": \"arena\",\n  \"prices\": {\n    \"sky\": 300000,\n    \"svip\": 4000000,\n    \"vip\": 3000000,\n    \"fanzone\": 2500000,\n    \"ga1\": 1100000,\n    \"ga2\": 900000,\n    \"cat1\": 800000,\n    \"cat2\": 600000,\n    \"cat3\": 400000\n  }\n}"
+              "raw": "{\n  \"title\": \"Đêm nhạc theo sơ đồ (Postman)\",\n  \"category\": \"nhac-song\",\n  \"city\": \"Hà Nội\",\n  \"venue\": \"Sân khấu Arena\",\n  \"address\": \"\",\n  \"date\": \"2027-03-15\",\n  \"startTime\": \"19:30\",\n  \"endTime\": \"22:00\",\n  \"description\": \"Sự kiện thử bán theo sơ đồ khu có sẵn của sàn TicketNow.\",\n  \"layout\": \"zones\",\n  \"mapId\": \"arena\",\n  \"prices\": {\n    \"sky\": 300000,\n    \"svip\": 4000000,\n    \"vip\": 3000000,\n    \"fanzone\": 2500000,\n    \"ga1\": 1100000,\n    \"ga2\": 900000,\n    \"cat1\": 800000,\n    \"cat2\": 600000,\n    \"cat3\": 400000\n  }\n}"
             }
           },
           "event": [
@@ -1406,7 +1406,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\"identifier\": \"admin@ticketnhip.vn\", \"password\": \"admin123456\"}",
+              "raw": "{\"identifier\": \"admin@ticketnow.vn\", \"password\": \"admin123456\"}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1792,7 +1792,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\"identifier\": \"khach1@demo.ticketnhip.vn\", \"password\": \"demo123456\"}",
+              "raw": "{\"identifier\": \"khach1@demo.ticketnow.vn\", \"password\": \"demo123456\"}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -2058,7 +2058,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\"buyer\": {\"name\": \"Khách Demo\", \"email\": \"khach1@demo.ticketnhip.vn\", \"phone\": \"0912345678\"}, \"answers\": {\"terms\": \"true\"}}",
+              "raw": "{\"buyer\": {\"name\": \"Khách Demo\", \"email\": \"khach1@demo.ticketnow.vn\", \"phone\": \"0912345678\"}, \"answers\": {\"terms\": \"true\"}}",
               "options": {
                 "raw": {
                   "language": "json"

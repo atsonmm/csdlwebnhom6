@@ -4,19 +4,19 @@
 
 **Goal:** Có một server FastAPI kết nối PostgreSQL 18, lược đồ đầy đủ (Alembic) và toàn bộ danh mục sự kiện hiện tại được nạp vào DB, kiểm chứng bằng pytest và xem được ERD trong pgAdmin4.
 
-**Architecture:** Thư mục mới `ticketnhip/backend/` chạy song song với `server/` (Node) và không đụng tới nó. Danh mục được xuất **một lần** từ code JS hiện có (`export_catalog.mjs` → `catalog.json`), sau đó `python -m app.seed` upsert vào PostgreSQL qua SQLAlchemy 2.0 ORM (đồng bộ). Lược đồ do Alembic quản lý. VIEW và COMMENT tạo bằng `op.execute`.
+**Architecture:** Thư mục mới `ticketnow/backend/` chạy song song với `server/` (Node) và không đụng tới nó. Danh mục được xuất **một lần** từ code JS hiện có (`export_catalog.mjs` → `catalog.json`), sau đó `python -m app.seed` upsert vào PostgreSQL qua SQLAlchemy 2.0 ORM (đồng bộ). Lược đồ do Alembic quản lý. VIEW và COMMENT tạo bằng `op.execute`.
 
 **Tech Stack:** Python 3.14, FastAPI 0.143, SQLAlchemy ≥ 2.0.36, psycopg 3 (`psycopg[binary]`), Alembic, pydantic-settings, pytest; Node ≥ 22.13 (chỉ dùng cho script export); PostgreSQL 18 + pgAdmin 4.
 
-**Spec:** `ticketnhip/docs/superpowers/specs/2026-11-06-fastapi-postgres-migration-design.md` (mục 4, 5, 6-cấu trúc, 7-giai đoạn 0–1, 8, 9). Giai đoạn 2–7 sẽ có kế hoạch riêng.
+**Spec:** `ticketnow/docs/superpowers/specs/2026-11-06-fastapi-postgres-migration-design.md` (mục 4, 5, 6-cấu trúc, 7-giai đoạn 0–1, 8, 9). Giai đoạn 2–7 sẽ có kế hoạch riêng.
 
 ## Global Constraints
 
 - Không sửa gì trong `server/` hay `src/` ở kế hoạch này. Node cũ phải chạy được như trước (`npm run dev`).
-- Đường dẫn dự án có "Tài liệu" dạng **NFD**. Trong Bash luôn `cd /c/Users/khact/OneDrive/Ta*/WeB/ticketnhip` (glob). Sau khi tạo file bằng Write/Edit, chạy `ls -d /c/Users/khact/OneDrive/T*/`: chỉ được có **một** thư mục "Tài liệu".
+- Đường dẫn dự án có "Tài liệu" dạng **NFD**. Trong Bash luôn `cd /c/Users/khact/OneDrive/Ta*/WeB/ticketnow` (glob). Sau khi tạo file bằng Write/Edit, chạy `ls -d /c/Users/khact/OneDrive/T*/`: chỉ được có **một** thư mục "Tài liệu".
 - Thời gian: `timestamptz`. Múi giờ hiển thị và quy đổi ngày là `Asia/Ho_Chi_Minh`. Tiền: `integer` VND.
-- DB `ticketnhip` (dev) và `ticketnhip_test` (pytest), `ENCODING 'UTF8'`, chủ sở hữu là role `ticketnhip` / mật khẩu `ticketnhip` (chỉ dùng khi phát triển).
-- `DATABASE_URL=postgresql+psycopg://ticketnhip:ticketnhip@localhost:5432/ticketnhip`, `TEST_DATABASE_URL` tương tự với `ticketnhip_test`. Đọc từ `backend/.env`. Không commit file này, có `backend/.env.example`.
+- DB `ticketnow` (dev) và `ticketnow_test` (pytest), `ENCODING 'UTF8'`, chủ sở hữu là role `ticketnow` / mật khẩu `ticketnow` (chỉ dùng khi phát triển).
+- `DATABASE_URL=postgresql+psycopg://ticketnow:ticketnow@localhost:5432/ticketnow`, `TEST_DATABASE_URL` tương tự với `ticketnow_test`. Đọc từ `backend/.env`. Không commit file này, có `backend/.env.example`.
 - Mọi thông báo lỗi gửi người dùng bằng tiếng Việt, dạng JSON `{"error": "..."}`.
 - Lệnh Python luôn dùng venv: `backend/.venv/Scripts/python.exe` (viết tắt `$PY` trong kế hoạch: `PY=backend/.venv/Scripts/python.exe`).
 - `catalog.json` được commit và là nguồn nạp chính thức.
@@ -35,7 +35,7 @@
 ## File Structure
 
 ```
-ticketnhip/
+ticketnow/
   .gitignore                         # Task 1 (node_modules, dist, .data, backend/.venv, backend/.env, __pycache__)
   backend/
     requirements.txt  .env.example  README.md
@@ -75,7 +75,7 @@ ticketnhip/
 
 **Interfaces:**
 - Produces:
-  - `app.config.settings: Settings` có `database_url: str`, `test_database_url: str`, `env: Literal['dev','prod'] = 'dev'`, `admin_email: str = 'admin@ticketnhip.vn'`, `admin_password: str | None = None`.
+  - `app.config.settings: Settings` có `database_url: str`, `test_database_url: str`, `env: Literal['dev','prod'] = 'dev'`, `admin_email: str = 'admin@ticketnow.vn'`, `admin_password: str | None = None`.
   - `app.db.Base` (DeclarativeBase), `app.db.make_engine(url: str) -> Engine` (`echo=settings.env == 'dev'`, `pool_pre_ping=True`), `app.db.engine`, `app.db.SessionLocal`, `app.db.get_db() -> Iterator[Session]`.
   - `app.main.app: FastAPI`, các router gắn dưới tiền tố `/api`.
   - Fixture pytest `engine` (session-scope, dùng `TEST_DATABASE_URL`) và `client` (`TestClient(app)` với `get_db` override sang engine test).
@@ -83,19 +83,19 @@ ticketnhip/
 - [ ] **Step 1: Khởi tạo git và `.gitignore`**
 
 ```bash
-cd /c/Users/khact/OneDrive/Ta*/WeB/ticketnhip && git init && git add -A && git commit -m "chore: snapshot dự án trước khi dựng backend FastAPI"
+cd /c/Users/khact/OneDrive/Ta*/WeB/ticketnow && git init && git add -A && git commit -m "chore: snapshot dự án trước khi dựng backend FastAPI"
 ```
-Nội dung `.gitignore`: `node_modules/`, `dist/`, `.data/`, `backend/.venv/`, `backend/.env`, `__pycache__/`, `.pytest_cache/`. Lệnh `git status` sau commit phải sạch, và `.data/ticketnhip.db` không được nằm trong commit.
+Nội dung `.gitignore`: `node_modules/`, `dist/`, `.data/`, `backend/.venv/`, `backend/.env`, `__pycache__/`, `.pytest_cache/`. Lệnh `git status` sau commit phải sạch, và `.data/ticketnow.db` không được nằm trong commit.
 
 - [ ] **Step 2: Tạo role và DB**
 
 `backend/scripts/create_db.sql`:
 ```sql
-CREATE ROLE ticketnhip LOGIN PASSWORD 'ticketnhip';
-CREATE DATABASE ticketnhip OWNER ticketnhip ENCODING 'UTF8' TEMPLATE template0;
-CREATE DATABASE ticketnhip_test OWNER ticketnhip ENCODING 'UTF8' TEMPLATE template0;
+CREATE ROLE ticketnow LOGIN PASSWORD 'ticketnow';
+CREATE DATABASE ticketnow OWNER ticketnow ENCODING 'UTF8' TEMPLATE template0;
+CREATE DATABASE ticketnow_test OWNER ticketnow ENCODING 'UTF8' TEMPLATE template0;
 ```
-Người dùng chạy (cần mật khẩu `postgres`): `"/c/Program Files/PostgreSQL/18/bin/psql.exe" -U postgres -f backend/scripts/create_db.sql`. Cách khác là mở pgAdmin → Query Tool → dán file này. Kiểm tra: `"/c/Program Files/PostgreSQL/18/bin/psql.exe" -U ticketnhip -d ticketnhip -c "select version()"` in ra `PostgreSQL 18`.
+Người dùng chạy (cần mật khẩu `postgres`): `"/c/Program Files/PostgreSQL/18/bin/psql.exe" -U postgres -f backend/scripts/create_db.sql`. Cách khác là mở pgAdmin → Query Tool → dán file này. Kiểm tra: `"/c/Program Files/PostgreSQL/18/bin/psql.exe" -U ticketnow -d ticketnow -c "select version()"` in ra `PostgreSQL 18`.
 
 - [ ] **Step 3: venv và thư viện**
 
@@ -120,7 +120,7 @@ def test_health_db_down_returns_503_vietnamese(client_bad_db):
     assert r.status_code == 503
     assert r.json() == {"error": "Không kết nối được CSDL. Kiểm tra PostgreSQL đang chạy và DATABASE_URL."}
 ```
-Fixture `client_bad_db` override `get_db` bằng engine trỏ tới `postgresql+psycopg://ticketnhip:sai@localhost:5432/ticketnhip`.
+Fixture `client_bad_db` override `get_db` bằng engine trỏ tới `postgresql+psycopg://ticketnow:sai@localhost:5432/ticketnow`.
 
 - [ ] **Step 5: Chạy, phải FAIL**: `$PY -m pytest tests/test_health.py -v` → lỗi import `app.main` hoặc 404.
 
@@ -136,7 +136,7 @@ Fixture `client_bad_db` override `get_db` bằng engine trỏ tới `postgresql+
 
 README gồm: tạo DB (Step 2), tạo venv, `.env`, cách chạy `uvicorn app.main:app --reload --port 8000`, mở `http://localhost:8000/docs`.
 
-Tạo thêm `backend/postman/ticketnhip.postman_collection.json` (Postman v2.1) với biến `baseUrl = http://localhost:8000/api`, thư mục "0 · Hệ thống" chứa request `GET {{baseUrl}}/health`. Request này có test script `pm.response.to.have.status(200)`. Các giai đoạn sau sẽ thêm thư mục vào cùng file. Thử bằng cách import vào Postman, chạy request, thấy status 200.
+Tạo thêm `backend/postman/ticketnow.postman_collection.json` (Postman v2.1) với biến `baseUrl = http://localhost:8000/api`, thư mục "0 · Hệ thống" chứa request `GET {{baseUrl}}/health`. Request này có test script `pm.response.to.have.status(200)`. Các giai đoạn sau sẽ thêm thư mục vào cùng file. Thử bằng cách import vào Postman, chạy request, thấy status 200.
 ```bash
 git add .gitignore backend && git commit -m "feat(backend): khung FastAPI + kết nối PostgreSQL + /api/health"
 ```
@@ -277,7 +277,7 @@ def test_order_item_must_reference_existing_tier(db, make_order):
     with pytest.raises(IntegrityError): db.flush()
 ```
 - [ ] **Step 2: FAIL** → **Step 3: viết model + sinh migration**: `cd backend && .venv/Scripts/alembic.exe revision --autogenerate -m initial --rev-id 0001`. Đọc lại file và sửa nếu autogenerate bỏ sót CHECK hoặc FK ghép. Cập nhật conftest.
-- [ ] **Step 4: PASS toàn bộ**: `$PY -m pytest -v` (Task 1–4 đều pass trên DB dựng bằng migration). Chạy thêm `.venv/Scripts/alembic.exe upgrade head` trên DB dev, mở pgAdmin → `ticketnhip` → Schemas → Tables, phải có 19 bảng (`categories, venue_maps, map_groups, map_zones, map_seats, events, shows, ticket_tiers, home_slots, users, sessions, password_resets, organizers, coupons, tier_stock, seat_holds, orders, order_items, tickets`).
+- [ ] **Step 4: PASS toàn bộ**: `$PY -m pytest -v` (Task 1–4 đều pass trên DB dựng bằng migration). Chạy thêm `.venv/Scripts/alembic.exe upgrade head` trên DB dev, mở pgAdmin → `ticketnow` → Schemas → Tables, phải có 19 bảng (`categories, venue_maps, map_groups, map_zones, map_seats, events, shows, ticket_tiers, home_slots, users, sessions, password_resets, organizers, coupons, tier_stock, seat_holds, orders, order_items, tickets`).
 - [ ] **Step 5: Commit** `feat(backend): model bán vé + kho vé + migration 0001_initial`.
 
 ---
@@ -367,7 +367,7 @@ def test_export_refuses_wrong_timezone():
   - Script import file ở `src/` bằng đường dẫn tương đối `../../src/...`, nên phải chạy từ gốc dự án.
 - [ ] **Step 4: Chạy export rồi test**
 ```bash
-cd /c/Users/khact/OneDrive/Ta*/WeB/ticketnhip && TZ=Asia/Ho_Chi_Minh node backend/seed/export_catalog.mjs > /tmp/changes.txt; cat /tmp/changes.txt
+cd /c/Users/khact/OneDrive/Ta*/WeB/ticketnow && TZ=Asia/Ho_Chi_Minh node backend/seed/export_catalog.mjs > /tmp/changes.txt; cat /tmp/changes.txt
 backend/.venv/Scripts/python.exe -m pytest backend/tests/test_catalog_json.py -v
 ```
 Kết quả mong đợi: 6 passed. Bảng "Thẻ thay đổi" có ít nhất dòng "Show thực cảnh: Cờ Lau" (CN 08.11 → 06.11) và dòng gộp alias. Dán bảng này vào báo cáo cuối task để người dùng xem lại.
@@ -394,7 +394,7 @@ Kết quả mong đợi: 6 passed. Bảng "Thẻ thay đổi" có ít nhất dò
 
 ```python
 NODE_HASH = "<dán kết quả lệnh bên dưới>"
-# cd ticketnhip && node -e "import('./server/auth.js').then(async m => console.log(await m.hashPassword('admin123456')))"
+# cd ticketnow && node -e "import('./server/auth.js').then(async m => console.log(await m.hashPassword('admin123456')))"
 def test_verifies_hash_made_by_node():
     assert verify_password("admin123456", NODE_HASH)
     assert not verify_password("sai-mat-khau", NODE_HASH)
@@ -500,7 +500,7 @@ def test_every_table_has_comment(db):
 ```
 - [ ] **Step 2: FAIL** → **Step 3: viết migration 0002** (`op.execute` cho `CREATE VIEW` và `COMMENT ON`. `downgrade` thì `DROP VIEW`). Fixture `make_order_at` để trong conftest.
 - [ ] **Step 4: PASS** `$PY -m pytest -v`. Sau đó chạy `alembic upgrade head` trên DB dev.
-- [ ] **Step 5: Xuất `schema.sql`**: `export_schema.sh` chạy `"/c/Program Files/PostgreSQL/18/bin/pg_dump.exe" --schema-only --no-owner -U ticketnhip ticketnhip > backend/schema.sql`. File sinh ra phải có `CREATE VIEW public.v_daily_revenue` và `COMMENT ON TABLE public.shows`. Ghi vào README cách xem ERD: pgAdmin → chuột phải DB `ticketnhip` → *ERD For Database*.
+- [ ] **Step 5: Xuất `schema.sql`**: `export_schema.sh` chạy `"/c/Program Files/PostgreSQL/18/bin/pg_dump.exe" --schema-only --no-owner -U ticketnow ticketnow > backend/schema.sql`. File sinh ra phải có `CREATE VIEW public.v_daily_revenue` và `COMMENT ON TABLE public.shows`. Ghi vào README cách xem ERD: pgAdmin → chuột phải DB `ticketnow` → *ERD For Database*.
 - [ ] **Step 6: Commit** `feat(db): VIEW thống kê, chú thích bảng, schema.sql`.
 
 ---

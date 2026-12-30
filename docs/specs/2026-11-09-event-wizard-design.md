@@ -56,7 +56,7 @@ Mọi thứ nhập ở 4 bước đều được lưu trong PostgreSQL và hiệ
 ## Frontend (`frontend/src/pages/Organizer/create/`)
 
 - `EventWizard.jsx` (state + điều hướng; dùng cho Tạo và Sửa), `Stepper.jsx`, `StepInfo.jsx`, `StepTickets.jsx`, `StepSettings.jsx`, `StepPayout.jsx`, `ImageDrop.jsx`, `payload.js` (hàm thuần: state ↔ form API, kiểm tra từng bước).
-- Thanh bước phía trên kiểu Ticketbox, phong cách TicketNhịp (viền đen 2px, bóng cứng, vàng mù tạt / cam cà chua). Nút "Tiếp tục" chỉ kiểm tra bước hiện tại; bấm bước đã qua để quay lại; bước cuối là "Gửi sàn duyệt" / "Lưu thay đổi".
+- Thanh bước phía trên kiểu Ticketbox, phong cách TicketNow (viền đen 2px, bóng cứng, vàng mù tạt / cam cà chua). Nút "Tiếp tục" chỉ kiểm tra bước hiện tại; bấm bước đã qua để quay lại; bước cuối là "Gửi sàn duyệt" / "Lưu thay đổi".
 - Bước 2 giữ `MapPricing` (Loại vé / Sơ đồ khu / Sơ đồ ghế); với "Loại vé": thẻ hạng vé thêm / sửa / xoá, tối đa 8.
 - Upload thật qua `upload()` mới trong `services/api.js` (FormData).
 - Trang sự kiện hiện banner (nếu có) và mục "Điều khoản"; hộp Rút tiền điền sẵn ngân hàng đã lưu.

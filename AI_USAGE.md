@@ -1,4 +1,4 @@
-# Sử dụng AI trong dự án TicketNhịp
+# Sử dụng AI trong dự án TicketNow
 
 Theo yêu cầu minh bạch của học phần CSDL Web. Công cụ: **Claude Code** (trợ lý lập trình AI của Anthropic, chạy trong terminal).
 

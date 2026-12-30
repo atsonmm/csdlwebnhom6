@@ -57,7 +57,7 @@
 \contentsline {chapter}{\numberline {B}Minh chứng chi tiết}{41}{appendix.B}%
 \contentsline {section}{\numberline {B.1}Dữ liệu lớn và quy mô}{41}{section.B.1}%
 \contentsline {subsection}{\numberline {B.1.1}Cách sinh}{41}{subsection.B.1.1}%
-\contentsline {subsection}{\numberline {B.1.2}Kết quả chính thức (\texttt {ticketnhip\_\allowbreak {}large}, 2026-11-08)}{42}{subsection.B.1.2}%
+\contentsline {subsection}{\numberline {B.1.2}Kết quả chính thức (\texttt {ticketnow\_\allowbreak {}large}, 2026-11-08)}{42}{subsection.B.1.2}%
 \contentsline {section}{\numberline {B.2}Truy vấn SQL và view}{43}{section.B.2}%
 \contentsline {subsection}{\numberline {B.2.1}Q1 · Sổ đơn — JOIN 5 bảng, lọc động, phân trang LIMIT/OFFSET, đếm tổng}{44}{subsection.B.2.1}%
 \contentsline {subsection}{\numberline {B.2.2}Q2 · Chuỗi doanh thu — CTE generate\_series lấp mốc trống, LEFT JOIN, date\_trunc giờ VN}{46}{subsection.B.2.2}%
@@ -75,9 +75,9 @@
 \contentsline {section}{\numberline {B.4}Chỉ mục và hiệu năng}{55}{section.B.4}%
 \contentsline {subsection}{\numberline {B.4.1}Vì sao chọn hai chỉ mục này}{55}{subsection.B.4.1}%
 \contentsline {subsection}{\numberline {B.4.2}Cách đo}{56}{subsection.B.4.2}%
-\contentsline {subsection}{\numberline {B.4.3}Kết quả chính thức — \texttt {ticketnhip\_\allowbreak {}large} (100 000 đơn, 255 908 vé; 2026-11-08)}{56}{subsection.B.4.3}%
+\contentsline {subsection}{\numberline {B.4.3}Kết quả chính thức — \texttt {ticketnow\_\allowbreak {}large} (100 000 đơn, 255 908 vé; 2026-11-08)}{56}{subsection.B.4.3}%
 \contentsline {subsubsection}{Lần chạy thử trước đó (CSDL test, cùng dữ liệu, 2026-11-08)}{57}{subsubsection*.19}%
-\contentsline {subsection}{\numberline {B.4.4}Đo lại trên migration 0025 — \texttt {ticketnhip\_\allowbreak {}large} (2026-11-23)}{57}{subsection.B.4.4}%
+\contentsline {subsection}{\numberline {B.4.4}Đo lại trên migration 0025 — \texttt {ticketnow\_\allowbreak {}large} (2026-11-23)}{57}{subsection.B.4.4}%
 \contentsline {subsection}{\numberline {B.4.5}Nhận xét}{58}{subsection.B.4.5}%
 \contentsline {subsection}{\numberline {B.4.6}Chợ vé bán lại — truy vấn duyệt tin (migration 0016, 2026-11-11)}{59}{subsection.B.4.6}%
 \contentsline {section}{\numberline {B.5}Migration, sao lưu và khôi phục}{59}{section.B.5}%
@@ -85,7 +85,7 @@
 \contentsline {subsection}{\numberline {B.5.2}Kiểm tra dữ liệu cũ (trong chính migration)}{60}{subsection.B.5.2}%
 \contentsline {subsection}{\numberline {B.5.3}Hạ phiên bản (phương án khi lỗi)}{60}{subsection.B.5.3}%
 \contentsline {subsection}{\numberline {B.5.4}Kiểm thử tự động}{60}{subsection.B.5.4}%
-\contentsline {subsection}{\numberline {B.5.5}Chạy trên CSDL dev (\texttt {ticketnhip}, đã có dữ liệu demo)}{61}{subsection.B.5.5}%
+\contentsline {subsection}{\numberline {B.5.5}Chạy trên CSDL dev (\texttt {ticketnow}, đã có dữ liệu demo)}{61}{subsection.B.5.5}%
 \contentsline {subsection}{\numberline {B.5.6}Biên bản chạy migration 0006 trên CSDL dev (đã có dữ liệu)}{61}{subsection.B.5.6}%
 \contentsline {subsection}{\numberline {B.5.7}Số dòng trước / sau}{62}{subsection.B.5.7}%
 \contentsline {subsection}{\numberline {B.5.8}Trạng thái sự kiện / đơn trước $\rightarrow $ sau}{62}{subsection.B.5.8}%
@@ -94,8 +94,8 @@
 \contentsline {subsection}{\numberline {B.5.11}Đầu ra Alembic}{63}{subsection.B.5.11}%
 \contentsline {subsection}{\numberline {B.5.12}Biên bản sao lưu \& khôi phục (học phần — backup/restore đã chạy thử)}{63}{subsection.B.5.12}%
 \contentsline {subsection}{\numberline {B.5.13}Công cụ}{63}{subsection.B.5.13}%
-\contentsline {subsection}{\numberline {B.5.14}Lần 1 — CSDL dev \texttt {ticketnhip} (bộ demo, migration 0008) $\rightarrow $ \texttt {ticketnhip\_\allowbreak {}restore} (trống)}{64}{subsection.B.5.14}%
-\contentsline {subsection}{\numberline {B.5.15}Lần 2 — bộ dữ liệu lớn \texttt {ticketnhip\_\allowbreak {}large} $\rightarrow $ \texttt {ticketnhip\_\allowbreak {}restore} (ghi đè bằng \texttt {--clean})}{65}{subsection.B.5.15}%
+\contentsline {subsection}{\numberline {B.5.14}Lần 1 — CSDL dev \texttt {ticketnow} (bộ demo, migration 0008) $\rightarrow $ \texttt {ticketnow\_\allowbreak {}restore} (trống)}{64}{subsection.B.5.14}%
+\contentsline {subsection}{\numberline {B.5.15}Lần 2 — bộ dữ liệu lớn \texttt {ticketnow\_\allowbreak {}large} $\rightarrow $ \texttt {ticketnow\_\allowbreak {}restore} (ghi đè bằng \texttt {--clean})}{65}{subsection.B.5.15}%
 \contentsline {subsection}{\numberline {B.5.16}Kết luận \& quy trình đề xuất khi triển khai (3 máy ảo)}{66}{subsection.B.5.16}%
 \contentsline {section}{\numberline {B.6}Triển khai Docker và kiến trúc ba máy ảo}{66}{section.B.6}%
 \contentsline {subsection}{\numberline {B.6.1}A. Chạy thử cả 3 dịch vụ trên một máy}{67}{subsection.B.6.1}%

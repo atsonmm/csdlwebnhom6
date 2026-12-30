@@ -16,7 +16,7 @@
 ## Global Constraints
 
 - Không sửa `server/`, `src/`. Web Node cũ phải chạy như trước.
-- Đường dẫn NFD: luôn `cd /c/Users/khact/OneDrive/Ta*/WeB/ticketnhip`. Sau Write/Edit thì kiểm tra `ls -d /c/Users/khact/OneDrive/T*/` chỉ còn một "Tài liệu".
+- Đường dẫn NFD: luôn `cd /c/Users/khact/OneDrive/Ta*/WeB/ticketnow`. Sau Write/Edit thì kiểm tra `ls -d /c/Users/khact/OneDrive/T*/` chỉ còn một "Tài liệu".
 - Python: `backend/.venv/Scripts/python.exe` (gọi tắt `$PY`). Test: `cd backend && $PY -m pytest -p no:cacheprovider`.
 - Mọi API nằm dưới `/api`. Lỗi luôn là `{"error": "<câu tiếng Việt>"}`.
 - Thời gian trả ra dạng ISO có múi giờ **+07:00** (giờ VN). Giờ suất dạng `"HH:MM"`.
@@ -49,7 +49,7 @@
 - `map` = mã sơ đồ hoặc `null`. `marker` = `categories.dot`.
 - `organizer`:
   - Sự kiện của sàn: `host_name/host_bio`.
-  - Sự kiện của Ban tổ chức: `organizers.org_name` và `organizers.description`. Nếu `description` rỗng thì dùng `"Ban tổ chức trên TicketNhịp."`.
+  - Sự kiện của Ban tổ chức: `organizers.org_name` và `organizers.description`. Nếu `description` rỗng thì dùng `"Ban tổ chức trên TicketNow."`.
 - `tiers[].remaining` = vé còn của **suất đầu tiên**, cùng công thức với Task 4.
 - `group`/`groupLabel`/`color` lấy từ `map_groups` khi có `group_id`. Không có thì là `null`.
 - `max` = `max_per_order`.
@@ -107,7 +107,7 @@ def test_iso_vn_formats_vietnam_offset():
 
 **Files:**
 - Create: `backend/app/schemas/__init__.py`, `backend/app/schemas/catalog.py`, `backend/app/services/__init__.py`, `backend/app/services/catalog.py`, `backend/tests/test_api_basic.py`
-- Modify: `backend/tests/conftest.py`, `backend/app/routers/catalog.py`, `backend/postman/ticketnhip.postman_collection.json`
+- Modify: `backend/tests/conftest.py`, `backend/app/routers/catalog.py`, `backend/postman/ticketnow.postman_collection.json`
 
 **Interfaces:**
 - Consumes: `app.seed.load_catalog/reset_all`, `client` fixture.
@@ -186,7 +186,7 @@ def test_inactive_tier_and_show_are_hidden(api, api_db): # tier/show active=Fals
 def test_pending_and_rejected_org_events_are_hidden(api, api_db):  # tạo user+organizer+event pending/rejected → 404
 def test_approved_org_event_uses_organizer_profile(api, api_db):
     # event organizer_id, status approved, organizers.description = None
-    # → body["organizer"] == {"name": "<org_name>", "bio": "Ban tổ chức trên TicketNhịp."}
+    # → body["organizer"] == {"name": "<org_name>", "bio": "Ban tổ chức trên TicketNow."}
 def test_related_has_up_to_4_active_others(api):
     rel = api.get(f"/api/events/{LEGACY[0]['slug']}").json()["related"]
     assert 1 <= len(rel) <= 4 and all(r["slug"] != LEGACY[0]["slug"] for r in rel)

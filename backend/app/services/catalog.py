@@ -16,7 +16,7 @@ from app.schemas.catalog import Availability, Category, CouponOut, EventCard, Ho
 from app.utils.textnorm import normalize_vi
 from app.utils.timefmt import hhmm, iso_vn
 
-DEFAULT_ORG_BIO = "Ban tổ chức trên TicketNhịp."
+DEFAULT_ORG_BIO = "Ban tổ chức trên TicketNow."
 RELATED_LIMIT = 4
 
 

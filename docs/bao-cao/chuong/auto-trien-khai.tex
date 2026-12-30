@@ -58,9 +58,9 @@ Các lệnh chạy trên VM-DB. Bản sao lưu nằm ở \texttt{./\allowbreak{}
 
 \begin{Verbatim}[breaklines=true,breakanywhere=true,fontsize=\scriptsize,frame=single,framesep=2mm]
 # sao lưu
-docker compose exec db sh -c 'pg_dump -Fc --no-owner -U "$POSTGRES_USER" -d "$POSTGRES_DB" -f /backups/ticketnhip_$(date +%Y%m%d-%H%M).dump'
+docker compose exec db sh -c 'pg_dump -Fc --no-owner -U "$POSTGRES_USER" -d "$POSTGRES_DB" -f /backups/ticketnow_$(date +%Y%m%d-%H%M).dump'
 # khôi phục vào CSDL mới rồi đối chiếu số dòng (xem database/docs/sao-luu-khoi-phuc.md)
-docker compose exec db sh -c 'createdb -U "$POSTGRES_USER" ticketnhip_restore && pg_restore --no-owner --exit-on-error -U "$POSTGRES_USER" -d ticketnhip_restore /backups/<tên>.dump'
+docker compose exec db sh -c 'createdb -U "$POSTGRES_USER" ticketnow_restore && pg_restore --no-owner --exit-on-error -U "$POSTGRES_USER" -d ticketnow_restore /backups/<tên>.dump'
 \end{Verbatim}
 Cách khác: chạy \texttt{backend/\allowbreak{}scripts/\allowbreak{}backup\_\allowbreak{}restore.py} từ một máy có Python, trỏ \texttt{--database-url} tới \texttt{192.168.56.11:5433}. Script này tự đếm và so số dòng.
 
@@ -83,8 +83,8 @@ curl -I http://<VM-FE>:8080/                  # phải có X-Frame-Options, X-Co
 \end{itemize}
 \end{itemize}
 \begin{Verbatim}[breaklines=true,breakanywhere=true,fontsize=\scriptsize,frame=single,framesep=2mm]
-    docker build -t ticketnhip-backend ./backend
-    docker build -t ticketnhip-frontend ./frontend
+    docker build -t ticketnow-backend ./backend
+    docker build -t ticketnow-frontend ./frontend
     docker compose up -d
 \end{Verbatim}
 \begin{itemize}[nosep]
@@ -99,7 +99,7 @@ curl -I http://<VM-FE>:8080/                  # phải có X-Frame-Options, X-Co
 \item đăng nhập: cookie \texttt{tn\_\allowbreak{}session} có \texttt{HttpOnly} và \texttt{SameSite=lax}, không có \texttt{Secure} (\texttt{COOKIE\_\allowbreak{}SECURE=false}), và được gửi lại ở các request sau;
 \item đăng ký $\rightarrow$ đặt vé $\rightarrow$ \textquotedbl{}Vé của tôi\textquotedbl{} $\rightarrow$ Admin tra mã vé $\rightarrow$ đăng xuất đều đúng.
 \end{itemize}
-\item \texttt{docker compose down} giữ lại volume \texttt{ticketnhip\_\allowbreak{}db-data}. Muốn xoá sạch dữ liệu thì dùng \texttt{docker compose down -v}.
+\item \texttt{docker compose down} giữ lại volume \texttt{ticketnow\_\allowbreak{}db-data}. Muốn xoá sạch dữ liệu thì dùng \texttt{docker compose down -v}.
 \end{itemize}
 \subsection{F. CI/CD (GitHub Actions)}
 File \texttt{.github/\allowbreak{}workflows/\allowbreak{}ci.yml}, ba bước \textbf{build $\rightarrow$ test $\rightarrow$ deploy}:

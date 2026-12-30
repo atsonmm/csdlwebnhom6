@@ -1,5 +1,5 @@
 
-> ticketnhip@0.1.0 i18n:check
+> ticketnow@0.1.0 i18n:check
 > node scripts/i18n-check.mjs
 
 
@@ -8,7 +8,7 @@ Khóa chưa thấy dạng t('…') trong mã (31) — chỉ để tham khảo, K
   "HOTLINE · T2–CN 8:00–23:00"
   "Dành cho khách hàng"
   "Dành cho Ban tổ chức"
-  "Về TicketNhịp"
+  "Về TicketNow"
   "Chính sách đổi trả"
   "Chính sách bảo mật thông tin"
   "Điều khoản cho Ban tổ chức"

@@ -43,7 +43,7 @@ RESET_TTL = timedelta(minutes=15)
 
 RESET_INVALID = "Liên kết đặt lại mật khẩu đã hết hạn hoặc không hợp lệ"
 
-log = logging.getLogger("ticketnhip.auth")
+log = logging.getLogger("ticketnow.auth")
 
 
 def me(user: User | None) -> dict:

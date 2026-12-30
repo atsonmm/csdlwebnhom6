@@ -1,5 +1,5 @@
 
-> ticketnhip@0.1.0 build
+> ticketnow@0.1.0 build
 > vite build
 
 [36mvite v8.3.6 [32mbuilding client environment for production...[36m[39m

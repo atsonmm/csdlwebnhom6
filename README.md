@@ -1,6 +1,6 @@
-# TicketNhịp 🎟️
+# TicketNow 🎟️
 
-Nền tảng bán vé sự kiện **TicketNhịp**, phong cách "vé giấy in": nền be, viền mực đen, bóng đổ cứng.
+Nền tảng bán vé sự kiện **TicketNow**, phong cách "vé giấy in": nền be, viền mực đen, bóng đổ cứng.
 Đồ án môn **CSDL Web**.
 
 **Công nghệ:**
@@ -32,7 +32,7 @@ npm start        # http://localhost:8000 (FastAPI phục vụ luôn frontend/dis
 Kiểm thử:
 ```bash
 cd frontend && npm test                             # giao diện (Vitest)
-cd backend && .venv/Scripts/python.exe -m pytest    # API + CSDL (pytest, dùng CSDL ticketnhip_test)
+cd backend && .venv/Scripts/python.exe -m pytest    # API + CSDL (pytest, dùng CSDL ticketnow_test)
 ```
 
 Dữ liệu mẫu cho buổi trình bày (đơn hàng rải 7 ngày, có doanh thu cho dashboard):
@@ -61,7 +61,7 @@ Kiểm tra nhanh sau khi dựng / deploy (chỉ đọc): `python scripts/smoke_r
   không bao giờ bán vượt / bán trùng ghế (xem `backend/README.md` mục 10).
 - **Quên mật khẩu:** gửi liên kết qua email khi đã đặt `SMTP_*` và `PUBLIC_URL` (xem `.env.example`). Chưa đặt thì khi `ENV=dev` liên kết hiện trong modal, khi chạy thật thì không gửi được. Liên kết không bao giờ ghi vào log. Tài khoản chỉ có số điện thoại chưa nhận được liên kết (chưa có SMS).
 
-Danh sách API đầy đủ: `backend/README.md` (mục 8–11) hoặc collection Postman `backend/postman/ticketnhip.postman_collection.json`.
+Danh sách API đầy đủ: `backend/README.md` (mục 8–11) hoặc collection Postman `backend/postman/ticketnow.postman_collection.json`.
 
 **Chưa làm (cần tài khoản dịch vụ bên ngoài):** cổng thanh toán thật (VNPay/MoMo…), gửi email/SMS.
 
@@ -73,7 +73,7 @@ Danh sách API đầy đủ: `backend/README.md` (mục 8–11) hoặc collectio
 | Ban tổ chức (`organizer`) | Trang chủ → **Tạo sự kiện** → đăng ký Ban tổ chức | `/ban-to-chuc`: sổ cái, tạo sự kiện |
 | Quản trị (`admin`) | Tài khoản tạo sẵn khi máy chủ khởi động | `/quan-tri`: duyệt sự kiện, sổ đơn |
 
-**Tài khoản quản trị khi phát triển:** `admin@ticketnhip.vn` / `admin123456`.
+**Tài khoản quản trị khi phát triển:** `admin@ticketnow.vn` / `admin123456`.
 Khi chạy thật, đặt biến môi trường `ADMIN_EMAIL` và `ADMIN_PASSWORD` trước lần chạy đầu (bản production không tạo mật khẩu mặc định).
 
 Luồng: Ban tổ chức tạo sự kiện → **chờ duyệt** → Quản trị “Đóng dấu duyệt” → sự kiện lên mục **Mới lên sàn** ở trang chủ → khách mua → doanh thu và hoá đơn hiện trong sổ cái Ban tổ chức. Quyền được kiểm tra ở cả máy chủ (`requireRole`) lẫn giao diện.
@@ -96,7 +96,7 @@ Mỗi sự kiện khai báo trong `src/data/eventDetails.js`:
 ## Cấu trúc thư mục
 
 ```
-ticketnhip/
+ticketnow/
 ├─ backend/                        # API FastAPI — xem backend/README.md
 │  ├─ app/
 │  │  ├─ main.py                   # tạo ứng dụng, gắn middleware + router

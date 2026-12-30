@@ -12,7 +12,7 @@ from sqlalchemy.orm import Session
 from app.config.database import SessionLocal
 from app.services import booking
 
-log = logging.getLogger("ticketnhip.hold_sweeper")
+log = logging.getLogger("ticketnow.hold_sweeper")
 
 
 def sweep_once(session_factory: Callable[[], Session] = SessionLocal) -> int:

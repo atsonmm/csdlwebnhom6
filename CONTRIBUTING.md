@@ -42,8 +42,8 @@ Trưởng nhóm gửi lời mời. Bạn mở email hoặc <https://github.com/n
 
 ```bash
 cd D:/code
-git clone https://github.com/<TAI-KHOAN-TRUONG-NHOM>/ticketnhip.git
-cd ticketnhip
+git clone https://github.com/<TAI-KHOAN-TRUONG-NHOM>/ticketnow.git
+cd ticketnow
 npm install
 npm run dev
 ```

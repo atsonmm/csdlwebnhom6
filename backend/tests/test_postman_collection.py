@@ -2,7 +2,7 @@
 import json
 from pathlib import Path
 
-COLLECTION = Path(__file__).resolve().parent.parent / "postman/ticketnhip.postman_collection.json"
+COLLECTION = Path(__file__).resolve().parent.parent / "postman/ticketnow.postman_collection.json"
 
 
 def _requests(items):

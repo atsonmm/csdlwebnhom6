@@ -1,4 +1,4 @@
-# CI/CD của TicketNhịp: build + test + (tuỳ chọn) deploy.
+# CI/CD của TicketNow: build + test + (tuỳ chọn) deploy.
 #
 # - Mọi push và Pull Request: chạy test backend (PostgreSQL thật), test + build giao diện, build Docker.
 # - Deploy chỉ chạy khi: push vào `main` VÀ biến repo DEPLOY_ENABLED = 'true' (Settings → Secrets and variables → Actions → Variables).
@@ -26,17 +26,17 @@ jobs:
       postgres:
         image: postgres:18
         env:
-          POSTGRES_USER: ticketnhip
-          POSTGRES_PASSWORD: ticketnhip
-          POSTGRES_DB: ticketnhip_test   # tên phải kết thúc bằng _test: test sẽ DROP SCHEMA trên CSDL này
+          POSTGRES_USER: ticketnow
+          POSTGRES_PASSWORD: ticketnow
+          POSTGRES_DB: ticketnow_test   # tên phải kết thúc bằng _test: test sẽ DROP SCHEMA trên CSDL này
         ports: ["5432:5432"]
         options: >-
-          --health-cmd "pg_isready -U ticketnhip -d ticketnhip_test"
+          --health-cmd "pg_isready -U ticketnow -d ticketnow_test"
           --health-interval 5s --health-timeout 5s --health-retries 20
     env:
       ENV: dev
-      DATABASE_URL: postgresql+psycopg://ticketnhip:ticketnhip@localhost:5432/ticketnhip_test
-      TEST_DATABASE_URL: postgresql+psycopg://ticketnhip:ticketnhip@localhost:5432/ticketnhip_test
+      DATABASE_URL: postgresql+psycopg://ticketnow:ticketnow@localhost:5432/ticketnow_test
+      TEST_DATABASE_URL: postgresql+psycopg://ticketnow:ticketnow@localhost:5432/ticketnow_test
     defaults:
       run:
         working-directory: backend

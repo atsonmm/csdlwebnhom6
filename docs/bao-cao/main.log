@@ -1,4 +1,4 @@
-This is XeTeX, Version 3.141592653-2.6-0.999997 (MiKTeX 25.12) (preloaded format=xelatex 2026.11.13)  19 DEC 2026 15:09
+This is XeTeX, Version 3.141592653-2.6-0.999997 (MiKTeX 25.12) (preloaded format=xelatex 2026.11.13)  28 DEC 2026 21:49
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -2453,14 +2453,14 @@ Overfull \hbox (3.8783pt too wide) in paragraph at lines 56--56
  []
 
 
-Overfull \hbox (32.55354pt too wide) in paragraph at lines 56--56
-\TU/TimesNewRoman(0)/b/n/10 (\TU/Consolas(0)/b/n/10 ticketnhip\TU/TimesNewRoman
-(0)/b/n/10 )| 
+Overfull \hbox (27.88017pt too wide) in paragraph at lines 56--56
+\TU/TimesNewRoman(0)/b/n/10 (\TU/Consolas(0)/b/n/10 ticketnow\TU/TimesNewRoman(
+0)/b/n/10 )| 
  []
 
 
-Overfull \hbox (22.23418pt too wide) in paragraph at lines 56--56
-\TU/TimesNewRoman(0)/b/n/10 (\TU/Consolas(0)/b/n/10 ticketnhip_
+Overfull \hbox (17.5608pt too wide) in paragraph at lines 56--56
+\TU/TimesNewRoman(0)/b/n/10 (\TU/Consolas(0)/b/n/10 ticketnow_
  []
 
 
@@ -3296,7 +3296,7 @@ LaTeX Font Info:    Font shape `TU/TimesNewRoman(0)/b/it' will be
 
 Underfull \hbox (badness 10000) in paragraph at lines 86--87
 []\TU/TimesNewRoman(0)/m/n/12 Lệnh: \TU/Consolas(0)/m/n/12 explain_bench.py --d
-atabase-url .../ticketnhip_large --runs 5 --out
+atabase-url .../ticketnow_large --runs 5 --out
  []
 
 
@@ -3506,7 +3506,7 @@ c trên một
 
 [63]
 ignored error: Infinite glue shrinkage found in box being split [64]
-Overfull \hbox (27.54008pt too wide) in paragraph at lines 184--184
+Overfull \hbox (27.99855pt too wide) in paragraph at lines 184--184
 []|\TU/Consolas(0)/m/n/10 81bce90d2ac7e495473d183f58f822a1| 
  []
 
@@ -3516,7 +3516,7 @@ Overfull \hbox (22.08015pt too wide) in paragraph at lines 184--185
  []
 
 
-Overfull \hbox (27.54008pt too wide) in paragraph at lines 185--185
+Overfull \hbox (27.99855pt too wide) in paragraph at lines 185--185
 []|\TU/Consolas(0)/m/n/10 c33ec8dc69b3956fcca570a8f7cc44c9| 
  []
 
@@ -3526,7 +3526,7 @@ Overfull \hbox (22.08015pt too wide) in paragraph at lines 185--186
  []
 
 
-Overfull \hbox (27.54008pt too wide) in paragraph at lines 186--186
+Overfull \hbox (27.99855pt too wide) in paragraph at lines 186--186
 []|\TU/Consolas(0)/m/n/10 4bead5d0311043b76971551d95ea13b9| 
  []
 
@@ -3536,7 +3536,7 @@ Overfull \hbox (22.08015pt too wide) in paragraph at lines 186--187
  []
 
 
-Overfull \hbox (27.54008pt too wide) in paragraph at lines 187--187
+Overfull \hbox (27.99855pt too wide) in paragraph at lines 187--187
 []|\TU/Consolas(0)/m/n/10 8aeb837f69c8d018c58eecece82b6edf| 
  []
 
@@ -3887,7 +3887,7 @@ Package rerunfilecheck Info: File `main.out' has not changed.
 Here is how much of TeX's memory you used:
  42269 strings out of 402987
  978242 string characters out of 5448523
- 1913104 words of memory out of 5000000
+ 1913102 words of memory out of 5000000
  70281 multiletter control sequences out of 15000+600000
  638014 words of font info for 141 fonts, out of 8000000 for 9000
  1348 hyphenation exceptions out of 8191

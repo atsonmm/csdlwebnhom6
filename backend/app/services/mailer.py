@@ -6,7 +6,7 @@ from email.message import EmailMessage
 
 from app.config.settings import settings
 
-log = logging.getLogger("ticketnhip.mail")
+log = logging.getLogger("ticketnow.mail")
 TIMEOUT = 15  # giây
 
 

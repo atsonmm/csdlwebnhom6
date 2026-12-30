@@ -83,7 +83,7 @@ def test_plans_use_new_indexes(big, engine):
 
 
 @pytest.mark.parametrize("q", ["nguyen1", "TUAN.", "0309772", "Nguyễn Văn", "gmail.com", "Khách 4", "TL0000012", "tl00001", "%", "_", "'", "\\",
-                               "x" * 500, "lon.ticketnhip"])
+                               "x" * 500, "lon.ticketnow"])
 def test_search_results_unchanged(big, engine, q):
     """Biểu thức tìm mới (một chuỗi gộp, có chỉ mục trigram) cho đúng kết quả như cách cũ (ILIKE từng cột,
     mã đơn khớp tiền tố) với các từ khoá không vắt qua ranh giới hai cột"""

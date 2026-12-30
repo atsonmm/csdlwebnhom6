@@ -6,7 +6,7 @@
 
 **Architecture:** 8 mục là hằng số ở frontend, đánh dấu chỉ nằm trong state của `EventPreview`. Backend bỏ phần chấm điểm, chỉ còn tìm sự kiện có thể trùng. Làm frontend trước (nó bỏ qua trường `checklist` thừa), backend sau, nên giữa hai task web vẫn chạy.
 
-**Tech Stack:** React 19, Vitest + Testing Library, FastAPI + SQLAlchemy, pytest (CSDL `ticketnhip_test`).
+**Tech Stack:** React 19, Vitest + Testing Library, FastAPI + SQLAlchemy, pytest (CSDL `ticketnow_test`).
 
 **Spec:** `docs/superpowers/specs/2026-11-27-manual-review-checklist-design.md`
 
@@ -17,7 +17,7 @@
 - Chữ trang Admin viết thẳng tiếng Việt (không qua i18n). Lý do trả lại tối đa 300 ký tự (`MAX_REASON`).
 - Giữ nguyên: chặn duyệt khi đã qua giờ diễn hoặc BTC bị khoá, chữ đỏ "Thiếu / Chưa điền", giá 0 ₫ tô đỏ, thẻ BTC, lý do trả lại lần trước, Gỡ sự kiện, tab "Xem như khán giả".
 - **Không chạy lệnh git làm thay đổi repo (không tạo nhánh, add, commit, stash, checkout).** Mọi file sẽ sửa đang là file chưa được git theo dõi, nằm trong khoảng 290 thay đổi chưa commit trên `master`, nên không tách được một commit chỉ chứa tính năng này. Task 1 Step 0 sao lưu file gốc để xem diff.
-- Đường dẫn: chạy trong thư mục `ticketnhip` bằng đường dẫn tương đối (tên thư mục "Tài liệu" ở dạng NFD).
+- Đường dẫn: chạy trong thư mục `ticketnow` bằng đường dẫn tương đối (tên thư mục "Tài liệu" ở dạng NFD).
 
 ## Review Focus
 

@@ -6,7 +6,7 @@ import logging
 
 from fastapi import FastAPI, Request
 
-log = logging.getLogger("ticketnhip.security")
+log = logging.getLogger("ticketnow.security")
 SUSPICIOUS = {403, 411, 413, 415, 429}
 LOGIN_PATH = "/api/auth/login"
 

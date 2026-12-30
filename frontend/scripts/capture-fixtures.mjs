@@ -54,7 +54,7 @@ const stamp = Date.now().toString(36)
 const org = client()
 const admin = client()
 const buyer = client()
-await org('/auth/register', { method: 'POST', body: { name: 'BTC Fixture', identifier: `fixture-${stamp}@ticketnhip.vn`, password: 'matkhau123' } })
+await org('/auth/register', { method: 'POST', body: { name: 'BTC Fixture', identifier: `fixture-${stamp}@ticketnow.vn`, password: 'matkhau123' } })
 await org('/organizer/register', { method: 'POST', body: { orgName: 'Công ty Fixture', phone: '0912000999', description: '' } })
 const created = await org('/organizer/events', {
   method: 'POST',
@@ -65,13 +65,13 @@ const created = await org('/organizer/events', {
     tiers: [{ name: 'Vé thường', price: 300000, quantity: 100, perks: '' }, { name: 'VIP', price: 900000, quantity: 20, perks: '' }],
   },
 })
-await admin('/auth/login', { method: 'POST', body: { identifier: 'admin@ticketnhip.vn', password: 'admin123456' } })
+await admin('/auth/login', { method: 'POST', body: { identifier: 'admin@ticketnow.vn', password: 'admin123456' } })
 await admin(`/admin/events/${created.event.id}/review`, { method: 'POST', body: { decision: 'approve' } })
-await buyer('/auth/login', { method: 'POST', body: { identifier: 'khach3@demo.ticketnhip.vn', password: 'demo123456' } })
+await buyer('/auth/login', { method: 'POST', body: { identifier: 'khach3@demo.ticketnow.vn', password: 'demo123456' } })
 await buyer('/orders', {
   method: 'POST',
   body: { slug: created.event.slug, items: [{ tierId: 've-2', qty: 1 }], method: 'qr', coupon: 'NHIP50',
-          buyer: { name: 'Lê Thu Hà', email: 'khach3@demo.ticketnhip.vn', phone: '0900000003' } },
+          buyer: { name: 'Lê Thu Hà', email: 'khach3@demo.ticketnow.vn', phone: '0900000003' } },
 })
 save('org-me', await org('/organizer/me'))
 save('org-orders', await org('/organizer/orders?pageSize=5'))
@@ -79,4 +79,4 @@ save('org-reports', await org('/organizer/reports?groupBy=day'))
 save('admin-overview', await admin('/admin/overview'))
 save('org-event-public', await anon(`/events/${created.event.slug}`))
 console.log(`\nĐã tạo tạm sự kiện #${created.event.id} (${created.event.slug}) — hãy xoá bằng:`)
-console.log(`  DELETE FROM orders WHERE event_id=${created.event.id}; DELETE FROM users WHERE email='fixture-${stamp}@ticketnhip.vn';`)
+console.log(`  DELETE FROM orders WHERE event_id=${created.event.id}; DELETE FROM users WHERE email='fixture-${stamp}@ticketnow.vn';`)

@@ -1,5 +1,5 @@
 # Máy ảo FRONTEND — build React/Vite rồi phục vụ bằng nginx; nginx chuyển /api sang máy ảo backend.
-# Build: docker build -t ticketnhip-frontend ./frontend
+# Build: docker build -t ticketnow-frontend ./frontend
 
 # ---- giai đoạn 1: build
 FROM node:22-alpine AS build

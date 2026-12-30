@@ -20,7 +20,7 @@
 - "Đang giữ" = tickets của orders `status='paid' AND kind='primary'`, cùng user/event/show/tier, `transferred_at IS NULL`.
 - Trần chung `MAX_PER_ORDER = 10` giữ nguyên; ô "Tối đa mỗi đơn" (builder group + loại vé thường) 1–10; giá trị cũ > 10 kẹp về 10 khi dùng.
 - Backend chạy test: `cd backend && MSYS_NO_PATHCONV=1 PATH="/c/Program Files/PostgreSQL/18/bin:$PATH" PSYCOPG_IMPL=python .venv/Scripts/python.exe -m pytest -q -p no:logging -W ignore <files>`; frontend: `cd frontend && npx vitest run --maxWorkers=2 <files>`.
-- Đường dẫn "Tài liệu" là NFD: sửa file qua Bash/python từ `cd "/c/Users/khact/OneDrive/T"*"/WeB/ticketnhip"`, không dùng Edit/Write với đường dẫn gõ tay.
+- Đường dẫn "Tài liệu" là NFD: sửa file qua Bash/python từ `cd "/c/Users/khact/OneDrive/T"*"/WeB/ticketnow"`, không dùng Edit/Write với đường dẫn gõ tay.
 
 ## Review Focus
 1. Đơn hoàn tiền / sự kiện huỷ rồi mở lại (không có) — đơn `refunded` không tính vào "đang giữ" → test `test_refunded_not_counted`.

@@ -10,7 +10,7 @@ from app.config.settings import settings
 from app.services import chatbot
 from tests.booking_helpers import LEGACY
 
-ROOT = Path(__file__).resolve().parents[2]  # thư mục ticketnhip/
+ROOT = Path(__file__).resolve().parents[2]  # thư mục ticketnow/
 FAKE_KEY = "sk-ant-api03-TESTKEY0123456789abcdefghijklmnop"
 KEY_PATTERN = re.compile(r"sk-ant-[A-Za-z0-9_-]{16,}")
 SKIP_DIRS = {"node_modules", ".venv", ".git", ".data", "dist", "__pycache__", ".pytest_cache"}

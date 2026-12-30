@@ -58,11 +58,11 @@ export default function ChatWidget() {
     <div className="fixed bottom-4 right-4 z-50 flex flex-col items-end gap-3">
       {open && (
         <section
-          aria-label={t('Trợ lý TicketNhịp')}
+          aria-label={t('Trợ lý TicketNow')}
           className="flex h-[min(32rem,calc(100dvh-6rem))] w-[min(22rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-sm border border-line bg-white shadow-xl"
         >
           <header className="flex items-center justify-between bg-accent px-4 py-3 text-white">
-            <h2 className="text-base font-semibold">{t('Trợ lý TicketNhịp')}</h2>
+            <h2 className="text-base font-semibold">{t('Trợ lý TicketNow')}</h2>
             <button
               type="button"
               onClick={() => setOpen(false)}
@@ -130,7 +130,7 @@ export default function ChatWidget() {
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        aria-label={open ? t('Đóng khung chat') : t('Mở trợ lý TicketNhịp')}
+        aria-label={open ? t('Đóng khung chat') : t('Mở trợ lý TicketNow')}
         className="flex h-12 w-12 items-center justify-center rounded-full bg-accent text-xl text-white shadow-lg hover:opacity-90"
       >
         {open ? '×' : '💬'}

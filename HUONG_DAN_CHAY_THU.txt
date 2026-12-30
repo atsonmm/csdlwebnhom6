@@ -1,4 +1,4 @@
-TICKETNHỊP — HƯỚNG DẪN CHẠY THỬ
+TICKETNOW — HƯỚNG DẪN CHẠY THỬ
 ================================
 
 CÁCH 1 (DỄ NHẤT): DÙNG DOCKER — không cần cài Python, Node hay PostgreSQL
@@ -15,7 +15,7 @@ CÁCH 1 (DỄ NHẤT): DÙNG DOCKER — không cần cài Python, Node hay Postg
 
 3. Mở trình duyệt:  http://localhost:8080
 
-   Tài khoản quản trị:  admin@ticketnhip.vn  /  admin123456
+   Tài khoản quản trị:  admin@ticketnow.vn  /  admin123456
    Khách hàng hay Ban tổ chức thì tự đăng ký trên trang web.
 
 4. Tắt:            docker compose down

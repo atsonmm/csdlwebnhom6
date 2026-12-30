@@ -1,6 +1,6 @@
 /* ==========================================================================
    XUẤT DANH MỤC SỰ KIỆN TỪ CODE JS → backend/seed/catalog.json
-   Chạy MỘT lần từ gốc dự án (ticketnhip/):
+   Chạy MỘT lần từ gốc dự án (ticketnow/):
      TZ=Asia/Ho_Chi_Minh node backend/seed/export_catalog.mjs
    Kết quả: catalog.json (nguồn nạp chính thức cho `python -m app.seed`)
    và bảng "Thẻ thay đổi so với hiện tại" in ra màn hình.

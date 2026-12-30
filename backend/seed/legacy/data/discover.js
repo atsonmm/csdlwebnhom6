@@ -77,7 +77,7 @@ export const blogPosts = [
     id: 'b2',
     cat: 'gi-dzay',
     kicker: 'TIN SẢN PHẨM',
-    title: 'TicketNhịp ra mắt trang chủ mới: cả thế giới giải trí trong một xấp vé',
+    title: 'TicketNow ra mắt trang chủ mới: cả thế giới giải trí trong một xấp vé',
     excerpt: 'Giao diện mới lấy cảm hứng từ những tấm vé giấy, giúp bạn tìm sự kiện nhanh hơn và vui hơn…',
   },
   {

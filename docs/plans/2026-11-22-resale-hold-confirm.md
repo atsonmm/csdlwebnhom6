@@ -12,7 +12,7 @@
 - Thứ tự khoá: `users` → tin (`resale_listings`) → vé; không khoá `tier_stock` cho resale.
 - Chuỗi giao diện mới: tiếng Việt làm khoá + `en.json` (`tr`/`tx`). Không câu hỏi của BTC ở đơn resale (`require_answers=False`).
 - Test backend: `.venv/Scripts/python -m pytest`, PATH có `C:\Program Files\PostgreSQL\18\bin`, `PSYCOPG_IMPL=python`. Dữ liệu mẫu `seed/catalog.json` đã quá hạn: dịch ngày tạm bằng `sed -i "s/2026-11-/2027-01-/g; s/2026-12-/2027-03-/g; s/202611/202701/g; s/202612/202703/g"` lên `seed/catalog.json` và `tests/fixtures/legacy_events.json`, chạy test, rồi khôi phục từ bản sao; `test_past_show_400` fail do dịch ngày — bỏ qua.
-- Đường dẫn "Tài liệu" kiểu NFD: dùng `cd /c/Users/khact/OneDrive/*/WeB/ticketnhip`, sửa file bằng Bash/python với đường dẫn tương đối, KHÔNG dùng Write/Edit với đường dẫn gõ tay (tạo thư mục trùng).
+- Đường dẫn "Tài liệu" kiểu NFD: dùng `cd /c/Users/khact/OneDrive/*/WeB/ticketnow`, sửa file bằng Bash/python với đường dẫn tương đối, KHÔNG dùng Write/Edit với đường dẫn gõ tay (tạo thư mục trùng).
 - Commit (khi người dùng yêu cầu): nhánh riêng, chỉ commit + push, không merge vào main.
 
 ## Review Focus

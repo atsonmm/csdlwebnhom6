@@ -2,11 +2,11 @@
 
 | File / thư mục | Nội dung | Cách tạo lại |
 |---|---|---|
-| `create_db.sql` | Tạo role `ticketnhip` và 2 CSDL `ticketnhip` (dev) + `ticketnhip_test` (test) | chạy một lần bằng `psql -U postgres -f database/create_db.sql` hoặc pgAdmin → Query Tool |
+| `create_db.sql` | Tạo role `ticketnow` và 2 CSDL `ticketnow` (dev) + `ticketnow_test` (test) | chạy một lần bằng `psql -U postgres -f database/create_db.sql` hoặc pgAdmin → Query Tool |
 | `schema.sql` | Lược đồ đầy đủ (bảng, khoá, CHECK, chỉ mục, VIEW, chú thích) xuất từ CSDL dev | `cd backend && bash scripts/export_schema.sh` |
 | `docs/` | Minh chứng CSDL cho học phần: mô tả migration, biên bản migration trên dữ liệu thật, dữ liệu lớn (`du-lieu-lon.md`), chỉ mục & EXPLAIN (`hieu-nang.md`, `plans/`), 8 truy vấn (`truy-van.md`), transaction & đồng thời (`giao-dich-dong-thoi.md`), sao lưu / khôi phục (`sao-luu-khoi-phuc.md`) | xem từng file |
 | `docs/erd.png`, `erd.pdf`, `erd.svg` | Sơ đồ ERD (29 bảng, 49 khoá ngoại) sinh từ lược đồ thật | `cd backend && .venv/Scripts/python.exe scripts/generate_erd.py` |
-| `create_extra_dbs.sql` | Tạo CSDL `ticketnhip_large` (dữ liệu lớn) + `ticketnhip_restore` (đích thử khôi phục) | chạy một lần bằng `psql -U postgres -f database/create_extra_dbs.sql` |
+| `create_extra_dbs.sql` | Tạo CSDL `ticketnow_large` (dữ liệu lớn) + `ticketnow_restore` (đích thử khôi phục) | chạy một lần bằng `psql -U postgres -f database/create_extra_dbs.sql` |
 
 ## Lược đồ và migration
 
@@ -25,7 +25,7 @@ Dữ liệu mẫu được nạp bằng Python qua ORM, nên mọi ràng buộc 
 ```bash
 cd backend
 .venv/Scripts/python.exe -m app.seed            # danh mục: sự kiện, suất, hạng vé, sơ đồ khu/ghế, trang chủ, mã giảm giá
-.venv/Scripts/python.exe -m app.seed --demo     # + tài khoản khach1..5@demo.ticketnhip.vn và đơn hàng rải 7 ngày
+.venv/Scripts/python.exe -m app.seed --demo     # + tài khoản khach1..5@demo.ticketnow.vn và đơn hàng rải 7 ngày
 ```
 
 Nguồn dữ liệu danh mục: `backend/seed/catalog.json`.

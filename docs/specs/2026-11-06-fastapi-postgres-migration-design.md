@@ -1,6 +1,6 @@
-# Chuyển server TicketNhịp sang FastAPI + PostgreSQL
+# Chuyển server TicketNow sang FastAPI + PostgreSQL
 
-Ngày: 2026-11-06 · Dự án: `ticketnhip/` · Hạn: khoảng 2 tháng (bảo vệ cuối kỳ môn **CSDL Web**)
+Ngày: 2026-11-06 · Dự án: `ticketnow/` · Hạn: khoảng 2 tháng (bảo vệ cuối kỳ môn **CSDL Web**)
 
 ## 1. Mục đích
 
@@ -119,8 +119,8 @@ backend/
     seed.py
   alembic/           # migration
   seed/catalog.json, export_catalog.mjs
-  tests/             # pytest + TestClient, DB riêng ticketnhip_test
-  postman/ticketnhip.postman_collection.json
+  tests/             # pytest + TestClient, DB riêng ticketnow_test
+  postman/ticketnow.postman_collection.json
   requirements.txt  ·  .env.example  ·  README.md (cài đặt, tạo DB bằng pgAdmin)
 ```
 - SQLAlchemy **đồng bộ** (không async): dễ đọc hơn, hiệu năng thừa cho bài này.
@@ -149,7 +149,7 @@ Mỗi giai đoạn chỉ xong khi: có migration Alembic, pytest chạy qua, có
 
 | # | Nội dung | Xong khi |
 |---|---|---|
-| 0 | Dựng `backend/`, venv, `requirements.txt`, tạo DB `ticketnhip` + `ticketnhip_test` bằng pgAdmin, kết nối được | `GET /api/health` trả về `{ok: true}` và đọc được phiên bản PostgreSQL |
+| 0 | Dựng `backend/`, venv, `requirements.txt`, tạo DB `ticketnow` + `ticketnow_test` bằng pgAdmin, kết nối được | `GET /api/health` trả về `{ok: true}` và đọc được phiên bản PostgreSQL |
 | 1 | Lược đồ (models + migration) + `export_catalog.mjs` + `seed` | Số sự kiện, hạng vé, ghế trong DB khớp với `events.length` của bản JS. Xem được ERD trong pgAdmin |
 | 2 | API danh mục: `/events`, `/events/{slug}`, `/maps/{id}`, `/home`, `/categories`, `/events/{slug}/availability` | JSON của `/events/{slug}` khớp với `getEvent(slug)` cũ (bỏ qua kiểu Date/chuỗi) trên mọi slug |
 | 3 | Đăng nhập: register/login/logout/me/forgot/reset + phân quyền | Postman: đăng ký, đăng nhập, cookie, `/auth/me` |

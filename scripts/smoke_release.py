@@ -1,4 +1,4 @@
-"""Smoke test CHỈ ĐỌC cho TicketNhịp (Buổi 7, mục IX): chạy sau khi dựng / deploy để biết các tầng đã nối được với nhau.
+"""Smoke test CHỈ ĐỌC cho TicketNow (Buổi 7, mục IX): chạy sau khi dựng / deploy để biết các tầng đã nối được với nhau.
 
     python scripts/smoke_release.py                                    # bản Docker, cổng 8080
     python scripts/smoke_release.py --base-url http://localhost:5173   # bản phát triển
@@ -61,7 +61,7 @@ if __name__ == "__main__":
     if hasattr(sys.stdout, "reconfigure"):  # console Windows mặc định không phải UTF-8
         sys.stdout.reconfigure(encoding="utf-8")
         sys.stderr.reconfigure(encoding="utf-8")
-    parser = argparse.ArgumentParser(description="Smoke test chỉ đọc của TicketNhịp")
+    parser = argparse.ArgumentParser(description="Smoke test chỉ đọc của TicketNow")
     parser.add_argument("--base-url", default="http://127.0.0.1:8080")
     try:
         run(parser.parse_args().base_url)

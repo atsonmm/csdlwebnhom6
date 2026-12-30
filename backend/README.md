@@ -1,4 +1,4 @@
-# TicketNhịp — Backend (FastAPI + PostgreSQL)
+# TicketNow — Backend (FastAPI + PostgreSQL)
 
 Server API cho giao diện React. Chạy song song với server Node cũ (`../server/`) cho tới khi chuyển xong.
 
@@ -11,7 +11,7 @@ Cần PostgreSQL 18 (kèm pgAdmin 4). Chạy bằng tài khoản `postgres`:
 ```
 
 Hoặc mở pgAdmin → Query Tool → dán nội dung `database/create_db.sql` → Execute.
-Kết quả: role `ticketnhip` (mật khẩu `ticketnhip`, chỉ dùng khi phát triển), CSDL `ticketnhip` và `ticketnhip_test` (UTF8).
+Kết quả: role `ticketnow` (mật khẩu `ticketnow`, chỉ dùng khi phát triển), CSDL `ticketnow` và `ticketnow_test` (UTF8).
 
 ## 2. Môi trường Python
 
@@ -32,11 +32,11 @@ cp .env.example .env        # sửa nếu cần
 Danh mục lấy từ `seed/catalog.json`. File này được xuất một lần từ dữ liệu JS cũ:
 
 ```bash
-cd ..   # gốc dự án ticketnhip/
+cd ..   # gốc dự án ticketnow/
 TZ=Asia/Ho_Chi_Minh node backend/seed/export_catalog.mjs
 ```
 
-Tài khoản quản trị khi phát triển: `admin@ticketnhip.vn` / `admin123456` (đặt `ADMIN_EMAIL`, `ADMIN_PASSWORD` trong `.env` để đổi).
+Tài khoản quản trị khi phát triển: `admin@ticketnow.vn` / `admin123456` (đặt `ADMIN_EMAIL`, `ADMIN_PASSWORD` trong `.env` để đổi).
 
 ## 4. Chạy server
 
@@ -53,11 +53,11 @@ Tài khoản quản trị khi phát triển: `admin@ticketnhip.vn` / `admin12345
 .venv/Scripts/python.exe -m pytest
 ```
 
-Test chạy trên CSDL `ticketnhip_test` (không đụng dữ liệu dev).
+Test chạy trên CSDL `ticketnow_test` (không đụng dữ liệu dev).
 
 ## 6. Postman
 
-Import `postman/ticketnhip.postman_collection.json` vào Postman (File → Import). Biến `baseUrl` mặc định là `http://localhost:8000/api`.
+Import `postman/ticketnow.postman_collection.json` vào Postman (File → Import). Biến `baseUrl` mặc định là `http://localhost:8000/api`.
 
 ## 7. Lược đồ, VIEW & ERD (cho báo cáo)
 
@@ -65,7 +65,7 @@ Import `postman/ticketnhip.postman_collection.json` vào Postman (File → Impor
 - `v_event_sales`: số vé đã bán & doanh thu theo sự kiện / suất / hạng vé.
 - `v_daily_revenue`: doanh thu (tiền khách trả) & số vé theo ngày giờ Việt Nam, theo Ban tổ chức.
 - Xuất lược đồ ra `database/schema.sql`: `bash scripts/export_schema.sh`
-- Xem ERD: pgAdmin → Servers → PostgreSQL 18 → Databases → chuột phải `ticketnhip` → **ERD For Database**.
+- Xem ERD: pgAdmin → Servers → PostgreSQL 18 → Databases → chuột phải `ticketnow` → **ERD For Database**.
 
 ## 8. API danh mục (giai đoạn 2)
 
@@ -115,7 +115,7 @@ Giá, tổng tiền, giảm giá **do máy chủ tính** (bỏ qua số client g
 - Theo ghế: `INSERT INTO seat_holds … ON CONFLICT DO NOTHING RETURNING seat_id` — ghế không được trả về = vừa có người giữ → huỷ cả đơn (409 kèm tên ghế). Khoá chính `(event_id, show_id, seat_id)` là lớp chặn cuối.
 - Test chứng minh: 20 người mua cùng lúc 5 vé cuối → đúng 5 đơn thành công; 10 người giành 1 ghế → đúng 1 người được.
 
-**Đơn mẫu cho buổi bảo vệ / dashboard:** `.venv/Scripts/python.exe -m app.seed --demo` — khoảng 30–50 đơn rải 7 ngày gần nhất, tạo qua chính logic đặt vé; chạy lại thì thay đơn demo cũ (trả lại kho). Khách demo: `khach1..5@demo.ticketnhip.vn` / `demo123456`.
+**Đơn mẫu cho buổi bảo vệ / dashboard:** `.venv/Scripts/python.exe -m app.seed --demo` — khoảng 30–50 đơn rải 7 ngày gần nhất, tạo qua chính logic đặt vé; chạy lại thì thay đơn demo cũ (trả lại kho). Khách demo: `khach1..5@demo.ticketnow.vn` / `demo123456`.
 
 ## 11. API Ban tổ chức & Quản trị (giai đoạn 5)
 
@@ -130,7 +130,7 @@ Giá, tổng tiền, giảm giá **do máy chủ tính** (bỏ qua số client g
 Sự kiện chờ duyệt / bị trả lại không xuất hiện ở API danh mục và không đặt vé được. Duyệt là một câu `UPDATE … WHERE status = 'pending'`
 nên hai quản trị viên bấm cùng lúc thì chỉ một người thành công (người kia: 409 "Hồ sơ này đã được xử lý").
 
-Tài khoản quản trị khi phát triển: `admin@ticketnhip.vn` / `admin123456`. Postman: chạy thư mục "4 · Ban tổ chức & Quản trị" theo thứ tự (cần chạy "2 · Tài khoản" trước để có tài khoản Postman).
+Tài khoản quản trị khi phát triển: `admin@ticketnow.vn` / `admin123456`. Postman: chạy thư mục "4 · Ban tổ chức & Quản trị" theo thứ tự (cần chạy "2 · Tài khoản" trước để có tài khoản Postman).
 
 ## 12. Dashboard Ban tổ chức (giai đoạn 7)
 
@@ -184,8 +184,8 @@ Nâng CSDL dev: `.venv/Scripts/python.exe -m alembic upgrade head` (cần trư�
 
 ### Dữ liệu lớn, hiệu năng, truy vấn
 
-- `python -m app.seed_large --scale 1.0 --database-url …/ticketnhip_large` → `database/docs/du-lieu-lon.md`
-- `python scripts/explain_bench.py --database-url …/ticketnhip_large --runs 5` → `database/docs/hieu-nang.md`
+- `python -m app.seed_large --scale 1.0 --database-url …/ticketnow_large` → `database/docs/du-lieu-lon.md`
+- `python scripts/explain_bench.py --database-url …/ticketnow_large --runs 5` → `database/docs/hieu-nang.md`
 - 8 truy vấn SQL thuần ở `sql/queries/*.sql` (chạy qua `app/services/sql_queries.py`) → `database/docs/truy-van.md`
 - Minh chứng transaction / đồng thời → `database/docs/giao-dich-dong-thoi.md`
 - Sao lưu / khôi phục: `scripts/backup_restore.py backup|restore|verify` → `database/docs/sao-luu-khoi-phuc.md`

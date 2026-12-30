@@ -3,7 +3,7 @@
 Minh chứng học phần mục III.6. Mô tả thay đổi, kiểm tra dữ liệu cũ và phương án hạ phiên bản: [migration-0006.md](migration-0006.md).
 
 - Thời điểm: 2026-11-08 09:57:25 +0700
-- CSDL: `ticketnhip` · PostgreSQL 18.6 · Windows 11
+- CSDL: `ticketnow` · PostgreSQL 18.6 · Windows 11
 - Lệnh: `cd backend && .venv/Scripts/python.exe -m alembic upgrade head` (sinh bởi script ghi biên bản, chạy 0.87 s)
 - Phiên bản: `0006` → `0006`
 - Kết luận: số dòng và phân bố trạng thái không đổi giữa hai lần đọc, **nhưng đây CHƯA phải biên bản trước/sau của lần nâng cấp**: CSDL dev đã ở `0006` trước khi script chạy (một phiên làm việc khác đã chạy `alembic upgrade head` 0005 → 0006 ngay trước 09:57 cùng ngày để chạy thử web — không ghi số dòng lúc đó), nên lệnh `upgrade head` không làm gì.

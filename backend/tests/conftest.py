@@ -9,7 +9,7 @@ from app.config.settings import settings
 from app.config.database import get_db, make_engine
 from app.main import app
 
-BAD_DB_URL = "postgresql+psycopg://ticketnhip:sai@localhost:5432/ticketnhip"
+BAD_DB_URL = "postgresql+psycopg://ticketnow:sai@localhost:5432/ticketnow"
 
 
 def ensure_test_database(url: str) -> None:

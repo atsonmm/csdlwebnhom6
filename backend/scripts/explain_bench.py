@@ -1,7 +1,7 @@
 """Đo EXPLAIN (ANALYZE, BUFFERS) trước/sau 2 chỉ mục của migration 0008 (Task G2).
 
     cd backend
-    .venv/Scripts/python.exe scripts/explain_bench.py --database-url postgresql+psycopg://ticketnhip:ticketnhip@localhost/ticketnhip_large --runs 5
+    .venv/Scripts/python.exe scripts/explain_bench.py --database-url postgresql+psycopg://ticketnow:ticketnow@localhost/ticketnow_large --runs 5
 
 In bảng Markdown (dán vào database/docs/hieu-nang.md) và lưu kế hoạch đầy đủ vào database/docs/plans/.
 CẢNH BÁO: tạm DROP rồi tạo lại 2 chỉ mục trên CSDL được chỉ định — không chạy trên CSDL đang phục vụ người dùng.

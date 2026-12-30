@@ -1,5 +1,5 @@
 -- Số dòng THẬT (count(*), không dùng ước lượng pg_class.reltuples) của mọi bảng nghiệp vụ.
--- Chạy: psql -h localhost -U ticketnhip -d ticketnhip_large -f backend/scripts/row_counts.sql
+-- Chạy: psql -h localhost -U ticketnow -d ticketnow_large -f backend/scripts/row_counts.sql
 SELECT 'users' AS bang, count(*) AS so_dong FROM users
 UNION ALL SELECT 'organizers', count(*) FROM organizers
 UNION ALL SELECT 'categories', count(*) FROM categories

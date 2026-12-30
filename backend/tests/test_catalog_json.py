@@ -5,7 +5,7 @@ import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent          # backend/
-PROJECT = ROOT.parent                                   # ticketnhip/
+PROJECT = ROOT.parent                                   # ticketnow/
 CAT = json.loads((ROOT / "seed/catalog.json").read_text(encoding="utf-8"))
 
 

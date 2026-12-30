@@ -52,14 +52,14 @@ Kết quả gồm trung vị, min và max thời gian thực thi, node của k�
 \end{itemize}
 \item \textbf{Máy đo:} Intel Core i5-12500H, RAM 15,6 GB, Windows 11, PostgreSQL 18.6 (x86\_64-windows), cấu hình mặc định.
 \end{itemize}
-\subsection{Kết quả chính thức — \texttt{ticketnhip\_\allowbreak{}large} (100 000 đơn, 255 908 vé; 2026-11-08)}
+\subsection{Kết quả chính thức — \texttt{ticketnow\_\allowbreak{}large} (100 000 đơn, 255 908 vé; 2026-11-08)}
 \begin{itemize}[nosep]
 \item Dữ liệu: \texttt{seed\_\allowbreak{}large --scale 1.0 --seed 42}, xem \texttt{du-lieu-lon.md}.
 \item Lệnh đo:
 \end{itemize}
 \begin{Verbatim}[breaklines=true,breakanywhere=true,fontsize=\scriptsize,frame=single,framesep=2mm]
   cd backend
-  .venv/Scripts/python.exe scripts/explain_bench.py --database-url postgresql+psycopg://ticketnhip:ticketnhip@localhost:5432/ticketnhip_large --runs 5
+  .venv/Scripts/python.exe scripts/explain_bench.py --database-url postgresql+psycopg://ticketnow:ticketnow@localhost:5432/ticketnow_large --runs 5
 \end{Verbatim}
 \begin{itemize}[nosep]
 \item Kích thước: bảng \texttt{orders} 15 MB; \texttt{ix\_\allowbreak{}orders\_\allowbreak{}buyer\_\allowbreak{}trgm} 17 MB; \texttt{ix\_\allowbreak{}orders\_\allowbreak{}status\_\allowbreak{}created} 5 MB.
@@ -80,10 +80,10 @@ Max 139,7 ms ở đợt trước của Q1 là lần chạy đầu tiên, ngay sa
 \subsubsection{Lần chạy thử trước đó (CSDL test, cùng dữ liệu, 2026-11-08)}
 Kết quả cùng chiều: Q1 82,8 $\rightarrow$ 0,52 ms; Q2 17,4 $\rightarrow$ 5,9 ms. Kế hoạch lưu ở \texttt{database/\allowbreak{}docs/\allowbreak{}plans/\allowbreak{}thu-csdl-test/\allowbreak{}}.
 
-\subsection{Đo lại trên migration 0025 — \texttt{ticketnhip\_\allowbreak{}large} (2026-11-23)}
+\subsection{Đo lại trên migration 0025 — \texttt{ticketnow\_\allowbreak{}large} (2026-11-23)}
 \begin{itemize}[nosep]
-\item \texttt{ticketnhip\_\allowbreak{}large} đã nâng 0008 $\rightarrow$ \textbf{0025} (sao lưu trước: \texttt{\_\allowbreak{}backup\_\allowbreak{}db/\allowbreak{}ticketnhip\_\allowbreak{}large\_\allowbreak{}truoc\_\allowbreak{}0025\_\allowbreak{}2026-11-23.dump}), chạy lại \texttt{seed\_\allowbreak{}large --scale 1.0 --seed 42}; số dòng giữ nguyên (xem \texttt{du-lieu-lon.md}).
-\item Lệnh: \texttt{explain\_\allowbreak{}bench.py --database-url .../\allowbreak{}ticketnhip\_\allowbreak{}large --runs 5 --out database/\allowbreak{}docs/\allowbreak{}plans/\allowbreak{}lan-do-2026-11-23}. Kế hoạch đầy đủ ở thư mục đó.
+\item \texttt{ticketnow\_\allowbreak{}large} đã nâng 0008 $\rightarrow$ \textbf{0025} (sao lưu trước: \texttt{\_\allowbreak{}backup\_\allowbreak{}db/\allowbreak{}ticketnow\_\allowbreak{}large\_\allowbreak{}truoc\_\allowbreak{}0025\_\allowbreak{}2026-11-23.dump}), chạy lại \texttt{seed\_\allowbreak{}large --scale 1.0 --seed 42}; số dòng giữ nguyên (xem \texttt{du-lieu-lon.md}).
+\item Lệnh: \texttt{explain\_\allowbreak{}bench.py --database-url .../\allowbreak{}ticketnow\_\allowbreak{}large --runs 5 --out database/\allowbreak{}docs/\allowbreak{}plans/\allowbreak{}lan-do-2026-11-23}. Kế hoạch đầy đủ ở thư mục đó.
 \end{itemize}
 {\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.15}
 \begin{longtable}{@{}p{0.163\linewidth}p{0.074\linewidth}p{0.109\linewidth}p{0.074\linewidth}p{0.074\linewidth}p{0.402\linewidth}p{0.074\linewidth}@{}}
@@ -136,5 +136,5 @@ Q3 duyệt tin bán lại & \textbf{sau} & \textbf{3,800} & 3,421 & 5,790 & Bitm
 \item \textbf{Chỉ mục:} \texttt{ix\_\allowbreak{}resale\_\allowbreak{}listings\_\allowbreak{}browse (event\_\allowbreak{}id, show\_\allowbreak{}id, status, price)}; kiểm tra vé dùng khoá chính \texttt{resale\_\allowbreak{}listing\_\allowbreak{}tickets (listing\_\allowbreak{}id, ...)}; mỗi vé chỉ nằm trong một tin đang mở nhờ \texttt{uq\_\allowbreak{}resale\_\allowbreak{}ticket\_\allowbreak{}listed} (UNIQUE một phần).
 \item \textbf{Đo trên CSDL dev} (8 tin bán lại demo): planner chọn \textbf{Seq Scan} — đúng, vì cả bảng nằm trong 1 block; thực thi \textbf{0,20 ms} (9 block, toàn shared hit).
 \item \textbf{Kiểm tra chỉ mục dùng được} (\texttt{SET enable\_\allowbreak{}seqscan = off}, chỉ để xác nhận): \texttt{Index Scan using ix\_\allowbreak{}resale\_\allowbreak{}listings\_\allowbreak{}browse}, \texttt{Index Cond: event\_\allowbreak{}id = ... AND status = 'listed'}, 0,29 ms. Khi bảng lớn (hàng nghìn tin / nhiều sự kiện) planner sẽ tự chuyển sang chỉ mục này.
-\item \textbf{Đã đo trên \texttt{ticketnhip\_\allowbreak{}large}} (2026-11-23, sau khi nâng lên 0025 và sinh 7 983 tin bán lại): xem mục \textquotedbl{}Đo lại trên migration 0025\textquotedbl{} ở trên — chỉ mục được dùng nhưng bảng quá nhỏ nên lợi ích không đáng kể.
+\item \textbf{Đã đo trên \texttt{ticketnow\_\allowbreak{}large}} (2026-11-23, sau khi nâng lên 0025 và sinh 7 983 tin bán lại): xem mục \textquotedbl{}Đo lại trên migration 0025\textquotedbl{} ở trên — chỉ mục được dùng nhưng bảng quá nhỏ nên lợi ích không đáng kể.
 \end{itemize}

@@ -1,6 +1,6 @@
 """Sinh bộ dữ liệu LỚN để đo hiệu năng (học phần: ≥ 3 bảng ≥ 10 000 dòng, 1 bảng ≥ 100 000 dòng).
 
-    python -m app.seed_large --scale 1.0 [--seed 42] [--database-url postgresql+psycopg://…/ticketnhip_large]
+    python -m app.seed_large --scale 1.0 [--seed 42] [--database-url postgresql+psycopg://…/ticketnow_large]
 
 Mô phỏng 12 tháng hoạt động của sàn (scale = 1.0):
     users (khách) ≥ 12 000 · ~60 Ban tổ chức · ≥ 400 sự kiện (đủ phase) · orders 100 000 · order_items ≥ 120 000 ·
@@ -10,7 +10,7 @@ diễn, sự kiện huỷ thì mọi đơn đã hoàn, kho tier_stock.sold = s�
 ~70 % vé của sự kiện đã diễn đã soát, yêu cầu rút tiền không vượt thực nhận của sự kiện đã diễn.
 
 Sinh bằng SQL theo lô (INSERT … SELECT … FROM generate_series) trong MỘT transaction, setseed() để chạy lại ra cùng
-dữ liệu. Chạy lại an toàn: xoá trước dữ liệu do chính script tạo (email @lon.ticketnhip.vn, mã đơn tiền tố TL,
+dữ liệu. Chạy lại an toàn: xoá trước dữ liệu do chính script tạo (email @lon.ticketnow.vn, mã đơn tiền tố TL,
 slug tiền tố lon-), không chạm catalog / dữ liệu demo. Cần catalog (thể loại) đã nạp: python -m app.seed.
 """
 import argparse
@@ -25,7 +25,7 @@ from app.config.database import Base, make_engine
 from app.config.settings import settings
 from app.utils.security import hash_password
 
-EMAIL_DOMAIN = "@lon.ticketnhip.vn"
+EMAIL_DOMAIN = "@lon.ticketnow.vn"
 SLUG_PREFIX = "lon-"
 ORDER_PREFIX = "TL"
 PASSWORD = "lon123456"
@@ -100,7 +100,7 @@ def generate(db: Session, *, scale: float, seed: int = 42, days: int = 365) -> d
     # 1. Khách + Ban tổ chức
     # Họ tên tiếng Việt ghép từ họ / đệm / tên (chọn theo số thứ tự, có dấu); email liên hệ không dấu ở các nhà
     # cung cấp phổ biến; SĐT '03' + hoán vị 8 chữ số (nhân 7919 mod 10^8) → duy nhất nhưng trông ngẫu nhiên.
-    # Email TÀI KHOẢN giữ đuôi @lon.ticketnhip.vn để dọn được; đơn hàng dùng email liên hệ (buyer_email).
+    # Email TÀI KHOẢN giữ đuôi @lon.ticketnow.vn để dọn được; đơn hàng dùng email liên hệ (buyer_email).
     ex("""INSERT INTO users (name, email, phone, password_hash, role, created_at)
           SELECT n.ho || ' ' || n.dem || ' ' || n.ten, 'khach' || g || :d,
                  '03' || lpad(((g::bigint * 7919) % 100000000)::text, 8, '0'), :pw, 'customer',

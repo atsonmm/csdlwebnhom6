@@ -1,15 +1,15 @@
-# TicketNhịp — 3 dịch vụ tương ứng 3 máy ảo: db (PostgreSQL + volume lưu trữ), backend (FastAPI), frontend (nginx).
+# TicketNow — 3 dịch vụ tương ứng 3 máy ảo: db (PostgreSQL + volume lưu trữ), backend (FastAPI), frontend (nginx).
 #   Chạy cả 3 trên một máy:   cp .env.example .env  &&  docker compose up -d --build
 #   Tách 3 máy ảo:            xem docs/TRIEN_KHAI_DOCKER.md (mỗi máy chạy 1 dịch vụ với --no-deps)
-name: ticketnhip
+name: ticketnow
 
 services:
   db:
     image: postgres:18-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_DB: ${POSTGRES_DB:-ticketnhip}
-      POSTGRES_USER: ${POSTGRES_USER:-ticketnhip}
+      POSTGRES_DB: ${POSTGRES_DB:-ticketnow}
+      POSTGRES_USER: ${POSTGRES_USER:-ticketnow}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Đặt POSTGRES_PASSWORD trong .env}
     volumes:
       - db-data:/var/lib/postgresql          # dữ liệu CSDL (PostgreSQL 18 lưu ở /var/lib/postgresql/18/docker)
@@ -26,7 +26,7 @@ services:
     build: ./backend
     restart: unless-stopped
     environment:
-      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-ticketnhip}:${POSTGRES_PASSWORD}@${DB_HOST:-db}:${DB_HOST_PORT:-5432}/${POSTGRES_DB:-ticketnhip}
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-ticketnow}:${POSTGRES_PASSWORD}@${DB_HOST:-db}:${DB_HOST_PORT:-5432}/${POSTGRES_DB:-ticketnow}
       ENV: ${APP_ENV:-prod}
       PUBLIC_URL: ${PUBLIC_URL:-}
       SMTP_HOST: ${SMTP_HOST:-}                # gửi email đặt lại mật khẩu; để trống = không gửi
@@ -35,7 +35,7 @@ services:
       SMTP_PASSWORD: ${SMTP_PASSWORD:-}
       SMTP_FROM: ${SMTP_FROM:-}
       COOKIE_SECURE: ${COOKIE_SECURE:-false}
-      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@ticketnhip.vn}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@ticketnow.vn}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Đặt ADMIN_PASSWORD trong .env}
       SEED_CATALOG: ${SEED_CATALOG:-1}
       UVICORN_WORKERS: ${UVICORN_WORKERS:-2}

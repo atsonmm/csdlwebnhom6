@@ -1,9 +1,9 @@
 
-> ticketnhip@0.1.0 test
+> ticketnow@0.1.0 test
 > vitest run --run
 
 
- RUN  v5.1.0 C:/Users/khact/OneDrive/Tài liệu/WeB/ticketnhip/frontend
+ RUN  v5.1.0 C:/Users/khact/OneDrive/Tài liệu/WeB/ticketnow/frontend
 
 Not implemented: navigation to another Document
 Not implemented: navigation to another Document

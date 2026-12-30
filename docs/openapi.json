@@ -844,6 +844,17 @@
             "title": "Bio",
             "type": "string"
           },
+          "id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
           "logoUrl": {
             "anyOf": [
               {
@@ -883,6 +894,38 @@
           }
         },
         "title": "OrganizerProfileIn",
+        "type": "object"
+      },
+      "PasswordIn": {
+        "properties": {
+          "current": {
+            "default": "",
+            "title": "Current"
+          },
+          "password": {
+            "default": "",
+            "title": "Password"
+          }
+        },
+        "title": "PasswordIn",
+        "type": "object"
+      },
+      "ProfileIn": {
+        "properties": {
+          "email": {
+            "default": "",
+            "title": "Email"
+          },
+          "name": {
+            "default": "",
+            "title": "Name"
+          },
+          "phone": {
+            "default": "",
+            "title": "Phone"
+          }
+        },
+        "title": "ProfileIn",
         "type": "object"
       },
       "QuestionsIn": {
@@ -1249,7 +1292,7 @@
     }
   },
   "info": {
-    "title": "TicketNhịp API",
+    "title": "TicketNow API",
     "version": "0.1.0"
   },
   "openapi": "3.1.0",
@@ -1307,6 +1350,52 @@
         "summary": "Admin Audit",
         "tags": [
           "Quản trị sàn — vận hành"
+        ]
+      }
+    },
+    "/api/admin/events": {
+      "get": {
+        "description": "Sự kiện theo nhóm: open = Đang mở bán (sắp mở + đang bán), closed = Đã đóng đơn (đang diễn, đã diễn, huỷ, bị trả lại)",
+        "operationId": "admin_events_api_admin_events_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "group",
+            "required": false,
+            "schema": {
+              "default": "open",
+              "title": "Group",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Admin Events Api Admin Events Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Admin Events",
+        "tags": [
+          "Trang cá nhân"
         ]
       }
     },
@@ -2146,6 +2235,50 @@
         ]
       }
     },
+    "/api/admin/users/{user_id}": {
+      "get": {
+        "operationId": "admin_user_api_admin_users__user_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "title": "User Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Admin User Api Admin Users  User Id  Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Admin User",
+        "tags": [
+          "Trang cá nhân"
+        ]
+      }
+    },
     "/api/admin/users/{user_id}/lock": {
       "post": {
         "description": "Khoá (locked=true, bắt buộc lý do 5–300 ký tự) hoặc mở khoá tài khoản; khoá thu hồi mọi phiên đăng nhập",
@@ -2431,6 +2564,113 @@
         "summary": "Me",
         "tags": [
           "Tài khoản"
+        ]
+      }
+    },
+    "/api/auth/password": {
+      "post": {
+        "operationId": "post_password_api_auth_password_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasswordIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Post Password Api Auth Password Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Post Password",
+        "tags": [
+          "Trang cá nhân"
+        ]
+      }
+    },
+    "/api/auth/profile": {
+      "get": {
+        "operationId": "get_profile_api_auth_profile_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Get Profile Api Auth Profile Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Profile",
+        "tags": [
+          "Trang cá nhân"
+        ]
+      },
+      "patch": {
+        "operationId": "patch_profile_api_auth_profile_patch",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProfileIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Patch Profile Api Auth Profile Patch",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Patch Profile",
+        "tags": [
+          "Trang cá nhân"
         ]
       }
     },
@@ -4604,6 +4844,50 @@
         "summary": "Organizer Request Withdrawal",
         "tags": [
           "Ban tổ chức — vận hành"
+        ]
+      }
+    },
+    "/api/organizers/{org_id}": {
+      "get": {
+        "operationId": "get_organizer_api_organizers__org_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Get Organizer Api Organizers  Org Id  Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Organizer",
+        "tags": [
+          "Trang cá nhân"
         ]
       }
     },

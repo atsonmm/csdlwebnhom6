@@ -220,7 +220,7 @@ def ensure_admin(db: Session) -> None:
 # ---------------------------------------------------------------------------
 # --demo: đơn hàng mẫu cho buổi bảo vệ / dashboard (tạo qua chính create_order)
 # ---------------------------------------------------------------------------
-DEMO_DOMAIN = "@demo.ticketnhip.vn"
+DEMO_DOMAIN = "@demo.ticketnow.vn"
 DEMO_PASSWORD = "demo123456"
 DEMO_NAMES = ["Nguyễn Minh Anh", "Trần Quốc Bảo", "Lê Thu Hà", "Phạm Gia Huy", "Võ Ngọc Lan"]
 

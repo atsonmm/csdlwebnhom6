@@ -18,7 +18,7 @@
 ## Global Constraints
 
 - Không sửa `server/`, `src/`. **Không tạo git commit** (theo yêu cầu người dùng). Tiến độ ghi vào ledger.
-- Đường dẫn NFD: `cd /c/Users/khact/OneDrive/Ta*/WeB/ticketnhip`. Tạo file bằng Write vào scratchpad rồi `cp`, vì heredoc Bash dễ hỏng với tiếng Việt và dấu `\`.
+- Đường dẫn NFD: `cd /c/Users/khact/OneDrive/Ta*/WeB/ticketnow`. Tạo file bằng Write vào scratchpad rồi `cp`, vì heredoc Bash dễ hỏng với tiếng Việt và dấu `\`.
 - Test: `cd backend && .venv/Scripts/python.exe -m pytest -p no:cacheprovider`.
 - Lỗi luôn trả `{"error": "..."}`, dùng đúng các câu dưới đây (chép nguyên văn từ Node):
   - 400 `Vui lòng nhập họ và tên (2–80 ký tự)`

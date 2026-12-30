@@ -1,6 +1,6 @@
 # Bộ dữ liệu lớn (học phần — mục III.2 quy mô dữ liệu)
 
-> **2026-11-23:** `ticketnhip_large` đã nâng lên migration **0025** (từ 0008) và chạy lại `seed_large --scale 1.0 --seed 42` trong 76,5 giây; số dòng giữ nguyên như bảng bên dưới. `seed_large` nay sinh thêm **chợ vé bán lại** (`resale_listings` 7 983 dòng, `resale_listing_tickets` 15 307 dòng; 85 % đang bán, 15 % đã gỡ; không sinh tin "đã bán" vì kéo theo đơn mua lại và sổ escrow). Các bảng còn lại của 0016–0025 (câu hỏi khi đặt vé, nhật ký quản trị, rút tiền bán lại, sổ escrow) vẫn 0 dòng trên bộ lớn.
+> **2026-11-23:** `ticketnow_large` đã nâng lên migration **0025** (từ 0008) và chạy lại `seed_large --scale 1.0 --seed 42` trong 76,5 giây; số dòng giữ nguyên như bảng bên dưới. `seed_large` nay sinh thêm **chợ vé bán lại** (`resale_listings` 7 983 dòng, `resale_listing_tickets` 15 307 dòng; 85 % đang bán, 15 % đã gỡ; không sinh tin "đã bán" vì kéo theo đơn mua lại và sổ escrow). Các bảng còn lại của 0016–0025 (câu hỏi khi đặt vé, nhật ký quản trị, rút tiền bán lại, sổ escrow) vẫn 0 dòng trên bộ lớn.
 
 Yêu cầu: ≥ 3 bảng ≥ 10 000 dòng và ≥ 1 bảng ≥ 100 000 dòng, sinh bằng script (không nhập tay).
 **Kết quả: đạt** — 5 bảng ≥ 10 000 dòng (`tickets`, `order_items`, `orders`, `resale_listing_tickets` (từ 0025), `users`), 3 bảng ≥ 100 000 dòng.
@@ -8,23 +8,23 @@ Yêu cầu: ≥ 3 bảng ≥ 10 000 dòng và ≥ 1 bảng ≥ 100 000 dòng, si
 ## Cách sinh
 
 - Script: `backend/app/seed_large.py` — `python -m app.seed_large --scale 1.0 --seed 42 --database-url <URL>`.
-- Chạy trên CSDL riêng **`ticketnhip_large`** (bộ demo ở `ticketnhip` giữ nguyên):
+- Chạy trên CSDL riêng **`ticketnow_large`** (bộ demo ở `ticketnow` giữ nguyên):
   ```bash
   # 1) tạo CSDL (một lần, bằng tài khoản postgres)
   psql -U postgres -h localhost -f database/create_extra_dbs.sql
   # 2) lược đồ + catalog
   cd backend
-  export DATABASE_URL=postgresql+psycopg://ticketnhip:ticketnhip@localhost:5432/ticketnhip_large
+  export DATABASE_URL=postgresql+psycopg://ticketnow:ticketnow@localhost:5432/ticketnow_large
   .venv/Scripts/python.exe -m alembic upgrade head
   .venv/Scripts/python.exe -m app.seed
   # 3) dữ liệu lớn
   .venv/Scripts/python.exe -m app.seed_large --scale 1.0 --seed 42 --database-url $DATABASE_URL
   # 4) đếm dòng
-  psql -h localhost -U ticketnhip -d ticketnhip_large -f scripts/row_counts.sql
+  psql -h localhost -U ticketnow -d ticketnow_large -f scripts/row_counts.sql
   ```
 - Toàn bộ chạy trong **một transaction**, sinh bằng `INSERT … SELECT … FROM generate_series`, không lặp từng dòng trong Python.
 - Script dùng `setseed()`, nên chạy lại cho ra đúng dữ liệu cũ.
-- Chạy lại an toàn: script xoá trước những gì chính nó tạo (email `@lon.ticketnhip.vn`, mã đơn `TL…`, slug `lon-…`), không động tới catalog hay dữ liệu demo.
+- Chạy lại an toàn: script xoá trước những gì chính nó tạo (email `@lon.ticketnow.vn`, mã đơn `TL…`, slug `lon-…`), không động tới catalog hay dữ liệu demo.
 - Dữ liệu trông giống thật:
   - Họ tên tiếng Việt có dấu, email liên hệ ở gmail/yahoo/outlook…, SĐT giả ngẫu nhiên nhưng không trùng nhau.
   - Một số sự kiện "hot" bán rất chạy.
@@ -40,13 +40,13 @@ Yêu cầu: ≥ 3 bảng ≥ 10 000 dòng và ≥ 1 bảng ≥ 100 000 dòng, si
   - không chạm dữ liệu demo;
   - số dòng tăng tuyến tính theo scale.
 
-## Kết quả chính thức (`ticketnhip_large`, 2026-11-08)
+## Kết quả chính thức (`ticketnow_large`, 2026-11-08)
 
 - Lệnh: `seed_large --scale 1.0 --seed 42`. Thời gian sinh: **39,1 giây** (Intel Core i5-12500H, RAM 15,6 GB, PostgreSQL 18.6, Windows 11).
 - Dung lượng: CSDL 107 MB; bảng `orders` 15 MB; bảng `tickets` 18 MB.
-- Số dòng lấy từ `scripts/row_counts.sql` (`count(*)` thật). Cột demo là số dòng của CSDL `ticketnhip` cùng ngày.
+- Số dòng lấy từ `scripts/row_counts.sql` (`count(*)` thật). Cột demo là số dòng của CSDL `ticketnow` cùng ngày.
 
-| Bảng | Vai trò | Bộ demo (`ticketnhip`) | **Bộ lớn (`ticketnhip_large`)** | Cách sinh | Truy vấn sử dụng |
+| Bảng | Vai trò | Bộ demo (`ticketnow`) | **Bộ lớn (`ticketnow_large`)** | Cách sinh | Truy vấn sử dụng |
 |---|---|---|---|---|---|
 | `tickets` | vé điện tử, mã check-in | 72 | **255 908** | mỗi đơn vị `qty` một vé; mã `L0XX-XXXX` (hoán vị số thứ tự rồi đổi sang cơ số 32, không trùng mã vé thật); ~70 % vé của sự kiện đã diễn có `checked_in_at` quanh giờ diễn | soát vé (C1), tra mã vé (C3), Q1–Q6 |
 | `order_items` | dòng đơn: hạng × số lượng | 38 | **133 190** | 1–3 hạng / đơn, ưu tiên vé phổ thông, `qty` 1–4 | báo cáo theo hạng vé (Q5), `v_event_sales` |

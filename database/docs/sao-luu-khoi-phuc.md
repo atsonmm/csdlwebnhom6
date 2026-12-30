@@ -12,18 +12,18 @@
   - sau đó so số dòng **từng bảng** với file đếm. Lệnh trả mã thoát 0 khi khớp, 1 khi không khớp.
 - **`verify`**: chỉ so số dòng, không khôi phục.
 - Bản sao lưu nằm trong `.data/backups/`. Thư mục này đã được gitignore, nên dữ liệu không bị đưa lên GitHub.
-- CSDL đích `ticketnhip_restore` được tạo trống, do role `ticketnhip` sở hữu, bằng `database/create_extra_dbs.sql`.
+- CSDL đích `ticketnow_restore` được tạo trống, do role `ticketnow` sở hữu, bằng `database/create_extra_dbs.sql`.
 
 ```bash
 cd backend
-B=postgresql+psycopg://ticketnhip:ticketnhip@localhost:5432
-.venv/Scripts/python.exe scripts/backup_restore.py backup  --database-url $B/ticketnhip
-.venv/Scripts/python.exe scripts/backup_restore.py restore --file ../.data/backups/<tên>.dump --database-url $B/ticketnhip_restore
+B=postgresql+psycopg://ticketnow:ticketnow@localhost:5432
+.venv/Scripts/python.exe scripts/backup_restore.py backup  --database-url $B/ticketnow
+.venv/Scripts/python.exe scripts/backup_restore.py restore --file ../.data/backups/<tên>.dump --database-url $B/ticketnow_restore
 ```
 
-## Lần 1 — CSDL dev `ticketnhip` (bộ demo, migration 0008) → `ticketnhip_restore` (trống)
+## Lần 1 — CSDL dev `ticketnow` (bộ demo, migration 0008) → `ticketnow_restore` (trống)
 
-Ngày 2026-11-08. Bản sao lưu `ticketnhip_20261108-173655.dump`: 0,1 MB, `pg_dump` chạy 0,13 s. Khôi phục mất 0,3 s.
+Ngày 2026-11-08. Bản sao lưu `ticketnow_20261108-173655.dump`: 0,1 MB, `pg_dump` chạy 0,13 s. Khôi phục mất 0,3 s.
 
 | Bảng | Lúc sao lưu | Sau khôi phục |
 |---|---:|---:|
@@ -52,7 +52,7 @@ Ngày 2026-11-08. Bản sao lưu `ticketnhip_20261108-173655.dump`: 0,1 MB, `pg_
 
 **Kiểm thêm nội dung**, không chỉ số dòng. Hai bên giống nhau hoàn toàn ở mọi chỉ số:
 
-| Chỉ số | `ticketnhip` | `ticketnhip_restore` |
+| Chỉ số | `ticketnow` | `ticketnow_restore` |
 |---|---|---|
 | MD5 toàn bộ dòng `orders` (theo `id`) | `81bce90d2ac7e495473d183f58f822a1` | `81bce90d2ac7e495473d183f58f822a1` |
 | MD5 toàn bộ dòng `tickets` (theo `code`) | `c33ec8dc69b3956fcca570a8f7cc44c9` | `c33ec8dc69b3956fcca570a8f7cc44c9` |
@@ -64,9 +64,9 @@ Ngày 2026-11-08. Bản sao lưu `ticketnhip_20261108-173655.dump`: 0,1 MB, `pg_
 
 Sequence được khôi phục đúng giá trị, nên các bản ghi tạo mới sau khi khôi phục sẽ không bị trùng khoá chính.
 
-## Lần 2 — bộ dữ liệu lớn `ticketnhip_large` → `ticketnhip_restore` (ghi đè bằng `--clean`)
+## Lần 2 — bộ dữ liệu lớn `ticketnow_large` → `ticketnow_restore` (ghi đè bằng `--clean`)
 
-Ngày 2026-11-08. Bản sao lưu `ticketnhip_large_20261108-173816.dump`: **8,6 MB** cho 507 096 dòng, `pg_dump` chạy 1,13 s. Khôi phục mất **4,8 s**. CSDL đích lúc này đang chứa dữ liệu của lần 1; `--clean` xoá đối tượng cũ trước khi nạp.
+Ngày 2026-11-08. Bản sao lưu `ticketnow_large_20261108-173816.dump`: **8,6 MB** cho 507 096 dòng, `pg_dump` chạy 1,13 s. Khôi phục mất **4,8 s**. CSDL đích lúc này đang chứa dữ liệu của lần 1; `--clean` xoá đối tượng cũ trước khi nạp.
 
 | Bảng | Lúc sao lưu | Sau khôi phục |
 |---|---:|---:|
@@ -77,7 +77,7 @@ Ngày 2026-11-08. Bản sao lưu `ticketnhip_large_20261108-173816.dump`: **8,6 
 | … (17 bảng còn lại, kể cả `withdrawals` 612) | khớp | khớp |
 | **Tổng** | **507 096** | **507 096** |
 
-| Chỉ số | `ticketnhip_large` | `ticketnhip_restore` |
+| Chỉ số | `ticketnow_large` | `ticketnow_restore` |
 |---|---|---|
 | MD5 toàn bộ dòng `orders` | `50e91dfd2e410656f5caeebe7142fb69` | `50e91dfd2e410656f5caeebe7142fb69` |
 | MD5 toàn bộ dòng `tickets` | `3acf530c6e00b4d33aa43e9cdb4549d4` | `3acf530c6e00b4d33aa43e9cdb4549d4` |
@@ -93,4 +93,4 @@ Script kết luận: **"KHỚP — mọi bảng giữ nguyên số dòng"** (mã
   1. tạo CSDL trống;
   2. chạy `restore`;
   3. chỉ trỏ ứng dụng sang CSDL mới khi lệnh trả mã thoát 0.
-- Trước mỗi lần migrate CSDL dev hay production, sao lưu trước. Lần nâng dev 0006 → 0008 ngày 2026-11-08 đã có bản sao lưu `ticketnhip_20261108-173112.dump` (ở 0006).
+- Trước mỗi lần migrate CSDL dev hay production, sao lưu trước. Lần nâng dev 0006 → 0008 ngày 2026-11-08 đã có bản sao lưu `ticketnow_20261108-173112.dump` (ở 0006).

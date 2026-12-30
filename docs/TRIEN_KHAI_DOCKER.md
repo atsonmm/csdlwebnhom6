@@ -49,9 +49,9 @@ Các lệnh chạy trên VM-DB. Bản sao lưu nằm ở `./.data/backups` của
 
 ```bash
 # sao lưu
-docker compose exec db sh -c 'pg_dump -Fc --no-owner -U "$POSTGRES_USER" -d "$POSTGRES_DB" -f /backups/ticketnhip_$(date +%Y%m%d-%H%M).dump'
+docker compose exec db sh -c 'pg_dump -Fc --no-owner -U "$POSTGRES_USER" -d "$POSTGRES_DB" -f /backups/ticketnow_$(date +%Y%m%d-%H%M).dump'
 # khôi phục vào CSDL mới rồi đối chiếu số dòng (xem database/docs/sao-luu-khoi-phuc.md)
-docker compose exec db sh -c 'createdb -U "$POSTGRES_USER" ticketnhip_restore && pg_restore --no-owner --exit-on-error -U "$POSTGRES_USER" -d ticketnhip_restore /backups/<tên>.dump'
+docker compose exec db sh -c 'createdb -U "$POSTGRES_USER" ticketnow_restore && pg_restore --no-owner --exit-on-error -U "$POSTGRES_USER" -d ticketnow_restore /backups/<tên>.dump'
 ```
 
 Cách khác: chạy `backend/scripts/backup_restore.py` từ một máy có Python, trỏ `--database-url` tới `192.168.56.11:5433`. Script này tự đếm và so số dòng.
@@ -74,8 +74,8 @@ curl -I http://<VM-FE>:8080/                  # phải có X-Frame-Options, X-Co
   - Nguyên nhân: Compose v5 build bằng `bake`, mà thư mục dự án nằm trong OneDrive.
   - Cách xử lý: build từng image (tên trùng tên compose dùng), rồi chạy compose không kèm `--build`:
     ```bash
-    docker build -t ticketnhip-backend ./backend
-    docker build -t ticketnhip-frontend ./frontend
+    docker build -t ticketnow-backend ./backend
+    docker build -t ticketnow-frontend ./frontend
     docker compose up -d
     ```
   - Trên máy ảo Linux (dự án không nằm trong OneDrive), `docker compose up -d --build` chạy bình thường.
@@ -85,7 +85,7 @@ curl -I http://<VM-FE>:8080/                  # phải có X-Frame-Options, X-Co
   - qua nginx `:8080`: `/api/health` → `{"ok":true,"postgres":"18.6"}`, trang React mở đúng (kể cả đường dẫn sâu như `/ban-to-chuc`);
   - đăng nhập: cookie `tn_session` có `HttpOnly` và `SameSite=lax`, không có `Secure` (`COOKIE_SECURE=false`), và được gửi lại ở các request sau;
   - đăng ký → đặt vé → "Vé của tôi" → Admin tra mã vé → đăng xuất đều đúng.
-- `docker compose down` giữ lại volume `ticketnhip_db-data`. Muốn xoá sạch dữ liệu thì dùng `docker compose down -v`.
+- `docker compose down` giữ lại volume `ticketnow_db-data`. Muốn xoá sạch dữ liệu thì dùng `docker compose down -v`.
 
 ## F. CI/CD (GitHub Actions)
 

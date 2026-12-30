@@ -1,11 +1,11 @@
-# Kiểm thử bảo mật TicketNhịp
+# Kiểm thử bảo mật TicketNow
 
 Làm theo `CHECKLIST_PENTEST.docx` của thầy (18 nhóm và bảng lỗ hổng tối thiểu). Ngày chạy: **19/12/2026**.
 
 ## Phạm vi
 
 - Chỉ kiểm ứng dụng của nhóm, trên máy phát triển. Không có tấn công từ chối dịch vụ.
-- Phần lớn phép thử là test tự động, chạy trên CSDL riêng `ticketnhip_test`.
+- Phần lớn phép thử là test tự động, chạy trên CSDL riêng `ticketnow_test`.
 - Một số phép thử gọi thẳng máy chủ: API chạy tạm với `ENV=prod` (chỉ đọc) và giao diện mở bằng Chrome không cửa sổ.
 - Chưa có máy ảo, tên miền hay HTTPS, nên phần hạ tầng **chưa kiểm được** và được ghi đúng như vậy.
 

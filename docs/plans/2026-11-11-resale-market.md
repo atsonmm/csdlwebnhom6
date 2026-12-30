@@ -105,7 +105,7 @@ Thứ tự trong `buy`: khoá tin `FOR UPDATE` → `_after_lock()` → kiểm tr
 
 - [ ] **Step 1: Test** browse: lọc suất / hạng / partial, 3 kiểu sắp xếp, `originalPrice` + `discountPct` (2.200.000 / 2.500.000 → 12), tin hết hạn không hiện, `mine=true` cho người bán; `resaleCount` chi tiết sự kiện = số vé listed; orders list có `resale.status='listed'`; `test_checkin_rejects_listed_ticket`, `test_checkin_rejects_transferred_ticket`, `test_checkin_accepts_new_resale_ticket`.
 - [ ] **Step 2:** FAIL → **Step 3:** cài đặt → **Step 4:** PASS.
-- [ ] **Step 5:** Chạy EXPLAIN ANALYZE truy vấn danh sách trên `ticketnhip_large` (nếu có tin) hoặc dev DB, ghi mục "Bán lại" vào `database/docs/hieu-nang.md` (index `ix_resale_listings_browse` được dùng).
+- [ ] **Step 5:** Chạy EXPLAIN ANALYZE truy vấn danh sách trên `ticketnow_large` (nếu có tin) hoặc dev DB, ghi mục "Bán lại" vào `database/docs/hieu-nang.md` (index `ix_resale_listings_browse` được dùng).
 
 ### Task R5: Báo cáo không tính bán lại + huỷ sự kiện
 

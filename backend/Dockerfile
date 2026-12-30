@@ -1,4 +1,4 @@
-# Máy ảo BACKEND — FastAPI + Alembic (Python 3.14). Build: docker build -t ticketnhip-backend ./backend
+# Máy ảo BACKEND — FastAPI + Alembic (Python 3.14). Build: docker build -t ticketnow-backend ./backend
 FROM python:3.14-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \

@@ -98,11 +98,11 @@ Công cụ \code{backend/scripts/explain\_bench.py} chạy trên cùng CSDL và 
 xoá chỉ mục, \code{VACUUM ANALYZE}, đo \code{EXPLAIN (ANALYZE, BUFFERS)} 5 lần; tạo lại chỉ mục bằng đúng định nghĩa đã đọc,
 \code{VACUUM ANALYZE}, đo lại 5 lần; lưu kế hoạch JSON đầy đủ vào
 \code{database/docs/plans/}. Bảng dùng \emph{trung vị} vì lần chạy đầu thường chậm do bộ nhớ đệm còn nguội. Máy đo: Intel Core
-i5-12500H, RAM 15,6\,GB, Windows 11, PostgreSQL 18.6 cấu hình mặc định; dữ liệu \code{ticketnhip\_large} (100\,000 đơn, 255\,908 vé).
+i5-12500H, RAM 15,6\,GB, Windows 11, PostgreSQL 18.6 cấu hình mặc định; dữ liệu \code{ticketnow\_large} (100\,000 đơn, 255\,908 vé).
 
 \begin{table}[H]
 \centering\small
-\caption{EXPLAIN (ANALYZE, BUFFERS) trước và sau chỉ mục -- \code{ticketnhip\_large}, migration 0025, ngày 2026-11-23}\label{tab:explain}
+\caption{EXPLAIN (ANALYZE, BUFFERS) trước và sau chỉ mục -- \code{ticketnow\_large}, migration 0025, ngày 2026-11-23}\label{tab:explain}
 \renewcommand{\arraystretch}{1.3}
 \begin{tabular}{|p{2.6cm}|p{1cm}|r|p{5.2cm}|r|}
 \hline
