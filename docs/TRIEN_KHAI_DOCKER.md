@@ -230,6 +230,8 @@ Khách quét QR, chuyển tiền thật vào tài khoản của nhóm; SePay bá
    docker compose exec backend python -c "from app.services import payments; print(payments.public_config())"
    ```
 
+   Sửa `.env` sau này thì chạy `docker compose up -d --no-deps backend`; `docker compose restart` không đọc lại `.env`.
+
    `None`: thiếu `BANK_ACCOUNT` hoặc sai `BANK_CODE`. `'auto': False`: thiếu `SEPAY_WEBHOOK_KEY`.
 7. Đặt thử một vé và chuyển 5.000 ₫. Vé phải tự hiện trong vài giây.
 
