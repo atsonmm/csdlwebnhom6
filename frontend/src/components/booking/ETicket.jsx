@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
-import { CalendarDays, MapPin, Ticket } from 'lucide-react'
+import { CalendarDays, MapPin, QrCode as QrIcon, Ticket } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { eventPath, formatEventDate, slugPath } from '@/utils/eventFormat'
+import { eventPath, formatEventDate, isOver, slugPath } from '@/utils/eventFormat'
 import { formatVND } from '@/utils/format'
 import { cn } from '@/utils/utils'
 import { useEventImage } from '@/hooks/useEventImage'
@@ -27,17 +27,13 @@ function Chip({ tone = 'muted', children }) {
   return <span className={cn('inline-flex h-6 items-center rounded-sm border px-2 text-[11px] font-semibold uppercase tracking-[0.06em]', cls)}>{children}</span>
 }
 
-/** Thông tin của MỘT vé (tên hạng, ghế, mã check-in, trạng thái) */
-function TicketInfo({ ticket, index, total }) {
+/** Mã check-in + trạng thái của MỘT vé (hạng, ghế, số thứ tự đã có ở trên) */
+function TicketInfo({ ticket }) {
   const { t: tr } = useTranslation()
   return (
     <>
-      <p className="tabular-nums text-[11px] font-semibold uppercase tracking-[0.06em] text-muted">
-        {tr('VÉ')} {index + 1}/{total}
-      </p>
-      <p className="mt-1 font-display text-xl font-medium leading-tight tracking-tight">{ticket.name}</p>
-      {ticket.seat && <p className="mt-0.5 text-sm text-muted">{ticket.seat}</p>}
-      <p className="mt-3 text-sm font-semibold uppercase tracking-[0.1em]">{ticket.code}</p>
+      <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-muted">{tr('Mã vé')}</p>
+      <p className="mt-1 text-lg font-semibold uppercase tracking-[0.1em] tabular-nums">{ticket.code}</p>
       <p className={cn('mt-1 text-xs font-semibold', ticket.checkedInAt ? 'text-muted' : 'text-ok')}>
         {ticket.checkedInAt ? tr('Đã check-in lúc {{v0}}', { v0: checkedTime(ticket.checkedInAt) }) : tr('Chưa check-in · hợp lệ')}
       </p>
@@ -46,13 +42,13 @@ function TicketInfo({ ticket, index, total }) {
 }
 
 /** Cuống QR (đường đứt nét bên trái): QR lớn, dễ quét */
-function QrPanel({ ticket, size, dim, className, onShow, showRef }) {
+function QrPanel({ ticket, size, dim, className, onShow }) {
   const { t: tr } = useTranslation()
   return (
     <div className={cn('flex flex-col items-center justify-center gap-3 border-t border-dashed border-line bg-bg/60 p-6 md:border-l md:border-t-0', className)}>
       <QrCode value={ticket.code} size={size} className={cn('shrink-0 bg-white', dim && 'opacity-40')} />
       <p className="text-center text-[11px] font-semibold uppercase tracking-[0.1em] text-muted">{tr('Quét mã tại cổng')}</p>
-      <button ref={showRef} type="button" onClick={onShow} className="h-11 w-full rounded-sm border border-ink px-4 text-sm font-semibold transition-colors hover:bg-ink hover:text-bg">{tr('Hiện mã')}</button>
+      <button type="button" onClick={onShow} className="h-11 w-full rounded-sm border border-ink px-4 text-sm font-semibold transition-colors hover:bg-ink hover:text-bg">{tr('Hiện mã')}</button>
     </div>
   )
 }
@@ -71,7 +67,7 @@ function EventImage({ order, start, dim }) {
   const { t: tr } = useTranslation()
   const src = useEventImage(order.slug)
   return (
-    <div className="relative min-h-[200px] overflow-hidden bg-dark md:min-h-full">
+    <div className="relative min-h-[150px] overflow-hidden bg-dark md:min-h-full">
       <ImagePlaceholder ratio={null} tone="dark" src={src} alt={order.title} showLabel={false} className={dim ? 'opacity-60' : ''}>
         {!src && <Ticket aria-hidden className="absolute left-1/2 top-1/2 size-14 -translate-x-1/2 -translate-y-1/2 text-bg/30" strokeWidth={1.25} />}
       </ImagePlaceholder>
@@ -91,7 +87,7 @@ function LockedPanel({ ticket }) {
   const { t: tr } = useTranslation()
   const sold = Boolean(ticket.transferredAt)
   return (
-    <div className="flex flex-col items-center justify-center gap-1.5 border-t border-dashed border-line bg-bg/60 p-6 text-center lg:border-l lg:border-t-0">
+    <div className="flex flex-col items-center justify-center gap-1.5 border-t border-dashed border-line bg-bg/60 p-6 text-center md:col-span-2 lg:col-span-1 lg:border-l lg:border-t-0">
       {sold ? (
         <p className="text-sm font-semibold text-ok">{tr('Đã bán lại')}{ticket.resale?.price ? tr(' · nhận {{v0}}', { v0: formatVND(ticket.resale.price) }) : ''}</p>
       ) : (
@@ -214,10 +210,14 @@ function TicketCard({ order, ticket, index, total, start, isPast }) {
   const locked = Boolean(ticket.transferredAt) || ticket.resale?.status === 'listed'
   const used = Boolean(ticket.checkedInAt)
   const [showCode, setShowCode] = useState(false)
-  const showRef = useRef(null)
+  const opener = useRef(null) // nút vừa bấm: đóng mã thì trả con trỏ về đúng nút đó
+  const openCode = (e) => {
+    opener.current = e.currentTarget
+    setShowCode(true)
+  }
   const closeCode = () => {
     setShowCode(false)
-    showRef.current?.focus()
+    opener.current?.focus()
   }
   return (
     <article className={cn('overflow-hidden rounded-sm border border-line bg-surface', ((isPast && used) || locked) && 'opacity-80')}>
@@ -227,7 +227,7 @@ function TicketCard({ order, ticket, index, total, start, isPast }) {
           <CardHead
             order={order}
             linked
-            chip={isPast ? <Chip>{tr('Đã diễn')}</Chip> : locked ? <Chip>{ticket.transferredAt ? tr('Đã bán lại') : tr('Đang bán lại ·')}</Chip> : <Chip tone="ok">{tr('Hợp lệ')}</Chip>}
+            chip={isPast ? <Chip>{tr('Đã diễn')}</Chip> : locked ? <Chip>{ticket.transferredAt ? tr('Đã bán lại') : tr('Đang bán lại')}</Chip> : used ? <Chip>{tr('Đã check-in')}</Chip> : <Chip tone="ok">{tr('Hợp lệ')}</Chip>}
             extra={
               <>
                 {tr('VÉ')} {index + 1}/{total} · {tr('MÃ ĐƠN ·')} {order.id}
@@ -235,15 +235,21 @@ function TicketCard({ order, ticket, index, total, start, isPast }) {
               </>
             }
           />
+          {/* Điện thoại: đứng ở cổng là mở được mã ngay, không phải cuộn hết thẻ */}
+          {!locked && !isPast && (
+            <button type="button" onClick={openCode} className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-sm bg-accent font-semibold text-white md:hidden">
+              <QrIcon aria-hidden className="size-5" /> {tr('Mở mã QR')}
+            </button>
+          )}
           <Facts order={order} ticket={ticket} start={start} />
           {!locked && (
             <div className="mt-5 border-t border-dashed border-line pt-4">
-              <TicketInfo ticket={ticket} index={index} total={total} />
+              <TicketInfo ticket={ticket} />
             </div>
           )}
           {index === 0 && <OrderSummary order={order} />}
         </div>
-        {locked ? <LockedPanel ticket={ticket} /> : <QrPanel ticket={ticket} size={220} dim={isPast} showRef={showRef} onShow={() => setShowCode(true)} className="md:col-span-2 lg:col-span-1 lg:border-l lg:border-t-0" />}
+        {locked ? <LockedPanel ticket={ticket} /> : <QrPanel ticket={ticket} size={220} dim={isPast} onShow={openCode} className="md:col-span-2 lg:col-span-1 lg:border-l lg:border-t-0" />}
       {showCode && <TicketQrSheet ticket={ticket} order={order} onClose={closeCode} />}
       </div>
     </article>
@@ -277,7 +283,7 @@ function VoidCard({ order, start }) {
 export default function ETicket({ order }) {
   const start = new Date(order.start)
   const tickets = order.tickets || []
-  const isPast = start.getTime() < Date.now()
+  const isPast = isOver(order)
   if (order.status !== 'paid' || tickets.length === 0) return <VoidCard order={order} start={start} />
   return (
     <div className="space-y-7">

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 
 /** Đích đặc biệt: người dùng bấm nút Quay lại của trình duyệt (trang tự quyết định đưa về đâu) */
 export const LEAVE_BACK = '__back__'
@@ -24,7 +24,8 @@ export function useLeaveGuard({ enabled, onConfirm, onBack }) {
   backRef.current = onBack
   const active = enabled && !released.current
 
-  useEffect(() => {
+  // layout effect: bộ chặn sẵn sàng ngay khi trang hiện, không hở một nhịp (máy chậm bấm Quay lại sớm là lọt)
+  useLayoutEffect(() => {
     if (!active) return undefined
 
     const onClick = (e) => {

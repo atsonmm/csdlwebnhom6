@@ -37,16 +37,16 @@ export default function AccountLayout({ title, children }) {
               <p className="truncate font-bold">{user.name}</p>
             </div>
           </div>
-          <nav aria-label={t('Menu tài khoản')} className="mt-4 flex gap-1 overflow-x-auto [scrollbar-width:none] border-b border-line pb-2 lg:block lg:space-y-1 lg:border-0 lg:pb-0">
+          <nav aria-label={t('Menu tài khoản')} className="mt-4 grid grid-cols-3 gap-1 border-b border-line pb-2 lg:block lg:space-y-1 lg:border-0 lg:pb-0">
             {MENU.map(({ icon: Icon, label, to, page }) => {
               const active = to === pathname
               return (
-                <div key={to} className="shrink-0">
+                <div key={to} className="min-w-0">
                   <Link
                     to={to}
                     aria-current={active ? 'page' : undefined}
                     className={cn(
-                      'flex h-11 items-center gap-2.5 whitespace-nowrap rounded-sm px-3 text-sm font-semibold transition-colors',
+                      'flex h-full min-h-11 flex-col items-center justify-center gap-1 rounded-sm px-1 py-2 text-center text-xs font-semibold leading-tight transition-colors sm:text-sm lg:h-11 lg:flex-row lg:justify-start lg:gap-2.5 lg:px-3 lg:text-left',
                       active ? 'bg-accent/10 text-accent' : 'text-ink hover:bg-line/60',
                     )}
                   >

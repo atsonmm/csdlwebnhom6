@@ -135,3 +135,24 @@ test('an order with 3 tickets renders 3 cards, each with its own QR and code; th
   expect(withTotal[0]).toBe(cards[0])
   expect(cards[2]).toHaveTextContent('Đã check-in lúc')
 })
+test('sự kiện đang diễn ra: vé vẫn ở "Sắp diễn ra", mã QR còn rõ và mở được', async () => {
+  const start = new Date(Date.now() - 30 * 60000) // đã bắt đầu 30 phút, dài 2 tiếng rưỡi
+  orders = [customerOrder({ start: start.toISOString(), startTime: '19:30', endTime: '22:00' })]
+  renderPage(<MyTicketsPage />)
+  const card = (await screen.findByText('Đêm Nhạc Đang Bán')).closest('article')
+  expect(within(card).getByText('Hợp lệ')).toBeInTheDocument()
+  expect(within(card).getByRole('button', { name: 'Mở mã QR' })).toBeInTheDocument()
+})
+
+test('không tải được đơn: nói rõ là lỗi mạng và cho thử lại, không báo "Chưa có vé nào"', async () => {
+  const base = api.getMockImplementation()
+  let down = true
+  api.mockImplementation((path, opts) => (path === '/orders' && down ? Promise.reject(new Error('mất mạng')) : base(path, opts)))
+  orders = [customerOrder()]
+  renderPage(<MyTicketsPage />)
+  expect(await screen.findByText('Không tải được vé của bạn')).toBeInTheDocument()
+  expect(screen.queryByText('Chưa có vé nào')).toBeNull()
+  down = false
+  await userEvent.click(screen.getByRole('button', { name: 'Thử lại' }))
+  expect(await screen.findByText('Đêm Nhạc Đang Bán')).toBeInTheDocument()
+})
