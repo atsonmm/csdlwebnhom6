@@ -7,6 +7,7 @@ import { toTicketCard } from '@/utils/cards'
 import { PAGE_SIZE, SORTS, countFilters, filterEvents, readEventFilter, sortEvents } from '@/utils/eventFilter'
 import TicketCard from '@/components/cards/TicketCard'
 import Button from '@/components/common/Button'
+import { skeletonCards } from '@/components/common/Skeleton'
 import Section from '@/components/common/Section'
 import EventFilters from './EventFilters'
 
@@ -68,7 +69,9 @@ export default function FilterResults({ category, query, filter = NO_FILTER, onF
             </select>
           </label>
         </div>
-        {loading ? null : results.length ? (
+        {loading ? (
+          <div className="grid grid-cols-1 gap-5 min-[480px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">{skeletonCards('ticket', 8)}</div>
+        ) : results.length ? (
           <>
             <div key={category || query} className="grid animate-pop grid-cols-1 gap-5 min-[480px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
               {shown.map((e) => (

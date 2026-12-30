@@ -7,6 +7,7 @@ import { homeCards, useHome } from '@/hooks/useHome'
 import { toCatalogCard } from '@/utils/cards'
 import { cn } from '@/utils/utils'
 import SquareEventCard from '@/components/cards/SquareEventCard'
+import { Bone, skeletonCards } from '@/components/common/Skeleton'
 import Container from '@/components/common/Container'
 import { SectionHeading } from '@/components/common/Section'
 
@@ -14,11 +15,11 @@ import { SectionHeading } from '@/components/common/Section'
 export default function CityExplorer() {
   const { t } = useTranslation()
   const [cityId, setCityId] = useState('hcm')
-  const { sections } = useHome()
+  const { sections, loading } = useHome()
   const events = homeCards(sections, 'catalog').map(toCatalogCard).filter((e) => inCity(cityId, e.city))
   const city = cities.find((c) => c.id === cityId)
   // Số sự kiện thật của từng thành phố (đếm trên toàn bộ kho sự kiện đang bán)
-  const { events: all } = useEvents({ limit: 200 })
+  const { events: all, loading: counting } = useEvents({ limit: 200 })
   const countOf = (id) => all.filter((e) => inCity(id, e.city)).length
 
   return (
@@ -45,7 +46,7 @@ export default function CityExplorer() {
               >
                 <span className="font-display text-2xl font-medium leading-tight tracking-tight md:text-4xl">{t(c.name)}</span>
                 <span className={cn('text-xs font-semibold tracking-[0.1em]', active ? 'text-accent' : 'text-muted')}>
-                  {countOf(c.id)} {t('SỰ KIỆN')}
+                  {counting ? '…' : countOf(c.id)} {t('SỰ KIỆN')}
                 </span>
               </button>
             )
@@ -53,20 +54,24 @@ export default function CityExplorer() {
         </div>
 
         <div className="mt-6 flex items-baseline justify-between gap-4">
-          <p className="text-sm text-muted">
-            <Trans
-              i18nKey="<b>{{count}}</b> sự kiện tại <b>{{city}}</b> — gợi ý nổi bật:"
-              values={{ count: countOf(city.id), city: t(city.name) }}
-              components={{ b: <b className="text-ink" /> }}
-            />
-          </p>
+          {counting ? (
+            <Bone className="h-4 w-56" />
+          ) : (
+            <p className="text-sm text-muted">
+              <Trans
+                i18nKey="<b>{{count}}</b> sự kiện tại <b>{{city}}</b> — gợi ý nổi bật:"
+                values={{ count: countOf(city.id), city: t(city.name) }}
+                components={{ b: <b className="text-ink" /> }}
+              />
+            </p>
+          )}
           <Link to={`/thanh-pho/${cityId}`} className="inline-flex min-h-11 shrink-0 items-center text-xs font-semibold underline decoration-ink underline-offset-4 hover:text-accent hover:decoration-accent md:min-h-0 md:text-sm">
             {t('Hiện tất cả →')}
           </Link>
         </div>
 
         <div key={cityId} role="tabpanel" className="mt-6 grid animate-pop grid-cols-2 gap-5 md:grid-cols-3 lg:grid-cols-5 lg:gap-6">
-          {events.map((e) => (
+          {loading ? skeletonCards('square', 5) : events.map((e) => (
             <SquareEventCard key={e.id} event={e} />
           ))}
         </div>
