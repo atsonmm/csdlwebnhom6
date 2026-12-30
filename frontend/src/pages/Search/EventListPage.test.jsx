@@ -110,3 +110,13 @@ test('filters from the address are applied; no match offers to clear them', asyn
   await userEvent.click(screen.getAllByRole('button', { name: 'Xoá bộ lọc' }).at(-1))
   expect(at).toBe('/su-kien')
 })
+
+test('the chosen order goes into the address and survives a category change', async () => {
+  open('/su-kien')
+  await screen.findByText(/^Tìm thấy/)
+  await userEvent.selectOptions(screen.getByLabelText('Sắp xếp'), 'Giá thấp → cao')
+  expect(at).toBe('/su-kien?sap-xep=gia-tang')
+  await userEvent.click(bar().getByRole('button', { name: 'Thể thao' }))
+  expect(at).toBe('/su-kien?danh-muc=the-thao&sap-xep=gia-tang')
+  expect(screen.getByLabelText('Sắp xếp')).toHaveValue('gia-tang')
+})
