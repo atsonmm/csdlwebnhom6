@@ -775,5 +775,13 @@
   "Hình ảnh {{title}}": "Photos of {{title}}",
   "Ảnh trước": "Previous photo",
   "Ảnh sau": "Next photo",
-  "Xem ảnh {{n}}": "View photo {{n}}"
+  "Xem ảnh {{n}}": "View photo {{n}}",
+  "Đổi phương thức thanh toán": "Change payment method",
+  "Chuyển khoản bằng mã QR": "Bank transfer by QR code",
+  "Mở ứng dụng ngân hàng, chọn “Quét mã QR” và quét mã bên dưới. Giữ nguyên số tiền và nội dung chuyển khoản.": "Open your banking app, choose “Scan QR” and scan the code below. Do not change the amount or the transfer note.",
+  "Chủ tài khoản": "Account holder",
+  "Số tiền": "Amount",
+  "Nội dung": "Transfer note",
+  "[TÊN NGÂN HÀNG]": "[BANK NAME]",
+  "[SỐ TÀI KHOẢN]": "[ACCOUNT NUMBER]"
 }
