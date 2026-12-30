@@ -321,7 +321,7 @@ Khu vực trên sơ đồ.
 
 | Cột | Kiểu | Bắt buộc | Khoá | Ý nghĩa |
 |---|---|---|---|---|
-| `map_id` | varchar(60) | có | PK; FK → `map_groups`, `venue_maps` | Sơ đồ. |
+| `map_id` | varchar(60) | có | PK; FK → `venue_maps`, `map_groups` | Sơ đồ. |
 | `id` | varchar(60) | có | PK | Mã khu. |
 | `label` | text | có |  | Tên khu. |
 | `group_id` | varchar(60) | có | FK → `map_groups` | Thuộc nhóm giá nào. |
@@ -341,7 +341,7 @@ Từng ghế trên sơ đồ.
 
 | Cột | Kiểu | Bắt buộc | Khoá | Ý nghĩa |
 |---|---|---|---|---|
-| `map_id` | varchar(60) | có | PK; FK → `map_groups`, `venue_maps` | Sơ đồ. |
+| `map_id` | varchar(60) | có | PK; FK → `venue_maps`, `map_groups` | Sơ đồ. |
 | `id` | varchar(30) | có | PK | Mã ghế. |
 | `section` | varchar(20) | có |  | Khu chứa ghế. |
 | `row_label` | varchar(10) | có |  | Tên hàng. |
@@ -692,3 +692,28 @@ Nhật ký thao tác của Admin.
 Quy tắc đáng chú ý:
 
 - Chỉ nhận các loại thao tác trong danh sách của ràng buộc `ck_admin_audit_action`.
+
+## View
+
+### `v_event_sales`
+
+Số vé bán và doanh thu theo sự kiện, suất, hạng. Chỉ tính đơn `paid` loại `primary`.
+
+| Cột | Kiểu | Ý nghĩa |
+|---|---|---|
+| `event_id` | integer | Sự kiện. |
+| `show_id` | varchar(13) | Suất. |
+| `tier_id` | varchar(60) | Hạng vé. |
+| `sold` | bigint | Số vé đã bán. |
+| `revenue` | bigint | Doanh thu (đồng). |
+
+### `v_daily_revenue`
+
+Doanh thu và số vé theo Ban tổ chức và ngày, dùng trong báo cáo của Ban tổ chức.
+
+| Cột | Kiểu | Ý nghĩa |
+|---|---|---|
+| `organizer_id` | integer | Ban tổ chức. |
+| `day` | date | Ngày đặt đơn theo giờ Việt Nam. |
+| `revenue` | bigint | Doanh thu (đồng). |
+| `tickets` | bigint | Số vé bán trong ngày. |
