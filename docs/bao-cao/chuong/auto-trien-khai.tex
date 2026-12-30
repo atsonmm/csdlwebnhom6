@@ -50,7 +50,7 @@ VM-FE & \texttt{BACKEND\_\allowbreak{}URL=http:/\allowbreak{}/\allowbreak{}192.1
 \end{itemize}
 \item Mật khẩu CSDL dùng trong \texttt{DATABASE\_\allowbreak{}URL}: nếu có ký tự đặc biệt (\texttt{@ : /\allowbreak{} ?}), phải mã hoá URL (vd. \texttt{@} $\rightarrow$ \texttt{\%40}).
 \item Đặt \texttt{PUBLIC\_\allowbreak{}URL} trên VM-BE đúng địa chỉ người dùng gõ, ví dụ \texttt{http:/\allowbreak{}/\allowbreak{}<IP máy frontend>:8080}. Để trống thì liên kết đặt lại mật khẩu lấy theo header \texttt{Host}, kẻ tấn công đổi được.
-\item Muốn \textquotedbl{}Quên mật khẩu\textquotedbl{} hoạt động thì đặt \texttt{SMTP\_\allowbreak{}HOST}, \texttt{SMTP\_\allowbreak{}PORT}, \texttt{SMTP\_\allowbreak{}USER}, \texttt{SMTP\_\allowbreak{}PASSWORD} trên VM-BE, cùng với \texttt{PUBLIC\_\allowbreak{}URL}. Dùng Gmail thì phải bật xác minh 2 bước rồi tạo \textquotedbl{}mật khẩu ứng dụng\textquotedbl{}.
+\item Muốn \textquotedbl{}Quên mật khẩu\textquotedbl{} hoạt động thì đặt \texttt{SMTP\_\allowbreak{}HOST}, \texttt{SMTP\_\allowbreak{}PORT}, \texttt{SMTP\_\allowbreak{}USER}, \texttt{SMTP\_\allowbreak{}PASSWORD} trên VM-BE, cùng với \texttt{PUBLIC\_\allowbreak{}URL}. Dùng Gmail thì phải bật xác minh 2 bước rồi tạo \textquotedbl{}mật khẩu ứng dụng\textquotedbl{}. Các bước: mục H.
 \item Có HTTPS thì đặt \texttt{COOKIE\_\allowbreak{}SECURE=true}. Chạy \texttt{http:/\allowbreak{}/\allowbreak{}IP} thì để \texttt{false}; nếu không, trình duyệt bỏ cookie phiên và mọi trang cần đăng nhập đều lỗi.
 \end{itemize}
 \subsection{C. Sao lưu / khôi phục trong Docker}
@@ -183,4 +183,109 @@ docker compose up -d --build --no-deps frontend   # VM-FE: sửa giao diện
 docker compose up -d --build --no-deps backend    # VM-BE: sửa API; tự chạy migration mới
 \end{Verbatim}
 Sao lưu CSDL (mục C) trước khi cập nhật bản có migration. Web gián đoạn vài giây lúc container khởi động lại.
+
+\subsection{H. Gửi email bằng Gmail}
+\begin{enumerate}[nosep]
+\item Tài khoản Gmail dùng để gửi (nên lập riêng cho nhóm): bật \textbf{Xác minh 2 bước}, rồi vào https://myaccount.google.com/apppasswords tạo \textbf{mật khẩu ứng dụng}. Google chỉ hiện 16 ký tự này một lần.
+\item Trên VM-BE, sửa \texttt{.env} (KHÔNG commit, KHÔNG gửi qua chat):
+\end{enumerate}
+\begin{Verbatim}[breaklines=true,breakanywhere=true,fontsize=\scriptsize,frame=single,framesep=2mm]
+   PUBLIC_URL=https://ten.duckdns.org
+   SMTP_HOST=smtp.gmail.com
+   SMTP_PORT=587
+   SMTP_USER=<địa chỉ Gmail>
+   SMTP_PASSWORD=<16 ký tự, viết liền>
+\end{Verbatim}
+\begin{enumerate}[nosep]
+\item Nạp cấu hình mới rồi gửi email thử:
+\end{enumerate}
+\begin{Verbatim}[breaklines=true,breakanywhere=true,fontsize=\scriptsize,frame=single,framesep=2mm]
+   docker compose up -d --build --no-deps backend
+   docker compose exec backend python -m app.check_mail --to <email của bạn>
+\end{Verbatim}
+Lệnh báo rõ biến nào còn thiếu hoặc vì sao gửi lỗi.
+
+\begin{enumerate}[nosep]
+\item Trên web: \textbf{Đăng nhập $\rightarrow$ Quên mật khẩu?}, nhập email đã đăng ký, mở liên kết trong thư (hiệu lực 15 phút, dùng một lần).
+\end{enumerate}
+Tài khoản chỉ có số điện thoại chưa nhận được liên kết (chưa có SMS).
+
+Khi đã cấu hình SMTP, hệ thống còn tự gửi các email sau (\texttt{backend/\allowbreak{}app/\allowbreak{}services/\allowbreak{}notify.py}):
+
+{\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}p{0.559\linewidth}p{0.411\linewidth}@{}}
+\toprule
+\textbf{Khi nào} & \textbf{Gửi cho ai} \\ \midrule \endhead
+Đăng ký tài khoản, đổi / đặt lại mật khẩu & Chủ tài khoản \\
+Thanh toán xong: vé kèm mã QR & Email nhận vé của đơn \\
+Vé bán lại có người mua & Người bán \\
+Huỷ sự kiện: lý do, số tiền hoàn & Từng đơn đã mua; Ban tổ chức nếu Quản trị gỡ \\
+Duyệt / trả lại sự kiện & Ban tổ chức \\
+Chuyển / từ chối yêu cầu rút tiền & Ban tổ chức hoặc người bán lại \\
+\bottomrule
+\end{longtable}}
+Email gửi nền sau khi giao dịch đã lưu; gửi lỗi chỉ ghi log, không ảnh hưởng đơn hàng và không tự gửi lại. Gmail giới hạn số thư mỗi ngày (khoảng 500).
+
+\subsection{I. Đăng nhập bằng Google}
+\begin{enumerate}[nosep]
+\item Vào https://console.cloud.google.com, tạo một project (vd. \texttt{TicketNow}).
+\item Mở \textbf{Google Auth Platform} (OAuth consent screen): nhập tên ứng dụng và email hỗ trợ, chọn đối tượng \textbf{External}. Bấm \textbf{Publish app} để mọi tài khoản Google đều đăng nhập được; để ở chế độ Testing thì chỉ các email trong danh sách thử dùng được.
+\item \textbf{Clients $\rightarrow$ Create client $\rightarrow$ Web application}. Ở \textbf{Authorized JavaScript origins}, thêm đúng địa chỉ web (không có \texttt{/\allowbreak{}} ở cuối):
+\begin{itemize}[nosep]
+\item \texttt{https:/\allowbreak{}/\allowbreak{}ten.duckdns.org}
+\item \texttt{http:/\allowbreak{}/\allowbreak{}localhost} và \texttt{http:/\allowbreak{}/\allowbreak{}localhost:<cổng>} nếu muốn thử trên máy cá nhân
+Không cần điền \emph{Authorized redirect URIs}.
+\end{itemize}
+\item Chép \textbf{Client ID} vào \texttt{.env} trên VM-BE: \texttt{GOOGLE\_\allowbreak{}CLIENT\_\allowbreak{}ID=....apps.googleusercontent.com}. Client ID là thông tin công khai; \textbf{không dùng} client secret.
+\item Sao lưu CSDL (mục C, vì có migration 0026), rồi \texttt{docker compose up -d --build --no-deps backend} và \texttt{docker compose up -d --build --no-deps frontend}. VM-BE phải ra được Internet để tải khoá công khai của Google.
+\end{enumerate}
+Email Google trùng với tài khoản đã đăng ký bằng mật khẩu: web hỏi mật khẩu \textbf{một lần} để liên kết. Google báo \texttt{origin\_\allowbreak{}mismatch} nghĩa là địa chỉ ở bước 3 chưa khớp (đổi xong có thể mất vài phút).
+
+\subsection{J. Thanh toán chuyển khoản VietQR (tự xác nhận bằng SePay)}
+Khách quét QR, chuyển tiền thật vào tài khoản của nhóm; SePay báo về máy chủ và web tự sinh vé. Bản demo chỉ thu tối đa \texttt{PAY\_\allowbreak{}AMOUNT} (mặc định 5.000 ₫) mỗi đơn dù giá vé cao hơn; sổ đơn và báo cáo doanh thu vẫn ghi theo giá vé.
+
+\begin{enumerate}[nosep]
+\item Đăng ký https://my.sepay.vn và liên kết tài khoản ngân hàng nhận tiền. Có ngân hàng SePay chỉ nhận qua tài khoản ảo (VA), ví dụ \textbf{BIDV}: khi đó \texttt{BANK\_\allowbreak{}ACCOUNT} phải là số VA. Điền số tài khoản chính thì tiền vẫn về nhưng SePay không báo, khách trả rồi mà không có vé.
+\item Tạo một khoá ngẫu nhiên: \texttt{openssl rand -hex 24}.
+\item Trên SePay, tạo webhook: sự kiện \textbf{tiền vào}, URL \texttt{https:/\allowbreak{}/\allowbreak{}ten.duckdns.org/\allowbreak{}api/\allowbreak{}payments/\allowbreak{}sepay}, chứng thực \textbf{API Key} = khoá ở bước 2, kiểu nội dung \textbf{application/json}.
+\item Trên VM-BE, thêm vào \texttt{.env}:
+\end{enumerate}
+\begin{Verbatim}[breaklines=true,breakanywhere=true,fontsize=\scriptsize,frame=single,framesep=2mm]
+   BANK_CODE=<mã ngân hàng đã liên kết SePay, vd. BIDV>
+   BANK_ACCOUNT=<số tài khoản; BIDV: số VA của SePay>
+   BANK_HOLDER=<TÊN CHỦ TÀI KHOẢN KHÔNG DẤU>
+   PAY_AMOUNT=5000
+   SEPAY_WEBHOOK_KEY=<khoá ở bước 2>
+\end{Verbatim}
+\begin{enumerate}[nosep]
+\item Sao lưu CSDL (mục C, vì có migration 0029), rồi build lại backend và frontend.
+\item Kiểm tra backend đã nhận cấu hình, phải hiện \texttt{\{'auto': True, 'maxAmount': 5000\}}:
+\end{enumerate}
+\begin{Verbatim}[breaklines=true,breakanywhere=true,fontsize=\scriptsize,frame=single,framesep=2mm]
+   docker compose exec backend python -c "from app.services import payments; print(payments.public_config())"
+\end{Verbatim}
+Sửa \texttt{.env} sau này thì chạy \texttt{docker compose up -d --no-deps backend}; \texttt{docker compose restart} không đọc lại \texttt{.env}.
+
+\texttt{None}: thiếu \texttt{BANK\_\allowbreak{}ACCOUNT} hoặc sai \texttt{BANK\_\allowbreak{}CODE}. \texttt{'auto': False}: thiếu \texttt{SEPAY\_\allowbreak{}WEBHOOK\_\allowbreak{}KEY}.
+
+\begin{enumerate}[nosep]
+\item Đặt thử một vé và chuyển 5.000 ₫. Vé phải tự hiện trong vài giây.
+\end{enumerate}
+{\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}p{0.315\linewidth}p{0.655\linewidth}@{}}
+\toprule
+\textbf{Cấu hình} & \textbf{Kết quả} \\ \midrule \endhead
+Trống \texttt{BANK\_\allowbreak{}ACCOUNT} hoặc sai \texttt{BANK\_\allowbreak{}CODE} & Thanh toán mô phỏng: khách bấm là có vé, \textbf{không} thu tiền \\
+Có tài khoản, trống \texttt{SEPAY\_\allowbreak{}WEBHOOK\_\allowbreak{}KEY} & QR thật, nhưng khách tự bấm \textquotedbl{}Tôi đã chuyển khoản\textquotedbl{} là có vé (\textbf{không} kiểm tra tiền) \\
+Có đủ & Chỉ sinh vé khi tiền về; ẩn và chặn thẻ, ví \\
+\bottomrule
+\end{longtable}}
+Tiền về mà không ra vé (thiếu tiền, đơn hết 15 phút, chuyển hai lần, sai nội dung) vẫn được ghi lại để hoàn tay:
+
+\begin{Verbatim}[breaklines=true,breakanywhere=true,fontsize=\scriptsize,frame=single,framesep=2mm]
+SELECT received_at, amount, order_id, status, content FROM bank_transactions WHERE status <> 'matched' ORDER BY id DESC;
+\end{Verbatim}
+Tên miền phải trỏ tới IP công khai thì SePay mới gọi được webhook. Chạy 3 laptop qua hotspot (\texttt{192.168.137.x}) thì tiền về nhưng vé không tự hiện.
+
+Huỷ sự kiện chỉ đổi trạng thái trong hệ thống, không tự chuyển tiền lại cho khách.
 
