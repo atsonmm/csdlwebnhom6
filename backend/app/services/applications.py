@@ -110,23 +110,41 @@ def latest(db: Session, user: User) -> dict | None:
 
 
 # ------------------------------------------------------------------ Admin
-def _warnings(db: Session, a: App) -> list[str]:
-    """Điểm Admin nên xem kỹ. Chỉ nhắc, không tự từ chối"""
+def _checks(db: Session, a: App) -> list[dict]:
+    """Những điểm sàn tự đối chiếu, kể cả điểm đạt để Admin biết đã kiểm gì. Chỉ nhắc, không tự từ chối"""
     out = []
+
+    def check(ok: bool, passed: str, warning: str) -> None:
+        out.append({"ok": ok, "text": passed if ok else warning})
+
     other = (App.user_id != a.user_id) & App.status.in_(("pending", "approved"))
-    if a.tax_code and db.scalar(select(App.id).where(other, App.tax_code == a.tax_code).limit(1)):
-        out.append("Mã số thuế trùng với hồ sơ của tài khoản khác")
+    if a.tax_code:
+        check(db.scalar(select(App.id).where(other, App.tax_code == a.tax_code).limit(1)) is None,
+              "Mã số thuế chưa dùng ở hồ sơ khác", "Mã số thuế trùng với hồ sơ của tài khoản khác")
     in_apps = select(App.user_id).where(other, App.bank_account_number == a.bank_account_number)
     in_orgs = select(Organizer.user_id).where(Organizer.user_id != a.user_id, Organizer.bank_account_number == a.bank_account_number)
-    if db.scalar(in_apps.union(in_orgs).limit(1)):
-        out.append("Số tài khoản nhận tiền trùng với đơn vị khác")
-    if db.scalar(select(Organizer.user_id).where(Organizer.user_id != a.user_id,
-                                                 func.lower(Organizer.org_name) == a.org_name.lower()).limit(1)):
-        out.append("Tên đơn vị trùng với một Ban tổ chức đang hoạt động")
-    # “Khắc Thái” khớp “NGUYEN KHAC THAI”: người đăng ký hay bỏ họ, ngân hàng thì ghi đủ
-    holder, contact = (set(normalize_vi(x).split()) for x in (a.bank_account_holder, a.contact_name))
-    if a.kind == "individual" and not (contact <= holder or holder <= contact):
-        out.append("Tên chủ tài khoản khác tên người đại diện")
+    check(db.scalar(in_apps.union(in_orgs).limit(1)) is None,
+          "Số tài khoản chưa dùng ở đơn vị khác", "Số tài khoản nhận tiền trùng với đơn vị khác")
+    check(db.scalar(select(Organizer.user_id).where(Organizer.user_id != a.user_id,
+                                                    func.lower(Organizer.org_name) == a.org_name.lower()).limit(1)) is None,
+          "Tên đơn vị chưa có Ban tổ chức nào dùng", "Tên đơn vị trùng với một Ban tổ chức đang hoạt động")
+    if a.kind == "individual":
+        # “Khắc Thái” khớp “NGUYEN KHAC THAI”: người đăng ký hay bỏ họ, ngân hàng thì ghi đủ
+        holder, contact = (set(normalize_vi(x).split()) for x in (a.bank_account_holder, a.contact_name))
+        check(contact <= holder or holder <= contact,
+              "Chủ tài khoản khớp tên người đại diện", "Tên chủ tài khoản khác tên người đại diện")
+    return out
+
+
+def _history(db: Session, user_ids: set[int]) -> dict[int, list[dict]]:
+    """Mọi lần nộp của từng tài khoản, mới nhất trước"""
+    out: dict[int, list[dict]] = {}
+    if user_ids:
+        stmt = select(App, User.name).outerjoin(User, User.id == App.decided_by).where(App.user_id.in_(user_ids)).order_by(App.id.desc())
+        for h, decider in db.execute(stmt):
+            out.setdefault(h.user_id, []).append({
+                "id": h.id, "code": f"HS-{h.id:05d}", "status": h.status, "createdAt": iso_vn(h.created_at),
+                "decidedAt": iso_vn(h.decided_at), "decidedBy": decider, "rejectReason": h.reject_reason})
     return out
 
 
@@ -142,13 +160,17 @@ def admin_list(db: Session, status: str, q: str) -> dict:
                               App.phone.ilike(like), App.tax_code.ilike(like)))
     order = (App.id,) if status == "pending" else (App.decided_at.desc(), App.id.desc())
     rows = db.execute(stmt.order_by(*order).limit(LIST_MAX)).all()
-    tries = dict(db.execute(select(App.user_id, func.count()).where(App.user_id.in_({a.user_id for a, _ in rows}))
-                            .group_by(App.user_id)).all()) if rows else {}
+    history = _history(db, {a.user_id for a, _ in rows})
     pending = db.scalar(select(func.count()).select_from(App).where(App.status == "pending")) or 0
-    return {"pending": pending, "applications": [
-        to_json(db, a) | {"account": {"id": u.id, "name": u.name, "email": u.email, "phone": u.phone, "createdAt": iso_vn(u.created_at)},
-                          "attempts": tries.get(a.user_id, 1), "warnings": _warnings(db, a) if a.status == "pending" else []}
-        for a, u in rows]}
+    out = []
+    for a, u in rows:
+        checks = _checks(db, a) if a.status == "pending" else []
+        out.append(to_json(db, a) | {
+            "account": {"id": u.id, "name": u.name, "email": u.email, "phone": u.phone, "createdAt": iso_vn(u.created_at),
+                        "google": u.google_sub is not None},
+            "attempts": len(history[a.user_id]), "history": history[a.user_id],
+            "checks": checks, "warnings": [x["text"] for x in checks if not x["ok"]]})
+    return {"pending": pending, "applications": out}
 
 
 def decide(db: Session, admin: User, application_id: int, decision: Any, reason: Any) -> App:
