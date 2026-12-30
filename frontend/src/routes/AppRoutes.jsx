@@ -37,17 +37,20 @@ function PublicSite() {
   // Bộ lọc nằm trên địa chỉ trang /su-kien (danh mục ở header, từ khoá ở ô tìm kiếm); trang khác thì không lọc
   const [params] = useSearchParams()
   const filter = readEventFilter(params)
-  const { category, query } = pathname === '/su-kien' ? filter : NO_FILTER
-  // Bấm danh mục đang chọn hoặc "Tất cả" → về trang chủ
+  const onList = pathname === '/su-kien'
+  const { category, query } = onList ? filter : NO_FILTER
+  // "Tất cả" chỉ sáng ở trang tất cả sự kiện (không danh mục, không từ khoá)
+  const activeCategory = category ?? (onList && !query ? 'all' : null)
+  // Đổi danh mục giữ các ô lọc đang bật; bấm danh mục đang chọn hoặc "Tất cả" → trang tất cả sự kiện, bỏ mọi bộ lọc
   const changeCategory = (id) => {
-    navigate(eventListPath({ category: id }))
+    navigate(eventListPath(id && onList ? { ...filter, category: id, page: 1 } : { category: id }))
     window.scrollTo({ top: 0 })
   }
   // Link cũ đã gửi đi: /?danh-muc=nhac-song → trang danh sách
-  if (pathname === '/' && filter.category) return <Navigate to={eventListPath(filter)} replace />
+  if (pathname === '/' && filter.category) return <Navigate to={eventListPath({ category: filter.category })} replace />
 
   return (
-    <Layout activeCategory={category} query={query} onCategoryChange={changeCategory} onSearch={(q) => navigate(eventListPath({ query: q }))}>
+    <Layout activeCategory={activeCategory} query={query} onCategoryChange={changeCategory} onSearch={(q) => navigate(eventListPath({ query: q }))}>
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/su-kien" element={<EventListPage />} />

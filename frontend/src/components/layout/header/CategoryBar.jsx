@@ -44,7 +44,7 @@ export default function CategoryBar({ active, onChange }) {
     <nav aria-label={t('Danh mục sự kiện')} className="-mx-4 overflow-x-auto border-t border-line px-4 no-scrollbar sm:mx-0 sm:px-0">
       <ul className="flex w-max items-center gap-6 sm:w-auto sm:flex-wrap md:gap-8">
         <li>
-          <CategoryPill category={{ id: 'all', label: 'Tất cả' }} active={!active} onClick={() => onChange(null)} />
+          <CategoryPill category={{ id: 'all', label: 'Tất cả' }} active={active === 'all'} onClick={() => onChange(null)} />
         </li>
         {categories.map((c) => (
           <li key={c.id}>
