@@ -105,7 +105,7 @@ test('clicking an event opens its drawer with money from the API; clicking again
 
 /** Đi qua wizard 4 bước tạo sự kiện (Task wizard 2026-11-09) */
 async function createThroughWizard({ saleStart } = {}) {
-  await userEvent.click(await screen.findByRole('button', { name: '+ In vé mới' }))
+  await userEvent.click(await screen.findByRole('button', { name: '+ Tạo sự kiện' }))
   const set = (label, value) => fireEvent.change(screen.getByLabelText(label, { exact: false }), { target: { value } })
   const next = () => userEvent.click(screen.getByRole('button', { name: /Tiếp tục/ }))
   set('Tên sự kiện', 'Đêm Nhạc Mới')

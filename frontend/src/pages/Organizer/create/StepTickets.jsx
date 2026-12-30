@@ -19,7 +19,7 @@ function TierCard({ i, t, error, onChange, onRemove, canRemove }) {
           aria-label={`Xoá loại vé ${i + 1}`}
           disabled={!canRemove || sold}
           onClick={onRemove}
-          className="grid size-8 place-items-center rounded-sm border border-line hover:border-danger hover:text-danger disabled:opacity-30"
+          className="grid size-11 place-items-center md:size-8 rounded-sm border border-line hover:border-danger hover:text-danger disabled:opacity-30"
         >
           <Trash2 className="size-4" />
         </button>
@@ -41,7 +41,7 @@ function TierCard({ i, t, error, onChange, onRemove, canRemove }) {
           <input className={inputCls} value={t.perks} onChange={set('perks')} maxLength={200} placeholder="Hàng ghế đầu, quà lưu niệm…" />
         </Field>
       </div>
-      {error && <p className="mt-2 text-xs font-semibold text-danger">{error}</p>}
+      {error && <p data-error className="mt-2 text-xs font-semibold text-danger">{error}</p>}
     </li>
   )
 }

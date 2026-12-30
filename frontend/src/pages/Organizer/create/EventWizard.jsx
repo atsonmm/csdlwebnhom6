@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEscapeKey } from '@/hooks'
 import { useDraftState } from '@/hooks/useDraftState'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
 import { api } from '@/services/api'
@@ -22,6 +23,23 @@ export function stepOfError(message) {
   if (/mở bán|đóng bán|Điều khoản|câu hỏi/i.test(message)) return 2
   if (/Loại vé|Nhóm|Ngày diễn|Giờ bắt đầu|Giờ kết thúc|sơ đồ|kiểu bán|giá/i.test(message)) return 1
   return 0
+}
+
+/** Hỏi lại trước khi bỏ phần đang điền (bấm Huỷ sẽ xoá luôn bản nháp) */
+function DiscardDialog({ onStay, onDiscard }) {
+  useEscapeKey(onStay, true)
+  return (
+    <div className="fixed inset-0 z-[80] m-0! flex items-center justify-center bg-ink/60 p-4">
+      <div role="dialog" aria-modal="true" aria-labelledby="discard-title" className="w-full max-w-sm rounded-sm border border-line bg-surface p-6">
+        <h2 id="discard-title" className="font-display text-xl font-medium">Bỏ phần đang điền?</h2>
+        <p className="mt-3 text-sm">Nội dung bạn vừa điền sẽ bị xoá và không lấy lại được.</p>
+        <div className="mt-6 grid grid-cols-2 gap-3">
+          <Button variant="dangerLight" onClick={onDiscard}>Bỏ và thoát</Button>
+          <Button variant="accent" autoFocus onClick={onStay}>Ở lại</Button>
+        </div>
+      </div>
+    </div>
+  )
 }
 
 /**
@@ -55,6 +73,15 @@ export default function EventWizard({ eventId, initial, mode = 'full', canEditSa
   const [errors, setErrors] = useState({})
   const [serverError, setServerError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [asking, setAsking] = useState(false)
+  const root = useRef(null)
+  // Biểu mẫu dài: ô sai thường nằm ngoài màn hình → cuộn tới ô sai đầu tiên và đặt con trỏ vào đó
+  useEffect(() => {
+    if (!Object.keys(errors).length) return
+    const el = root.current?.querySelector('[data-error], [role=alert]')
+    el?.scrollIntoView?.({ block: 'center', behavior: 'smooth' })
+    el?.closest('label')?.querySelector('input, select, textarea')?.focus({ preventScroll: true })
+  }, [errors])
   const [maps, setMaps] = useState([])
 
   // Nhóm sơ đồ đã có người mua → khoá ô giá (zones: hạng = khu, cần sơ đồ để biết khu thuộc nhóm nào)
@@ -133,15 +160,19 @@ export default function EventWizard({ eventId, initial, mode = 'full', canEditSa
     }
   }
 
+  const quit = () => {
+    draft.clear()
+    onCancel()
+  }
+  const same = (a, b) => JSON.stringify(buildPayload(a)) === JSON.stringify(buildPayload(b))
+  const cancel = () => (d.questions || !same(d, mergeDraft(fresh().d)) ? setAsking(true) : quit())
+
   const last = step === STEPS.length - 1
   const actions = (
     <>
       <Button
         variant="light"
-        onClick={() => {
-          draft.clear()
-          onCancel()
-        }}
+        onClick={cancel}
         disabled={busy}
       >
         Huỷ
@@ -155,7 +186,8 @@ export default function EventWizard({ eventId, initial, mode = 'full', canEditSa
   )
 
   return (
-    <div className="space-y-6">
+    <div ref={root} className="space-y-6">
+      {asking && <DiscardDialog onStay={() => setAsking(false)} onDiscard={quit} />}
       <Stepper current={step} done={(i) => i < maxSeen || (editing && i !== step)} reachable={(i) => i <= maxSeen} onPick={go} actions={actions} />
       <ErrorBox message={serverError} />
       {draft.restored && (

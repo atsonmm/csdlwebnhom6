@@ -284,7 +284,7 @@
   "Về kích thước ban đầu": "Reset size",
   "Thu nhỏ": "Zoom out",
   "Quét mã bằng app ngân hàng, giảm thêm với mã NHIP50": "Scan with your banking app, extra discount with code NHIP50",
-  "Thanh toán qua [VÍ ĐIỆN TỬ 1], [VÍ ĐIỆN TỬ 2]": "Pay with [E-WALLET 1], [E-WALLET 2]",
+  "Thanh toán bằng ứng dụng ví điện tử": "Pay with an e-wallet app",
   "Thẻ ATM / Visa / Mastercard": "ATM / Visa / Mastercard",
   "Thẻ nội địa và quốc tế": "Domestic and international cards",
   "Vé của bạn đang được giữ. Hoàn tất thanh toán trong": "Your tickets are on hold. Complete payment within",
@@ -884,5 +884,7 @@
   "Ngoài ra, chủ thẻ nhận quà tặng độc quyền tại quầy check-in của mỗi đêm diễn.": "Card holders also receive an exclusive gift at the check-in desk on every show night.",
   "Tên A → Z": "Name A → Z",
   "Không tải được": "Could not load",
-  "TicketNow: mua vé concert, sân khấu và sự kiện": "TicketNow: tickets for concerts, theatre and events"
+  "TicketNow: mua vé concert, sân khấu và sự kiện": "TicketNow: tickets for concerts, theatre and events",
+  "Còn thiếu": "Still missing",
+  "Tích ô đồng ý ở trên để thanh toán.": "Tick the agreement box above to pay."
 }

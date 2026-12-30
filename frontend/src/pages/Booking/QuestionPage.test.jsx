@@ -62,9 +62,11 @@ test('Continue stays disabled until every required question is answered, then sa
   const next = await screen.findByRole('button', { name: 'Tiếp tục' })
   await screen.findByRole('radio', { name: 'Bạn bè' })
   expect(next).toBeDisabled() // còn thiếu câu "Bạn đi cùng ai?"
+  expect(screen.getByText(/^Còn thiếu:.*Bạn đi cùng ai/)).toBeInTheDocument()
   await userEvent.click(screen.getByRole('radio', { name: 'Bạn bè' }))
   await userEvent.type(screen.getByLabelText('Ghi chú cho ban tổ chức'), 'Gần cửa')
   expect(next).toBeEnabled()
+  expect(screen.queryByText(/^Còn thiếu/)).toBeNull()
   await userEvent.click(next)
   expect(await screen.findByText('TRANG THANH TOAN')).toBeInTheDocument()
   expect(saved).toEqual({
@@ -135,6 +137,7 @@ test('a "pick several" question shows its options as checkboxes; Continue needs 
   await userEvent.click(within(group).getByRole('checkbox', { name: 'Hài' }))
   await userEvent.click(within(group).getByRole('checkbox', { name: 'Nhạc' }))
   expect(next).toBeEnabled()
+  expect(screen.queryByText(/^Còn thiếu/)).toBeNull()
   await userEvent.click(next)
   expect(await screen.findByText('TRANG THANH TOAN')).toBeInTheDocument()
   expect(saved.answers.sothich).toEqual(['Nhạc', 'Hài'])

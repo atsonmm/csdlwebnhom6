@@ -79,6 +79,7 @@ export default function QuestionsEditor({ eventId = null, value, onChange }) {
               const terms = q.id === TERMS_ID
               return (
                 <li key={q.id ?? q._key} className="space-y-3 rounded-sm border border-line bg-white p-4">
+                  <p className="text-sm font-semibold">Câu {n}{terms && <span className="font-normal text-muted"> · có sẵn, không xoá được</span>}</p>
                   <div className="grid gap-3 sm:grid-cols-[1fr_13rem]">
                     <input className={inputCls} aria-label={`Câu hỏi ${n}`} value={q.label} maxLength={200} placeholder="Nội dung câu hỏi" onChange={(e) => change(i, { label: e.target.value })} />
                     <select className={inputCls} aria-label={`Loại câu hỏi ${n}`} value={q.kind} disabled={terms || Boolean(q.id)} onChange={(e) => change(i, { kind: e.target.value })}>
@@ -100,7 +101,7 @@ export default function QuestionsEditor({ eventId = null, value, onChange }) {
                     />
                   )}
                   <div className="flex flex-wrap items-center justify-between gap-3">
-                    <label className="flex items-center gap-2 text-sm font-semibold">
+                    <label className="flex min-h-11 items-center gap-2 text-sm font-semibold md:min-h-0">
                       <input type="checkbox" className="size-4 accent-ok" aria-label={`Bắt buộc câu hỏi ${n}`} checked={terms ? true : q.required} disabled={terms} onChange={(e) => change(i, { required: e.target.checked })} />
                       Bắt buộc trả lời
                     </label>

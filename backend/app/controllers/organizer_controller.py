@@ -89,6 +89,7 @@ def organizer_request_withdrawal(body: WithdrawalIn, user: User, db: Session, ta
         db.rollback()
         raise
     notify.withdrawal_requested(tasks, db, email, result["withdrawal"])
+    notify.withdrawal_to_review(tasks, db, result["withdrawal"], result["balance"]["available"])
     return result
 
 

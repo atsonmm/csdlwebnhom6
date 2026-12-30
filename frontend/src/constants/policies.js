@@ -9,7 +9,7 @@ export const COMPANY = {
   name: 'Nhà Soạn Code',
   address: '334 Nguyễn Trãi, Thanh Xuân, Hà Nội, Việt Nam',
   email: 'claudeaihus@gmail.com',
-  hotline: '[SỐ HOTLINE]',
+  hotline: '0973733JQK',
   businessCode: '88',
   representative: 'Chẳng phải là anh',
 }

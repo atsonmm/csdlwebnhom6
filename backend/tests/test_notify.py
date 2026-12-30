@@ -201,7 +201,7 @@ def test_payout_account_change_emails_organizer(c, logged_organizer, smtp):
     assert "0123456789" not in text_of(msg) + html_of(msg)
 
 
-def test_withdrawal_request_emails_organizer_once(c, logged_organizer, api_db, smtp):
+def test_withdrawal_request_emails_organizer_and_platform_inbox(c, logged_organizer, api_db, smtp):
     ev = make_org_event(api_db, slug="rut-mail-gui", organizer_id=logged_organizer.id, reviewed_at=datetime.now(timezone.utc) - timedelta(days=20),
                         starts_at=datetime.now(timezone.utc) - timedelta(days=3))
     try:
@@ -211,7 +211,12 @@ def test_withdrawal_request_emails_organizer_once(c, logged_organizer, api_db, s
         assert smtp.sent == []  # bị từ chối thì không gửi
         r = c.post("/api/organizer/withdrawals", json={"amount": 60000})
         assert r.status_code == 201, r.text
-        msg, = smtp.sent
+        by_to = {m["To"]: m for m in smtp.sent}
+        assert len(smtp.sent) == 2
+        review = by_to["san@ve.test"]  # chính hộp thư của sàn
+        assert "Cần chuyển 60.000 ₫" in review["Subject"] and "130.000 ₫" in text_of(review) and "Công ty Sự kiện Thử" in text_of(review)
+        assert "0123456789" not in text_of(review) + html_of(review)
+        msg = by_to["btc@x.vn"]
         text = text_of(msg)
         assert msg["To"] == "btc@x.vn" and r.json()["withdrawal"]["code"] in text and "60.000 ₫" in text and "6789" in text
         assert "0123456789" not in text + html_of(msg)
