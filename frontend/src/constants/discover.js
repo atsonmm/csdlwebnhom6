@@ -13,11 +13,10 @@ export const schedules = {
 }
 
 /** Phần 8 · Thành phố */
-// match: tên thành phố lưu ở events.city (API). "Nơi khác" = mọi thành phố không thuộc 3 nơi trên
+// match: tên thành phố lưu ở events.city (API). "Nơi khác" = mọi nơi ngoài hai thành phố lớn
 export const cities = [
   { id: 'hcm', code: 'SGN', name: 'TP. Hồ Chí Minh', match: ['TP.HCM', 'TP. Hồ Chí Minh', 'Hồ Chí Minh'] },
   { id: 'hn', code: 'HAN', name: 'Hà Nội', match: ['Hà Nội'] },
-  { id: 'dl', code: 'DLI', name: 'Đà Lạt', match: ['Đà Lạt'] },
   { id: 'khac', code: 'VN', name: 'Nơi khác', match: null },
 ]
 
