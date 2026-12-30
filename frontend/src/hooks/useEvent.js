@@ -1,26 +1,32 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { api } from '@/services/api'
 import { reviveEvent } from '@/utils/eventFormat'
 
 /**
  * Chi tiết sự kiện theo slug từ GET /api/events/{slug} (PostgreSQL).
- * → { event, loading }; event = null nếu không tồn tại / không công khai.
+ * → { event, loading, error, reload }; event = null và error = null nếu không tồn tại / không công khai (404).
+ * error ≠ null: mạng hoặc máy chủ lỗi, sự kiện có thể vẫn còn → cho người dùng bấm tải lại (reload).
  */
 export function useEvent(slug) {
-  const [state, setState] = useState({ slug: null, event: null })
+  const [state, setState] = useState({ slug: null, event: null, error: null })
+  const [tries, setTries] = useState(0)
+  const reload = useCallback(() => {
+    setState({ slug: null, event: null, error: null })
+    setTries((n) => n + 1)
+  }, [])
 
   useEffect(() => {
     let alive = true
     api(`/events/${encodeURIComponent(slug)}`)
-      .then((d) => alive && setState({ slug, event: reviveEvent(d) }))
-      .catch(() => alive && setState({ slug, event: null }))
+      .then((d) => alive && setState({ slug, event: reviveEvent(d), error: null }))
+      .catch((err) => alive && setState({ slug, event: null, error: err.status === 404 ? null : err }))
     return () => {
       alive = false
     }
-  }, [slug])
+  }, [slug, tries])
 
-  if (state.slug !== slug) return { event: null, loading: true }
-  return { event: state.event, loading: false }
+  if (state.slug !== slug) return { event: null, loading: true, error: null, reload }
+  return { event: state.event, loading: false, error: state.error, reload }
 }
 
 /**

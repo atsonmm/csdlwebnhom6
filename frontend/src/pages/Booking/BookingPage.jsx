@@ -20,6 +20,7 @@ import VenueMap, { VenueLegend } from '@/components/booking/VenueMap'
 import ZoneDialog from '@/components/booking/ZoneDialog'
 import Button from '@/components/common/Button'
 import Container from '@/components/common/Container'
+import LoadFailed from '@/components/common/LoadFailed'
 import { useToast } from '@/components/common/Toast'
 import NotFoundPage from '../NotFound/NotFoundPage'
 import { useTranslation } from 'react-i18next'
@@ -314,7 +315,7 @@ export default function BookingPage() {
   const { slug } = useParams()
   const [params, setParams] = useSearchParams()
   const { user, ready } = useAuth()
-  const { event, loading } = useEvent(slug)
+  const { event, loading, error, reload } = useEvent(slug)
   usePageTitle(event && `${tr('Chọn vé')}: ${event.title}`)
   const { map, loading: mapLoading, error: mapError } = useMap(event?.map)
   const [epoch, setEpoch] = useState(0) // tăng sau khi hủy đơn cũ: dựng lại Booking để tải lại tồn kho / ghế
@@ -323,6 +324,7 @@ export default function BookingPage() {
   const notOnSale = event?.status === 'coming' && Date.now() < event.saleOpensAt.getTime()
   const queue = useEventQueue(event?.slug, user && !notOnSale ? user.id : null) // phòng chờ: chưa tới lượt thì chưa hiện vé
   if (loading || mapLoading) return <Container className="py-20 text-center text-sm text-muted">{tr('Đang tải…')}</Container>
+  if (error) return <LoadFailed title={tr('Chưa tải được sự kiện')} onRetry={reload} />
   if (!event) return <NotFoundPage />
   if (mapError) return <Container className="py-20 text-center text-sm text-muted">{tr('Không tải được sơ đồ:')} {mapError}</Container>
   if (!ready) return <Container className="py-20 text-center text-sm text-muted">{tr('Đang tải…')}</Container>
