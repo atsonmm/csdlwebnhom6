@@ -17,6 +17,7 @@ import sys
 from pathlib import Path
 
 from sqlalchemy import create_engine, inspect, text
+from sqlalchemy.dialects import postgresql
 
 BACKEND = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(BACKEND))
@@ -37,7 +38,7 @@ COL_W, ROW_H, HEAD_H, GAP_Y, GAP_X, MARGIN, TITLE_H = 330, 17, 40, 34, 120, 40, 
 
 
 def short_type(t) -> str:
-    s = str(t).lower()
+    s = t.compile(dialect=postgresql.dialect()).lower()
     return (s.replace("character varying", "varchar").replace("timestamp with time zone", "timestamptz")
              .replace("time without time zone", "time").replace("double precision", "float8"))
 
