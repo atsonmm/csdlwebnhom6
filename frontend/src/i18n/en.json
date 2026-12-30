@@ -894,5 +894,15 @@
   "Mã vé": "Ticket code",
   "Không tải được vé của bạn": "Could not load your tickets",
   "Vé vẫn còn trong tài khoản. Kiểm tra mạng rồi thử lại.": "Your tickets are still in your account. Check your connection and try again.",
-  "Mật khẩu mới cần ít nhất 8 ký tự.": "The new password needs at least 8 characters."
+  "Mật khẩu mới cần ít nhất 8 ký tự.": "The new password needs at least 8 characters.",
+  "Mua": "Buy",
+  "Mua cả {{qty}} vé": "Buy all {{qty}} tickets",
+  "Mua tin {{id}}": "Buy listing {{id}}",
+  "Tin {{id}}": "Listing {{id}}",
+  "{{n}} khu": "{{n}} zones",
+  "ĐANG DIỄN": "IN PROGRESS",
+  "Không sao chép được, hãy tự nhập mã NHIP50 khi thanh toán": "Could not copy. Please type the code NHIP50 at checkout.",
+  "Hiện chưa ai bán lại vé của sự kiện này.": "No one is reselling tickets for this event yet.",
+  "Bạn có thể mua vé thường nếu sự kiện còn mở bán.": "You can buy a regular ticket if the event is still on sale.",
+  "Mỗi tin bán tối đa {{n}} vé.": "Each listing can hold up to {{n}} tickets."
 }

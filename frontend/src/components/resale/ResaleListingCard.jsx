@@ -17,14 +17,14 @@ const STATUS = { sold: 'Đã bán hết', cancelled: 'Đã gỡ', closed: 'Đã 
 function Row({ label, children }) {
   return (
     <div className="flex items-start justify-between gap-3 text-sm">
-      <span className="text-bg/60">{label}</span>
+      <span className="text-muted">{label}</span>
       <span className="text-right font-semibold">{children}</span>
     </div>
   )
 }
 
 /**
- * Thẻ tin bán lại (nền tối, kiểu cuống vé) — dùng cho người mua (nút "Mua") và người bán (nút "Gỡ tin" qua `action`).
+ * Thẻ tin bán lại (nền sáng như các thẻ khác của web) — dùng cho người mua (nút "Mua") và người bán (nút "Gỡ tin" qua `action`).
  * Hiện giá gốc gạch ngang + % rẻ hơn, số ghế dạng A-1; tên khu xuống dòng (tối đa 2 dòng) thay vì cắt "…".
  */
 export default function ResaleListingCard({ listing: l, onBuy, action, className }) {
@@ -34,35 +34,32 @@ export default function ResaleListingCard({ listing: l, onBuy, action, className
   const cheaper = l.discountPct > 0
   return (
     <article
-      aria-label={`Tin ${l.id}`}
-      className={cn('relative flex flex-col overflow-hidden rounded-sm bg-[#17261e] text-bg shadow-[0_8px_20px_-12px_rgb(0_0_0/0.6)]', closed && 'opacity-70', className)}
+      aria-label={t('Tin {{id}}', { id: l.id })}
+      className={cn('flex h-full flex-col overflow-hidden rounded-sm border border-line bg-surface text-ink', className)}
     >
-      <header className="flex items-start gap-2.5 bg-[#243329] px-4 py-3">
+      <header className="flex items-start gap-2.5 border-b border-line bg-bg px-4 py-3">
         <span aria-hidden className="mt-1 size-3.5 shrink-0 rounded-full" style={{ background: color }} />
         <h3 className="line-clamp-2 font-display text-base font-medium leading-snug">{l.tier.name}</h3>
       </header>
-      {/* vết xé giữa thẻ */}
-      <span aria-hidden className="absolute left-[-7px] top-[52px] size-3.5 rounded-full bg-[#0f1a14]" />
-      <span aria-hidden className="absolute right-[-7px] top-[52px] size-3.5 rounded-full bg-[#0f1a14]" />
       <div className="flex flex-1 flex-col gap-2.5 px-4 pb-4 pt-3">
         <div className="flex items-center justify-between gap-2">
           <span className={cn('rounded-full px-2.5 py-0.5 text-xs font-bold', l.allowPartial ? 'bg-accent text-white' : 'bg-ok text-white')}>
             {l.allowPartial ? t('Mua lẻ') : t('Mua cả tin')}
           </span>
-          <span className="tabular-nums text-xs font-semibold tracking-wide">{l.id}</span>
+          <span className="tabular-nums text-xs text-muted">{l.id}</span>
         </div>
         <Row label={t('Số lượng')}>{closed ? t('{{soldQty}} đã bán', { soldQty: l.soldQty }) : l.qty}</Row>
         {l.seats?.length > 0 && <Row label={t('Ghế')}>{l.seats.map(seatCode).join(', ')}</Row>}
         <Row label={t('Suất diễn')}>{showLabel(l.start, l.startTime)}</Row>
-        <div className="mt-auto border-t border-dashed border-bg/15 pt-2.5">
+        <div className="mt-auto border-t border-dashed border-line pt-2.5">
           <div className="flex items-end justify-between gap-2">
-            <span className="text-sm text-bg/60">{t('Giá mỗi vé')}</span>
-            <span className="font-display text-xl font-medium text-[#8fd6ac]">{formatVND(l.price)}</span>
+            <span className="text-sm text-muted">{t('Giá mỗi vé')}</span>
+            <span className="font-display text-xl font-medium text-ok">{formatVND(l.price)}</span>
           </div>
-          <p className="mt-0.5 text-right text-xs text-bg/60">
+          <p className="mt-0.5 text-right text-xs text-muted">
             {cheaper ? (
               <>
-                <s>{formatVND(l.originalPrice)}</s> <b className="font-bold text-bg">−{l.discountPct}%</b>
+                <s>{formatVND(l.originalPrice)}</s> <b className="font-bold text-ink">−{l.discountPct}%</b>
               </>
             ) : (
               t('bằng giá gốc')
@@ -70,23 +67,23 @@ export default function ResaleListingCard({ listing: l, onBuy, action, className
           </p>
         </div>
         {closed ? (
-          <p className="text-center text-sm font-bold text-bg/70">
+          <p className="text-center text-sm font-bold text-muted">
             {STATUS[l.status] ? tx(STATUS[l.status]) : l.status}
             {l.earned > 0 && t(' · nhận {{v0}}', { v0: formatVND(l.earned) })}
           </p>
         ) : action ? (
           action
         ) : l.mine ? (
-          <p className="rounded-sm border border-bg/20 py-2 text-center text-sm font-bold text-bg/70">{t('Tin của bạn')}</p>
+          <p className="rounded-sm border border-line py-2.5 text-center text-sm font-bold text-muted">{t('Tin của bạn')}</p>
         ) : (
           onBuy && (
             <button
               type="button"
               onClick={() => onBuy(l)}
-              className="h-10 rounded-sm bg-ok font-bold text-white transition hover:brightness-110"
-              aria-label={`Mua tin ${l.id}`}
+              className="h-11 rounded-sm bg-ok font-bold text-white transition hover:brightness-110"
+              aria-label={t('Mua tin {{id}}', { id: l.id })}
             >
-              Mua {l.allowPartial ? '' : t('cả {{qty}} vé', { qty: l.qty })}
+              {l.allowPartial ? t('Mua') : t('Mua cả {{qty}} vé', { qty: l.qty })}
             </button>
           )
         )}

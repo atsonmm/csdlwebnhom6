@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Armchair, ChevronDown, Map as MapIcon, Ticket } from 'lucide-react'
 import { useEventStock } from '@/hooks/useEventStock'
-import { LAYOUT_LABEL, formatShortDate, formatShow, priceGroups } from '@/utils/eventFormat'
+import { LAYOUT_LABEL, formatShortDate, formatShow, isOver, priceGroups } from '@/utils/eventFormat'
 import { formatVND } from '@/utils/format'
 import { cn } from '@/utils/utils'
 import { paragraphImage } from '@/pages/Organizer/create/contentBlocks'
@@ -98,7 +98,7 @@ export function EventAbout({ event }) {
           className="flex w-full items-center justify-center gap-1.5 border-t border-line py-3 text-sm font-bold transition-colors hover:bg-bg"
         >
           {expanded ? t('Thu gọn') : t('Xem thêm')}
-          <ChevronDown className={cn('size-4 transition-transform', expanded && '')} />
+          <ChevronDown className={cn('size-4 transition-transform', expanded && '-scale-y-100')} />
         </button>
       </Panel>
       {gallery && (
@@ -137,12 +137,12 @@ function ShowTiers({ event, show }) {
               <div className="min-w-0 flex-1 basis-32">
                 <p className={cn('font-bold', g.remaining === 0 && 'text-muted')}>
                   {g.label}
-                  {g.zones.length > 1 && <span className="ml-1.5 text-xs font-normal text-muted">{g.zones.length} khu</span>}
+                  {g.zones.length > 1 && <span className="ml-1.5 text-xs font-normal text-muted">{t('{{n}} khu', { n: g.zones.length })}</span>}
                 </p>
-                {g.perks && <p className="truncate text-xs text-muted">{g.perks}</p>}
+                {g.perks && <p className="text-xs text-muted">{g.perks}</p>}
               </div>
               <span className={cn('text-lg font-semibold', g.remaining === 0 ? 'text-muted line-through' : 'text-ok')}>{formatVND(g.price)}</span>
-              {loaded && <span className={cn('hidden w-20 rounded-sm border py-0.5 text-center tabular-nums text-[11px] font-semibold sm:block', stock.cls)}>{stock.label}</span>}
+              {loaded && <span className={cn('ml-auto w-20 rounded-sm border py-0.5 text-center tabular-nums text-[11px] font-semibold sm:ml-0', stock.cls)}>{stock.label}</span>}
             </li>
           )
         })}
@@ -169,12 +169,12 @@ export function TicketInfo({ event, onBuy, onSale, saleClosed = false }) {
           return (
             <li key={show.id} className="border-b border-line last:border-b-0">
               <div className="flex flex-wrap items-center gap-3 px-5 py-4">
-                <button type="button" onClick={() => setOpen(isOpen ? null : show.id)} aria-expanded={isOpen} className="flex min-w-0 flex-1 items-center gap-2 text-left font-bold">
-                  <ChevronDown className={cn('size-4 shrink-0 transition-transform', isOpen && '')} />
+                <button type="button" onClick={() => setOpen(isOpen ? null : show.id)} aria-expanded={isOpen} className="flex min-h-11 min-w-0 flex-1 items-center gap-2 text-left font-bold">
+                  <ChevronDown className={cn('size-4 shrink-0 transition-transform', isOpen && '-scale-y-100')} />
                   {formatShow(show)}
                 </button>
                 {past ? (
-                  <span className="tabular-nums text-[11px] font-semibold text-muted">{t('ĐÃ DIỄN')}</span>
+                  <span className="tabular-nums text-[11px] font-semibold text-muted">{isOver(show) ? t('ĐÃ DIỄN') : t('ĐANG DIỄN')}</span>
                 ) : saleClosed ? (
                   <Button variant="light" size="sm" disabled>
                     {t('Đã đóng bán vé')}
