@@ -71,6 +71,11 @@ test('CategoryRow: only that category, at most 4', async () => {
   expect(screen.queryByText(other.title)).toBeNull()
 })
 
+test('CategoryRow: "Xem tất cả" opens the home page filtered by that category', () => {
+  show(<CategoryRow id="san-khau" title="Sân khấu" category="san-khau" />)
+  expect(screen.getByRole('link', { name: 'Xem tất cả →' })).toHaveAttribute('href', '/?danh-muc=san-khau')
+})
+
 test('CityExplorer: default city filters by meta.cityId', async () => {
   show(<CityExplorer />)
   const hcm = S.catalog.filter((c) => c.meta.cityId === 'hcm')

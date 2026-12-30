@@ -13,6 +13,7 @@ import EventHero, { allStarted, isEventEnded } from '@/components/event/EventHer
 import { EventAbout, EventTerms, OrganizerInfo, TicketInfo } from '@/components/event/EventSections'
 import Button from '@/components/common/Button'
 import Container from '@/components/common/Container'
+import LoadFailed from '@/components/common/LoadFailed'
 import ScrollRow from '@/components/common/ScrollRow'
 import Section from '@/components/common/Section'
 import { useToast } from '@/components/common/Toast'
@@ -181,9 +182,10 @@ function EventView({ event: baseEvent }) {
 export default function EventPage() {
   const { t: tr } = useTranslation()
   const { slug } = useParams()
-  const { event, loading } = useEvent(slug)
+  const { event, loading, error, reload } = useEvent(slug)
   usePageTitle(event?.title)
   if (loading) return <Container className="py-20 text-center text-sm text-muted">{tr('Đang tải…')}</Container>
+  if (error) return <LoadFailed title={tr('Chưa tải được sự kiện')} onRetry={reload} />
   if (!event) return <NotFoundPage />
   return <EventView key={slug} event={event} />
 }

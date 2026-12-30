@@ -43,7 +43,7 @@ test('shows the uploaded banner, an "Online" place and the organizer terms', asy
 
 test('useEvent: loading → event with Date fields', async () => {
   const { result } = renderHook(() => useEvent(ZONES.slug))
-  expect(result.current).toEqual({ event: null, loading: true })
+  expect(result.current).toMatchObject({ event: null, loading: true, error: null })
   await waitFor(() => expect(result.current.loading).toBe(false))
   expect(result.current.event.title).toBe(ZONES.title)
   expect(result.current.event.start).toBeInstanceOf(Date)
@@ -73,6 +73,21 @@ test('EventPage works for an organizer event (no map, suffix-free slug from API)
 test('EventPage: unknown slug shows 404 page', async () => {
   renderPage(<EventPage />, { path: '/su-kien/:slug', route: '/su-kien/khong-co' })
   expect(await screen.findByText('LỖI 404')).toBeInTheDocument()
+})
+
+test('EventPage: a network or server error is not shown as 404, and retrying loads the event', async () => {
+  const ok = api.getMockImplementation()
+  let down = true
+  api.mockImplementation(async (path, opts) => {
+    if (down && path === `/events/${ORG.slug}`) throw Object.assign(new Error('Không kết nối được máy chủ'), { status: 0 })
+    return ok(path, opts)
+  })
+  renderPage(<EventPage />, { path: '/su-kien/:slug', route: `/su-kien/${ORG.slug}` })
+  expect(await screen.findByRole('alert')).toHaveTextContent('Chưa tải được sự kiện')
+  expect(screen.queryByText('LỖI 404')).toBeNull()
+  down = false
+  await userEvent.click(screen.getByRole('button', { name: 'Thử lại' }))
+  expect((await screen.findAllByText(ORG.title)).length).toBeGreaterThan(0)
 })
 
 /* ---------- Trạng thái bán chung (giai đoạn 2 · S2) ---------- */
