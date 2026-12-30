@@ -5,7 +5,7 @@ import ImageDrop from './ImageDrop'
 import { MAX_DESCRIPTION, MAX_IMAGES, imageBlock, parseContent, serializeContent, textBlock } from './contentBlocks'
 import { DESCRIPTION_TEMPLATE } from './payload'
 
-const btn = 'inline-flex h-8 items-center gap-1.5 rounded-sm border border-line bg-surface px-2.5 text-xs font-semibold transition-colors hover:border-ink disabled:opacity-40 disabled:hover:border-line'
+const btn = 'inline-flex h-11 items-center md:h-8 gap-1.5 rounded-sm border border-line bg-surface px-2.5 text-xs font-semibold transition-colors hover:border-ink disabled:opacity-40 disabled:hover:border-line'
 
 /** Nút nhỏ trong thanh công cụ của một khối */
 function Tool({ label, onClick, disabled, children }) {

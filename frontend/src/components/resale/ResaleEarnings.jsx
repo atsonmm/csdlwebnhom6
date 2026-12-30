@@ -18,7 +18,7 @@ function Stat({ label, value, note, dark }) {
     <div className={`rounded-sm border border-line px-4 py-3 ${dark ? 'bg-ok text-bg' : 'bg-surface'}`}>
       <p className="text-xs font-bold">{label}</p>
       <p className="font-display text-2xl font-medium tabular-nums">{formatVND(value)}</p>
-      <p className={`text-[11px] ${dark ? 'text-bg/70' : 'text-muted'}`}>{note}</p>
+      <p className={`text-[11px] ${dark ? 'text-bg' : 'text-muted'}`}>{note}</p>
     </div>
   )
 }

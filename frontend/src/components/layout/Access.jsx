@@ -45,7 +45,7 @@ export function SignInScreen({ badge, title, desc, allowRegister = true }) {
             </Button>
           )}
         </div>
-        <Link to="/" className="mt-6 inline-block text-sm font-semibold text-muted hover:text-ink">
+        <Link to="/" className="mt-6 inline-flex min-h-11 items-center text-sm font-semibold text-muted hover:text-ink">
           ← Về trang mua vé
         </Link>
       </div>
@@ -90,7 +90,7 @@ export function AccountRow() {
       </span>
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-bold">{user?.name}</p>
-        <Link to="/" className="text-xs text-bg/70 underline-offset-2 hover:text-white hover:underline">
+        <Link to="/" className="inline-flex min-h-11 items-center text-xs text-bg/70 underline-offset-2 lg:min-h-0 hover:text-white hover:underline">
           Về trang mua vé
         </Link>
       </div>
@@ -103,7 +103,7 @@ export function AccountRow() {
           toast('Đã đăng xuất')
           navigate('/')
         }}
-        className="grid size-9 place-items-center rounded-sm border border-bg/30 hover:border-bg hover:text-white"
+        className="grid size-11 shrink-0 place-items-center rounded-sm border border-bg/30 lg:size-9 hover:border-bg hover:text-white"
       >
         <LogOut className="size-4" />
       </button>

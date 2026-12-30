@@ -6,12 +6,14 @@ import Container from '@/components/common/Container'
 import ImagePlaceholder from '@/components/common/ImagePlaceholder'
 import NotFoundPage from '../NotFound/NotFoundPage'
 import { PostCard } from './BlogListPage'
+import { usePageTitle } from '@/hooks/usePageTitle'
 
 /** Một bài bản tin: /ban-tin/:id */
 export default function BlogPostPage() {
   const { t } = useTranslation()
   const { id } = useParams()
   const post = blogPosts.find((p) => p.id === id)
+  usePageTitle(post && t(post.title))
   if (!post) return <NotFoundPage />
   const cat = blogCategories.find((c) => c.id === post.cat)
   const related = blogPosts.filter((p) => p.cat === post.cat && p.id !== post.id).slice(0, 3)

@@ -10,7 +10,8 @@ import { useTranslation } from 'react-i18next'
 export default function TrendingEvents() {
   const { t: tr } = useTranslation()
   const { sections, error } = useHome()
-  const trendingEvents = homeCards(sections, 'trending').map(toTrendingCard)
+  // Hạng đếm theo thứ tự đang hiện, để luôn bắt đầu từ 1 dù có sự kiện vừa bị ẩn
+  const trendingEvents = homeCards(sections, 'trending').map((c, i) => ({ ...toTrendingCard(c), rank: i + 1 }))
   return (
     <Section id="dang-thinh-hanh" title={tr('Đang thịnh hành')}>
       <LoadError message={error} />

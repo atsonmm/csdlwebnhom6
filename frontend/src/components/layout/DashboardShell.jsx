@@ -3,6 +3,7 @@ import { Menu, X } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useLockBodyScroll } from '@/hooks'
 import { cn } from '@/utils/utils'
+import { usePageTitle } from '@/hooks/usePageTitle'
 
 /**
  * Khung chung của bảng điều khiển: sidebar tối bên trái + nội dung.
@@ -11,6 +12,8 @@ import { cn } from '@/utils/utils'
 export default function DashboardShell({ role, roleTone = 'tomato', nav, active, onNav, footer, eyebrow, title, action, quickLink, children }) {
   const [open, setOpen] = useState(false)
   useLockBodyScroll(open)
+
+  usePageTitle(nav.find((n) => n.id === active)?.label ?? title)
 
   const sidebar = (
     <div className="flex h-full flex-col gap-6 p-5">
@@ -28,7 +31,7 @@ export default function DashboardShell({ role, roleTone = 'tomato', nav, active,
             {role}
           </span>
         </div>
-        <button type="button" aria-label="Đóng menu" onClick={() => setOpen(false)} className="grid size-9 place-items-center rounded-sm border border-bg/30 text-bg lg:hidden">
+        <button type="button" aria-label="Đóng menu" onClick={() => setOpen(false)} className="grid size-11 place-items-center rounded-sm border border-bg/30 text-bg lg:hidden">
           <X className="size-5" />
         </button>
       </div>
@@ -71,7 +74,7 @@ export default function DashboardShell({ role, roleTone = 'tomato', nav, active,
 
       {/* Thanh trên + drawer cho điện thoại */}
       <div className="sticky top-0 z-30 flex items-center justify-between bg-dark px-4 py-3 lg:hidden">
-        <Link to="/" className="font-display text-xl font-medium text-bg">
+        <Link to="/" className="inline-flex min-h-11 items-center font-display text-xl font-medium text-bg">
           Ticket<span className="text-bg/70">Now</span>
         </Link>
         <div className="flex items-center gap-2">

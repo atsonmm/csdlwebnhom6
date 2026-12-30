@@ -12,6 +12,7 @@ import { api } from '@/services/api'
 import { toTicketCard } from '@/utils/cards'
 import NotFoundPage from '../NotFound/NotFoundPage'
 import { fmtDate } from './ProfilePage'
+import { usePageTitle } from '@/hooks/usePageTitle'
 
 /** Trang công khai của một Ban tổ chức: /ban-to-chuc/ho-so/:id — giới thiệu + các sự kiện đang bán */
 export default function OrganizerProfilePage() {
@@ -32,6 +33,7 @@ export default function OrganizerProfilePage() {
     }
   }, [id])
 
+  usePageTitle(state.id === id && state.data?.organizer.orgName)
   if (state.id !== id) return <Container className="py-20 text-center text-sm text-muted">{t('Đang tải…')}</Container>
   if (state.error?.status === 404) return <NotFoundPage />
   if (state.error) return <Container className="py-20 text-center text-sm text-muted">{state.error.message}</Container>

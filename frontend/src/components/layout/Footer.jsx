@@ -10,7 +10,7 @@ function LinkGroup({ group }) {
   const { t } = useTranslation()
   return (
     <div>
-      <h3 className="mb-3 text-sm font-medium">{t(group.title)}</h3>
+      <h2 className="mb-3 text-sm font-medium">{t(group.title)}</h2>
       <ul className="space-y-2">
         {group.ids.map((id) => (
           <li key={id}>

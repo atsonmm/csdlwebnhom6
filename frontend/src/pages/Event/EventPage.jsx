@@ -19,6 +19,7 @@ import { useToast } from '@/components/common/Toast'
 import { COMPANY } from '@/constants/policies'
 import NotFoundPage from '../NotFound/NotFoundPage'
 import { useTranslation } from 'react-i18next'
+import { usePageTitle } from '@/hooks/usePageTitle'
 
 const SUB_NAV = [
   { id: 'gioi-thieu', label: 'Giới thiệu' },
@@ -181,6 +182,7 @@ export default function EventPage() {
   const { t: tr } = useTranslation()
   const { slug } = useParams()
   const { event, loading } = useEvent(slug)
+  usePageTitle(event?.title)
   if (loading) return <Container className="py-20 text-center text-sm text-muted">{tr('Đang tải…')}</Container>
   if (!event) return <NotFoundPage />
   return <EventView key={slug} event={event} />
