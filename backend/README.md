@@ -61,11 +61,12 @@ Import `postman/ticketnow.postman_collection.json` vào Postman (File → Import
 
 ## 7. Lược đồ, VIEW & ERD (cho báo cáo)
 
-- 19 bảng + 2 VIEW, mọi bảng có chú thích tiếng Việt (`COMMENT ON`).
+- 31 bảng + 2 VIEW, mọi bảng có chú thích tiếng Việt (`COMMENT ON`).
 - `v_event_sales`: số vé đã bán & doanh thu theo sự kiện / suất / hạng vé.
 - `v_daily_revenue`: doanh thu (tiền khách trả) & số vé theo ngày giờ Việt Nam, theo Ban tổ chức.
 - Xuất lược đồ ra `database/schema.sql`: `bash scripts/export_schema.sh`
-- Xem ERD: pgAdmin → Servers → PostgreSQL 18 → Databases → chuột phải `ticketnow` → **ERD For Database**.
+- Sinh lại ERD sau mỗi migration: `.venv/Scripts/python.exe scripts/generate_erd.py` → `database/docs/erd.svg`, `erd.png`, `erd.pdf`
+- Xem ERD: mở `database/docs/erd.png`, hoặc pgAdmin → Servers → PostgreSQL 18 → Databases → chuột phải `ticketnow` → **ERD For Database**.
 
 ## 8. API danh mục (giai đoạn 2)
 
