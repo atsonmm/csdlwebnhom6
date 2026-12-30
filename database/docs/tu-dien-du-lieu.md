@@ -155,3 +155,63 @@ Mã xác nhận gửi qua email trước khi thao tác với tiền.
 Quy tắc đáng chú ý:
 
 - Mỗi người chỉ có một mã cho mỗi loại thao tác, xin mã mới thì mã cũ hết dùng.
+
+## Sự kiện
+
+### `categories`
+
+Thể loại sự kiện.
+
+| Cột | Kiểu | Bắt buộc | Khoá | Ý nghĩa |
+|---|---|---|---|---|
+| `id` | varchar(40) | có | PK | Mã thể loại. |
+| `label` | text | có |  | Tên hiển thị. |
+| `dot` | text | có |  | Màu chấm đánh dấu thể loại trên giao diện. |
+| `sort_order` | integer | có |  | Thứ tự hiển thị. |
+
+### `events`
+
+Sự kiện của sàn hoặc do Ban tổ chức tạo.
+
+| Cột | Kiểu | Bắt buộc | Khoá | Ý nghĩa |
+|---|---|---|---|---|
+| `id` | integer | có | PK | Mã sự kiện. |
+| `slug` | varchar(160) | có | UNIQUE | Chuỗi dùng trên đường dẫn. |
+| `title` | text | có |  | Tên sự kiện. |
+| `search_text` | text | có |  | Chuỗi gộp dùng cho ô tìm kiếm. |
+| `category_id` | varchar(40) | có | FK → `categories` | Thể loại. |
+| `city` | text | có |  | Tỉnh / thành hiển thị và lọc. |
+| `venue` | text | có |  | Tên địa điểm. |
+| `address` | text | có |  | Địa chỉ đầy đủ. |
+| `layout` | varchar(10) | có |  | Cách chọn chỗ: `list`, `zones`, `seats`, `mixed`. |
+| `map_id` | varchar(60) |  | FK → `venue_maps` | Sơ đồ chỗ. |
+| `organizer_id` | integer |  | FK → `organizers` | Ban tổ chức. Trống là sự kiện của sàn. |
+| `host_name` | text |  |  | Tên đơn vị hiển thị. |
+| `host_bio` | text |  |  | Giới thiệu đơn vị hiển thị. |
+| `description` | text[] | có |  | Các đoạn mô tả. |
+| `notes` | text[] | có |  | Các lưu ý. |
+| `status` | varchar(10) | có |  | `pending` chờ duyệt, `approved` đã duyệt, `rejected` bị trả lại, `cancelled` đã huỷ. |
+| `reject_reason` | text |  |  | Lý do bị trả lại. |
+| `sale_start` | timestamptz |  |  | Giờ mở bán. |
+| `created_at` | timestamptz | có |  | Thời điểm tạo dòng. |
+| `reviewed_at` | timestamptz |  |  | Lúc Admin duyệt hoặc trả lại. |
+| `active` | boolean | có |  | Sai là đã ngừng bán nhưng còn giữ vì có đơn. |
+| `cancel_reason` | text |  |  | Lý do huỷ, hiện cho khách. |
+| `cancelled_at` | timestamptz |  |  | Lúc huỷ. |
+| `cancelled_by` | varchar(10) |  |  | Ai huỷ: `organizer`, `admin`. |
+| `poster_url` | text |  |  | Ảnh poster. |
+| `banner_url` | text |  |  | Ảnh bìa. |
+| `is_online` | boolean | có |  | Sự kiện trực tuyến hay không. |
+| `terms_and_conditions` | text |  |  | Điều khoản của Ban tổ chức. |
+| `ticket_sale_end_at` | timestamptz |  |  | Giờ đóng bán, phải sau giờ mở bán. |
+| `province_code` | smallint |  | FK → `wards`, `provinces` | Mã tỉnh / thành. |
+| `ward_code` | integer |  | FK → `wards` | Mã phường / xã. |
+| `street` | text |  |  | Số nhà, tên đường. |
+| `intro_images` | text[] | có |  | Ảnh trong phần giới thiệu, theo thứ tự. |
+| `queue_limit` | integer | có |  | Số người được mua cùng lúc (1 đến 1000). |
+
+Quy tắc đáng chú ý:
+
+- Bán theo danh sách (`list`) thì không có sơ đồ, các kiểu còn lại bắt buộc có.
+- Sự kiện đã huỷ phải đủ lý do, thời điểm và người huỷ.
+- Phường / xã phải thuộc đúng tỉnh (khoá ngoại ghép).
