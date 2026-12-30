@@ -1,7 +1,7 @@
 import { ChevronRight } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { blogCategories, blogPosts } from '@/constants/discover'
+import { blogCategories, blogImage, blogPosts } from '@/constants/discover'
 import Container from '@/components/common/Container'
 import ImagePlaceholder from '@/components/common/ImagePlaceholder'
 import Tabs from '@/components/common/Tabs'
@@ -12,7 +12,7 @@ export function PostCard({ post }) {
   return (
     <Link to={`/ban-tin/${post.id}`} className="group flex flex-col overflow-hidden border border-line bg-surface transition hover:-translate-y-0.5">
       <div className="overflow-hidden">
-        <ImagePlaceholder ratio="16:9" label={t('ẢNH BÀI VIẾT')} className="transition-transform duration-500 group-hover:scale-[1.03]" />
+        <ImagePlaceholder ratio="16:9" label={t('ẢNH BÀI VIẾT')} src={blogImage(post.id)} className="transition-transform duration-500 group-hover:scale-[1.03]" />
       </div>
       <div className="flex flex-1 flex-col p-5">
         <p className="text-xs font-semibold uppercase tracking-[0.1em] text-accent">

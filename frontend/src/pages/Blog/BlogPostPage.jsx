@@ -1,7 +1,7 @@
 import { ArrowLeft, ChevronRight } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { blogCategories, blogPosts } from '@/constants/discover'
+import { blogCategories, blogImage, blogPosts } from '@/constants/discover'
 import Container from '@/components/common/Container'
 import ImagePlaceholder from '@/components/common/ImagePlaceholder'
 import NotFoundPage from '../NotFound/NotFoundPage'
@@ -30,7 +30,7 @@ export default function BlogPostPage() {
         <p className="text-xs font-semibold uppercase tracking-[0.1em] text-accent">{t(post.kicker)} · {post.date}</p>
         <h1 className="mt-3 font-display text-3xl font-medium leading-tight tracking-tight md:text-5xl">{t(post.title)}</h1>
         <p className="mt-4 text-lg text-muted">{t(post.excerpt)}</p>
-        <ImagePlaceholder ratio="16:9" label={t('ẢNH BÀI VIẾT')} className="mt-6 border border-line" />
+        <ImagePlaceholder ratio="16:9" label={t('ẢNH BÀI VIẾT')} src={blogImage(post.id)} className="mt-6 border border-line" />
         <div className="mt-6 space-y-4 text-base leading-relaxed">
           {post.body.map((p) => (
             <p key={p.slice(0, 40)}>{t(p)}</p>
