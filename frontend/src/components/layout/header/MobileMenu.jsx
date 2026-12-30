@@ -11,7 +11,7 @@ import { CategoryPill } from './CategoryBar'
 import SearchBar from './SearchBar'
 
 /** Drawer trượt từ phải cho mobile / tablet (< lg) */
-export default function MobileMenu({ open, onClose, lang, onLangChange, activeCategory, onCategoryChange, onSearch }) {
+export default function MobileMenu({ open, onClose, lang, onLangChange, activeCategory, query, onCategoryChange, onSearch }) {
   const { t } = useTranslation()
   useLockBodyScroll(open)
   useEscapeKey(onClose, open)
@@ -47,6 +47,7 @@ export default function MobileMenu({ open, onClose, lang, onLangChange, activeCa
         <div className="flex-1 space-y-8 overflow-y-auto px-5 py-6">
           <SearchBar
             className="md:hidden"
+            value={query}
             onSubmit={(q) => {
               onSearch?.(q)
               onClose()

@@ -25,7 +25,7 @@ export function SectionHeading({ title, href, linkLabel = 'Xem tất cả →', 
 }
 /**
  * Khung section chuẩn: khoảng cách dọc + Container + heading tuỳ chọn.
- * <Section id="nhac-song" title="Nhạc sống" href="/?danh-muc=nhac-song">…</Section>
+ * <Section id="nhac-song" title="Nhạc sống" href="/su-kien?danh-muc=nhac-song">…</Section>
  */
 export default function Section({ id, title, href, action, className, containerClassName, children }) {
   return (

@@ -1,5 +1,5 @@
-import { Suspense, lazy, useEffect, useState } from 'react'
-import { Route, Routes, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
+import { Suspense, lazy } from 'react'
+import { Navigate, Route, Routes, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import CheckoutLayout from '@/components/layout/CheckoutLayout'
 import Layout from '@/components/layout/Layout'
 import { POLICIES } from '@/constants/policies'
@@ -25,49 +25,32 @@ import EventResalePage from '@/pages/Resale/EventResalePage'
 import ResaleWithdrawPage from '@/pages/Resale/ResaleWithdrawPage'
 import SellerResalePage from '@/pages/Resale/SellerResalePage'
 import SavedPage from '@/pages/Saved/SavedPage'
+import EventListPage from '@/pages/Search/EventListPage'
+import { eventListPath, readEventFilter } from '@/utils/eventFilter'
+
+const NO_FILTER = { category: null, query: '' }
 
 /** Trang dành cho khách mua vé: có Header + Footer */
 function PublicSite() {
   const navigate = useNavigate()
   const { pathname } = useLocation()
-  // Bộ lọc dùng chung: danh mục (chọn ở header) và từ khoá tìm kiếm
-  const [category, setCategory] = useState(null)
-  const [query, setQuery] = useState('')
-
-  const goHome = () => pathname !== '/' && navigate('/')
-  // Bấm danh mục (kể cả "Tất cả") ở bất kỳ trang nào → về trang chủ với bộ lọc tương ứng
+  // Bộ lọc nằm trên địa chỉ trang /su-kien (danh mục ở header, từ khoá ở ô tìm kiếm); trang khác thì không lọc
+  const [params] = useSearchParams()
+  const filter = readEventFilter(params)
+  const { category, query } = pathname === '/su-kien' ? filter : NO_FILTER
+  // Bấm danh mục đang chọn hoặc "Tất cả" → về trang chủ
   const changeCategory = (id) => {
-    setCategory(id)
-    setQuery('')
-    goHome()
+    navigate(eventListPath({ category: id }))
     window.scrollTo({ top: 0 })
   }
-  const search = (q) => {
-    setQuery(q)
-    setCategory(null)
-    goHome()
-  }
-  // Liên kết từ thanh đường dẫn (breadcrumb) và nút "Xem tất cả": /?danh-muc=nhac-song → mở trang chủ đã lọc theo danh mục
-  const [params, setParams] = useSearchParams()
-  const linkedCategory = pathname === '/' ? params.get('danh-muc') : null
-  useEffect(() => {
-    if (!linkedCategory) return
-    setCategory(linkedCategory)
-    setQuery('')
-    setParams({}, { replace: true })
-    window.scrollTo({ top: 0, behavior: 'instant' }) // bấm từ giữa trang chủ: kết quả lọc phải hiện từ đầu
-  }, [linkedCategory, setParams])
-
-  const clearFilter = () => {
-    setCategory(null)
-    setQuery('')
-    window.scrollTo({ top: 0, behavior: 'smooth' })
-  }
+  // Link cũ đã gửi đi: /?danh-muc=nhac-song → trang danh sách
+  if (pathname === '/' && filter.category) return <Navigate to={eventListPath(filter)} replace />
 
   return (
-    <Layout activeCategory={category} onCategoryChange={changeCategory} onSearch={search}>
+    <Layout activeCategory={category} query={query} onCategoryChange={changeCategory} onSearch={(q) => navigate(eventListPath({ query: q }))}>
       <Routes>
-        <Route path="/" element={<HomePage category={category} query={query} onClearFilter={clearFilter} />} />
+        <Route path="/" element={<HomePage />} />
+        <Route path="/su-kien" element={<EventListPage />} />
         <Route path="/su-kien/:slug" element={<EventPage />} />
         <Route path="/su-kien/:slug/dat-ve" element={<BookingPage />} />
         <Route path="/su-kien/:slug/ban-lai" element={<EventResalePage />} />

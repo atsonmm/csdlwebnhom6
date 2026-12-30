@@ -5,9 +5,9 @@ import Header from './header/Header'
 
 /**
  * Khung trang: skip-link · Header sticky · <main> · Footer.
- * Ngôn ngữ chọn ở Header; bộ lọc danh mục/tìm kiếm giữ ở App.
+ * Ngôn ngữ chọn ở Header; bộ lọc danh mục/tìm kiếm nằm trên địa chỉ trang (xem AppRoutes).
  */
-export default function Layout({ children, activeCategory, onCategoryChange, onSearch }) {
+export default function Layout({ children, activeCategory, query, onCategoryChange, onSearch }) {
   const { t, i18n } = useTranslation()
   const lang = i18n.language.toUpperCase()
   const setLang = (code) => i18n.changeLanguage(code.toLowerCase())
@@ -25,6 +25,7 @@ export default function Layout({ children, activeCategory, onCategoryChange, onS
         lang={lang}
         onLangChange={setLang}
         activeCategory={activeCategory}
+        query={query}
         onCategoryChange={onCategoryChange}
         onSearch={onSearch}
       />
