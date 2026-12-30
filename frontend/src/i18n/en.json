@@ -816,5 +816,10 @@
   "Đã lưu thông tin cá nhân": "Profile saved",
   "Điện thoại": "Phone",
   "Hồ sơ Ban tổ chức": "Organizer profile",
-  "Xem trang công khai →": "View public page →"
+  "Xem trang công khai →": "View public page →",
+  "Đổi mật khẩu": "Change password",
+  "Mật khẩu hiện tại": "Current password",
+  "Tối thiểu 8 ký tự": "At least 8 characters",
+  "Đang đổi…": "Changing…",
+  "Đã đổi mật khẩu": "Password changed"
 }
