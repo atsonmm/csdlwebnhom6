@@ -12,6 +12,7 @@ class CancelIn(BaseModel):
 class WithdrawalIn(BaseModel):
     """Chỉ số tiền: tiền luôn về tài khoản đã lưu (PUT /organizer/payout)"""
     amount: Any = None
+    code: Any = None  # mã xác nhận gửi qua email; không có = xin mã
 
 
 class PayoutAccountIn(BaseModel):
@@ -19,6 +20,7 @@ class PayoutAccountIn(BaseModel):
     accountNumber: Any = None
     accountHolder: Any = None
     password: Any = None
+    code: Any = None
 
 
 class ReasonIn(BaseModel):

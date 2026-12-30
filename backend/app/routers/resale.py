@@ -50,5 +50,5 @@ def earnings(user: User = Depends(require_user), db: Session = Depends(get_db)) 
 
 @router.post("/withdrawals", status_code=201)
 def request_withdrawal(body: ResaleWithdrawalIn, user: User = Depends(require_user), db: Session = Depends(get_db)) -> dict:
-    """Yêu cầu rút tiền bán lại {amount, bankName, accountNo, accountName}: tối thiểu 50.000 ₫, không quá số dư rút được"""
+    """Yêu cầu rút tiền bán lại {amount, bankName, accountNo, accountName}: tối thiểu 50.000 ₫, không quá số dư rút được. Gọi lần đầu không kèm `code` → 202, gửi mã 6 số qua email; gọi lại kèm `code` mới thực hiện."""
     return ctrl.request_withdrawal(body, user, db)

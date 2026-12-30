@@ -12,6 +12,7 @@ from app.models.payouts import ResaleEarning, ResaleWithdrawal
 from app.models.sales import Order
 from app.models.users import User
 from app.services import manage, org_events, resale, resale_payouts
+from tests.api_helpers import with_code
 from tests.booking_helpers import event_id, login, make_customer
 from tests.concurrency import race, winner_loser
 from tests.resale_helpers import BUYER, LIST_EVENT, buy, face_price
@@ -155,7 +156,7 @@ def test_http_earnings_withdraw_and_admin(c, api, api_db, auth_db, monkeypatch):
     assert c.get("/api/resale/mine").json()["balance"]["held"] == net
     assert c.post("/api/resale/withdrawals", json={"amount": 50000, **BANK}).status_code == 409  # chưa diễn xong
     after_event(monkeypatch)
-    r = c.post("/api/resale/withdrawals", json={"amount": 50000, **BANK})
+    r = with_code(lambda body: c.post("/api/resale/withdrawals", json=body), {"amount": 50000, **BANK})
     assert r.status_code == 201 and r.json()["balance"]["pending"] == 50000
     wid = r.json()["withdrawal"]["id"]
     assert c.get("/api/admin/resale-withdrawals").status_code == 403  # người bán không phải Admin

@@ -1038,6 +1038,9 @@
           "bankName": {
             "title": "Bankname"
           },
+          "code": {
+            "title": "Code"
+          },
           "password": {
             "title": "Password"
           }
@@ -1049,6 +1052,10 @@
         "properties": {
           "birthDate": {
             "title": "Birthdate"
+          },
+          "currentPassword": {
+            "default": "",
+            "title": "Currentpassword"
           },
           "email": {
             "default": "",
@@ -1128,6 +1135,9 @@
           },
           "bankName": {
             "title": "Bankname"
+          },
+          "code": {
+            "title": "Code"
           }
         },
         "title": "ResaleWithdrawalIn",
@@ -1490,6 +1500,9 @@
         "properties": {
           "amount": {
             "title": "Amount"
+          },
+          "code": {
+            "title": "Code"
           }
         },
         "title": "WithdrawalIn",
@@ -5168,7 +5181,7 @@
     },
     "/api/organizer/payout": {
       "put": {
-        "description": "Lưu / đổi tài khoản nhận tiền: cần mật khẩu, ngân hàng trong danh sách, không có yêu cầu rút đang chờ; đổi xong gửi email báo",
+        "description": "Lưu / đổi tài khoản nhận tiền: cần mật khẩu, ngân hàng trong danh sách, không có yêu cầu rút đang chờ; đổi xong gửi email báo. Gọi lần đầu không kèm `code` → 202, gửi mã 6 số qua email; gọi lại kèm `code` mới thực hiện.",
         "operationId": "organizer_save_payout_api_organizer_payout_put",
         "requestBody": {
           "content": {
@@ -5757,7 +5770,7 @@
         ]
       },
       "post": {
-        "description": "Gửi yêu cầu rút tiền về ngân hàng: tối thiểu 50.000 ₫, không quá số dư khả dụng",
+        "description": "Gửi yêu cầu rút tiền về ngân hàng: tối thiểu 50.000 ₫, không quá số dư khả dụng. Gọi lần đầu không kèm `code` → 202, gửi mã 6 số qua email; gọi lại kèm `code` mới thực hiện.",
         "operationId": "organizer_request_withdrawal_api_organizer_withdrawals_post",
         "requestBody": {
           "content": {
@@ -6144,7 +6157,7 @@
     },
     "/api/resale/withdrawals": {
       "post": {
-        "description": "Yêu cầu rút tiền bán lại {amount, bankName, accountNo, accountName}: tối thiểu 50.000 ₫, không quá số dư rút được",
+        "description": "Yêu cầu rút tiền bán lại {amount, bankName, accountNo, accountName}: tối thiểu 50.000 ₫, không quá số dư rút được. Gọi lần đầu không kèm `code` → 202, gửi mã 6 số qua email; gọi lại kèm `code` mới thực hiện.",
         "operationId": "request_withdrawal_api_resale_withdrawals_post",
         "requestBody": {
           "content": {
@@ -6183,6 +6196,313 @@
         "summary": "Request Withdrawal",
         "tags": [
           "Bán lại vé"
+        ]
+      }
+    },
+    "/api/saved": {
+      "get": {
+        "description": "Trang Đã lưu: sự kiện đã lưu, sự kiện đang chờ mở bán, Ban tổ chức đang theo dõi",
+        "operationId": "overview_api_saved_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Overview Api Saved Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Overview",
+        "tags": [
+          "Đã lưu"
+        ]
+      }
+    },
+    "/api/saved/events/{slug}": {
+      "delete": {
+        "operationId": "unsave_event_api_saved_events__slug__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Unsave Event Api Saved Events  Slug  Delete",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Unsave Event",
+        "tags": [
+          "Đã lưu"
+        ]
+      },
+      "put": {
+        "operationId": "save_event_api_saved_events__slug__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Save Event Api Saved Events  Slug  Put",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Save Event",
+        "tags": [
+          "Đã lưu"
+        ]
+      }
+    },
+    "/api/saved/ids": {
+      "get": {
+        "description": "Chỉ slug / id, để giao diện biết nút nào đang bật",
+        "operationId": "ids_api_saved_ids_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Ids Api Saved Ids Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Ids",
+        "tags": [
+          "Đã lưu"
+        ]
+      }
+    },
+    "/api/saved/organizers/{org_id}": {
+      "delete": {
+        "operationId": "unfollow_api_saved_organizers__org_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Unfollow Api Saved Organizers  Org Id  Delete",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Unfollow",
+        "tags": [
+          "Đã lưu"
+        ]
+      },
+      "put": {
+        "operationId": "follow_api_saved_organizers__org_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Follow Api Saved Organizers  Org Id  Put",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Follow",
+        "tags": [
+          "Đã lưu"
+        ]
+      }
+    },
+    "/api/saved/reminders/{slug}": {
+      "delete": {
+        "operationId": "cancel_reminder_api_saved_reminders__slug__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Cancel Reminder Api Saved Reminders  Slug  Delete",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Cancel Reminder",
+        "tags": [
+          "Đã lưu"
+        ]
+      },
+      "put": {
+        "description": "Gửi một email khi sự kiện mở bán; cần tài khoản có email và sự kiện chưa mở bán",
+        "operationId": "remind_api_saved_reminders__slug__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Remind Api Saved Reminders  Slug  Put",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Remind",
+        "tags": [
+          "Đã lưu"
         ]
       }
     },

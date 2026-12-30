@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Bell, BellRing, CalendarDays, ChevronRight, Heart, MapPin, Repeat, Share2 } from 'lucide-react'
 import { useCountdown } from '@/hooks/useCountdown'
@@ -9,7 +8,7 @@ import Button from '@/components/common/Button'
 import ImagePlaceholder from '@/components/common/ImagePlaceholder'
 import EventBadge from '@/components/cards/EventBadge'
 import { useToast } from '@/components/common/Toast'
-import { useAuth } from '@/context/AuthProvider'
+import { useMark } from '@/hooks/useMark'
 import { useTranslation } from 'react-i18next'
 
 function TimeBox({ value, label }) {
@@ -32,9 +31,9 @@ export const allStarted = (event) =>
 export default function EventHero({ event, onBuy, onShowTickets, saleClosed = false, preview = false }) {
   const { t: tr } = useTranslation()
   const toast = useToast()
-  const { requireAuth } = useAuth()
-  const [saved, setSaved] = useState(false)
-  const [remind, setRemind] = useState(false)
+  const markId = preview ? null : event.slug
+  const [saved, toggleSaved] = useMark('events', markId, { added: tr('Đã lưu sự kiện ♥'), removed: tr('Đã bỏ lưu sự kiện') })
+  const [remind, toggleRemind] = useMark('reminders', markId, { added: tr('Bạn sẽ nhận email khi sự kiện mở bán'), removed: tr('Đã tắt nhắc nhở') })
   const cd = useCountdown(event.status === 'coming' ? event.saleOpensAt.getTime() : null)
   const onSale = event.status !== 'coming' || cd.done
   const ended = isEventEnded(event)
@@ -97,7 +96,7 @@ export default function EventHero({ event, onBuy, onShowTickets, saleClosed = fa
         </div>
 
         <div className="mt-6 flex items-center gap-2 lg:mt-auto lg:pt-8">
-          <button type="button" disabled={preview} onClick={() => requireAuth(() => { setSaved((s) => !s); toast(saved ? tr('Đã bỏ lưu sự kiện') : tr('Đã lưu sự kiện ♥')) })} aria-pressed={saved} className="press flex h-11 items-center gap-1.5 md:h-9 rounded-sm border border-line bg-surface px-3 text-xs font-bold">
+          <button type="button" disabled={preview} onClick={toggleSaved} aria-pressed={saved} className="press flex h-11 items-center gap-1.5 md:h-9 rounded-sm border border-line bg-surface px-3 text-xs font-bold">
             <Heart className={cn('size-4', saved && 'fill-accent text-accent')} /> {saved ? tr('Đã lưu') : tr('Lưu')}
           </button>
           <button type="button" disabled={preview} onClick={share} className="press flex h-11 items-center gap-1.5 md:h-9 rounded-sm border border-line bg-surface px-3 text-xs font-bold">
@@ -143,10 +142,8 @@ export default function EventHero({ event, onBuy, onShowTickets, saleClosed = fa
                 size="lg"
                 className="mt-4 w-full"
                 disabled={preview}
-                onClick={() => {
-                  setRemind((r) => !r)
-                  toast(remind ? tr('Đã tắt nhắc nhở') : tr('Sẽ nhắc bạn khi mở bán 🔔'))
-                }}
+                aria-pressed={remind}
+                onClick={toggleRemind}
               >
                 {remind ? <BellRing className="size-5" /> : <Bell className="size-5" />}
                 {remind ? tr('Đã bật nhắc mở bán') : tr('Nhắc tôi khi mở bán')}

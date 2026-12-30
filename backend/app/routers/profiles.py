@@ -8,7 +8,7 @@ from starlette.concurrency import run_in_threadpool
 
 from app.config.database import get_db
 from app.middlewares.auth import current_user, require_role
-from app.middlewares.ratelimit import upload_quota
+from app.middlewares.ratelimit import LoginLimiter, get_login_limiter, upload_quota
 from app.models.users import User
 from app.services import notify, profiles, uploads
 
@@ -22,6 +22,7 @@ class ProfileIn(BaseModel):
     phone: Any = ""
     birthDate: Any = None  # "YYYY-MM-DD"; "" = xoá
     gender: Any = None  # male | female | other; "" = xoá
+    currentPassword: Any = ""  # bắt buộc khi đổi email
 
 
 class PasswordIn(BaseModel):
@@ -47,9 +48,13 @@ def get_profile(user: User | None = Depends(current_user), db: Session = Depends
 
 
 @router.patch("/auth/profile")
-def patch_profile(body: ProfileIn, user: User | None = Depends(current_user), db: Session = Depends(get_db)) -> dict:
-    out = profiles.update_profile(db, _login(user), body)
+def patch_profile(body: ProfileIn, tasks: BackgroundTasks, user: User | None = Depends(current_user), db: Session = Depends(get_db),
+                  limiter: LoginLimiter = Depends(get_login_limiter)) -> dict:
+    old = _login(user).email
+    out = profiles.update_profile(db, user, body, limiter)
     db.commit()
+    if old and old != out["user"]["email"]:
+        notify.email_changed(tasks, db, old, out["user"]["email"])
     return out
 
 

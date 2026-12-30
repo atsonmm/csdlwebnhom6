@@ -51,6 +51,12 @@ def make_org_event(db: Session, *, slug: str, status: str = "approved", org_desc
     return ev
 
 
+def with_code(call, body: dict):
+    """Thao tác tiền hai bước: gọi không mã → 202 kèm devCode → gọi lại với mã. Bước 1 bị từ chối thì trả luôn lỗi đó"""
+    r = call(body)
+    return call(body | {"code": r.json()["codeSent"]["devCode"]}) if r.status_code == 202 else r
+
+
 def save_account(db: Session, organizer_id: int, number: str = "0123456789", bank: str = "Vietcombank") -> None:
     """Tài khoản nhận tiền đã lưu của Ban tổ chức (điều kiện để gửi yêu cầu rút)"""
     org = db.get(Organizer, organizer_id)

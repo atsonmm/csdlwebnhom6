@@ -6,6 +6,7 @@ from sqlalchemy import select
 
 from app.config.settings import settings
 from app.models.users import User
+from app.services import notify
 
 PNG = b"\x89PNG\r\n\x1a\n" + b"0" * 64
 BASE = {"name": "An Nguyễn", "email": "an@x.vn", "phone": "0912345678"}
@@ -19,6 +20,8 @@ def me(c, tmp_path, monkeypatch):
 
 
 def save(c, **over):
+    if "email" in over:
+        over = {"currentPassword": "matkhau1"} | over
     return c.patch("/api/auth/profile", json=BASE | over)
 
 
@@ -55,6 +58,18 @@ def test_google_account_cannot_change_email(me, auth_db):
     assert save(me, email="khac@x.vn").status_code == 400
     r = save(me, email="moi@x.vn", name="Tên Mới")
     assert r.status_code == 200 and r.json()["user"]["emailLocked"] is True
+
+
+def test_changing_email_needs_the_password(me, monkeypatch):
+    told = []
+    monkeypatch.setattr(notify, "email_changed", lambda _tasks, _db, old, new: told.append((old, new)))
+    for bad in ("", "sai", None):
+        r = save(me, email="ke-gian@x.vn", currentPassword=bad)
+        assert r.status_code == 400 and r.json() == {"error": "Mật khẩu hiện tại không đúng"}
+    assert me.get("/api/auth/profile").json()["user"]["email"] == "an@x.vn" and told == []
+    assert save(me, name="Tên Khác").status_code == 200  # không đổi email thì không hỏi mật khẩu
+    assert save(me, email="moi@x.vn").status_code == 200
+    assert told == [("an@x.vn", "moi@x.vn")]
 
 
 def test_avatar_upload_replaces_old_file(me, tmp_path):

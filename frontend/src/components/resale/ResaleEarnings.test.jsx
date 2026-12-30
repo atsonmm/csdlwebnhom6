@@ -25,6 +25,7 @@ beforeEach(() => {
     '/resale/earnings': EARN,
     '/resale/withdrawals': (path, opts) => {
       posted.push(opts.body)
+      if (!opts.body.code) return { codeSent: { email: 'an***@x.vn', expiresIn: 600, resendIn: 30 } }
       return { withdrawal: { ...EARN.withdrawals[0], id: 2, amount: opts.body.amount }, balance: EARN.balance }
     },
   }))
@@ -45,8 +46,12 @@ test('withdraw posts to /resale/withdrawals and reloads', async () => {
   await userEvent.type(screen.getByLabelText('Ngân hàng'), 'Vietcombank')
   await userEvent.type(screen.getByLabelText('Số tài khoản'), '0123456789')
   await userEvent.type(screen.getByLabelText('Tên chủ tài khoản'), 'NGUYEN VAN A')
-  await userEvent.click(screen.getByRole('button', { name: 'Gửi yêu cầu' }))
+  await userEvent.click(screen.getByRole('button', { name: 'Gửi mã xác nhận' }))
   expect(posted).toEqual([{ amount: 250000, bankName: 'Vietcombank', accountNo: '0123456789', accountName: 'NGUYEN VAN A' }])
+  await userEvent.type(await screen.findByLabelText('Mã xác nhận'), '654321')
+  await userEvent.click(screen.getByRole('button', { name: 'Gửi yêu cầu' }))
+  expect(posted[1]).toEqual({ ...posted[0], code: '654321' })
+  expect(screen.queryByRole('dialog')).toBeNull()
 })
 
 test('withdraw button disabled under the minimum', async () => {
