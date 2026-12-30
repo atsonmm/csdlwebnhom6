@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, expect, test, vi } from 'vitest'
@@ -9,6 +9,7 @@ import CategoryRow from './CategoryRow'
 import CityExplorer from './CityExplorer'
 import FeaturedEvents from './FeaturedEvents'
 import HeroBanner from './HeroBanner'
+import MoreCategoryRows from './MoreCategoryRows'
 import TrendingEvents from './TrendingEvents'
 import WeekendSchedule from './WeekendSchedule'
 
@@ -61,6 +62,31 @@ test('TrendingEvents: 4 items, link by slug', async () => {
   for (const c of S.trending) expect(screen.getByText(c.title)).toBeInTheDocument()
 })
 
+test('TrendingEvents: arrows appear only on the side that still has events', async () => {
+  show(<TrendingEvents />)
+  const row = (await screen.findByText(S.trending[0].title)).closest('.overflow-x-auto')
+  const size = (scrollLeft) => {
+    for (const [k, value] of Object.entries({ scrollLeft, clientWidth: 1000, scrollWidth: 3000 })) Object.defineProperty(row, k, { value, configurable: true })
+    fireEvent.scroll(row)
+  }
+  const arrows = () => ['Sự kiện trước', 'Sự kiện tiếp theo'].map((name) => screen.queryByRole('button', { name }) !== null)
+  row.scrollBy = vi.fn()
+  size(0)
+  expect(arrows()).toEqual([false, true])
+  await userEvent.click(screen.getByRole('button', { name: 'Sự kiện tiếp theo' }))
+  expect(row.scrollBy).toHaveBeenCalledWith({ left: 800, behavior: 'smooth' })
+  size(800)
+  expect(arrows()).toEqual([true, true])
+  size(2000)
+  expect(arrows()).toEqual([true, false])
+})
+
+test('TrendingEvents: nothing coming up hides the whole block', async () => {
+  api.mockResolvedValue({ sections: { ...S, trending: [] } })
+  const { container } = show(<TrendingEvents />)
+  await vi.waitFor(() => expect(container).toBeEmptyDOMElement())
+})
+
 test('WeekendSchedule: weekend rows, then month rows', async () => {
   show(<WeekendSchedule />)
   for (const c of S['schedule-weekend']) expect(await screen.findByText(c.title)).toBeInTheDocument()
@@ -79,6 +105,19 @@ test('CategoryRow: only that category, at most 4', async () => {
 test('CategoryRow: "Xem tất cả" opens the event list of that category', () => {
   show(<CategoryRow id="san-khau" title="Sân khấu" category="san-khau" />)
   expect(screen.getByRole('link', { name: 'Xem tất cả →' })).toHaveAttribute('href', '/su-kien?danh-muc=san-khau')
+})
+
+test('MoreCategoryRows: a row for each other category that has events, upcoming first, at most 4', async () => {
+  const [first] = fixture('event-list').events
+  const ev = (slug, category, saleState = 'on-sale') => ({ ...first, slug, title: slug, category, saleState })
+  api.mockResolvedValue({
+    events: [ev('da-dien', 'the-thao', 'ended'), ...[1, 2, 3, 4].map((i) => ev(`bong-${i}`, 'the-thao')), ev('nhac', 'nhac-song'), ev('rieng', 'khac', 'ended')],
+  })
+  show(<MoreCategoryRows />)
+  await screen.findByRole('heading', { name: 'Thể thao' })
+  expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(['Thể thao', 'Khác'])
+  expect(screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual(['bong-1', 'bong-2', 'bong-3', 'bong-4', 'rieng'])
+  expect(screen.getAllByRole('link', { name: 'Xem tất cả →' })[0]).toHaveAttribute('href', '/su-kien?danh-muc=the-thao')
 })
 
 test('CityExplorer: default city filters by meta.cityId', async () => {

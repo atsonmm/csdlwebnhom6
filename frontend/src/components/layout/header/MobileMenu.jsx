@@ -48,6 +48,7 @@ export default function MobileMenu({ open, onClose, lang, onLangChange, activeCa
           <SearchBar
             className="md:hidden"
             value={query}
+            onPick={onClose}
             onSubmit={(q) => {
               onSearch?.(q)
               onClose()
