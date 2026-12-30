@@ -5,7 +5,7 @@ admin_audit_log: thêm hai thao tác organizer_approve, organizer_reject.
 Hạ phiên bản: xoá bảng (mất lịch sử hồ sơ) và hai loại nhật ký mới; Ban tổ chức đã duyệt vẫn giữ nguyên.
 
 Revision ID: 0031
-Revises: 0029
+Revises: 0030
 Create Date: 2026-12-30
 """
 from typing import Sequence, Union
@@ -14,12 +14,12 @@ import sqlalchemy as sa
 from alembic import op
 
 revision: str = "0031"
-down_revision: Union[str, Sequence[str], None] = "0029"
+down_revision: Union[str, Sequence[str], None] = "0030"
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 
 OLD = ("event_approve", "event_reject", "event_cancel", "withdraw_paid", "withdraw_reject",
-       "resale_withdraw_paid", "resale_withdraw_reject", "user_lock", "user_unlock", "listing_remove")
+       "resale_withdraw_paid", "resale_withdraw_reject", "user_lock", "user_unlock", "listing_remove", "money_refund", "money_ignore")
 NEW = ("organizer_approve", "organizer_reject")
 
 

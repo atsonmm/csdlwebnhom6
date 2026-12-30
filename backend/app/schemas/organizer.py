@@ -29,6 +29,11 @@ class DecideWithdrawalIn(BaseModel):
     note: Any = None
 
 
+class ResolveMoneyIn(BaseModel):
+    resolution: Any = None
+    note: Any = None
+
+
 class VenueMapSpecIn(BaseModel):
     """Spec v3 của trình dựng sơ đồ vector (0014); kiểm tra chi tiết ở services/map_builder.validate_spec"""
     version: Any = None

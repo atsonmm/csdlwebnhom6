@@ -1132,6 +1132,18 @@
         "title": "ResetIn",
         "type": "object"
       },
+      "ResolveMoneyIn": {
+        "properties": {
+          "note": {
+            "title": "Note"
+          },
+          "resolution": {
+            "title": "Resolution"
+          }
+        },
+        "title": "ResolveMoneyIn",
+        "type": "object"
+      },
       "ReviewIn": {
         "properties": {
           "decision": {
@@ -1535,6 +1547,117 @@
           }
         },
         "summary": "Admin Audit",
+        "tags": [
+          "Quản trị sàn — vận hành"
+        ]
+      }
+    },
+    "/api/admin/bank-transactions": {
+      "get": {
+        "description": "Sổ tiền chuyển khoản: status = open (không ra vé, chưa xử lý) | done | matched | all; kèm openCount, openAmount",
+        "operationId": "admin_bank_transactions_api_admin_bank_transactions_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "default": "open",
+              "title": "Status",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": "1",
+              "title": "Page",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Admin Bank Transactions Api Admin Bank Transactions Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Admin Bank Transactions",
+        "tags": [
+          "Quản trị sàn — vận hành"
+        ]
+      }
+    },
+    "/api/admin/bank-transactions/{transaction_id}/resolve": {
+      "post": {
+        "description": "Đánh dấu đã hoàn tiền (refunded) hoặc bỏ qua (ignored), ghi chú 3–300 ký tự. Không tự chuyển tiền; 409 nếu đã xử lý / đã ra vé",
+        "operationId": "admin_resolve_money_api_admin_bank_transactions__transaction_id__resolve_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "transaction_id",
+            "required": true,
+            "schema": {
+              "title": "Transaction Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResolveMoneyIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Admin Resolve Money Api Admin Bank Transactions  Transaction Id  Resolve Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Admin Resolve Money",
         "tags": [
           "Quản trị sàn — vận hành"
         ]

@@ -17,6 +17,8 @@ export const AUDIT_ACTIONS = {
   listing_remove: 'Gỡ tin bán lại',
   organizer_approve: 'Duyệt Ban tổ chức',
   organizer_reject: 'Trả lại đăng ký BTC',
+  money_refund: 'Hoàn tiền chuyển khoản',
+  money_ignore: 'Bỏ qua khoản chuyển',
 }
 const DANGER = new Set(['event_cancel', 'user_lock', 'listing_remove', 'event_reject', 'withdraw_reject', 'resale_withdraw_reject', 'organizer_reject'])
 

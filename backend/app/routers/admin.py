@@ -7,7 +7,7 @@ from app.middlewares.auth import require_role
 from app.config.database import get_db
 from app.models.users import User
 from app.controllers import admin_controller as ctrl
-from app.schemas.organizer import CancelIn, DecideWithdrawalIn, LockIn, ReasonIn
+from app.schemas.organizer import CancelIn, DecideWithdrawalIn, LockIn, ReasonIn, ResolveMoneyIn
 
 router = APIRouter(tags=["Quản trị sàn — vận hành"])
 ADMIN = require_role("admin")
@@ -89,6 +89,20 @@ def admin_decide_resale_withdrawal(withdrawal_id: str, body: DecideWithdrawalIn,
                                    db: Session = Depends(get_db)) -> dict:
     """Đánh dấu đã chuyển / từ chối (kèm lý do) một yêu cầu rút tiền bán lại"""
     return ctrl.admin_decide_resale_withdrawal(withdrawal_id, body, _admin, db, tasks)
+
+
+@router.get("/admin/bank-transactions")
+def admin_bank_transactions(status: str = "open", page: str = "1", _admin: User = Depends(ADMIN),
+                            db: Session = Depends(get_db)) -> dict:
+    """Sổ tiền chuyển khoản: status = open (không ra vé, chưa xử lý) | done | matched | all; kèm openCount, openAmount"""
+    return ctrl.admin_bank_transactions(status, page, _admin, db)
+
+
+@router.post("/admin/bank-transactions/{transaction_id}/resolve")
+def admin_resolve_money(transaction_id: str, body: ResolveMoneyIn, _admin: User = Depends(ADMIN),
+                        db: Session = Depends(get_db)) -> dict:
+    """Đánh dấu đã hoàn tiền (refunded) hoặc bỏ qua (ignored), ghi chú 3–300 ký tự. Không tự chuyển tiền; 409 nếu đã xử lý / đã ra vé"""
+    return ctrl.admin_resolve_money(transaction_id, body, _admin, db)
 
 
 @router.get("/admin/audit")
