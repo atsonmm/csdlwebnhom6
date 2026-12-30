@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router-dom'
 import { cn } from '@/utils/utils'
 import Container from './Container'
 
@@ -12,19 +13,19 @@ export function SectionHeading({ title, href, linkLabel = 'Xem tất cả →', 
       <h2 className="font-display text-3xl font-medium leading-tight tracking-tight md:text-[44px]">{t(title)}</h2>
       {action}
       {href && (
-        <a
-          href={href}
+        <Link
+          to={href}
           className="inline-flex min-h-11 shrink-0 items-center text-xs font-semibold underline decoration-ink underline-offset-4 transition-colors hover:text-accent hover:decoration-accent md:min-h-0 md:text-sm"
         >
           {t(linkLabel)}
-        </a>
+        </Link>
       )}
     </div>
   )
 }
 /**
  * Khung section chuẩn: khoảng cách dọc + Container + heading tuỳ chọn.
- * <Section id="nhac-song" title="Nhạc sống" href="#">…</Section>
+ * <Section id="nhac-song" title="Nhạc sống" href="/?danh-muc=nhac-song">…</Section>
  */
 export default function Section({ id, title, href, action, className, containerClassName, children }) {
   return (
