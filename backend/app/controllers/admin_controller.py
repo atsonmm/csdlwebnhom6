@@ -5,9 +5,9 @@ from app.models.users import User
 from app.middlewares.errors import not_found
 from sqlalchemy import select
 from app.models.catalog import Event
-from app.services import admin_tools, checkin, manage, notify, org_events, org_orders, org_reports, resale_payouts, withdrawals
+from app.services import admin_tools, bank_ledger, checkin, manage, notify, org_events, org_orders, org_reports, resale_payouts, withdrawals
 from app.controllers.organizer_controller import parse_event_id
-from app.schemas.organizer import CancelIn, DecideWithdrawalIn, LockIn, ReasonIn
+from app.schemas.organizer import CancelIn, DecideWithdrawalIn, LockIn, ReasonIn, ResolveMoneyIn
 from app.services.org_orders import ID_RE
 
 
@@ -118,6 +118,16 @@ def _commit(db: Session, fn):
     except Exception:
         db.rollback()
         raise
+
+
+def admin_bank_transactions(status: str, page: str, _admin: User, db: Session) -> dict:
+    # GET /admin/bank-transactions
+    return bank_ledger.listing(db, status, page)
+
+
+def admin_resolve_money(transaction_id: str, body: ResolveMoneyIn, admin: User, db: Session) -> dict:
+    # POST /admin/bank-transactions/{id}/resolve — đánh dấu + nhật ký trong MỘT transaction
+    return _commit(db, lambda: bank_ledger.resolve(db, admin, transaction_id, body.resolution, body.note))
 
 
 def admin_audit(action: str, page: str, _admin: User, db: Session) -> dict:

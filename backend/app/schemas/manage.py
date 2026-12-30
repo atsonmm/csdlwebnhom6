@@ -3,11 +3,6 @@ from typing import Any
 from pydantic import BaseModel
 
 
-class OrganizerIn(BaseModel):
-    orgName: Any = ""
-    phone: Any = ""
-    description: Any = ""
-
 class ReviewIn(BaseModel):
     decision: Any = ""
     reason: Any = ""

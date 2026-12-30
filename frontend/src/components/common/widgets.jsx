@@ -56,7 +56,7 @@ export function Panel({ title, action, className, children }) {
 /* ==================== Nút chuyển chế độ (Doanh thu | Số vé) ==================== */
 export function Toggle({ items, value, onChange }) {
   return (
-    <div role="tablist" className="flex gap-2">
+    <div role="tablist" className="flex flex-wrap gap-2">
       {items.map((it) => (
         <button
           key={it.id}
@@ -64,7 +64,7 @@ export function Toggle({ items, value, onChange }) {
           role="tab"
           aria-selected={value === it.id}
           onClick={() => onChange(it.id)}
-          className={cn('press h-9 rounded-sm border border-line px-3.5 text-sm font-bold', value === it.id ? 'bg-ink text-bg' : 'bg-surface')}
+          className={cn('press h-9 whitespace-nowrap rounded-sm border border-line px-3.5 text-sm font-bold', value === it.id ? 'bg-ink text-bg' : 'bg-surface')}
         >
           {it.label}
         </button>

@@ -216,9 +216,32 @@ test('description starts with the template; leaving [placeholders] blocks "Tiế
   expect(screen.getByLabelText('Đoạn chữ 1')).toHaveValue('Nội dung của tôi, đủ dài để lưu lại.')
 })
 
+test('approved organizer: saved profile and bank account are shown, not asked again, and still sent', async () => {
+  const onDone = vi.fn()
+  const payout = { bankName: 'BIDV', accountNumber: '1234567890', accountHolder: 'CONG TY ABC', branch: null }
+  renderPage(<EventWizard organizer={ORG} payout={payout} onDone={onDone} onCancel={() => {}} />)
+  expect(screen.getByText('Công ty Fixture')).toBeInTheDocument()
+  set('Tên sự kiện', 'Đêm Nhạc Wizard')
+  set('Tên địa điểm', 'Nhà hát Lớn')
+  await pickPlace('1', null)
+  set('Số nhà, tên đường', '1 Tràng Tiền')
+  set('Đoạn chữ 1', 'Giới thiệu đủ dài cho sự kiện mới.')
+  await next()
+  await fillStep2()
+  await next()
+  expect(screen.queryByLabelText('Số tài khoản', { exact: false })).toBeNull()
+  expect(screen.getByText('1234567890')).toBeInTheDocument()
+  await userEvent.click(screen.getByRole('button', { name: 'Gửi sàn duyệt' }))
+  await waitFor(() => expect(onDone).toHaveBeenCalled())
+  expect(posted[0].body.organizer.orgName).toBe('Công ty Fixture')
+  expect(posted[0].body.payout).toEqual({ ...payout, branch: '' })
+})
+
 test('organizer block: logo uploads with kind=logo and is sent with the event', async () => {
   const onDone = vi.fn()
   renderPage(<EventWizard organizer={ORG} onDone={onDone} onCancel={() => {}} />)
+  expect(screen.queryByLabelText('Tên ban tổ chức', { exact: false })).toBeNull() // đã có hồ sơ → không hỏi lại
+  await userEvent.click(screen.getByRole('button', { name: 'Sửa thông tin ban tổ chức' }))
   expect(screen.getByLabelText('Tên ban tổ chức', { exact: false })).toHaveValue('Công ty Fixture')
   await userEvent.upload(screen.getByLabelText('Logo ban tổ chức'), new File(['x'], 'l.png', { type: 'image/png' }))
   expect(upload).toHaveBeenCalledWith('/organizer/upload?kind=logo', expect.any(File))

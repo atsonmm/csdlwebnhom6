@@ -22,6 +22,15 @@ export function Field({ label, hint, error, required, className, children }) {
   )
 }
 
+/** Nút mở ô nhập của phần đã có sẵn trong hồ sơ (thông tin ban tổ chức, tài khoản nhận tiền) */
+export function EditSaved({ label, onClick }) {
+  return (
+    <button type="button" aria-label={label} onClick={onClick} className="min-h-11 px-1 text-sm font-semibold text-accent underline underline-offset-4 md:min-h-0">
+      Sửa
+    </button>
+  )
+}
+
 export function ErrorBox({ message }) {
   if (!message) return null
   return (

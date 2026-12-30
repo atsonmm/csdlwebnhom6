@@ -266,7 +266,8 @@ Object.assign(POLICIES, {
       {
         heading: '1. Đăng ký Ban tổ chức',
         list: [
-          'Từ tài khoản khách hàng, chọn “Tạo sự kiện” và điền tên đơn vị, người liên hệ, số điện thoại để kích hoạt Kênh Ban tổ chức.',
+          'Từ tài khoản khách hàng, chọn “Tạo sự kiện” và gửi hồ sơ gồm thông tin đơn vị, người đại diện và tài khoản nhận tiền. Kênh Ban tổ chức được mở sau khi TicketNow duyệt hồ sơ.',
+          'Hồ sơ chưa đạt được trả lại kèm lý do; bạn có thể sửa và gửi lại.',
           'BTC cam kết thông tin cung cấp là chính xác và có đủ tư cách pháp lý để tổ chức sự kiện, bao gồm giấy phép biểu diễn hoặc văn bản chấp thuận của cơ quan có thẩm quyền khi pháp luật yêu cầu.',
         ],
       },

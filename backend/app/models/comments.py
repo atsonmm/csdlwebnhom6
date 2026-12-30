@@ -16,6 +16,7 @@ TABLE_COMMENTS = {
     "sessions": "Phiên đăng nhập; chỉ lưu SHA-256 của token, không lưu token gốc",
     "password_resets": "Yêu cầu đặt lại mật khẩu (token băm, hạn dùng, đã dùng chưa)",
     "organizers": "Hồ sơ Ban tổ chức; 1 tài khoản = 1 đơn vị tổ chức",
+    "organizer_applications": "Hồ sơ đăng ký Ban tổ chức: khách gửi, Admin duyệt (ghi vào organizers) hoặc trả lại kèm lý do",
     "coupons": "Mã giảm giá: số tiền giảm và giá trị đơn tối thiểu",
     "tier_stock": "Kho vé theo suất + hạng: presold (bán sẵn trước khi hệ thống chạy) + sold (bán qua hệ thống) ≤ capacity",
     "seat_holds": "Ghế đã bán theo suất; order_id NULL = đã bán sẵn. Khoá chính chặn bán trùng ghế",

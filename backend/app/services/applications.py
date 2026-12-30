@@ -1,0 +1,183 @@
+"""Hồ sơ đăng ký Ban tổ chức: khách gửi → Admin duyệt (thành Ban tổ chức) hoặc trả lại (khách sửa rồi gửi lại).
+
+Bảng organizers chỉ được ghi khi duyệt, nên mọi quyền của Ban tổ chức vẫn chỉ dựa vào users.role như trước."""
+import re
+from typing import Any
+
+from fastapi import HTTPException
+from sqlalchemy import func, or_, select
+from sqlalchemy.dialects.postgresql import insert
+from sqlalchemy.orm import Session
+
+from app.models.applications import OrganizerApplication as App
+from app.models.catalog import Category
+from app.models.locations import Province
+from app.models.users import Organizer, User
+from app.services import admin_tools
+from app.services.manage import image_url, validated_payout
+from app.utils.textnorm import normalize_vi
+from app.utils.timefmt import iso_vn
+from app.utils.validators import EMAIL_MAX, as_str, is_email, is_phone, normalize_phone
+
+TAX_RE = re.compile(r"[0-9]{10}(-[0-9]{3})?")
+WEB_RE = re.compile(r"https?://[^\s/]+\.[^\s/]{2,}(/\S*)?", re.IGNORECASE)
+STATUSES = ("pending", "approved", "rejected")
+DESCRIPTION_MIN, DESCRIPTION_MAX = 30, 500
+LIST_MAX = 100
+NOT_FOUND = "Không tìm thấy hồ sơ đăng ký"
+
+
+def _text(raw: dict, key: str, low: int, high: int, message: str) -> str:
+    value = " ".join(as_str(raw.get(key)).split())
+    if not low <= len(value) <= high:
+        raise HTTPException(400, message)
+    return value
+
+
+def validated(db: Session, raw: dict) -> dict:
+    """Kiểm tra toàn bộ hồ sơ (4 bước của form) → cột của organizer_applications"""
+    kind = raw.get("kind")
+    if kind not in ("individual", "company"):
+        raise HTTPException(400, "Vui lòng chọn cá nhân hoặc doanh nghiệp")
+    name = _text(raw, "orgName", 2, 80, "Vui lòng nhập tên đơn vị tổ chức (2–80 ký tự)")
+    tax = None
+    if kind == "company":
+        tax = re.sub(r"\s", "", as_str(raw.get("taxCode")))
+        if not TAX_RE.fullmatch(tax):
+            raise HTTPException(400, "Mã số thuế gồm 10 chữ số, hoặc 10 chữ số kèm -XXX của chi nhánh")
+    category = as_str(raw.get("category"))
+    if not category or db.get(Category, category[:40]) is None:
+        raise HTTPException(400, "Vui lòng chọn lĩnh vực tổ chức chính")
+    description = as_str(raw.get("description")).strip()
+    if not DESCRIPTION_MIN <= len(description) <= DESCRIPTION_MAX:
+        raise HTTPException(400, f"Giới thiệu đơn vị cần {DESCRIPTION_MIN}–{DESCRIPTION_MAX} ký tự")
+    website = as_str(raw.get("website")).strip()
+    if website and (len(website) > 200 or not WEB_RE.fullmatch(website)):
+        raise HTTPException(400, "Website cần bắt đầu bằng http:// hoặc https://")
+    contact = _text(raw, "contactName", 2, 60, "Vui lòng nhập họ tên người đại diện (2–60 ký tự)")
+    title = _text(raw, "contactTitle", 0, 60, "Chức vụ tối đa 60 ký tự")
+    if not is_phone(raw.get("phone")):
+        raise HTTPException(400, "Số điện thoại liên hệ không hợp lệ")
+    email = as_str(raw.get("email")).strip().lower()
+    if len(email) > EMAIL_MAX or not is_email(email):
+        raise HTTPException(400, "Email liên hệ không hợp lệ")
+    province = raw.get("provinceCode")
+    if isinstance(province, bool) or not isinstance(province, int) or not 0 < province < 1000 or db.get(Province, province) is None:
+        raise HTTPException(400, "Vui lòng chọn tỉnh / thành phố")
+    address = _text(raw, "address", 5, 200, "Vui lòng nhập địa chỉ (5–200 ký tự)")
+    payout = validated_payout(raw.get("payout") or {})
+    if raw.get("acceptTerms") is not True:
+        raise HTTPException(400, "Bạn cần đồng ý với Điều khoản dành cho Ban tổ chức")
+    return {"kind": kind, "org_name": name, "tax_code": tax, "category_id": category, "description": description,
+            "website": website or None, "logo_url": image_url(raw.get("logoUrl")), "contact_name": contact,
+            "contact_title": title or None, "phone": normalize_phone(raw.get("phone")), "email": email,
+            "province_code": province, "address": address, "bank_name": payout["bankName"],
+            "bank_account_number": payout["accountNumber"], "bank_account_holder": payout["accountHolder"],
+            "bank_branch": payout["branch"]}
+
+
+def submit(db: Session, user: User, raw: dict) -> App:
+    """Gửi hồ sơ mới (hoặc gửi lại sau khi bị trả). Khoá dòng tài khoản: bấm gửi hai lần chỉ ra một hồ sơ"""
+    db.refresh(user, with_for_update=True)
+    if user.role == "admin":
+        raise HTTPException(400, "Tài khoản quản trị không thể đăng ký làm Ban tổ chức")
+    if user.role == "organizer":
+        raise HTTPException(409, "Tài khoản của bạn đã là Ban tổ chức")
+    if db.scalar(select(App.id).where(App.user_id == user.id, App.status == "pending")) is not None:
+        raise HTTPException(409, "Hồ sơ của bạn đang chờ duyệt")
+    row = App(user_id=user.id, **validated(db, raw))
+    db.add(row)
+    db.flush()
+    db.refresh(row)
+    return row
+
+
+def to_json(db: Session, a: App) -> dict:
+    return {"id": a.id, "code": f"HS-{a.id:05d}", "status": a.status, "kind": a.kind, "orgName": a.org_name, "taxCode": a.tax_code,
+            "category": a.category_id, "categoryLabel": db.get(Category, a.category_id).label,
+            "description": a.description, "website": a.website, "logoUrl": a.logo_url, "contactName": a.contact_name,
+            "contactTitle": a.contact_title, "phone": a.phone, "email": a.email, "provinceCode": a.province_code,
+            "provinceName": db.get(Province, a.province_code).name, "address": a.address,
+            "payout": {"bankName": a.bank_name, "accountNumber": a.bank_account_number,
+                       "accountHolder": a.bank_account_holder, "branch": a.bank_branch},
+            "rejectReason": a.reject_reason, "createdAt": iso_vn(a.created_at), "decidedAt": iso_vn(a.decided_at)}
+
+
+def latest(db: Session, user: User) -> dict | None:
+    """Hồ sơ mới nhất của chính người dùng (None = chưa gửi lần nào)"""
+    row = db.scalar(select(App).where(App.user_id == user.id).order_by(App.id.desc()).limit(1))
+    return to_json(db, row) if row else None
+
+
+# ------------------------------------------------------------------ Admin
+def _warnings(db: Session, a: App) -> list[str]:
+    """Điểm Admin nên xem kỹ. Chỉ nhắc, không tự từ chối"""
+    out = []
+    other = (App.user_id != a.user_id) & App.status.in_(("pending", "approved"))
+    if a.tax_code and db.scalar(select(App.id).where(other, App.tax_code == a.tax_code).limit(1)):
+        out.append("Mã số thuế trùng với hồ sơ của tài khoản khác")
+    in_apps = select(App.user_id).where(other, App.bank_account_number == a.bank_account_number)
+    in_orgs = select(Organizer.user_id).where(Organizer.user_id != a.user_id, Organizer.bank_account_number == a.bank_account_number)
+    if db.scalar(in_apps.union(in_orgs).limit(1)):
+        out.append("Số tài khoản nhận tiền trùng với đơn vị khác")
+    if db.scalar(select(Organizer.user_id).where(Organizer.user_id != a.user_id,
+                                                 func.lower(Organizer.org_name) == a.org_name.lower()).limit(1)):
+        out.append("Tên đơn vị trùng với một Ban tổ chức đang hoạt động")
+    if a.kind == "individual" and normalize_vi(a.bank_account_holder) != normalize_vi(a.contact_name):
+        out.append("Tên chủ tài khoản khác tên người đại diện")
+    return out
+
+
+def admin_list(db: Session, status: str, q: str) -> dict:
+    """Hồ sơ theo trạng thái: đang chờ → cũ trước (ai gửi trước duyệt trước), đã xử lý → mới trước"""
+    if status not in STATUSES:
+        raise HTTPException(400, "Trạng thái không hợp lệ")
+    stmt = select(App, User).join(User, User.id == App.user_id).where(App.status == status)
+    text = " ".join((q or "").split())[:80].replace("%", "").replace("_", "")
+    if text:
+        like = f"%{text}%"
+        stmt = stmt.where(or_(App.org_name.ilike(like), App.contact_name.ilike(like), App.email.ilike(like),
+                              App.phone.ilike(like), App.tax_code.ilike(like)))
+    order = (App.id,) if status == "pending" else (App.decided_at.desc(), App.id.desc())
+    rows = db.execute(stmt.order_by(*order).limit(LIST_MAX)).all()
+    tries = dict(db.execute(select(App.user_id, func.count()).where(App.user_id.in_({a.user_id for a, _ in rows}))
+                            .group_by(App.user_id)).all()) if rows else {}
+    pending = db.scalar(select(func.count()).select_from(App).where(App.status == "pending")) or 0
+    return {"pending": pending, "applications": [
+        to_json(db, a) | {"account": {"id": u.id, "name": u.name, "email": u.email, "phone": u.phone, "createdAt": iso_vn(u.created_at)},
+                          "attempts": tries.get(a.user_id, 1), "warnings": _warnings(db, a) if a.status == "pending" else []}
+        for a, u in rows]}
+
+
+def decide(db: Session, admin: User, application_id: int, decision: Any, reason: Any) -> App:
+    """Duyệt → ghi hồ sơ Ban tổ chức + đổi vai trò; trả lại → bắt buộc lý do. Ghi nhật ký cùng transaction"""
+    if decision not in ("approve", "reject"):
+        raise HTTPException(400, "Quyết định không hợp lệ")
+    a = db.scalar(select(App).where(App.id == application_id).with_for_update())
+    if a is None:
+        raise HTTPException(404, NOT_FOUND)
+    if a.status != "pending":
+        raise HTTPException(409, "Hồ sơ này đã được xử lý")
+    if decision == "reject":
+        note = " ".join(as_str(reason).split())
+        if not 5 <= len(note) <= 300:
+            raise HTTPException(400, admin_tools.REASON_MSG)
+        a.status, a.reject_reason = "rejected", note
+        summary, action = f"Trả lại hồ sơ đăng ký của “{a.org_name}” — {note}", "organizer_reject"
+    else:
+        user = db.get(User, a.user_id, with_for_update=True, populate_existing=True)
+        if user.locked_at is not None:
+            raise HTTPException(409, "Tài khoản này đang bị khoá, không thể duyệt")
+        values = {"org_name": a.org_name, "phone": a.phone, "description": a.description, "logo_url": a.logo_url,
+                  "bank_name": a.bank_name, "bank_account_number": a.bank_account_number,
+                  "bank_account_holder": a.bank_account_holder, "bank_branch": a.bank_branch}
+        db.execute(insert(Organizer).values(user_id=user.id, **values)
+                   .on_conflict_do_update(index_elements=["user_id"], set_=values))
+        user.role = "organizer"
+        a.status = "approved"
+        summary, action = f"Duyệt Ban tổ chức “{a.org_name}”", "organizer_approve"
+    a.decided_at, a.decided_by = func.now(), admin.id
+    db.flush()
+    db.refresh(a)
+    admin_tools.log(db, admin, action, "organizer", a.user_id, summary)
+    return a

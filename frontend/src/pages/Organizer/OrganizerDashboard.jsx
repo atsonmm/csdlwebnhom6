@@ -1,8 +1,7 @@
 import { useMemo, useState } from 'react'
-import { AlertCircle, Ban, Check, ChevronDown, ExternalLink, Pencil } from 'lucide-react'
+import { AlertCircle, Ban, ChevronDown, ExternalLink, Pencil } from 'lucide-react'
 import { Link, Navigate, useSearchParams } from 'react-router-dom'
 import { categories } from '@/constants/navigation'
-import { api } from '@/services/api'
 import { cn } from '@/utils/utils'
 import { FEE_RATE, FILTERS, STATUS, countByFilter, filterEvents, normalizeLoc, stamp } from '@/utils/dashboard'
 import { forgetEventDetail, useEventDetail } from '@/hooks/useEventDetail'
@@ -15,6 +14,7 @@ import GateView from '@/pages/Organizer/components/GateView'
 import OrdersView from '@/pages/Organizer/components/OrdersView'
 import QueueLimit from '@/pages/Organizer/components/QueueLimit'
 import ReportsView from '@/pages/Organizer/components/ReportsView'
+import OrganizerSignup from '@/pages/Organizer/signup/OrganizerSignup'
 import EventWizard from '@/pages/Organizer/create/EventWizard'
 import { removeDraft } from '@/hooks/useDraftState'
 import WithdrawalsView, { MIN_WITHDRAW, WithdrawDialog, useWithdrawals } from '@/pages/Organizer/components/WithdrawalsView'
@@ -47,101 +47,12 @@ const greeting = () => {
   return h < 11 ? 'Chào buổi sáng' : h < 14 ? 'Chào buổi trưa' : h < 18 ? 'Chào buổi chiều' : 'Chào buổi tối'
 }
 
-const inputCls = 'h-11 w-full rounded-sm border border-line bg-white px-3.5 text-sm outline-none transition focus:border-accent'
-
-function Field({ label, hint, className, children }) {
-  return (
-    <label className={cn('block', className)}>
-      <span className="mb-1.5 block text-sm font-bold">{label}</span>
-      {children}
-      {hint && <span className="mt-1 block text-xs text-muted">{hint}</span>}
-    </label>
-  )
-}
-
 function ErrorBox({ message }) {
   if (!message) return null
   return (
     <p role="alert" className="flex animate-pop items-start gap-2 rounded-sm border border-danger bg-danger/10 px-3 py-2.5 text-sm font-medium text-danger">
       <AlertCircle className="mt-0.5 size-4 shrink-0" /> {message}
     </p>
-  )
-}
-
-/* ==================== Đăng ký làm Ban tổ chức ==================== */
-function OrganizerSignup() {
-  const { user, login } = useAuth()
-  const toast = useToast()
-  const [form, setForm] = useState({ orgName: '', phone: user.phone || '', description: '' })
-  const [agree, setAgree] = useState(false)
-  const [error, setError] = useState('')
-  const [loading, setLoading] = useState(false)
-  const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }))
-
-  const submit = async (e) => {
-    e.preventDefault()
-    setLoading(true)
-    setError('')
-    try {
-      const { user: u } = await api('/organizer/register', { method: 'POST', body: form })
-      login(u)
-      toast('Chào mừng Ban tổ chức mới! Giờ bạn có thể tạo sự kiện.')
-    } catch (err) {
-      setError(err.message)
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  return (
-    <div className="min-h-dvh bg-bg px-4 py-10">
-      <div className="mx-auto max-w-5xl">
-        <Link to="/" className="font-display text-2xl font-medium tracking-tight">
-          Ticket<span className="text-accent">Now</span>
-        </Link>
-        <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_440px] lg:items-start">
-          <div>
-            <span className="inline-block rounded-sm border border-accent px-3 py-1 text-xs font-semibold uppercase tracking-[0.1em] text-accent">Dành cho ban tổ chức</span>
-            <h1 className="mt-4 font-display text-4xl font-medium leading-[1.05] tracking-tight sm:text-5xl">Mở quầy vé của riêng bạn trên TicketNow</h1>
-            <ul className="mt-6 space-y-3 text-[15px]">
-              {['Tạo sự kiện, đặt loại vé và giá trong vài phút', 'Sàn duyệt hồ sơ rồi đưa sự kiện lên trang chủ', 'Theo dõi doanh thu, hoá đơn và lấp đầy theo thời gian thực', 'Mỗi vé một mã check-in riêng, soát vé tại cổng'].map((t) => (
-                <li key={t} className="flex items-start gap-3">
-                  <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full border border-line bg-accent text-white">
-                    <Check className="size-3.5" strokeWidth={3} />
-                  </span>
-                  {t}
-                </li>
-              ))}
-            </ul>
-            <p className="mt-6 text-sm text-muted">Phí sàn {FEE_RATE}% trên mỗi vé bán ra. Không thu phí đăng ký.</p>
-          </div>
-
-          <form onSubmit={submit} className="space-y-4 rounded-sm border border-line bg-surface p-6 sm:p-7">
-            <h2 className="font-display text-2xl font-medium">Đăng ký Ban tổ chức</h2>
-            <p className="-mt-2 text-sm text-muted">
-              Tài khoản: <b className="text-ink">{user.email || user.phone}</b>
-            </p>
-            <ErrorBox message={error} />
-            <Field label="Tên đơn vị tổ chức">
-              <input className={inputCls} value={form.orgName} onChange={set('orgName')} placeholder="VD: Công ty Sự kiện ABC" required />
-            </Field>
-            <Field label="Số điện thoại liên hệ">
-              <input className={inputCls} type="tel" value={form.phone} onChange={set('phone')} placeholder="0912345678" required />
-            </Field>
-            <Field label="Giới thiệu ngắn (không bắt buộc)">
-              <textarea className={cn(inputCls, 'h-24 py-2.5')} value={form.description} onChange={set('description')} placeholder="Các sự kiện bạn thường tổ chức…" />
-            </Field>
-            <label className="flex items-start gap-2.5 text-sm text-muted">
-              <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} className="mt-0.5 size-4 accent-ok" />
-              Tôi đồng ý với Điều khoản dành cho Ban tổ chức và chính sách phí sàn.
-            </label>
-            <Button type="submit" variant="accent" size="lg" className="w-full" disabled={!agree || loading}>
-              {loading ? 'Đang đăng ký…' : 'Trở thành Ban tổ chức'}
-            </Button>
-          </form>
-        </div>
-      </div>
-    </div>
   )
 }
 

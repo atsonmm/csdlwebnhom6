@@ -10,11 +10,13 @@ const LIMIT = 10 // quá nhiều việc thì chỉ hiện 10 dòng đầu, còn 
 const KINDS = [
   { id: 'all', label: 'Tất cả' },
   { id: 'approve', label: 'Duyệt sự kiện' },
+  { id: 'signup', label: 'Đăng ký BTC' },
   { id: 'money', label: 'Rút tiền' },
   { id: 'abuse', label: 'Vi phạm' },
 ]
 const TAG = {
   approve: { label: 'DUYỆT', cls: 'text-accent' },
+  signup: { label: 'ĐĂNG KÝ', cls: 'text-accent' },
   money: { label: 'RÚT TIỀN', cls: 'text-[#6a4b00]' },
   abuse: { label: 'VI PHẠM', cls: 'text-danger' },
   stale: { label: 'Ế ĐƠN', cls: 'text-muted' },
@@ -26,26 +28,29 @@ const ago = (iso) => {
 }
 
 /**
- * Hàng đợi việc cần quyết định của Admin — gom từ 5 nguồn có sẵn (không có API riêng):
- * hồ sơ chờ duyệt, yêu cầu rút tiền BTC + bán lại, tin bán lại giá thấp, sự kiện ế đơn.
+ * Hàng đợi việc cần quyết định của Admin — gom từ 6 nguồn có sẵn (không có API riêng):
+ * đăng ký Ban tổ chức, hồ sơ chờ duyệt, yêu cầu rút tiền BTC + bán lại, tin bán lại giá thấp, sự kiện ế đơn.
  * Việc cần nhập lý do (từ chối, gỡ tin) mở sang màn tương ứng; việc một chạm (Duyệt, Đã chuyển) làm ngay tại dòng.
  */
 export function useDeskQueue({ pending, stale, refresh }) {
   const btc = useApiQuery('/admin/withdrawals', { status: 'pending', r: refresh })
   const resale = useApiQuery('/admin/resale-withdrawals', { status: 'pending', r: refresh })
   const low = useApiQuery('/admin/resale-listings', { flag: 'low', status: 'listed', r: refresh })
+  const signup = useApiQuery('/admin/organizer-applications', { status: 'pending', r: refresh })
   const items = useMemo(() => {
     const out = []
+    for (const a of signup.data?.applications || []) out.push({ key: `a${a.id}`, kind: 'signup', a })
     for (const p of pending) out.push({ key: `e${p.id}`, kind: 'approve', event: p })
     for (const w of btc.data?.withdrawals || []) out.push({ key: `w${w.id}`, kind: 'money', w, scope: 'btc' })
     for (const w of resale.data?.withdrawals || []) out.push({ key: `r${w.id}`, kind: 'money', w, scope: 'resale' })
     for (const l of low.data?.listings || []) out.push({ key: `l${l.id}`, kind: 'abuse', l })
     for (const e of stale) out.push({ key: `s${e.id}`, kind: 'stale', e })
     return out
-  }, [pending, stale, btc.data, resale.data, low.data])
-  const loading = !btc.data || !resale.data || !low.data
-  const error = btc.error || resale.error || low.error
+  }, [pending, stale, signup.data, btc.data, resale.data, low.data])
+  const loading = !signup.data || !btc.data || !resale.data || !low.data
+  const error = signup.error || btc.error || resale.error || low.error
   const reload = () => {
+    signup.reload()
     btc.reload()
     resale.reload()
     low.reload()
@@ -85,6 +90,15 @@ function Row({ it, onPreview, onDecideEvent, onGo, onDone }) {
           Duyệt
         </Button>
       </>
+    )
+  } else if (it.kind === 'signup') {
+    const a = it.a
+    title = a.orgName
+    sub = `${a.kind === 'company' ? 'Doanh nghiệp' : 'Cá nhân'} · ${a.contactName} · gửi ${ago(a.createdAt)}${a.warnings.length ? ` · ${a.warnings.length} điểm cần xem` : ''}`
+    actions = (
+      <Button size="sm" variant="light" onClick={() => onGo('people', 'applications')}>
+        Xem hồ sơ
+      </Button>
     )
   } else if (it.kind === 'money') {
     const w = it.w

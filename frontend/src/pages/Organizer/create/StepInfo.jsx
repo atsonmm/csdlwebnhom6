@@ -1,10 +1,11 @@
+import { useState } from 'react'
 import { Globe, MapPin } from 'lucide-react'
 import { categories } from '@/constants/navigation'
 import { useProvinces, useWards } from '@/hooks/useLocations'
 import { cn } from '@/utils/utils'
 import ImageDrop from './ImageDrop'
 import ContentEditor from './ContentEditor'
-import { Card, Field, inputCls } from './ui'
+import { Card, EditSaved, Field, inputCls } from './ui'
 
 const MODES = [
   { online: false, label: 'Sự kiện Offline', icon: MapPin, note: 'Tổ chức tại một địa điểm' },
@@ -66,10 +67,24 @@ function AddressFields({ d, set, errors, locked }) {
   )
 }
 
-/** Khối Ban tổ chức: logo 275×275, tên, thông tin — lưu lên hồ sơ BTC, dùng cho mọi sự kiện */
+/** Khối Ban tổ chức: đã có hồ sơ → chỉ hiện lại, bấm Sửa mới mở ô nhập; chưa có (BTC cũ) → điền tại đây. Lưu lên hồ sơ, dùng cho mọi sự kiện */
 function OrganizerBlock({ d, set, errors }) {
   const org = d.organizer
   const setOrg = (patch) => set({ organizer: { ...org, ...patch } })
+  const [editing, setEditing] = useState(org.orgName.trim().length < 2)
+  if (!editing && !errors.orgName && !errors.orgDescription)
+    return (
+      <Card title="Ban tổ chức" aside={<EditSaved label="Sửa thông tin ban tổ chức" onClick={() => setEditing(true)} />}>
+        <div className="flex items-start gap-4">
+          {org.logoUrl && <img src={org.logoUrl} alt="Logo ban tổ chức" className="size-16 shrink-0 rounded-sm border border-line object-contain" />}
+          <div className="min-w-0">
+            <p className="font-semibold">{org.orgName}</p>
+            {org.description && <p className="mt-1 text-sm whitespace-pre-line text-muted">{org.description}</p>}
+            <p className="mt-2 text-xs text-muted">Lấy từ hồ sơ Ban tổ chức của bạn, không cần điền lại.</p>
+          </div>
+        </div>
+      </Card>
+    )
   return (
     <Card title="Ban tổ chức">
       <div className="grid gap-5 sm:grid-cols-[180px_1fr]">

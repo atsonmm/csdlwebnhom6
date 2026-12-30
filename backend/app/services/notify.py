@@ -16,6 +16,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.config.settings import settings
+from app.models.applications import OrganizerApplication
 from app.models.catalog import Event, Show
 from app.models.payouts import ResaleWithdrawal, Withdrawal
 from app.models.resale import ResaleListing, ResaleListingTicket
@@ -148,6 +149,25 @@ def event_cancelled(db: Session, event_id: int) -> list[EmailMessage]:
 
 
 # ---------------------------------------------------------------- Ban tổ chức, rút tiền
+@_notice
+def application_received(db: Session, application_id: int) -> list[EmailMessage]:
+    a = db.get(OrganizerApplication, application_id)
+    return _mail(_email_of(db, a.user_id) or a.email, "Đã nhận hồ sơ đăng ký Ban tổ chức",
+                 "TicketNow đã nhận hồ sơ của bạn và sẽ báo kết quả qua email này.",
+                 [("Đơn vị", a.org_name), ("Mã hồ sơ", f"HS-{a.id:05d}")], link=("Xem trạng thái hồ sơ", "/ban-to-chuc"))
+
+
+@_notice
+def application_decided(db: Session, application_id: int) -> list[EmailMessage]:
+    a = db.get(OrganizerApplication, application_id)
+    to = _email_of(db, a.user_id) or a.email
+    if a.status == "approved":
+        return _mail(to, "Hồ sơ Ban tổ chức đã được duyệt", "Chúc mừng! Bạn đã có thể tạo sự kiện và bán vé trên TicketNow.",
+                     [("Đơn vị", a.org_name)], link=("Tạo sự kiện đầu tiên", "/ban-to-chuc"))
+    return _mail(to, "Hồ sơ Ban tổ chức cần bổ sung", "Hồ sơ đăng ký của bạn chưa được duyệt. Bạn có thể sửa và gửi lại.",
+                 [("Đơn vị", a.org_name), ("Lý do", a.reject_reason or "")], link=("Sửa hồ sơ", "/ban-to-chuc"), alert=True)
+
+
 @_notice
 def event_reviewed(db: Session, event_id: int) -> list[EmailMessage]:
     ev = db.get(Event, event_id)

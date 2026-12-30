@@ -11,6 +11,7 @@ from app.main import app
 from app.models.catalog import Event, MapSeat, MapZone, TicketTier, VenueMap
 from app.models.sales import SeatHold, TierStock
 from app.utils.timefmt import VN
+from tests.application_helpers import become_organizer
 from tests.api_helpers import drop_event
 from tests.booking_helpers import login, make_customer
 
@@ -141,7 +142,7 @@ def test_other_organizer_map_404(c, logged_organizer, api_db, auth_db):
     m = create(c)
     other = make_customer(api_db, "btc-khac@x.vn")
     login(c, other.email)
-    c.post("/api/organizer/register", json={"orgName": "BTC Khác", "phone": "0912345678", "description": ""})
+    become_organizer(c, api_db, "BTC Khác")
     nf = {"error": "Không tìm thấy sơ đồ"}
     for call in (lambda: c.put(f"{MAPS}/{m['id']}", json=MIXED), lambda: c.request("DELETE", f"{MAPS}/{m['id']}", json={}),
                  lambda: c.post(f"{MAPS}/{m['id']}/duplicate", json={}), lambda: c.put(f"{MAPS}/mau-nha-thi-dau", json=MIXED),

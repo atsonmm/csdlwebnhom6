@@ -3,7 +3,7 @@ và phục vụ công khai /api/uploads/<tên>"""
 from fastapi import APIRouter, Depends, Request
 from fastapi.responses import FileResponse
 
-from app.middlewares.auth import require_role
+from app.middlewares.auth import FORBIDDEN, require_user
 from app.middlewares.errors import not_found
 from app.middlewares.ratelimit import upload_quota
 from app.models.users import User
@@ -13,10 +13,12 @@ router = APIRouter(tags=["Ảnh sự kiện"])
 
 
 @router.post("/organizer/upload", status_code=201)
-async def organizer_upload(request: Request, kind: str = "", user: User = Depends(require_role("organizer"))) -> dict:
+async def organizer_upload(request: Request, kind: str = "", user: User = Depends(require_user)) -> dict:
     """Upload ảnh poster (720×958) / banner (1280×720): multipart, trường `file`, ≤ 2 MB, JPG / PNG / WebP"""
     from fastapi import HTTPException
 
+    if user.role != "organizer" and not (user.role == "customer" and kind == "logo"):  # khách chỉ tải logo cho hồ sơ đăng ký
+        raise HTTPException(403, FORBIDDEN)
     if kind not in uploads.KINDS:
         raise HTTPException(400, "Loại ảnh không hợp lệ")
     upload_quota.hit(str(user.id))
