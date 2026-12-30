@@ -91,7 +91,7 @@ Hai view được tạo ở migration 0002 và tạo lại ở 0016 khi thêm c�
 
 \section{Lịch sử migration}
 Toàn bộ thay đổi lược đồ đi qua Alembic; không sửa CSDL bằng tay. Mỗi migration có cả \code{upgrade} và \code{downgrade}, và có test hạ
-toàn bộ 25 bước về trống rồi nâng lại để so lược đồ. Nhiều migration chạy trên CSDL \emph{đã có dữ liệu} (ví dụ 0006, 0011 bổ sung dữ liệu
+toàn bộ migration về trống rồi nâng lại để so lược đồ. Nhiều migration chạy trên CSDL \emph{đã có dữ liệu} (ví dụ 0006, 0011 bổ sung dữ liệu
 cho sự kiện cũ, 0017 điền \code{refund\_amount} cho đơn đã hoàn); biên bản chạy 0006 có dữ liệu ở Phụ lục~\ref{pl:migration}.
 
 \begin{table}[H]
@@ -114,6 +114,8 @@ cho sự kiện cũ, 0017 điền \code{refund\_amount} cho đơn đã hoàn); b
 0011 & điền tỉnh cho sự kiện cũ & 0024 & sổ escrow, rút tiền bán lại\\\hline
 0012 & sơ đồ của Ban tổ chức & 0025 & công cụ quản trị, nhật ký\\\hline
 0013 & sơ đồ dạng ảnh & & \\\hline
+0026 & đăng nhập bằng Google & 0027 & ảnh đại diện, ngày sinh, giới tính\\\hline
+0028 & phòng chờ theo sự kiện & 0029 & sổ tiền chuyển khoản SePay\\\hline
 \end{tabular}
 \end{table}
 
