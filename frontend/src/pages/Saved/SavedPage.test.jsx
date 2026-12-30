@@ -12,7 +12,8 @@ vi.mock('@/services/api', () => ({ api: vi.fn() }))
 const USER = { id: 1, name: 'Khách A', email: 'a@x.vn', phone: '', role: 'customer' }
 const ZONES = fixture('event-zones')
 const RAW = fixture('org-event-public')
-const LATER = new Date(Date.now() + 30 * 86_400_000).toISOString() // ngày diễn trong dữ liệu mẫu là cố định
+// đặt giờ diễn ở tương lai: suất trong dữ liệu mẫu có ngày cố định
+const LATER = new Date(Date.now() + 30 * 86_400_000).toISOString()
 const ORG = { ...RAW, start: LATER, shows: [{ ...RAW.shows[0], start: LATER }], organizer: { ...RAW.organizer, id: 7 } }
 const [CARD, WAITING] = ZONES.related
 let me
