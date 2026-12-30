@@ -2,18 +2,18 @@
 \chapter{Thiết kế cơ sở dữ liệu}\label{ch:csdl}
 
 \section{Tổng quan lược đồ}
-Lược đồ gồm \textbf{31 bảng} và \textbf{2 view}, hình thành qua \textbf{29 migration} Alembic (0001--0029). Bảng~\ref{tab:nhombang} xếp
+Lược đồ gồm \textbf{36 bảng} và \textbf{2 view}, hình thành qua \textbf{33 migration} Alembic (0001--0033). Bảng~\ref{tab:nhombang} xếp
 các bảng theo nhóm nghiệp vụ. Sơ đồ ERD (Hình~\ref{fig:erd}) được \emph{sinh tự động từ lược đồ thật} bằng
 \code{backend/scripts/generate\_erd.py}, nên luôn khớp với CSDL; mỗi bảng có chú thích tiếng Việt (migration 0002) hiện ngay trên ERD.
 
 \begin{table}[H]
 \centering\small
-\caption{Các bảng theo nhóm nghiệp vụ (31 bảng)}\label{tab:nhombang}
+\caption{Các bảng theo nhóm nghiệp vụ (36 bảng)}\label{tab:nhombang}
 \renewcommand{\arraystretch}{1.3}
 \begin{tabular}{|p{3.4cm}|p{10.6cm}|}
 \hline
 \textbf{Nhóm} & \textbf{Bảng}\\\hline
-Tài khoản, Ban tổ chức & \code{users}, \code{sessions}, \code{password\_resets}, \code{organizers}\\\hline
+Tài khoản, Ban tổ chức & \code{users}, \code{sessions}, \code{password\_resets}, \code{organizers}, \code{organizer\_applications}\\\hline
 Danh mục sự kiện & \code{categories}, \code{events}, \code{shows}, \code{home\_slots}, \code{provinces}, \code{wards}\\\hline
 Hạng vé, sơ đồ chỗ & \code{ticket\_tiers}, \code{venue\_maps}, \code{map\_groups}, \code{map\_zones}, \code{map\_seats}\\\hline
 Bán vé & \code{coupons}, \code{orders}, \code{order\_items}, \code{tickets}, \code{tier\_stock}, \code{seat\_holds}, \code{event\_queue}, \code{bank\_transactions}\\\hline
@@ -27,7 +27,7 @@ Tài chính, quản trị & \code{withdrawals}, \code{admin\_audit\_log}\\\hline
 \begin{figure}[p]
 \centering
 \includegraphics[width=\linewidth,height=0.80\textheight,keepaspectratio]{erd.pdf}
-\caption{Sơ đồ ERD của CSDL TicketNow (31 bảng, migration 0029), sinh từ lược đồ thật}
+\caption{Sơ đồ ERD của CSDL TicketNow (36 bảng, migration 0033), sinh từ lược đồ thật}
 \label{fig:erd}
 \end{figure}
 \end{landscape}
@@ -48,12 +48,17 @@ Tài chính, quản trị & \code{withdrawals}, \code{admin\_audit\_log}\\\hline
       cùng giữ một ghế.
 \item \code{resale\_listings} -- \code{resale\_listing\_tickets} -- \code{resale\_earnings}: tin bán lại, vé trong tin và sổ tiền của
       người bán (escrow).
+\item \code{bank\_transactions}: mỗi khoản tiền vào tài khoản là một dòng. Khoản không ra vé (thiếu tiền, trễ hạn, trùng, không rõ) được
+      Admin đánh dấu đã hoàn tiền hoặc bỏ qua, lưu ở bốn cột \code{resolution}, \code{resolved\_at}, \code{resolved\_by},
+      \code{resolution\_note}. Khoản đã ra vé thì không đánh dấu được.
+\item \code{organizer\_applications}: hồ sơ xin làm Ban tổ chức (thông tin đơn vị, người liên hệ, tài khoản nhận tiền). Admin duyệt thì
+      mới ghi vào \code{organizers} và đổi vai trò tài khoản; bị trả lại thì có lý do và người dùng được nộp lại.
 \end{itemize}
 
 \section{Quy tắc được bảo vệ ngay trong CSDL}
 Nguyên tắc thiết kế: quy tắc nào CSDL diễn tả được thì đặt vào CSDL, để dữ liệu đúng kể cả khi có lỗi trong mã hoặc có người sửa tay
-bằng pgAdmin. Backend vẫn kiểm trước để trả thông điệp tiếng Việt dễ hiểu, nhưng không phải lớp bảo vệ duy nhất. Lược đồ có 56 ràng
-buộc \code{CHECK}, 7 ràng buộc \code{UNIQUE}, một chỉ mục \code{UNIQUE} một phần và các khoá ngoại nhiều cột.
+bằng pgAdmin. Backend vẫn kiểm trước để trả thông điệp tiếng Việt dễ hiểu, nhưng không phải lớp bảo vệ duy nhất. Lược đồ có 71 ràng
+buộc \code{CHECK}, 10 ràng buộc \code{UNIQUE}, hai chỉ mục \code{UNIQUE} một phần và 16 khoá ngoại nhiều cột.
 
 \begin{table}[H]
 \centering\footnotesize
@@ -91,7 +96,7 @@ Hai view được tạo ở migration 0002 và tạo lại ở 0016 khi thêm c�
 
 \section{Lịch sử migration}
 Toàn bộ thay đổi lược đồ đi qua Alembic; không sửa CSDL bằng tay. Mỗi migration có cả \code{upgrade} và \code{downgrade}, và có test hạ
-toàn bộ 25 bước về trống rồi nâng lại để so lược đồ. Nhiều migration chạy trên CSDL \emph{đã có dữ liệu} (ví dụ 0006, 0011 bổ sung dữ liệu
+toàn bộ migration về trống rồi nâng lại để so lược đồ. Nhiều migration chạy trên CSDL \emph{đã có dữ liệu} (ví dụ 0006, 0011 bổ sung dữ liệu
 cho sự kiện cũ, 0017 điền \code{refund\_amount} cho đơn đã hoàn); biên bản chạy 0006 có dữ liệu ở Phụ lục~\ref{pl:migration}.
 
 \begin{table}[H]
@@ -114,6 +119,9 @@ cho sự kiện cũ, 0017 điền \code{refund\_amount} cho đơn đã hoàn); b
 0011 & điền tỉnh cho sự kiện cũ & 0024 & sổ escrow, rút tiền bán lại\\\hline
 0012 & sơ đồ của Ban tổ chức & 0025 & công cụ quản trị, nhật ký\\\hline
 0013 & sơ đồ dạng ảnh & & \\\hline
+0026 & đăng nhập bằng Google & 0027 & ảnh đại diện, ngày sinh, giới tính\\\hline
+0028 & phòng chờ theo sự kiện & 0029 & sổ tiền chuyển khoản SePay\\\hline
+0030 & đối soát tiền chuyển khoản & 0031 & hồ sơ đăng ký Ban tổ chức\\\hline
 \end{tabular}
 \end{table}
 
