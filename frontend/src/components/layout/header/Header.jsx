@@ -25,7 +25,7 @@ import SearchBar from './SearchBar'
  *  - md   : thêm ô tìm kiếm inline + Đăng nhập; nav vẫn trong drawer
  *  - ≥ lg : đầy đủ như thiết kế
  */
-export default function Header({ lang, onLangChange, activeCategory, onCategoryChange, onSearch }) {
+export default function Header({ lang, onLangChange, activeCategory, query, onCategoryChange, onSearch }) {
   const { t } = useTranslation()
   const [menuOpen, setMenuOpen] = useState(false)
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false)
@@ -49,7 +49,7 @@ export default function Header({ lang, onLangChange, activeCategory, onCategoryC
           <div className="flex h-16 items-center gap-3 md:h-[76px] md:gap-4 lg:gap-6">
             <Logo />
 
-            <SearchBar className="hidden flex-1 md:block lg:max-w-[480px]" onSubmit={onSearch} />
+            <SearchBar className="hidden flex-1 md:block lg:max-w-[480px]" value={query} onSubmit={onSearch} />
 
             <div className="ml-auto flex items-center gap-2 lg:gap-3">
               <nav aria-label={t('Điều hướng chính')} className="hidden lg:block">
@@ -102,6 +102,7 @@ export default function Header({ lang, onLangChange, activeCategory, onCategoryC
             <div className="animate-pop pb-3 md:hidden">
               <SearchBar
                 autoFocus
+                value={query}
                 onSubmit={(q) => {
                   onSearch?.(q)
                   setMobileSearchOpen(false)
@@ -121,6 +122,7 @@ export default function Header({ lang, onLangChange, activeCategory, onCategoryC
         lang={lang}
         onLangChange={onLangChange}
         activeCategory={activeCategory}
+        query={query}
         onCategoryChange={onCategoryChange}
         onSearch={onSearch}
       />

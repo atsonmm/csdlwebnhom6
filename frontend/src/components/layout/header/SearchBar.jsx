@@ -1,4 +1,4 @@
-import { useCallback, useId, useRef, useState } from 'react'
+import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { Search, TrendingUp, X } from 'lucide-react'
 import { trendingSearches } from '@/constants/navigation'
@@ -7,11 +7,13 @@ import { cn, normalizeVi } from '@/utils/utils'
 
 /**
  * Ô tìm kiếm có popover gợi ý (lọc không dấu).
+ * value: từ khoá đang tìm (trên địa chỉ trang) — ô nhập đổi theo khi nó đổi, vd. bấm Back.
  * onSubmit(query) được gọi khi nhấn Enter hoặc chọn gợi ý.
  */
-export default function SearchBar({ className, autoFocus = false, onSubmit }) {
+export default function SearchBar({ className, autoFocus = false, value = '', onSubmit }) {
   const { t } = useTranslation()
-  const [query, setQuery] = useState('')
+  const [query, setQuery] = useState(value)
+  useEffect(() => setQuery(value), [value])
   const [open, setOpen] = useState(false)
   const wrapRef = useRef(null)
   const inputRef = useRef(null)
@@ -24,8 +26,8 @@ export default function SearchBar({ className, autoFocus = false, onSubmit }) {
   const q = normalizeVi(query)
   const suggestions = q ? trendingSearches.filter((s) => normalizeVi(s).includes(q)) : trendingSearches
 
-  const submit = (value) => {
-    const v = value.trim()
+  const submit = (text) => {
+    const v = text.trim()
     if (!v) return
     setQuery(v)
     setOpen(false)

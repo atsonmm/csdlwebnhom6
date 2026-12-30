@@ -4,6 +4,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useCountdown } from '@/hooks/useCountdown'
 import { useEvent } from '@/hooks/useEvent'
 import { useEventStock } from '@/hooks/useEventStock'
+import { eventListPath } from '@/utils/eventFilter'
 import { bookingPath, slugPath } from '@/utils/eventFormat'
 import { formatVND } from '@/utils/format'
 import { cn } from '@/utils/utils'
@@ -113,7 +114,7 @@ function EventView({ event: baseEvent }) {
             {tr('Trang chủ')}
           </Link>
           <ChevronRight className="size-3.5 shrink-0" />
-          <Link to={`/?danh-muc=${event.category}`} className="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap hover:text-ink hover:underline">
+          <Link to={eventListPath({ category: event.category })} className="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap hover:text-ink hover:underline">
             {event.categoryLabel}
           </Link>
           <ChevronRight className="size-3.5 shrink-0" />
