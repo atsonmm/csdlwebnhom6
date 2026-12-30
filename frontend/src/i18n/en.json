@@ -783,5 +783,8 @@
   "Số tiền": "Amount",
   "Nội dung": "Transfer note",
   "[TÊN NGÂN HÀNG]": "[BANK NAME]",
-  "[SỐ TÀI KHOẢN]": "[ACCOUNT NUMBER]"
+  "[SỐ TÀI KHOẢN]": "[ACCOUNT NUMBER]",
+  "Đã sao chép": "Copied",
+  "Không sao chép được": "Could not copy",
+  "Sao chép {{label}}": "Copy {{label}}"
 }
