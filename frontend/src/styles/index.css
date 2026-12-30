@@ -47,6 +47,10 @@
     scroll-behavior: smooth;
     scroll-padding-top: 9rem; /* chừa chỗ cho sticky header */
   }
+  /* Đang gõ trong header / hộp thoại: ô nhập nằm ngay vùng chừa ở trên nên trình duyệt tưởng bị che và cuộn trang lên → tạm bỏ khoảng chừa */
+  html:has(header input:focus, [role='dialog'] input:focus) {
+    scroll-padding-top: 0;
+  }
   body {
     @apply bg-bg font-sans text-ink antialiased;
     text-rendering: optimizeLegibility;
