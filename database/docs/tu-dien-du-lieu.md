@@ -321,7 +321,7 @@ Khu vực trên sơ đồ.
 
 | Cột | Kiểu | Bắt buộc | Khoá | Ý nghĩa |
 |---|---|---|---|---|
-| `map_id` | varchar(60) | có | PK; FK → `venue_maps`, `map_groups` | Sơ đồ. |
+| `map_id` | varchar(60) | có | PK; FK → `map_groups`, `venue_maps` | Sơ đồ. |
 | `id` | varchar(60) | có | PK | Mã khu. |
 | `label` | text | có |  | Tên khu. |
 | `group_id` | varchar(60) | có | FK → `map_groups` | Thuộc nhóm giá nào. |
@@ -341,7 +341,7 @@ Từng ghế trên sơ đồ.
 
 | Cột | Kiểu | Bắt buộc | Khoá | Ý nghĩa |
 |---|---|---|---|---|
-| `map_id` | varchar(60) | có | PK; FK → `venue_maps`, `map_groups` | Sơ đồ. |
+| `map_id` | varchar(60) | có | PK; FK → `map_groups`, `venue_maps` | Sơ đồ. |
 | `id` | varchar(30) | có | PK | Mã ghế. |
 | `section` | varchar(20) | có |  | Khu chứa ghế. |
 | `row_label` | varchar(10) | có |  | Tên hàng. |
@@ -352,3 +352,47 @@ Từng ghế trên sơ đồ.
 | `y` | float8 | có |  | Toạ độ dọc. |
 | `sort_order` | integer | có |  | Thứ tự vẽ. |
 | `seat_type` | varchar(12) | có |  | `standard` ghế thường, `accessible` ghế xe lăn. |
+
+## Trang chủ, lưu và theo dõi
+
+### `home_slots`
+
+Sự kiện được đặt ở các khu trên trang chủ.
+
+| Cột | Kiểu | Bắt buộc | Khoá | Ý nghĩa |
+|---|---|---|---|---|
+| `section` | varchar(30) | có | PK | Khu trên trang chủ. |
+| `position` | integer | có | PK | Vị trí trong khu. |
+| `event_id` | integer | có | FK → `events` | Sự kiện được đặt. |
+| `meta` | jsonb | có |  | Phần trang trí của ô. |
+
+### `saved_events`
+
+Sự kiện khách đã lưu.
+
+| Cột | Kiểu | Bắt buộc | Khoá | Ý nghĩa |
+|---|---|---|---|---|
+| `user_id` | integer | có | PK; FK → `users` | Người lưu. |
+| `event_id` | integer | có | PK; FK → `events` | Sự kiện. |
+| `created_at` | timestamptz | có |  | Lúc lưu. |
+
+### `organizer_follows`
+
+Ban tổ chức khách đang theo dõi.
+
+| Cột | Kiểu | Bắt buộc | Khoá | Ý nghĩa |
+|---|---|---|---|---|
+| `user_id` | integer | có | PK; FK → `users` | Người theo dõi. |
+| `organizer_id` | integer | có | PK; FK → `organizers` | Ban tổ chức. |
+| `created_at` | timestamptz | có |  | Lúc bấm theo dõi. |
+
+### `sale_reminders`
+
+Lời nhắc khi sự kiện mở bán.
+
+| Cột | Kiểu | Bắt buộc | Khoá | Ý nghĩa |
+|---|---|---|---|---|
+| `user_id` | integer | có | PK; FK → `users` | Người nhờ nhắc. |
+| `event_id` | integer | có | PK; FK → `events` | Sự kiện. |
+| `created_at` | timestamptz | có |  | Lúc đặt lời nhắc. |
+| `sent_at` | timestamptz |  |  | Lúc gửi email. Trống là chưa gửi. |
