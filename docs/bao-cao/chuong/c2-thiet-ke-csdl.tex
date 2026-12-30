@@ -83,6 +83,7 @@ Tin bán lại hợp lệ & CSDL: \code{ck\_resale\_listings\_price} ($>0$), \co
 Sổ escrow đúng & CSDL: \code{ck\_resale\_earnings\_net} (\code{net = gross - fee}), \code{UNIQUE(order\_id)} & một dòng mỗi đơn mua lại & ghi tiền hai lần cho một đơn\\\hline
 Rút tiền hợp lệ & CSDL: \code{ck\_withdrawals\_amount}, \code{ck\_withdrawals\_processed}, \code{ck\_withdrawals\_reject\_note}; backend: khoá \code{organizers} \code{FOR UPDATE} & rút $\leq$ số dư & hai yêu cầu cộng lại vượt số dư $\rightarrow$ 409\\\hline
 Trạng thái, vai trò hợp lệ & CSDL: \code{ck\_orders\_status}, \code{ck\_events\_status}, \code{ck\_users\_role}, \ldots & giá trị trong danh sách & chuỗi lạ\\\hline
+Một tài khoản chỉ có một hồ sơ chờ duyệt & CSDL: \code{UNIQUE} một phần \code{uq\_org\_applications\_one\_pending} (\code{WHERE status = 'pending'}) & bị trả lại rồi nộp hồ sơ mới & nộp thêm khi đang chờ duyệt\\\hline
 Không xoá suất đã bán & CSDL: khoá ngoại \code{orders} $\rightarrow$ \code{shows} \emph{không} cascade (dữ liệu phụ thuộc khác cascade) & xoá suất chưa có đơn & xoá suất có đơn bị từ chối\\\hline
 \end{tabular}
 \end{table}
