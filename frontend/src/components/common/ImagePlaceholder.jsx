@@ -17,6 +17,7 @@ const RATIOS = {
  * - tone: 'light' (sọc be) | 'dark' (sọc nâu đen)
  * - ratio: một key trong RATIOS, hoặc null để lấp đầy khung cha (absolute inset-0)
  * - src: khi có ảnh thật, render <img> thay cho sọc
+ * - eager: tải ngay (banner đầu trang), không đợi tới lúc cuộn / trượt tới
  * - children: nội dung phủ lên ảnh (tem, tiêu đề…)
  */
 export default function ImagePlaceholder({
@@ -26,6 +27,7 @@ export default function ImagePlaceholder({
   src,
   alt = '',
   showLabel = true,
+  eager = false,
   className,
   children,
 }) {
@@ -41,7 +43,7 @@ export default function ImagePlaceholder({
       )}
     >
       {src && (
-        <img src={src} alt={alt} loading="lazy" className="absolute inset-0 size-full object-cover object-[center_20%]" />
+        <img src={src} alt={alt} loading={eager ? 'eager' : 'lazy'} className="absolute inset-0 size-full object-cover object-[center_20%]" />
       )}
       {showLabel && !src && (
         <span className="pointer-events-none absolute right-3 top-2.5 flex items-center gap-1.5 text-[11px] uppercase tracking-[0.1em] sm:text-[10px]">

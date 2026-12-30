@@ -27,6 +27,7 @@ function Banner({ banner }) {
           src={banner.wide}
           alt={banner.title}
           showLabel={false}
+          eager
           className="transition-transform duration-700 group-hover:scale-[1.02]"
         />
         {/* Mép ảnh tan dần vào nền chữ */}
