@@ -151,3 +151,11 @@ test('category bar shows "Vé bán lại" only on a specific event', () => {
   )
   expect(screen.queryByRole('link', { name: 'Vé bán lại' })).toBeNull()
 })
+
+test('with no listings and no filter the page does not blame the filter', async () => {
+  page = { ...PAGE, listings: [] }
+  open()
+  expect(await screen.findByText('Hiện chưa ai bán lại vé của sự kiện này.')).toBeInTheDocument()
+  await userEvent.click(screen.getByRole('checkbox', { name: 'Chỉ tin cho mua lẻ' }))
+  expect(await screen.findByText('Chưa có vé bán lại phù hợp.')).toBeInTheDocument()
+})

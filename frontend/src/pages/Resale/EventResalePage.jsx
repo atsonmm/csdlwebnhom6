@@ -20,42 +20,39 @@ const SORTS = [
   { id: 'name_asc', label: 'Tên A → Z' },
   { id: 'newest', label: 'Mới đăng' },
 ]
-const selectCls = 'h-11 md:h-9 rounded-full border border-bg/25 bg-[#17261e] px-3 text-sm font-semibold text-bg outline-none focus:border-bg'
+const selectCls = 'h-11 md:h-9 rounded-full border border-line bg-surface px-3 text-sm font-semibold text-ink outline-none focus:border-accent'
 
 /** Thẻ sự kiện đầu trang kiểu vé xé: thông tin bên trái, poster bên phải */
 function EventTicket({ event: e }) {
   const { t: tr } = useTranslation()
   return (
-    <div className="relative grid overflow-hidden rounded-sm bg-[#17261e] text-bg md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+    <div className="relative grid overflow-hidden rounded-sm border border-line bg-surface text-ink md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
       <div className="flex flex-col gap-3 p-5 sm:p-7">
         <span className="inline-flex w-fit items-center gap-1.5 rounded-sm bg-ok px-2 py-0.5 text-xs font-bold text-white">
           <Repeat className="size-3.5" /> {tr('Bán lại vé')}
         </span>
         <h1 className="font-display text-2xl font-medium leading-tight sm:text-4xl">{e.title}</h1>
         {e.start && (
-          <p className="flex items-center gap-2 text-sm font-semibold text-bg/90">
+          <p className="flex items-center gap-2 text-sm font-semibold text-ok">
             <CalendarDays className="size-4 shrink-0" /> {e.startTime} – {e.endTime}, {formatEventDate(new Date(e.start))}
           </p>
         )}
         <p className="flex items-start gap-2 text-sm">
-          <MapPin className="mt-0.5 size-4 shrink-0 text-bg/80" />
+          <MapPin className="mt-0.5 size-4 shrink-0 text-ok" />
           <span>
-            <b className="text-bg">{e.venue}</b>
-            <span className="block text-xs text-bg/70">{e.address}</span>
+            <b>{e.venue}</b>
+            <span className="block text-xs text-muted">{e.address}</span>
           </span>
         </p>
-        <Link to={slugPath(e.slug)} className="mt-auto inline-flex min-h-11 w-fit items-center gap-1 text-sm font-semibold text-bg underline-offset-4 hover:underline">
+        <Link to={slugPath(e.slug)} className="mt-auto inline-flex min-h-11 w-fit items-center gap-1 text-sm font-semibold text-accent underline-offset-4 hover:underline">
           <ArrowLeft className="size-4" /> {tr('Trang sự kiện / mua vé thường')}
         </Link>
       </div>
-      {/* đường xé giữa thẻ */}
-      <span aria-hidden className="absolute left-[40%] top-[-14px] hidden size-7 -translate-x-1/2 rounded-full bg-[#0f1a14] md:block" />
-      <span aria-hidden className="absolute bottom-[-14px] left-[40%] hidden size-7 -translate-x-1/2 rounded-full bg-[#0f1a14] md:block" />
-      <div className="relative min-h-48 border-dashed border-bg/20 md:border-l">
+      <div className="relative min-h-48 border-line max-md:order-first max-md:border-b md:border-l">
         {e.posterUrl ? (
           <img src={e.posterUrl} alt={`Poster ${e.title}`} className="absolute inset-0 size-full object-cover" />
         ) : (
-          <div className="absolute inset-0 grid place-items-center bg-gradient-to-br from-accent/70 via-dark to-dark">
+          <div className="absolute inset-0 grid place-items-center bg-accent">
             <Ticket className="size-16 text-bg/40" />
           </div>
         )}
@@ -106,13 +103,14 @@ export default function EventResalePage() {
     )
   }
   if (!data) return null
+  const filtering = Boolean(filters.show || filters.tier || filters.partial)
   const listings =
     filters.sort === 'name_asc'
       ? [...data.listings].sort((a, b) => (a.tier?.name || '').localeCompare(b.tier?.name || '', 'vi') || a.price - b.price)
       : data.listings
 
   return (
-    <div className="bg-[#0f1a14] pb-12 text-bg">
+    <div className="pb-12">
       {picking && (
         <ResaleBuyDialog
           listing={picking}
@@ -124,10 +122,13 @@ export default function EventResalePage() {
         <EventTicket event={data.event} />
       </Container>
 
-      <div className="border-y border-bg/10 bg-[#13201a]">
+      <div className="border-y border-line bg-surface">
         <Container className="flex flex-wrap items-center justify-between gap-3 py-4">
           <h2 className="font-display text-2xl font-medium">{tr('Danh sách vé bán lại')}</h2>
           <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1 text-xs font-bold text-muted">
+              <Filter className="size-3.5" /> {tr('Bộ lọc')}
+            </span>
             {data.shows.length > 1 && (
               <select aria-label={tr('Suất diễn')} className={selectCls} value={filters.show} onChange={set('show')}>
                 <option value="">{tr('Tất cả suất')}</option>
@@ -138,9 +139,6 @@ export default function EventResalePage() {
                 ))}
               </select>
             )}
-            <span className="inline-flex items-center gap-1 text-xs font-bold text-bg/70">
-              <Filter className="size-3.5" /> {tr('Bộ lọc')}
-            </span>
             <select aria-label={tr('Sắp xếp')} className={selectCls} value={filters.sort} onChange={set('sort')}>
               {SORTS.map((s) => (
                 <option key={s.id} value={s.id}>
@@ -148,7 +146,7 @@ export default function EventResalePage() {
                 </option>
               ))}
             </select>
-            <label className="flex h-11 items-center gap-2 rounded-full md:h-9 border border-bg/25 px-3 text-sm font-semibold">
+            <label className="flex h-11 items-center gap-2 rounded-full md:h-9 border border-line bg-surface px-3 text-sm font-semibold">
               <input type="checkbox" className="size-4 accent-ok" checked={filters.partial} onChange={set('partial')} aria-label={tr('Chỉ tin cho mua lẻ')} />
               {tr('Mua lẻ')}
             </label>
@@ -158,9 +156,11 @@ export default function EventResalePage() {
 
       <Container className="pt-6">
         {data.listings.length === 0 ? (
-          <div className="rounded-sm border border-dashed border-bg/25 p-10 text-center">
-            <p className="font-semibold">{tr('Chưa có vé bán lại phù hợp.')}</p>
-            <p className="mt-1 text-sm text-bg/70">{tr('Thử bỏ bộ lọc, hoặc mua vé thường nếu sự kiện còn mở bán.')}</p>
+          <div className="rounded-sm border border-dashed border-line p-10 text-center">
+            <p className="font-semibold">{filtering ? tr('Chưa có vé bán lại phù hợp.') : tr('Hiện chưa ai bán lại vé của sự kiện này.')}</p>
+            <p className="mt-1 text-sm text-muted">
+              {filtering ? tr('Thử bỏ bộ lọc, hoặc mua vé thường nếu sự kiện còn mở bán.') : tr('Bạn có thể mua vé thường nếu sự kiện còn mở bán.')}
+            </p>
             <Button as={Link} to={slugPath(data.event.slug)} variant="accent" className="mt-4">
               {tr('Mua vé thường')}
             </Button>

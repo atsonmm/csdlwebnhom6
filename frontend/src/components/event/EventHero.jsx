@@ -1,7 +1,8 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { Bell, BellRing, CalendarDays, ChevronRight, Heart, MapPin, Repeat, Share2 } from 'lucide-react'
 import { useCountdown } from '@/hooks/useCountdown'
-import { formatEventDate, formatShortDate } from '@/utils/eventFormat'
+import { formatEventDate, formatShortDate, isOver, slugPath } from '@/utils/eventFormat'
 import { formatVND } from '@/utils/format'
 import { cn } from '@/utils/utils'
 import Button from '@/components/common/Button'
@@ -20,8 +21,10 @@ function TimeBox({ value, label }) {
   )
 }
 
-/** Mọi suất diễn đều đã qua → sự kiện đã diễn ra (khác "hết vé") */
-export const isEventEnded = (event) =>
+/** Mọi suất diễn đều đã KẾT THÚC → sự kiện đã diễn ra (khác "hết vé", khác "đang diễn") */
+export const isEventEnded = (event) => event.shows?.length > 0 && event.shows.every((s) => isOver(s))
+/** Mọi suất đều đã bắt đầu: ngừng bán vé, dù có thể vẫn đang diễn */
+export const allStarted = (event) =>
   event.shows?.length > 0 && event.shows.every((s) => s.closed ?? s.start.getTime() < Date.now())
 
 /** Khối đầu trang sự kiện: thông tin + giá + CTA | banner, ngăn bởi đường xé vé.
@@ -37,7 +40,7 @@ export default function EventHero({ event, onBuy, onShowTickets, saleClosed = fa
   const ended = isEventEnded(event)
   const soldOut = event.soldOut ?? event.tiers.every((t) => t.remaining === 0)
   // Tính lại tại chỗ vì đồng hồ mở bán / đóng bán chạy ngay trên trang; "sắp hết", "mới mở" lấy từ máy chủ
-  const badge = ended ? 'ended' : !onSale ? 'coming' : soldOut ? 'sold-out' : saleClosed ? 'closed'
+  const badge = ended ? 'ended' : allStarted(event) ? 'closed' : !onSale ? 'coming' : soldOut ? 'sold-out' : saleClosed ? 'closed'
     : ['low', 'new'].includes(event.saleState) ? event.saleState : 'on-sale'
 
   const share = async () => {
@@ -101,9 +104,13 @@ export default function EventHero({ event, onBuy, onShowTickets, saleClosed = fa
             <Share2 className="size-4" /> {tr('Chia sẻ')}
           </button>
           {event.resaleCount > 0 && (
-            <span className="ml-auto flex items-center gap-1 text-xs font-semibold text-ok">
+            <Link
+              to={`${slugPath(event.slug)}/ban-lai`}
+              className={cn('ml-auto flex min-h-11 items-center gap-1 text-xs font-semibold text-ok underline-offset-4 hover:underline', preview && 'pointer-events-none')}
+              tabIndex={preview ? -1 : undefined}
+            >
               <Repeat className="size-3.5" /> {event.resaleCount} {tr('vé bán lại')}
-            </span>
+            </Link>
           )}
         </div>
 
