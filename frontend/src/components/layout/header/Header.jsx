@@ -17,7 +17,7 @@ import SearchBar from './SearchBar'
 
 /**
  * Header sticky gồm 2 hàng:
- *  1. Logo · Tìm kiếm · Ngôi sao / Bán lại vé / Blog · VI ▾ · Đăng nhập
+ *  1. Logo · Tìm kiếm · Bán lại vé / Tạo sự kiện / Vé của tôi · VI ▾ · Đăng nhập
  *  2. Danh mục (chữ, gạch chân mục đang chọn)
  *
  * Breakpoints:
