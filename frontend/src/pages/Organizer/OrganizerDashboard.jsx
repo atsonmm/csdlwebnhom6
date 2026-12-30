@@ -35,7 +35,7 @@ const NAV = [
 
 /** Mỗi mục trong menu là một trang riêng */
 const VIEWS = ['ledger', 'create', 'events', 'orders', 'reports', 'gate', 'withdrawals']
-const VIEW_TITLE = { create: 'In một xấp vé mới.', events: 'Sự kiện của tôi', orders: 'Hoá đơn & đơn hàng', reports: 'Báo cáo doanh thu', gate: 'Soát vé tại cổng', edit: 'Sửa sự kiện', withdrawals: 'Rút tiền về ngân hàng' }
+const VIEW_TITLE = { create: 'Tạo sự kiện mới', events: 'Sự kiện của tôi', orders: 'Hoá đơn & đơn hàng', reports: 'Báo cáo doanh thu', gate: 'Soát vé tại cổng', edit: 'Sửa sự kiện', withdrawals: 'Rút tiền về ngân hàng' }
 
 const money = (n) => Math.round(n).toLocaleString('vi-VN')
 const compact = (n) => (n >= 1e9 ? `${(n / 1e9).toLocaleString('vi-VN', { maximumFractionDigits: 2 })} tỷ` : n >= 1e6 ? `${(n / 1e6).toLocaleString('vi-VN', { maximumFractionDigits: 1 })} tr` : `${money(n)} ₫`)
@@ -406,7 +406,7 @@ function OrganizerDesk() {
       action={
         (view === 'ledger' || view === 'events') && (
           <Button variant="accent" size="lg" onClick={() => setView('create')}>
-            + In vé mới
+            + Tạo sự kiện
           </Button>
         )
       }
@@ -481,7 +481,7 @@ function OrganizerDesk() {
               <p className="font-display text-2xl font-medium">Chưa có sự kiện nào</p>
               <p className="mt-1 text-sm text-muted">Tạo sự kiện đầu tiên, sàn duyệt xong là khách mua được ngay.</p>
               <Button variant="accent" className="mt-5" onClick={() => setView('create')}>
-                + In vé mới
+                + Tạo sự kiện
               </Button>
             </div>
           )}

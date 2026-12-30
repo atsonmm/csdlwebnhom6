@@ -4,12 +4,14 @@ import { useTranslation } from 'react-i18next'
 import { SpamHint } from '@/components/auth/MailNotice'
 import Button from '@/components/common/Button'
 import Container from '@/components/common/Container'
+import { usePageTitle } from '@/hooks/usePageTitle'
 import { Steps } from './BookingParts'
 import ETicket from './ETicket'
 
 /** Màn hình "Đặt vé thành công!" (bước Hoàn tất): dùng chung cho trang Thanh toán và trang QR */
 export default function OrderDone({ order }) {
   const { t } = useTranslation()
+  usePageTitle(t('Đặt vé thành công!'))
   return (
     <Container className="py-6 md:py-10">
       <div className="mx-auto max-w-4xl space-y-6">

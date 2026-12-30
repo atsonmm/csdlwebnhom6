@@ -19,10 +19,10 @@ export default function LeaveOrderDialog({ open, busy = false, onStay, onLeave }
           <li>{t('Đơn hàng đang trong quá trình thanh toán hoặc đã thanh toán thành công cũng có thể bị huỷ.')}</li>
         </ul>
         <div className="mt-6 grid grid-cols-2 gap-3">
-          <button type="button" onClick={onLeave} disabled={busy} className="rounded-sm border border-danger px-4 py-2 font-bold text-danger disabled:opacity-50">
+          <button type="button" onClick={onLeave} disabled={busy} className="min-h-11 rounded-sm border border-danger px-4 py-2 font-bold text-danger disabled:opacity-50">
             {t('Hủy đơn')}
           </button>
-          <button type="button" onClick={onStay} disabled={busy} className="rounded-sm border border-ok bg-ok px-4 py-2 font-bold text-bg disabled:opacity-50">
+          <button type="button" onClick={onStay} disabled={busy} className="min-h-11 rounded-sm border border-ok bg-ok px-4 py-2 font-bold text-bg disabled:opacity-50">
             {t('Ở lại')}
           </button>
         </div>

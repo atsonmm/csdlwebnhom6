@@ -288,11 +288,36 @@ test('reload: a half-filled create form and its step come back from the saved dr
   expect(window.localStorage.getItem('tn:draft:t-create')).toBeNull()
 })
 
+test('Huỷ khi chưa điền gì thì thoát luôn, không hỏi', async () => {
+  const onCancel = vi.fn()
+  renderPage(<EventWizard onDone={() => {}} onCancel={onCancel} />)
+  await userEvent.click(screen.getByRole('button', { name: 'Huỷ' }))
+  expect(onCancel).toHaveBeenCalledOnce()
+})
+
+test('Tiếp tục khi còn sai: cuộn tới ô sai đầu tiên và đặt con trỏ vào đó', async () => {
+  const scroll = vi.fn()
+  const old = Element.prototype.scrollIntoView
+  Element.prototype.scrollIntoView = scroll
+  try {
+    renderPage(<EventWizard onDone={() => {}} onCancel={() => {}} />)
+    await next()
+    expect(scroll).toHaveBeenCalled()
+    expect(screen.getByLabelText('Tên sự kiện', { exact: false })).toHaveFocus()
+  } finally {
+    Element.prototype.scrollIntoView = old
+  }
+})
+
 test('cancel throws the saved draft away', async () => {
   const first = renderPage(<EventWizard draftKey="t-cancel" onDone={() => {}} onCancel={() => {}} />)
   set('Tên sự kiện', 'Bản nháp bỏ đi')
   await waitFor(() => expect(window.localStorage.getItem('tn:draft:t-cancel')).not.toBeNull())
   await userEvent.click(screen.getByRole('button', { name: 'Huỷ' }))
+  await userEvent.click(screen.getByRole('button', { name: 'Ở lại' })) // hỏi lại trước khi xoá: ở lại thì còn nguyên
+  expect(screen.getByLabelText('Tên sự kiện', { exact: false })).toHaveValue('Bản nháp bỏ đi')
+  await userEvent.click(screen.getByRole('button', { name: 'Huỷ' }))
+  await userEvent.click(screen.getByRole('button', { name: 'Bỏ và thoát' }))
   first.unmount()
 
   renderPage(<EventWizard draftKey="t-cancel" onDone={() => {}} onCancel={() => {}} />)

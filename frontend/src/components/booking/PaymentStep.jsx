@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next'
 
 const METHODS = [
   { id: 'qr', label: 'QR ngân hàng', desc: 'Quét mã bằng app ngân hàng, giảm thêm với mã NHIP50', icon: QrIcon },
-  { id: 'wallet', label: 'Ví điện tử', desc: 'Thanh toán qua [VÍ ĐIỆN TỬ 1], [VÍ ĐIỆN TỬ 2]', icon: Wallet },
+  { id: 'wallet', label: 'Ví điện tử', desc: 'Thanh toán bằng ứng dụng ví điện tử', icon: Wallet },
   { id: 'card', label: 'Thẻ ATM / Visa / Mastercard', desc: 'Thẻ nội địa và quốc tế', icon: CreditCard },
 ]
 

@@ -14,7 +14,7 @@ export function Field({ label, hint, error, required, className, children }) {
       </span>
       {children}
       {error ? (
-        <span className="mt-1 block text-xs font-semibold text-danger">{error}</span>
+        <span data-error className="mt-1 block text-xs font-semibold text-danger">{error}</span>
       ) : (
         hint && <span className="mt-1 block text-xs text-muted">{hint}</span>
       )}

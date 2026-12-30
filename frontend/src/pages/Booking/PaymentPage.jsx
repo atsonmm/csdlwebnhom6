@@ -163,8 +163,9 @@ export default function PaymentPage() {
               {t('Thanh Toán')}
             </Button>
           )}
+          {!stage && !paying && (!agreed || (isResale && !resaleOk)) && <p className="text-center text-xs text-muted">{t('Tích ô đồng ý ở trên để thanh toán.')}</p>}
           {/* Điền lại bảng câu hỏi được; KHÔNG có lối quay lại bước chọn vé */}
-          <button type="button" onClick={() => navigate(questionsPath)} disabled={paying} className="flex w-full items-center justify-center gap-1.5 text-sm font-semibold text-muted hover:text-ink disabled:opacity-50">
+          <button type="button" onClick={() => navigate(questionsPath)} disabled={paying} className="flex min-h-11 w-full items-center justify-center gap-1.5 text-sm font-semibold text-muted hover:text-ink disabled:opacity-50">
             <ArrowLeft className="size-4" aria-hidden="true" />
             {t('Quay lại bảng câu hỏi')}
           </button>
@@ -180,7 +181,7 @@ export default function PaymentPage() {
       <section className="mb-6 rounded-sm border border-line bg-surface p-5 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="font-display text-xl font-medium">{t('Thông tin nhận vé')}</h2>
-          <button type="button" onClick={() => navigate(questionsPath)} disabled={paying} className="text-sm font-semibold text-accent hover:underline disabled:opacity-50">
+          <button type="button" onClick={() => navigate(questionsPath)} disabled={paying} className="inline-flex min-h-11 items-center text-sm font-semibold text-accent md:min-h-0 hover:underline disabled:opacity-50">
             {t('Sửa thông tin nhận vé')}
           </button>
         </div>

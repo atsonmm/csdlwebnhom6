@@ -36,9 +36,9 @@ function Question({ q, value, onChange }) {
       <fieldset>
         <legend className="text-sm font-semibold">{q.label}{mark(q)}</legend>
         {q.help && <p className="mt-1 text-xs text-muted">{q.help}</p>}
-        <div className="mt-2 space-y-2">
+        <div className="mt-2 md:space-y-1">
           {q.options.map((o) => (
-            <label key={o} className="flex cursor-pointer items-center gap-3 text-sm">
+            <label key={o} className="flex min-h-11 cursor-pointer items-center gap-3 text-sm md:min-h-8">
               <input type="checkbox" className="size-4 accent-ok" checked={picked.includes(o)} onChange={() => toggle(o)} />
               {o}
             </label>
@@ -52,9 +52,9 @@ function Question({ q, value, onChange }) {
       <fieldset>
         <legend className="text-sm font-semibold">{q.label}{mark(q)}</legend>
         {q.help && <p className="mt-1 text-xs text-muted">{q.help}</p>}
-        <div className="mt-2 space-y-2">
+        <div className="mt-2 md:space-y-1">
           {q.options.map((o) => (
-            <label key={o} className="flex cursor-pointer items-center gap-3 text-sm">
+            <label key={o} className="flex min-h-11 cursor-pointer items-center gap-3 text-sm md:min-h-8">
               <input type="radio" name={q.id} className="size-4 accent-ok" checked={value === o} onChange={() => onChange(o)} />
               {o}
             </label>
@@ -124,6 +124,10 @@ export default function QuestionPage() {
   const missing = loaded ? missingAnswers(asked, answers) : []
   const blocked = !loaded || saving || missing.length > 0 || Object.values(errors).some(Boolean)
 
+  // Nút Tiếp tục đang khoá: nói rõ còn thiếu ô nào
+  const FIELD = { name: t('Họ và tên'), email: t('Email nhận vé'), phone: t('Số điện thoại') }
+  const lacking = loaded ? [...missing.map((q) => q.label), ...Object.keys(FIELD).filter((k) => errors[k]).map((k) => FIELD[k])] : []
+
   const setField = (k) => (e) => {
     setBuyer((b) => ({ ...b, [k]: e.target.value }))
     setDirty((d) => ({ ...d, [k]: true }))
@@ -153,9 +157,12 @@ export default function QuestionPage() {
       co={co}
       step={2}
       action={
+        <>
         <Button variant="accent" size="lg" className="w-full" disabled={blocked} onClick={save}>
           {saving ? t('Đang lưu…') : t('Tiếp tục')}
         </Button>
+        {lacking.length > 0 && <p className="mt-2 text-xs text-muted">{t('Còn thiếu')}: {lacking.join(', ')}</p>}
+        </>
       }
     >
       <section className="rounded-sm border border-line bg-surface p-5 sm:p-6">
@@ -169,9 +176,9 @@ export default function QuestionPage() {
             ))}
             <div className={cn('grid gap-4 sm:grid-cols-2', asked.length > 0 && 'border-t-2 border-dashed border-line pt-6')}>
               {asked.length > 0 && <h3 className="font-display text-lg font-medium sm:col-span-2">{t('Thông tin nhận vé')}</h3>}
-              <TextField className="sm:col-span-2" label={t('Họ và tên')} autoComplete="name" value={buyer.name} onChange={setField('name')} error={dirty.name && errors.name} />
-              <TextField label={t('Email nhận vé')} type="email" autoComplete="email" value={buyer.email} onChange={setField('email')} error={dirty.email && errors.email} />
-              <TextField label={t('Số điện thoại')} type="tel" autoComplete="tel" value={buyer.phone} onChange={setField('phone')} error={dirty.phone && errors.phone} />
+              <TextField showLabel className="sm:col-span-2" label={t('Họ và tên')} autoComplete="name" value={buyer.name} onChange={setField('name')} error={dirty.name && errors.name} />
+              <TextField showLabel label={t('Email nhận vé')} type="email" autoComplete="email" value={buyer.email} onChange={setField('email')} error={dirty.email && errors.email} />
+              <TextField showLabel label={t('Số điện thoại')} type="tel" autoComplete="tel" value={buyer.phone} onChange={setField('phone')} error={dirty.phone && errors.phone} />
             </div>
           </div>
         )}

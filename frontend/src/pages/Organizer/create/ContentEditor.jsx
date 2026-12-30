@@ -5,12 +5,13 @@ import ImageDrop from './ImageDrop'
 import { MAX_DESCRIPTION, MAX_IMAGES, imageBlock, parseContent, serializeContent, textBlock } from './contentBlocks'
 import { DESCRIPTION_TEMPLATE } from './payload'
 
-const btn = 'inline-flex h-11 items-center md:h-8 gap-1.5 rounded-sm border border-line bg-surface px-2.5 text-xs font-semibold transition-colors hover:border-ink disabled:opacity-40 disabled:hover:border-line'
+const btnBase = 'inline-flex h-11 items-center md:h-8 gap-1.5 rounded-sm border px-2.5 text-xs font-semibold transition-colors disabled:opacity-40'
+const btn = `${btnBase} border-line bg-surface hover:border-ink disabled:hover:border-line`
 
 /** Nút nhỏ trong thanh công cụ của một khối */
 function Tool({ label, onClick, disabled, children }) {
   return (
-    <button type="button" aria-label={label} title={label} onClick={onClick} disabled={disabled} className="grid size-8 place-items-center rounded-sm border border-line bg-surface hover:border-ink disabled:opacity-30 disabled:hover:border-line">
+    <button type="button" aria-label={label} title={label} onClick={onClick} disabled={disabled} className="grid size-11 place-items-center md:size-8 rounded-sm border border-line bg-surface hover:border-ink disabled:opacity-30 disabled:hover:border-line">
       {children}
     </button>
   )
@@ -58,7 +59,7 @@ export default function ContentEditor({ d, set, error }) {
               <RotateCcw className="size-3.5" /> Hoàn tác
             </button>
           )}
-          <button type="button" onClick={useTemplate} disabled={d.description === DESCRIPTION_TEMPLATE} className={cn(btn, 'bg-accent text-white hover:border-accent')}>
+          <button type="button" onClick={useTemplate} disabled={d.description === DESCRIPTION_TEMPLATE} className={cn(btnBase, 'border-accent bg-accent text-white hover:bg-accent-hover')}>
             <Wand2 className="size-3.5" /> Dùng mẫu
           </button>
         </div>
@@ -113,7 +114,7 @@ export default function ContentEditor({ d, set, error }) {
       )}
 
       {error ? (
-        <span className="mt-2 block text-xs font-semibold text-danger">{error}</span>
+        <span data-error className="mt-2 block text-xs font-semibold text-danger">{error}</span>
       ) : (
         <span className="mt-2 block text-xs text-muted">
           Chữ và ảnh xen kẽ tuỳ ý, hiện đúng thứ tự trong phần "Giới thiệu" của trang sự kiện; ảnh JPG/PNG/WebP ≤ 2 MB, kích cỡ tuỳ ý. Thay các phần trong [ngoặc vuông] bằng nội dung thật. {total} / {MAX_DESCRIPTION} ký tự (mỗi ảnh tính ~60 ký tự).

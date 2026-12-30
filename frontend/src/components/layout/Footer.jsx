@@ -33,9 +33,14 @@ export default function Footer() {
       <Container className="grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-4">
         <div>
           <p className="text-[11px] font-semibold tracking-[0.1em] text-bg/60 uppercase">{t('HOTLINE · T2–CN 8:00–23:00')}</p>
-          <a href={`tel:${COMPANY.hotline.replace(/[^\d+]/g, '')}`} className="mt-1 block py-2 font-display text-[26px] font-medium tracking-tight text-bg transition-colors hover:text-white">
-            {COMPANY.hotline}
-          </a>
+          {/* Hotline có chữ cái thì chỉ hiện chữ: liên kết gọi sẽ quay thiếu số */}
+          {/^[+\d\s.]+$/.test(COMPANY.hotline) ? (
+            <a href={`tel:${COMPANY.hotline.replace(/[^\d+]/g, '')}`} className="mt-1 block py-2 font-display text-[26px] font-medium tracking-tight text-bg transition-colors hover:text-white">
+              {COMPANY.hotline}
+            </a>
+          ) : (
+            <p className="mt-1 py-2 font-display text-[26px] font-medium tracking-tight">{COMPANY.hotline}</p>
+          )}
           <p className="mt-2 text-[13px]">
             Email:{' '}
             <a href={`mailto:${COMPANY.email}`} className="underline decoration-bg/30 underline-offset-4 hover:text-white">

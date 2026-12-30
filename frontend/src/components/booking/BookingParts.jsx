@@ -39,13 +39,13 @@ export function Stepper({ value, onChange, max, disabled, label }) {
   const { t } = useTranslation()
   return (
     <div className="flex shrink-0 items-center overflow-hidden rounded-sm border border-line bg-surface text-ink">
-      <button type="button" aria-label={t('Bớt 1 vé {{label}}', { label })} disabled={disabled || value === 0} onClick={() => onChange(value - 1)} className="grid size-9 place-items-center transition-colors hover:bg-line disabled:pointer-events-none disabled:opacity-30">
+      <button type="button" aria-label={t('Bớt 1 vé {{label}}', { label })} disabled={disabled || value === 0} onClick={() => onChange(value - 1)} className="grid size-11 place-items-center md:size-9 transition-colors hover:bg-line disabled:pointer-events-none disabled:opacity-30">
         <Minus className="size-4" />
       </button>
       <span aria-live="polite" className="w-9 border-x-2 border-line text-center text-lg tabular-nums font-semibold">
         {value}
       </span>
-      <button type="button" aria-label={t('Thêm 1 vé {{label}}', { label })} disabled={disabled || value >= max} onClick={() => onChange(value + 1)} className="grid size-9 place-items-center transition-colors hover:bg-line disabled:pointer-events-none disabled:opacity-30">
+      <button type="button" aria-label={t('Thêm 1 vé {{label}}', { label })} disabled={disabled || value >= max} onClick={() => onChange(value + 1)} className="grid size-11 place-items-center md:size-9 transition-colors hover:bg-line disabled:pointer-events-none disabled:opacity-30">
         <Plus className="size-4" />
       </button>
     </div>

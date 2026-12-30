@@ -25,7 +25,8 @@ export const passwordScore = (v) =>
   [v.length >= 8, /[A-Z]/.test(v) && /[a-z]/.test(v), /\d/.test(v), /[^A-Za-z0-9]/.test(v)].filter(Boolean).length
 
 /* ---------- Ô nhập ---------- */
-export function TextField({ label, error, hint, type = 'text', className, ...props }) {
+/** showLabel: nhãn nằm trên ô (vẫn thấy sau khi đã điền); mặc định nhãn chỉ là chữ gợi ý trong ô */
+export function TextField({ label, showLabel = false, error, hint, type = 'text', className, ...props }) {
   const { t } = useTranslation()
   label = label && t(label)
   hint = hint && t(hint)
@@ -36,14 +37,15 @@ export function TextField({ label, error, hint, type = 'text', className, ...pro
 
   return (
     <div className={className}>
+      {showLabel && <label htmlFor={id} className="mb-1.5 block text-sm font-semibold">{label}</label>}
       <div className="relative">
         <input
           id={id}
           type={isPassword && show ? 'text' : type}
-          aria-label={label}
+          aria-label={showLabel ? undefined : label}
           aria-invalid={!!error}
           aria-describedby={error ? `${id}-err` : undefined}
-          placeholder={label}
+          placeholder={showLabel ? undefined : label}
           className={cn(
             'h-12 w-full rounded-sm border bg-white px-4 pr-11 text-[15px] text-ink outline-none transition focus:border-accent',
             'placeholder:text-muted/70 disabled:cursor-not-allowed disabled:border-line disabled:bg-ink/5 disabled:text-muted',

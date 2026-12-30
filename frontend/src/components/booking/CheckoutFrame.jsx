@@ -40,9 +40,9 @@ function CheckoutBar({ hold, left }) {
             <span className="min-w-0 truncate">{hold.venue}</span>
           </p>
         </div>
-        <div className="w-full shrink-0 rounded-sm border border-white/30 bg-white/15 p-4 text-center backdrop-blur-sm sm:w-52">
+        <div className="flex w-full shrink-0 items-center justify-between gap-3 rounded-sm border border-white/30 bg-white/15 p-3 text-center backdrop-blur-sm sm:block sm:w-52 sm:p-4">
           <p className="text-sm font-medium">{t('Hoàn tất đặt vé trong')}</p>
-          <p role="timer" aria-label={t('Thời gian còn lại')} className="mt-3 flex items-center justify-center gap-2">
+          <p role="timer" aria-label={t('Thời gian còn lại')} className="flex items-center justify-center gap-2 sm:mt-3">
             <span className={box}>{pad(left.minutes)}</span>
             <span aria-hidden className="text-2xl font-bold">:</span>
             <span className={box}>{pad(left.seconds)}</span>
