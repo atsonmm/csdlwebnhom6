@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useOrgReport } from '@/hooks/useOrgReport'
+import { ChevronRight } from 'lucide-react'
 import { useApiQuery } from '@/hooks/useOrgOrders'
 import { formatVND } from '@/utils/format'
 import { cn } from '@/utils/utils'
@@ -101,8 +102,9 @@ function TopCustomers({ from, to }) {
   )
 }
 
-/** Báo cáo doanh thu: khoảng nhanh / tuỳ chọn, gom Ngày-Tuần-Tháng, 4 số tổng, biểu đồ, bảng theo sự kiện + hạng vé */
-export default function ReportsView({ events = [], scope = 'organizer', extraFilters = {}, children }) {
+/** focusEvent + onOpenEvent (Admin): danh sách sự kiện bấm được → báo cáo riêng của sự kiện đó, có hạng vé; head(row, waiting) vẽ đầu trang.
+ *  Báo cáo doanh thu: khoảng nhanh / tuỳ chọn, gom Ngày-Tuần-Tháng, 4 số tổng, biểu đồ, bảng theo sự kiện + hạng vé */
+export default function ReportsView({ events = [], scope = 'organizer', extraFilters = {}, focusEvent = null, onOpenEvent, head, children }) {
   const [range, setRange] = useState('30')
   const [custom, setCustom] = useState(() => lastDays(30))
   const [groupBy, setGroupBy] = useState('day')
@@ -110,7 +112,10 @@ export default function ReportsView({ events = [], scope = 'organizer', extraFil
   const [mode, setMode] = useState('revenue')
 
   const [from, to] = useMemo(() => (range === 'custom' ? custom : lastDays(RANGES.find((r) => r.id === range).days)), [range, custom])
-  const { data, error, loading } = useOrgReport({ from, to, eventId, groupBy, ...extraFilters }, ENDPOINT[scope])
+  const res = useOrgReport({ from, to, eventId: focusEvent ?? eventId, groupBy, ...extraFilters }, ENDPOINT[scope])
+  const { error, loading } = res
+  // Vừa mở / rời một sự kiện: không để số của trang trước nằm dưới tên trang mới
+  const data = scope === 'admin' && (res.dataParams?.eventId || null) !== focusEvent ? null : res.data
 
   const pickRange = (id) => {
     if (id === 'custom') setCustom([from, to]) // giữ khoảng đang xem làm điểm bắt đầu
@@ -121,8 +126,130 @@ export default function ReportsView({ events = [], scope = 'organizer', extraFil
   const empty = data && t.revenue === 0 && data.byEvent.length === 0
   const chartData = (data?.series || []).map((s) => ({ ...s, date: s.key }))
 
+  const chartPanel = data && (
+    <Panel title={mode === 'revenue' ? 'Doanh thu theo thời gian' : 'Số vé theo thời gian'} action={<Toggle items={MODES} value={mode} onChange={setMode} />}>
+      <BarChart data={chartData} valueKey={mode} format={mode === 'revenue' ? formatVND : (v) => v.toLocaleString('vi-VN')} />
+    </Panel>
+  )
+  const periodPanel = data && (
+    <Panel title="Theo kỳ">
+      <div className="overflow-x-auto">
+        <table aria-label="Theo kỳ" className="w-full min-w-[560px] text-left text-sm">
+          <thead>
+            <tr className="border-b border-line">
+              <th className={th}>Kỳ</th>
+              <th className={`${th} text-right`}>Vé</th>
+              <th className={`${th} text-right`}>Doanh thu</th>
+              <th className={`${th} text-right`}>Luỹ kế</th>
+              <th className={`${th} text-right`}>So với kỳ trước</th>
+            </tr>
+          </thead>
+          <tbody>
+            {data.series.map((s) => (
+              <tr key={s.key} className="border-b border-line">
+                <td className={`${td} tabular-nums`}>{s.label || s.key}</td>
+                <td className={`${td} text-right tabular-nums`}>{s.tickets.toLocaleString('vi-VN')}</td>
+                <td className={`${td} text-right tabular-nums`}>{formatVND(s.revenue)}</td>
+                <td className={`${td} text-right tabular-nums font-semibold`}>{formatVND(s.cumulative ?? 0)}</td>
+                <td className={`${td} text-right tabular-nums`}>
+                  <Change pct={s.changePct} />
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </Panel>
+  )
+  const eventsPanel = data && (
+    <Panel title="Theo sự kiện">
+      <div className="overflow-x-auto">
+        <table aria-label="Theo sự kiện" className="w-full min-w-[560px] text-left text-sm">
+          <thead>
+            <tr className="border-b border-line">
+              <th className={th}>Hạng</th>
+              <th className={th}>Sự kiện</th>
+              <th className={`${th} text-right`}>Vé</th>
+              <th className={`${th} text-right`}>Doanh thu</th>
+              <th className={`${th} text-right`}>Phí sàn</th>
+              <th className={`${th} text-right`}>Thực nhận</th>
+              {onOpenEvent && <th className="w-8" aria-hidden />}
+            </tr>
+          </thead>
+          <tbody>
+            {data.byEvent.map((e) => (
+              <tr key={e.eventId} onClick={onOpenEvent && (() => onOpenEvent(e.eventId))} className={cn('border-b border-line', onOpenEvent && 'group cursor-pointer hover:bg-ink/[0.03]')}>
+                <td className={`${td} text-lg font-semibold`}>{e.rank ?? '—'}</td>
+                <td className={`${td} font-semibold`}>
+                  {onOpenEvent ? (
+                    <button type="button" onClick={(ev) => (ev.stopPropagation(), onOpenEvent(e.eventId))} className="text-left underline-offset-4 group-hover:underline">
+                      {e.title}
+                    </button>
+                  ) : (
+                    e.title
+                  )}
+                  {e.orgName && <span className="mt-0.5 block text-xs font-normal text-muted">{e.orgName}</span>}
+                </td>
+                <td className={`${td} text-right tabular-nums`}>{e.tickets.toLocaleString('vi-VN')}</td>
+                <td className={`${td} text-right tabular-nums`}>{formatVND(e.revenue)}</td>
+                <td className={`${td} text-right tabular-nums text-muted`}>{formatVND(e.fee)}</td>
+                <td className={`${td} text-right tabular-nums font-semibold`}>{formatVND(e.net)}</td>
+                {onOpenEvent && (
+                  <td className="pr-2 text-muted">
+                    <ChevronRight className="size-4" />
+                  </td>
+                )}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </Panel>
+  )
+  const tiersPanel = data && (
+    <Panel title="Theo hạng vé">
+      <div className="overflow-x-auto">
+        <table aria-label="Theo hạng vé" className="w-full min-w-[620px] text-left text-sm">
+          <thead>
+            <tr className="border-b border-line">
+              <th className={th}>Hạng vé</th>
+              {!focusEvent && <th className={th}>Sự kiện</th>}
+              <th className={`${th} text-right`}>Giá</th>
+              <th className={`${th} w-48`}>Đã bán / sức chứa</th>
+              <th className={`${th} text-right`}>Tỷ trọng</th>
+              <th className={`${th} text-right`}>Doanh thu</th>
+            </tr>
+          </thead>
+          <tbody>
+            {data.byTier.map((r) => (
+              <tr key={`${r.eventId}-${r.tierId}`} className="border-b border-line">
+                <td className={`${td} font-semibold`}>{r.tierName}</td>
+                {!focusEvent && <td className={`${td} text-muted`}>{r.eventTitle}</td>}
+                <td className={`${td} text-right tabular-nums`}>{formatVND(r.price)}</td>
+                <td className={td}>
+                  <div className="flex items-center gap-2">
+                    <Progress value={r.capacity ? (r.sold / r.capacity) * 100 : 0} className="h-3 flex-1" barClass="bg-ok" />
+                    <span className="tabular-nums text-xs font-semibold">
+                      {r.sold}/{r.capacity}
+                    </span>
+                  </div>
+                </td>
+                <td className={`${td} text-right tabular-nums text-xs`}>
+                  {r.revenueShare != null ? `${r.revenueShare.toLocaleString('vi-VN', { maximumFractionDigits: 1 })}%` : '—'}
+                  {r.fillRate != null && <span className="block text-muted">lấp {r.fillRate.toLocaleString('vi-VN', { maximumFractionDigits: 1 })}%</span>}
+                </td>
+                <td className={`${td} text-right tabular-nums font-semibold`}>{formatVND(r.revenue)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </Panel>
+  )
+
   return (
     <div className="space-y-6">
+      {focusEvent && head?.(data?.byEvent.find((e) => e.eventId === focusEvent), !data && loading)}
       <div className="flex flex-col gap-3 rounded-sm border border-line bg-surface p-4 sm:p-5">
         <div className="flex flex-wrap items-center gap-2">
           {RANGES.map((r) => (
@@ -187,106 +314,12 @@ export default function ReportsView({ events = [], scope = 'organizer', extraFil
       ) : (
         data && (
           <>
-            <Panel title={mode === 'revenue' ? 'Doanh thu theo thời gian' : 'Số vé theo thời gian'} action={<Toggle items={MODES} value={mode} onChange={setMode} />}>
-              <BarChart data={chartData} valueKey={mode} format={mode === 'revenue' ? formatVND : (v) => v.toLocaleString('vi-VN')} />
-            </Panel>
-
-            <Panel title="Theo kỳ">
-              <div className="overflow-x-auto">
-                <table aria-label="Theo kỳ" className="w-full min-w-[560px] text-left text-sm">
-                  <thead>
-                    <tr className="border-b border-line">
-                      <th className={th}>Kỳ</th>
-                      <th className={`${th} text-right`}>Vé</th>
-                      <th className={`${th} text-right`}>Doanh thu</th>
-                      <th className={`${th} text-right`}>Luỹ kế</th>
-                      <th className={`${th} text-right`}>So với kỳ trước</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {data.series.map((s) => (
-                      <tr key={s.key} className="border-b border-line">
-                        <td className={`${td} tabular-nums`}>{s.label || s.key}</td>
-                        <td className={`${td} text-right tabular-nums`}>{s.tickets.toLocaleString('vi-VN')}</td>
-                        <td className={`${td} text-right tabular-nums`}>{formatVND(s.revenue)}</td>
-                        <td className={`${td} text-right tabular-nums font-semibold`}>{formatVND(s.cumulative ?? 0)}</td>
-                        <td className={`${td} text-right tabular-nums`}>
-                          <Change pct={s.changePct} />
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </Panel>
-
-            <Panel title="Theo sự kiện">
-              <div className="overflow-x-auto">
-                <table aria-label="Theo sự kiện" className="w-full min-w-[560px] text-left text-sm">
-                  <thead>
-                    <tr className="border-b border-line">
-                      <th className={th}>Hạng</th>
-                      <th className={th}>Sự kiện</th>
-                      <th className={`${th} text-right`}>Vé</th>
-                      <th className={`${th} text-right`}>Doanh thu</th>
-                      <th className={`${th} text-right`}>Phí sàn</th>
-                      <th className={`${th} text-right`}>Thực nhận</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {data.byEvent.map((e) => (
-                      <tr key={e.eventId} className="border-b border-line">
-                        <td className={`${td} text-lg font-semibold`}>{e.rank ?? '—'}</td>
-                        <td className={`${td} font-semibold`}>{e.title}</td>
-                        <td className={`${td} text-right tabular-nums`}>{e.tickets.toLocaleString('vi-VN')}</td>
-                        <td className={`${td} text-right tabular-nums`}>{formatVND(e.revenue)}</td>
-                        <td className={`${td} text-right tabular-nums text-muted`}>{formatVND(e.fee)}</td>
-                        <td className={`${td} text-right tabular-nums font-semibold`}>{formatVND(e.net)}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </Panel>
-
-            <Panel title="Theo hạng vé">
-              <div className="overflow-x-auto">
-                <table aria-label="Theo hạng vé" className="w-full min-w-[620px] text-left text-sm">
-                  <thead>
-                    <tr className="border-b border-line">
-                      <th className={th}>Hạng vé</th>
-                      <th className={th}>Sự kiện</th>
-                      <th className={`${th} text-right`}>Giá</th>
-                      <th className={`${th} w-48`}>Đã bán / sức chứa</th>
-                      <th className={`${th} text-right`}>Tỷ trọng</th>
-                      <th className={`${th} text-right`}>Doanh thu</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {data.byTier.map((r) => (
-                      <tr key={`${r.eventId}-${r.tierId}`} className="border-b border-line">
-                        <td className={`${td} font-semibold`}>{r.tierName}</td>
-                        <td className={`${td} text-muted`}>{r.eventTitle}</td>
-                        <td className={`${td} text-right tabular-nums`}>{formatVND(r.price)}</td>
-                        <td className={td}>
-                          <div className="flex items-center gap-2">
-                            <Progress value={r.capacity ? (r.sold / r.capacity) * 100 : 0} className="h-3 flex-1" barClass="bg-ok" />
-                            <span className="tabular-nums text-xs font-semibold">
-                              {r.sold}/{r.capacity}
-                            </span>
-                          </div>
-                        </td>
-                        <td className={`${td} text-right tabular-nums text-xs`}>
-                          {r.revenueShare != null ? `${r.revenueShare.toLocaleString('vi-VN', { maximumFractionDigits: 1 })}%` : '—'}
-                          {r.fillRate != null && <span className="block text-muted">lấp {r.fillRate.toLocaleString('vi-VN', { maximumFractionDigits: 1 })}%</span>}
-                        </td>
-                        <td className={`${td} text-right tabular-nums font-semibold`}>{formatVND(r.revenue)}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </Panel>
+            {scope === 'admin' && !focusEvent && eventsPanel}
+            {chartPanel}
+            {focusEvent && tiersPanel}
+            {periodPanel}
+            {scope === 'organizer' && eventsPanel}
+            {scope === 'organizer' && tiersPanel}
           </>
         )
       )}
