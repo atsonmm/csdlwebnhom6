@@ -47,7 +47,7 @@ function PublicSite() {
     setCategory(null)
     goHome()
   }
-  // Liên kết từ thanh đường dẫn (breadcrumb): /?danh-muc=nhac-song → mở trang chủ đã lọc theo danh mục
+  // Liên kết từ thanh đường dẫn (breadcrumb) và nút "Xem tất cả": /?danh-muc=nhac-song → mở trang chủ đã lọc theo danh mục
   const [params, setParams] = useSearchParams()
   const linkedCategory = pathname === '/' ? params.get('danh-muc') : null
   useEffect(() => {
@@ -55,6 +55,7 @@ function PublicSite() {
     setCategory(linkedCategory)
     setQuery('')
     setParams({}, { replace: true })
+    window.scrollTo({ top: 0, behavior: 'instant' }) // bấm từ giữa trang chủ: kết quả lọc phải hiện từ đầu
   }, [linkedCategory, setParams])
 
   const clearFilter = () => {
