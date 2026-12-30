@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { AlertTriangle, Check, ChevronUp, Copy, ExternalLink, ZoomIn } from 'lucide-react'
+import { AlertTriangle, Check, ChevronUp, Copy, ExternalLink, Phone, ZoomIn } from 'lucide-react'
 import { api } from '@/services/api'
 import { cn } from '@/utils/utils'
 import Button from '@/components/common/Button'
@@ -34,10 +34,10 @@ function Facts({ title, rows }) {
     <section>
       <h4 className="border-b border-line pb-2 font-sans text-sm font-bold tracking-normal">{title}</h4>
       <dl className="mt-1">
-        {rows.filter((r) => r[1]).map(([label, value]) => (
+        {rows.map(([label, value, empty = 'Không khai']) => (
           <div key={label} className="grid min-h-10 grid-cols-[108px_minmax(0,1fr)] items-center gap-3 py-1 text-sm">
             <dt className="text-muted">{label}</dt>
-            <dd className="font-medium break-words">{value}</dd>
+            <dd className="min-w-0 font-medium break-words">{value || <span className="font-normal text-muted">{empty}</span>}</dd>
           </div>
         ))}
       </dl>
@@ -48,6 +48,7 @@ function Facts({ title, rows }) {
 function Decision({ a, onDecided }) {
   const toast = useToast()
   const [rejecting, setRejecting] = useState(false)
+  const [approving, setApproving] = useState(false)
   const [reason, setReason] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -85,15 +86,29 @@ function Decision({ a, onDecided }) {
             Huỷ
           </Button>
         </>
+      ) : approving ? (
+        <div role="alertdialog" aria-label="Xác nhận duyệt hồ sơ" className="space-y-3">
+          <p className="text-sm font-bold">Duyệt {a.orgName} thành Ban tổ chức?</p>
+          <p className="text-sm">
+            Tài khoản này tạo được sự kiện ngay. Tiền rút sẽ chuyển về {a.payout.bankName}, chủ tài khoản {a.payout.accountHolder}.
+          </p>
+          {a.warnings.length > 0 && <p className="text-sm font-semibold text-[#5f4600]">Còn {a.warnings.length} điểm cần xem kỹ ở trên.</p>}
+          <Button variant="accent" className="w-full" autoFocus disabled={busy} onClick={() => decide('approve')}>
+            {busy ? 'Đang lưu…' : 'Xác nhận duyệt'}
+          </Button>
+          <Button variant="light" className="w-full" disabled={busy} onClick={() => setApproving(false)}>
+            Xem lại
+          </Button>
+        </div>
       ) : (
         <>
-          <Button variant="accent" className="w-full" disabled={busy} onClick={() => decide('approve')}>
-            {busy ? 'Đang lưu…' : 'Duyệt hồ sơ'}
+          <Button variant="accent" className="w-full" onClick={() => setApproving(true)}>
+            Duyệt hồ sơ
           </Button>
           <Button variant="light" className="w-full" disabled={busy} onClick={() => setRejecting(true)}>
             Trả lại…
           </Button>
-          <p className="text-xs text-muted">Duyệt xong, tài khoản này tạo được sự kiện ngay. Kết quả được gửi qua email.</p>
+          <p className="text-xs text-muted">Người đăng ký nhận kết quả qua email.</p>
         </>
       )}
       {error && <p role="alert" className="text-sm font-semibold text-danger">{error}</p>}
@@ -101,104 +116,189 @@ function Decision({ a, onDecided }) {
   )
 }
 
-/** Một hồ sơ mở ra để xét: bên trái là nội dung khai, bên phải là điểm cần xem và nút quyết định */
+const STATUS = {
+  pending: ['Chờ duyệt', 'border-[#a87900] text-[#7a5a00]'],
+  approved: ['Đã duyệt', 'border-ok text-ok'],
+  rejected: ['Đã trả lại', 'border-danger text-danger'],
+}
+function StatusTag({ status }) {
+  const [label, tone] = STATUS[status]
+  return <span className={cn('inline-block shrink-0 rounded-sm border px-2 py-0.5 text-xs font-bold', tone)}>{label}</span>
+}
+
+/** Sàn đã tự đối chiếu gì (đạt / cần xem) và việc Admin phải tự làm, kèm nút mở ngay */
+function Review({ a }) {
+  const link = 'inline-flex min-h-9 items-center gap-1.5 font-semibold text-accent underline underline-offset-4'
+  return (
+    <div className="space-y-5 text-sm">
+      <section>
+        <h4 className="font-sans text-sm font-bold tracking-normal">Đã tự đối chiếu</h4>
+        <ul aria-label="Đã tự đối chiếu" className="mt-2.5 space-y-2">
+          {a.checks.map((x) => (
+            <li key={x.text} className={cn('flex gap-2', !x.ok && 'rounded-sm bg-[#d9a400]/15 px-2.5 py-2 font-semibold text-[#5f4600]')}>
+              {x.ok ? <Check aria-label="Đạt" className="mt-0.5 size-4 shrink-0 text-ok" /> : <AlertTriangle aria-label="Cần xem kỹ" className="mt-0.5 size-4 shrink-0" />}
+              {x.text}
+            </li>
+          ))}
+        </ul>
+      </section>
+      <section>
+        <h4 className="font-sans text-sm font-bold tracking-normal">Cần bạn tự kiểm tra</h4>
+        <ul className="mt-1.5">
+          <li>
+            <a href={`tel:${a.phone}`} className={link}>
+              <Phone className="size-3.5" /> Gọi người đại diện
+            </a>
+          </li>
+          {a.taxCode && (
+            <li>
+              <a href="https://tracuunnt.gdt.gov.vn/" target="_blank" rel="noopener noreferrer" className={link}>
+                <ExternalLink className="size-3.5" /> Tra mã số thuế
+              </a>
+            </li>
+          )}
+          {a.kind === 'company' && <li className="py-1.5">Chủ tài khoản “{a.payout.accountHolder}” có đúng là đơn vị này không.</li>}
+          <li>
+            {a.website ? (
+              <a href={a.website} target="_blank" rel="noopener noreferrer nofollow" className={link}>
+                <ExternalLink className="size-3.5" /> Mở trang của đơn vị
+              </a>
+            ) : (
+              <span className="text-muted">Đơn vị không khai website hay mạng xã hội.</span>
+            )}
+          </li>
+        </ul>
+      </section>
+    </div>
+  )
+}
+
+function History({ a }) {
+  return (
+    <section>
+      <h4 className="border-b border-line pb-2 font-sans text-sm font-bold tracking-normal">Lịch sử nộp hồ sơ</h4>
+      <ol aria-label="Lịch sử nộp hồ sơ" className="divide-y divide-line">
+        {a.history.map((h) => (
+          <li key={h.id} className="grid gap-x-5 gap-y-1 py-3 text-sm sm:grid-cols-[84px_minmax(0,1fr)_auto] sm:items-start">
+            <span className="font-semibold tabular-nums">{h.code}</span>
+            <span className="min-w-0">
+              Gửi {when(h.createdAt)}
+              {h.decidedAt && `, ${h.status === 'approved' ? 'duyệt' : 'trả lại'} ${when(h.decidedAt)}`}
+              {h.decidedBy && ` bởi ${h.decidedBy}`}
+              {h.rejectReason && <span className="mt-0.5 block break-words text-muted">Lý do: {h.rejectReason}</span>}
+            </span>
+            <span>
+              <StatusTag status={h.status} />
+            </span>
+          </li>
+        ))}
+      </ol>
+    </section>
+  )
+}
+
+/** Một hồ sơ mở ra để xét: bên trái là toàn bộ nội dung khai, bên phải là phần đối chiếu và nút quyết định */
 export default function ApplicationSheet({ a, onClose, onDecided }) {
   const [zoom, setZoom] = useState(false)
   const company = a.kind === 'company'
   const p = a.payout
   return (
-    <article aria-label={`Hồ sơ ${a.orgName}`} className="overflow-hidden rounded-sm border border-line bg-surface lg:grid lg:grid-cols-[minmax(0,1fr)_304px]">
-      <div className="min-w-0 space-y-7 p-5 sm:p-7">
-        <header className="flex flex-col gap-5 sm:flex-row sm:items-start">
-          {a.logoUrl ? (
-            <button type="button" onClick={() => setZoom(true)} aria-label="Phóng to ảnh logo" className="group relative size-32 shrink-0 cursor-zoom-in overflow-hidden rounded-sm border border-line bg-bg">
-              <img src={a.logoUrl} alt={`Logo ${a.orgName}`} className="size-full object-cover" />
-              <span className="absolute right-1.5 bottom-1.5 grid size-8 place-items-center rounded-full bg-ink/80 text-bg group-hover:bg-accent">
-                <ZoomIn className="size-4" />
-              </span>
-            </button>
-          ) : (
-            <span className="grid size-32 shrink-0 place-items-center rounded-sm border border-dashed border-line bg-bg text-xs text-muted">Chưa có logo</span>
-          )}
-          <div className="min-w-0 flex-1">
-            <h3 className="font-display text-3xl leading-tight font-medium tracking-tight break-words">{a.orgName}</h3>
-            <p className="mt-1.5 text-sm text-muted">
-              {company ? 'Doanh nghiệp / tổ chức' : 'Cá nhân'} · {a.categoryLabel}
-            </p>
-            <p className="mt-3 max-w-[65ch] text-sm leading-relaxed whitespace-pre-line">{a.description}</p>
-            {a.website && (
-              <a href={a.website} target="_blank" rel="noopener noreferrer nofollow" className="mt-3 inline-flex max-w-full items-center gap-1.5 text-sm font-semibold text-accent underline underline-offset-4">
-                <span className="truncate">{a.website.replace(/^https?:\/\/(www\.)?|\/$/g, '')}</span>
-                <ExternalLink className="size-3.5 shrink-0" />
-              </a>
+    <article aria-label={`Hồ sơ ${a.orgName}`} className="overflow-hidden rounded-sm border border-line bg-surface">
+      <header className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-line px-5 py-3 text-sm sm:px-7">
+        <p className="font-bold tabular-nums">{a.code}</p>
+        <StatusTag status={a.status} />
+        <p className="text-muted">
+          Gửi {when(a.createdAt)}, {a.attempts > 1 ? `lần thứ ${a.attempts}` : 'lần đầu'}
+        </p>
+        <button type="button" onClick={onClose} className="-mr-2 ml-auto inline-flex min-h-11 items-center gap-1 px-2 text-sm font-semibold text-muted hover:text-ink">
+          Thu gọn <ChevronUp className="size-4" />
+        </button>
+      </header>
+      <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_320px]">
+        <div className="min-w-0 space-y-8 p-5 sm:p-7">
+          <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
+            {a.logoUrl ? (
+              <button type="button" onClick={() => setZoom(true)} aria-label="Phóng to ảnh logo" className="group relative size-32 shrink-0 cursor-zoom-in overflow-hidden rounded-sm border border-line bg-bg">
+                <img src={a.logoUrl} alt={`Logo ${a.orgName}`} className="size-full object-cover" />
+                <span className="absolute right-1.5 bottom-1.5 grid size-8 place-items-center rounded-full bg-ink/80 text-bg group-hover:bg-accent">
+                  <ZoomIn className="size-4" />
+                </span>
+              </button>
+            ) : (
+              <span className="grid size-32 shrink-0 place-items-center rounded-sm border border-dashed border-line bg-bg text-xs text-muted">Chưa có logo</span>
             )}
+            <div className="min-w-0 flex-1">
+              <h3 className="font-display text-3xl leading-tight font-medium tracking-tight break-words">{a.orgName}</h3>
+              <p className="mt-3 max-w-[70ch] text-sm leading-relaxed break-words whitespace-pre-line">{a.description}</p>
+            </div>
           </div>
-        </header>
-        <div className="grid gap-x-10 gap-y-7 xl:grid-cols-2">
-          <Facts
-            title="Người liên hệ"
-            rows={[
-              ['Đại diện', a.contactName],
-              ['Chức vụ', a.contactTitle],
-              ['Điện thoại', <a key="p" href={`tel:${a.phone}`} className="tabular-nums hover:underline">{a.phone}</a>],
-              ['Email', <a key="e" href={`mailto:${a.email}`} className="hover:underline">{a.email}</a>],
-              ['Địa chỉ', `${a.address}, ${a.provinceName}`],
-            ]}
-          />
-          <Facts
-            title={company ? 'Thuế và nhận tiền' : 'Nhận tiền'}
-            rows={[
-              ['Mã số thuế', a.taxCode && <CopyValue value={a.taxCode} label="mã số thuế" />],
-              ['Ngân hàng', [p.bankName, p.branch].filter(Boolean).join(', ')],
-              ['Số tài khoản', <CopyValue key="n" value={p.accountNumber} label="số tài khoản" />],
-              ['Chủ tài khoản', p.accountHolder],
-            ]}
-          />
+          <div className="grid gap-x-10 gap-y-8 xl:grid-cols-2">
+            <Facts
+              title="Đơn vị"
+              rows={[
+                ['Loại hình', company ? 'Doanh nghiệp / tổ chức' : 'Cá nhân'],
+                ['Lĩnh vực', a.categoryLabel],
+                ['Mã số thuế', a.taxCode && <CopyValue value={a.taxCode} label="mã số thuế" />, 'Cá nhân, không yêu cầu'],
+                [
+                  'Website',
+                  a.website && (
+                    <a href={a.website} target="_blank" rel="noopener noreferrer nofollow" className="break-all text-accent underline underline-offset-4">
+                      {a.website.replace(/^https?:\/\/(www\.)?|\/$/g, '')}
+                    </a>
+                  ),
+                ],
+              ]}
+            />
+            <Facts
+              title="Người đại diện"
+              rows={[
+                ['Họ tên', a.contactName],
+                ['Chức vụ', a.contactTitle],
+                ['Điện thoại', <CopyValue key="p" value={a.phone} label="số điện thoại" />],
+                ['Email', <a key="e" href={`mailto:${a.email}`} className="hover:underline">{a.email}</a>],
+                ['Địa chỉ', `${a.address}, ${a.provinceName}`],
+              ]}
+            />
+            <Facts
+              title="Tài khoản nhận tiền"
+              rows={[
+                ['Ngân hàng', p.bankName],
+                ['Chi nhánh', p.branch],
+                ['Số tài khoản', <CopyValue key="n" value={p.accountNumber} label="số tài khoản" />],
+                ['Chủ tài khoản', p.accountHolder],
+              ]}
+            />
+            <Facts
+              title="Tài khoản TicketNow gửi hồ sơ"
+              rows={[
+                ['Tên', a.account.name],
+                ['Đăng nhập', a.account.email || a.account.phone],
+                ['Google', a.account.google && 'Đã liên kết', 'Chưa liên kết'],
+                ['Tham gia', new Date(a.account.createdAt).toLocaleDateString('vi-VN')],
+              ]}
+            />
+          </div>
+          <History a={a} />
         </div>
-      </div>
 
-      <aside className="flex flex-col gap-6 border-t border-line bg-bg/60 p-5 sm:p-6 lg:border-t-0 lg:border-l">
-        <div className="flex items-start justify-between gap-3 text-sm">
-          <div>
-            <p className="font-bold tabular-nums">{a.code}</p>
-            <p className="text-xs text-muted">
-              Gửi {when(a.createdAt)}
-              {a.attempts > 1 && `, lần thứ ${a.attempts}`}
-            </p>
-          </div>
-          <button type="button" onClick={onClose} className="-mt-1.5 -mr-2 inline-flex min-h-9 items-center gap-1 px-2 text-xs font-semibold text-muted hover:text-ink">
-            Thu gọn <ChevronUp className="size-4" />
-          </button>
-        </div>
-        {a.status === 'pending' &&
-          (a.warnings.length ? (
-            <ul aria-label="Điểm cần xem kỹ" className="space-y-2 rounded-sm bg-[#d9a400]/15 px-3.5 py-3 text-sm text-[#5f4600]">
-              {a.warnings.map((w) => (
-                <li key={w} className="flex gap-2">
-                  <AlertTriangle className="mt-0.5 size-4 shrink-0" /> {w}
-                </li>
-              ))}
-            </ul>
+        <aside aria-label="Xét duyệt" className="space-y-6 border-t border-line bg-bg/60 p-5 sm:p-6 lg:border-t-0 lg:border-l">
+          {a.status === 'pending' ? (
+            <>
+              <Review a={a} />
+              <div className="border-t border-line pt-5">
+                <Decision a={a} onDecided={onDecided} />
+              </div>
+            </>
           ) : (
-            <p className="flex gap-2 text-sm text-ok">
-              <Check className="mt-0.5 size-4 shrink-0" /> Không trùng thông tin với đơn vị khác.
-            </p>
-          ))}
-        {a.status === 'pending' && <Decision a={a} onDecided={onDecided} />}
-        {a.status === 'approved' && <p className="text-sm font-semibold text-ok">Đã duyệt lúc {when(a.decidedAt)}</p>}
-        {a.status === 'rejected' && (
-          <p className="text-sm">
-            <b className="text-danger">Đã trả lại lúc {when(a.decidedAt)}</b>
-            <span className="mt-1 block">{a.rejectReason}</span>
-          </p>
-        )}
-        <div className="border-t border-line pt-4 text-xs text-muted lg:mt-auto">
-          <p>Tài khoản gửi hồ sơ</p>
-          <p className="mt-1 font-semibold break-words text-ink">{a.account.name}</p>
-          <p className="break-words">{a.account.email || a.account.phone}</p>
-          <p>Tham gia {new Date(a.account.createdAt).toLocaleDateString('vi-VN')}</p>
-        </div>
-      </aside>
+            <div className="space-y-2 text-sm">
+              <p className={cn('font-bold', a.status === 'approved' ? 'text-ok' : 'text-danger')}>
+                {a.status === 'approved' ? 'Đã duyệt' : 'Đã trả lại'} lúc {when(a.decidedAt)}
+              </p>
+              {a.rejectReason && <p className="break-words">{a.rejectReason}</p>}
+            </div>
+          )}
+        </aside>
+      </div>
       {zoom && <ImageViewer images={[a.logoUrl]} at={0} onMove={() => {}} onClose={() => setZoom(false)} title={a.orgName} />}
     </article>
   )

@@ -141,6 +141,9 @@ def test_reject_needs_reason_then_can_resubmit(c, admin, logged_customer):
     assert again["id"] != a["id"]
     row = admin.get(ADMIN).json()["applications"][-1]
     assert row["id"] == again["id"] and row["attempts"] == 2
+    new, old = row["history"]
+    assert new["status"] == "pending" and new["decidedBy"] is None
+    assert old["id"] == a["id"] and old["rejectReason"] == "Mã số thuế không khớp tên công ty" and old["decidedBy"]
 
 
 def test_decided_application_cannot_change(c, admin, logged_customer):
@@ -186,7 +189,9 @@ def test_warning_when_individual_holder_differs(c, admin, logged_customer):
 @pytest.mark.parametrize("contact", ["Nguyễn Văn An", "Văn An"])
 def test_individual_with_matching_holder_has_no_warning(c, admin, logged_customer, contact):
     send(c, PERSON | {"contactName": contact})
-    assert admin.get(ADMIN).json()["applications"][0]["warnings"] == []
+    row = admin.get(ADMIN).json()["applications"][0]
+    assert row["warnings"] == [] and [x["ok"] for x in row["checks"]] == [True] * 3  # điểm đạt cũng được liệt kê
+    assert row["account"]["google"] is False
 
 
 # ------------------------------------------------------------------ logo
