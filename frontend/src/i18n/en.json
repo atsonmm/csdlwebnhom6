@@ -793,5 +793,12 @@
   "Thanh toán bằng ví điện tử": "Pay with an e-wallet",
   "Mở ứng dụng ví, chọn “Quét mã” và quét mã bên dưới.": "Open your wallet app, choose “Scan” and scan the code below.",
   "QUÉT BẰNG VÍ": "SCAN WITH WALLET",
-  "Môi trường thử nghiệm: chưa kết nối cổng thanh toán thật, không trừ tiền và không lưu thông tin thanh toán.": "Test environment: no real payment gateway is connected, you will not be charged and payment details are not stored."
+  "Môi trường thử nghiệm: chưa kết nối cổng thanh toán thật, không trừ tiền và không lưu thông tin thanh toán.": "Test environment: no real payment gateway is connected, you will not be charged and payment details are not stored.",
+  "Thanh toán bằng thẻ": "Pay by card",
+  "Số thẻ": "Card number",
+  "Tên in trên thẻ": "Name on card",
+  "Ngày hết hạn": "Expiry date",
+  "Thông tin thẻ được mã hoá và không lưu trên TicketNow.": "Card details are encrypted and not stored on TicketNow.",
+  "Xác nhận thanh toán {{v0}}": "Confirm payment of {{v0}}",
+  "Điền thông tin thẻ và xác nhận để nhận vé.": "Enter your card details and confirm to get your tickets."
 }
