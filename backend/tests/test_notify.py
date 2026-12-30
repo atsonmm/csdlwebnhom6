@@ -189,3 +189,13 @@ def test_one_refused_address_does_not_block_the_rest(smtp, monkeypatch):
     monkeypatch.setattr(smtp, "send_message", send)
     assert mailer.send_all(msgs) == 2 and [m["To"] for m in smtp.sent] == ["a@x.vn", "b@x.vn"]
     assert smtp.calls.count("tls") == 1  # chung một kết nối
+
+
+def test_payout_account_change_emails_organizer(c, logged_organizer, smtp):
+    body = {"bankName": "ACB", "accountNumber": "0123456789", "accountHolder": "Công ty Thử", "password": PASSWORD}
+    assert c.put("/api/organizer/payout", json=body | {"password": "sai"}).status_code == 400
+    assert smtp.sent == []
+    assert c.put("/api/organizer/payout", json=body).status_code == 200
+    msg, = smtp.sent
+    assert msg["To"] == "btc@x.vn" and "ACB" in text_of(msg) and "6789" in text_of(msg)
+    assert "0123456789" not in text_of(msg) + html_of(msg)
