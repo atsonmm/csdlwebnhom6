@@ -24,7 +24,7 @@ export async function api(path, { method = 'GET', body } = {}) {
       body: method === 'GET' ? undefined : JSON.stringify(body ?? {}),
     })
   } catch {
-    throw new ApiError(tx('Không kết nối được máy chủ. Kiểm tra mạng hoặc chạy lại `npm run dev`.'), 0)
+    throw new ApiError(tx('Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại nhé.'), 0)
   }
   const data = await res.json().catch(() => ({}))
   if (!res.ok) {
@@ -45,7 +45,7 @@ export async function upload(path, file) {
   try {
     res = await fetch(`/api${path}`, { method: 'POST', credentials: 'same-origin', body: form })
   } catch {
-    throw new ApiError(tx('Không kết nối được máy chủ. Kiểm tra mạng hoặc chạy lại `npm run dev`.'), 0)
+    throw new ApiError(tx('Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại nhé.'), 0)
   }
   const data = await res.json().catch(() => ({}))
   if (!res.ok) throw new ApiError(data.error || (res.status === 413 ? tx('Ảnh tối đa 2 MB') : tx('Lỗi {{status}}', { status: res.status })), res.status)

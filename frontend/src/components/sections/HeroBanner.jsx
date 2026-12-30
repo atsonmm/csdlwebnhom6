@@ -96,7 +96,7 @@ function HeroSkeleton() {
 }
 
 /** Phần 2 · Hero slider */
-export default function HeroBanner() {
+export default function HeroBanner({ onRetry }) {
   const { t } = useTranslation()
   const [swiper, setSwiper] = useState(null)
   const [active, setActive] = useState(0)
@@ -111,9 +111,7 @@ export default function HeroBanner() {
         <HeroSkeleton />
       ) : !heroBanners.length ? (
         <Container className="py-6 md:py-10">
-          <div className="flex min-h-[300px] items-center justify-center border border-dashed border-line">
-            <LoadError message={error} />
-          </div>
+          <LoadError onRetry={onRetry} className="flex min-h-[300px] flex-col items-center justify-center" />
         </Container>
       ) : (
         <div className="relative">
