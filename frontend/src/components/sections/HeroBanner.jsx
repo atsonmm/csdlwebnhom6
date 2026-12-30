@@ -67,10 +67,7 @@ function NavButton({ dir, onClick }) {
       type="button"
       aria-label={dir === 'prev' ? t('Banner trước') : t('Banner tiếp theo')}
       onClick={onClick}
-      className={cn(
-        'absolute bottom-5 z-20 hidden size-11 place-items-center rounded-full border border-white/50 bg-black/30 text-xl text-white transition-colors hover:bg-white hover:text-ink md:grid',
-        dir === 'prev' ? 'right-[calc(50%+7.5rem)]' : 'left-[calc(50%+7.5rem)]', // hai bên hàng vạch, để không đè lên tiêu đề
-      )}
+      className="mx-3 hidden size-11 place-items-center rounded-full border border-white/50 bg-black/30 text-xl text-white transition-colors hover:bg-white hover:text-ink md:grid"
     >
       {dir === 'prev' ? '‹' : '›'}
     </button>
@@ -113,11 +110,9 @@ export default function HeroBanner() {
             ))}
           </Swiper>
 
-          <NavButton dir="prev" onClick={() => swiper?.slidePrev()} />
-          <NavButton dir="next" onClick={() => swiper?.slideNext()} />
-
-          {/* Chấm phân trang dạng vạch */}
-          <div className="absolute inset-x-0 bottom-5 z-20 flex justify-center gap-2">
+          {/* Mũi tên và chấm phân trang dạng vạch: chung một hàng vừa khít, để hàng vạch không phủ lên mũi tên và nuốt cú bấm */}
+          <div className="absolute bottom-5 left-1/2 z-20 flex w-max -translate-x-1/2 items-center gap-2">
+            <NavButton dir="prev" onClick={() => swiper?.slidePrev()} />
             {heroBanners.map((b, i) => (
               <button
                 key={b.id}
@@ -130,6 +125,7 @@ export default function HeroBanner() {
                 <span className={cn('block h-0.5 transition-all duration-300', active === i ? 'w-8 bg-white' : 'w-5 bg-white/45 group-hover:bg-white/80')} />
               </button>
             ))}
+            <NavButton dir="next" onClick={() => swiper?.slideNext()} />
           </div>
         </div>
       )}

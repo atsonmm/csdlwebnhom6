@@ -34,6 +34,14 @@ test('HeroBanner: banner from API with link by slug', async () => {
   expect(title.closest('article').querySelector(`a[href="/su-kien/${S.hero[0].slug}"]`)).not.toBeNull()
 })
 
+test('HeroBanner: arrows sit in the same row as the dots, so the row cannot cover them', async () => {
+  show(<HeroBanner />)
+  const row = (await screen.findByRole('button', { name: 'Tới banner 1' })).parentElement
+  const names = [...row.children].map((b) => b.getAttribute('aria-label'))
+  expect([names[0], names.at(-1)]).toEqual(['Banner trước', 'Banner tiếp theo'])
+  expect(row.className).not.toMatch(/inset-x-0/)
+})
+
 test('FeaturedEvents: upcoming tab then new tab', async () => {
   show(<FeaturedEvents />)
   for (const c of S['featured-upcoming']) expect(await screen.findByText(c.title)).toBeInTheDocument()
