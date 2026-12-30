@@ -63,6 +63,7 @@ function PublicSite() {
         <Route path="/tai-khoan" element={<ProfilePage />} />
         <Route path="/da-luu" element={<SavedPage />} />
         <Route path="/ban-to-chuc/ho-so/:id" element={<OrganizerProfilePage />} />
+        <Route path="/thanh-pho/dl" element={<Navigate to="/thanh-pho/khac" replace />} /> {/* Đà Lạt đã gộp vào Nơi khác, giữ liên kết cũ */}
         <Route path="/thanh-pho/:cityId" element={<CityPage />} />
         <Route path="/ban-tin" element={<BlogListPage />} />
         <Route path="/ban-tin/:id" element={<BlogPostPage />} />

@@ -120,12 +120,23 @@ test('MoreCategoryRows: a row for each other category that has events, upcoming 
   expect(screen.getAllByRole('link', { name: 'Xem tất cả →' })[0]).toHaveAttribute('href', '/su-kien?danh-muc=the-thao')
 })
 
-test('CityExplorer: default city filters by meta.cityId', async () => {
+test('CityExplorer: default city shows only its own events', async () => {
   show(<CityExplorer />)
   const hcm = S.catalog.filter((c) => c.meta.cityId === 'hcm')
   for (const c of hcm) expect((await screen.findAllByText(c.title)).length).toBeGreaterThan(0)
   const hn = S.catalog.find((c) => c.meta.cityId === 'hn')
   expect(screen.queryByText(hn.title)).toBeNull()
+})
+
+test('CityExplorer: only two big cities, every other place is under "Nơi khác"', async () => {
+  show(<CityExplorer />)
+  const tabs = within(screen.getByRole('tablist', { name: 'Lọc theo thành phố' })).getAllByRole('tab')
+  expect(tabs).toHaveLength(3)
+  await userEvent.click(tabs[2])
+  const others = S.catalog.filter((c) => !['TP.HCM', 'Hà Nội'].includes(c.city))
+  expect(others.some((c) => c.city === 'Đà Lạt')).toBe(true)
+  for (const c of others) expect((await screen.findAllByText(c.title)).length).toBeGreaterThan(0)
+  expect(screen.getByRole('link', { name: 'Hiện tất cả →' })).toHaveAttribute('href', '/thanh-pho/khac')
 })
 
 test('one /api/home request shared by all sections', async () => {

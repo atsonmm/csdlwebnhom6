@@ -10,12 +10,12 @@ import SquareEventCard from '@/components/cards/SquareEventCard'
 import Container from '@/components/common/Container'
 import { SectionHeading } from '@/components/common/Section'
 
-/** Phần 8 · "Theo thành phố": 4 ô chữ lớn (đồng thời là tab lọc), lưới sự kiện vuông cập nhật theo thành phố. */
+/** Phần 8 · "Theo thành phố": 3 ô chữ lớn (đồng thời là tab lọc), lưới sự kiện vuông cập nhật theo thành phố. */
 export default function CityExplorer() {
   const { t } = useTranslation()
   const [cityId, setCityId] = useState('hcm')
   const { sections } = useHome()
-  const events = homeCards(sections, 'catalog').map(toCatalogCard).filter((e) => e.cityId === cityId)
+  const events = homeCards(sections, 'catalog').map(toCatalogCard).filter((e) => inCity(cityId, e.city))
   const city = cities.find((c) => c.id === cityId)
   // Số sự kiện thật của từng thành phố (đếm trên toàn bộ kho sự kiện đang bán)
   const { events: all } = useEvents({ limit: 200 })
@@ -25,7 +25,7 @@ export default function CityExplorer() {
     <section id="thanh-pho" className="py-10 md:py-16">
       <Container>
         <SectionHeading title="Theo thành phố" />
-        <div role="tablist" aria-label={t('Lọc theo thành phố')} className="grid grid-cols-2 border-t-2 border-ink md:grid-cols-4">
+        <div role="tablist" aria-label={t('Lọc theo thành phố')} className="grid grid-cols-2 border-t-2 border-ink md:grid-cols-3">
           {cities.map((c, i) => {
             const active = c.id === cityId
             return (
@@ -37,7 +37,8 @@ export default function CityExplorer() {
                 onClick={() => setCityId(c.id)}
                 className={cn(
                   'flex min-h-[120px] flex-col justify-between border-b border-line p-4 text-left transition-colors hover:bg-surface md:min-h-[180px] md:p-6',
-                  i % 2 === 1 && 'border-l md:border-l-0',
+                  i === 1 && 'border-l md:border-l-0',
+                  i === 2 && 'col-span-2 md:col-span-1', // điện thoại: ô thứ ba chiếm cả hàng dưới
                   i > 0 && 'md:border-l',
                   active && 'bg-surface',
                 )}
