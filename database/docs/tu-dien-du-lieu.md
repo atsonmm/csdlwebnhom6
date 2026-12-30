@@ -321,7 +321,7 @@ Khu vực trên sơ đồ.
 
 | Cột | Kiểu | Bắt buộc | Khoá | Ý nghĩa |
 |---|---|---|---|---|
-| `map_id` | varchar(60) | có | PK; FK → `venue_maps`, `map_groups` | Sơ đồ. |
+| `map_id` | varchar(60) | có | PK; FK → `map_groups`, `venue_maps` | Sơ đồ. |
 | `id` | varchar(60) | có | PK | Mã khu. |
 | `label` | text | có |  | Tên khu. |
 | `group_id` | varchar(60) | có | FK → `map_groups` | Thuộc nhóm giá nào. |
@@ -341,7 +341,7 @@ Từng ghế trên sơ đồ.
 
 | Cột | Kiểu | Bắt buộc | Khoá | Ý nghĩa |
 |---|---|---|---|---|
-| `map_id` | varchar(60) | có | PK; FK → `venue_maps`, `map_groups` | Sơ đồ. |
+| `map_id` | varchar(60) | có | PK; FK → `map_groups`, `venue_maps` | Sơ đồ. |
 | `id` | varchar(30) | có | PK | Mã ghế. |
 | `section` | varchar(20) | có |  | Khu chứa ghế. |
 | `row_label` | varchar(10) | có |  | Tên hàng. |
@@ -635,3 +635,40 @@ Yêu cầu rút tiền bán lại của khách.
 Quy tắc đáng chú ý:
 
 - Từ chối thì phải ghi lý do.
+
+## Câu hỏi khi đặt vé
+
+### `event_questions`
+
+Câu hỏi Ban tổ chức đặt cho người mua.
+
+| Cột | Kiểu | Bắt buộc | Khoá | Ý nghĩa |
+|---|---|---|---|---|
+| `event_id` | integer | có | PK; FK → `events` | Sự kiện. |
+| `id` | varchar(30) | có | PK | Mã câu hỏi. |
+| `kind` | varchar(10) | có |  | `consent` đồng ý, `text` nhập chữ, `choice` chọn một, `multi` chọn nhiều. |
+| `label` | text | có |  | Nội dung hỏi. |
+| `help` | text |  |  | Gợi ý thêm. |
+| `required` | boolean | có |  | Bắt buộc trả lời hay không. |
+| `options` | jsonb |  |  | Các lựa chọn. |
+| `sort_order` | integer | có |  | Thứ tự. |
+
+Quy tắc đáng chú ý:
+
+- Câu chọn một hoặc nhiều phải có danh sách lựa chọn.
+
+### `order_answers`
+
+Câu trả lời theo đơn.
+
+| Cột | Kiểu | Bắt buộc | Khoá | Ý nghĩa |
+|---|---|---|---|---|
+| `order_id` | varchar(20) | có | PK; FK → `orders` | Đơn hàng. |
+| `question_id` | varchar(30) | có | PK; FK → `event_questions` | Câu hỏi. |
+| `event_id` | integer | có | FK → `orders`, `event_questions` | Sự kiện. |
+| `value` | text | có |  | Câu trả lời. |
+| `label_snapshot` | text | có |  | Nội dung câu hỏi tại lúc trả lời. |
+
+Quy tắc đáng chú ý:
+
+- Câu hỏi đã có người trả lời thì không xoá được.
