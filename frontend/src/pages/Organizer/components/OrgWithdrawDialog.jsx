@@ -54,7 +54,7 @@ export default function OrgWithdrawDialog({ available, account, onClose, onDone 
               </div>
             ))}
           </dl>
-          <p className="text-sm text-muted">Hãy kiểm tra kỹ tài khoản nhận. TicketNow chuyển khoản xong sẽ gửi email kèm mã giao dịch ngân hàng.</p>
+          <p className="text-sm text-muted">Hãy kiểm tra kỹ tài khoản nhận. TicketNow chuyển khoản xong sẽ gửi email báo cho bạn.</p>
         </>
       ) : (
         <>

@@ -26,7 +26,7 @@ BANK_MSG = "Vui lòng nhập tên ngân hàng"
 ACCOUNT_NO_MSG = "Số tài khoản chỉ gồm 6–20 chữ số"
 ACCOUNT_NAME_MSG = "Vui lòng nhập tên chủ tài khoản"
 NO_ACCOUNT_MSG = "Bạn chưa lưu tài khoản nhận tiền"
-REF_MSG = "Vui lòng nhập mã giao dịch ngân hàng (4–40 chữ và số)"
+REF_MSG = "Mã giao dịch ngân hàng gồm 4–40 chữ và số"
 REF_RE = re.compile(r"[A-Z0-9._/\-]{4,40}")
 ACCOUNT_NO_RE = re.compile(r"[0-9]{6,20}")  # chỉ chữ số ASCII
 
@@ -197,7 +197,8 @@ def decide(db: Session, admin: Any, withdrawal_id: int, decision: Any, note: Any
     text = " ".join(note.split()) if isinstance(note, str) else ""
     if decision == "rejected" and not 3 <= len(text) <= 300:
         raise HTTPException(400, NOTE_MSG)
-    if decision == "paid":  # cột note giữ mã giao dịch ngân hàng để hai bên đối chiếu
+    # Đối chiếu bằng nội dung chuyển khoản memo_of(id) có sẵn trong mã QR; mã giao dịch ngân hàng (cột note) là tuỳ chọn
+    if decision == "paid" and text:
         text = text.replace(" ", "").upper()
         if not REF_RE.fullmatch(text):
             raise HTTPException(400, REF_MSG)
@@ -209,7 +210,7 @@ def decide(db: Session, admin: Any, withdrawal_id: int, decision: Any, note: Any
         if used:
             raise HTTPException(400, f"Mã giao dịch này đã dùng cho yêu cầu {code_of(used)}")
     w = db.scalar(update(Withdrawal).where(Withdrawal.id == withdrawal_id, Withdrawal.status == "pending")
-                  .values(status=decision, note=text, processed_at=func.now(), processed_by=admin.id)
+                  .values(status=decision, note=text or None, processed_at=func.now(), processed_by=admin.id)
                   .returning(Withdrawal).execution_options(populate_existing=True))
     if w is None:
         exists = db.scalar(select(Withdrawal.id).where(Withdrawal.id == withdrawal_id))

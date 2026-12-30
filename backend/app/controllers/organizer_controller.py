@@ -78,15 +78,17 @@ def organizer_withdrawals(user: User, db: Session) -> dict:
             "withdrawals": [withdrawals.to_json(w) for w in withdrawals.list_for(db, user.id)]}
 
 
-def organizer_request_withdrawal(body: WithdrawalIn, user: User, db: Session) -> dict:
+def organizer_request_withdrawal(body: WithdrawalIn, user: User, db: Session, tasks: BackgroundTasks) -> dict:
     # POST /organizer/withdrawals — khoá organizers + INSERT withdrawals trong MỘT transaction
     try:
         w = withdrawals.request(db, user.id, body)
         result = {"withdrawal": withdrawals.to_json(w), "balance": withdrawals.balance(db, user.id)}
+        email = user.email
         db.commit()
     except Exception:
         db.rollback()
         raise
+    notify.withdrawal_requested(tasks, db, email, result["withdrawal"])
     return result
 
 

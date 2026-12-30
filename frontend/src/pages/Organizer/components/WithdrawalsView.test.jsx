@@ -35,6 +35,7 @@ test('shows real balance and history with rejected reason', () => {
   expect(row).toHaveTextContent('Từ chối')
   expect(row).toHaveTextContent('Lý do: Sai số tài khoản')
   expect(row).toHaveTextContent('Mã giao dịch ngân hàng: FT26364001')
+  expect(row).toHaveTextContent('Nội dung chuyển khoản: RT000004')
   expect(row).toHaveTextContent('RT-000004')
   expect(row).not.toHaveTextContent('0123456789')
 })

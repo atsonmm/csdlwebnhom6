@@ -42,17 +42,16 @@ test('lists pending requests with organizer balance', async () => {
   expect(list).toHaveTextContent('Số dư còn lại của BTC sau yêu cầu này: 370.000 ₫')
 })
 
-test('pay an organizer: QR + memo, needs the bank reference, then list reloads to empty', async () => {
+test('pay an organizer: QR + memo, one tap without typing, then list reloads to empty', async () => {
   const onChanged = vi.fn()
   renderPage(<FinanceView onChanged={onChanged} />)
   await userEvent.click(await screen.findByRole('button', { name: 'Chuyển tiền' }))
   expect(screen.getByRole('img', { name: 'Mã QR chuyển khoản RT-000003' })).toHaveAttribute('data-qr-value', 'QR-RT000003')
   expect(screen.getByText('RT000003')).toBeInTheDocument()
-  const confirm = screen.getByRole('button', { name: 'Xác nhận đã chuyển' })
-  expect(confirm).toBeDisabled()
-  await userEvent.type(screen.getByLabelText(/Mã giao dịch ngân hàng/), 'FT26364001')
-  await userEvent.click(confirm)
-  expect(decided).toEqual([{ decision: 'paid', note: 'FT26364001' }])
+  expect(screen.queryByRole('textbox')).toBeNull()
+  expect(decided).toEqual([]) // mở khối chuyển tiền chưa ghi nhận gì
+  await userEvent.click(screen.getByRole('button', { name: /Tôi đã chuyển 100\.000/ }))
+  expect(decided).toEqual([{ decision: 'paid' }])
   expect(await screen.findByText('Không có yêu cầu nào chờ xử lý.')).toBeInTheDocument()
   expect(onChanged).toHaveBeenCalled()
 })

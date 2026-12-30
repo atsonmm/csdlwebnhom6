@@ -75,7 +75,7 @@ def admin_decide_withdrawal(withdrawal_id: str, body: DecideWithdrawalIn, admin:
         paid = body.decision == "paid"
         admin_tools.log(db, admin, "withdraw_paid" if paid else "withdraw_reject", "withdrawal", wid,
                         f"{'Chuyển' if paid else 'Từ chối'} {w['amount']:,} ₫ rút tiền của BTC".replace(",", ".")
-                        + f" · {w['code']}" + (f" · mã GD {w['note']}" if paid else ""))
+                        + f" · {w['code']}" + (f" · mã GD {w['note']}" if paid and w["note"] else ""))
         db.commit()
     except Exception:
         db.rollback()

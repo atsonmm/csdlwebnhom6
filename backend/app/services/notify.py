@@ -188,6 +188,16 @@ def payout_account_changed(db: Session, email: str | None, account: dict) -> lis
 
 
 @_notice
+def withdrawal_requested(db: Session, email: str | None, w: dict) -> list[EmailMessage]:
+    """Ban tổ chức vừa gửi yêu cầu rút: biên nhận, cũng là cảnh báo nếu không phải chính chủ gửi"""
+    return _mail(email, "TicketNow đã nhận yêu cầu rút tiền", "Yêu cầu rút tiền của bạn đang chờ xử lý. TicketNow sẽ gửi email ngay khi chuyển khoản xong.",
+                 [("Mã yêu cầu", w["code"]), ("Số tiền", _money(w["amount"])), ("Ngân hàng", w["bankName"]),
+                  ("Tài khoản", f"•••• {w['accountNo'][-4:]}"), ("Chủ tài khoản", w["accountName"])],
+                 link=("Theo dõi yêu cầu", "/ban-to-chuc?muc=withdrawals"),
+                 note="Nếu không phải bạn gửi yêu cầu này, hãy đổi mật khẩu ngay và liên hệ hỗ trợ.")
+
+
+@_notice
 def withdrawal_decided(db: Session, w: dict, resale: bool) -> list[EmailMessage]:
     """w: JSON của yêu cầu rút; resale: của người bán lại (không thì của Ban tổ chức). Số tài khoản chỉ hiện 4 số cuối"""
     owner = select(ResaleWithdrawal.user_id).where(ResaleWithdrawal.id == w["id"]) if resale \
@@ -196,6 +206,8 @@ def withdrawal_decided(db: Session, w: dict, resale: bool) -> list[EmailMessage]
     rows = [("Số tiền", _money(w["amount"])), ("Ngân hàng", w["bankName"]), ("Tài khoản", f"•••• {w['accountNo'][-4:]}")]
     if not resale:
         rows.insert(0, ("Mã yêu cầu", w["code"]))
+        if paid:  # tìm đúng dòng này trong sao kê để đối chiếu
+            rows.append(("Nội dung chuyển khoản", w["code"].replace("-", "")))
     if w["note"]:
         rows.append(("Lý do" if not paid else "Ghi chú" if resale else "Mã giao dịch", w["note"]))
     return _mail(_email_of(db, db.scalar(owner)), "Yêu cầu rút tiền đã được chuyển" if paid else "Yêu cầu rút tiền bị từ chối",
