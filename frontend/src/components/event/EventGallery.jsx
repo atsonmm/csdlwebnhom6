@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next'
 const round = 'grid size-11 shrink-0 place-items-center rounded-full border border-bg/40 bg-ink/70 text-bg transition hover:bg-bg hover:text-ink'
 
 /** Xem ảnh lớn: phím ← → đổi ảnh, Esc hoặc bấm nền để đóng */
-function Viewer({ images, at, onMove, onClose, title }) {
+export function ImageViewer({ images, at, onMove, onClose, title }) {
   const { t } = useTranslation()
   const close = useRef(null)
   useEscapeKey(onClose, true)
@@ -33,22 +33,26 @@ function Viewer({ images, at, onMove, onClose, title }) {
     <div role="dialog" aria-modal="true" aria-label={t('Hình ảnh {{title}}', { title })} className="fixed inset-0 z-[80] flex flex-col bg-ink/95 text-bg">
       <div className="flex items-center justify-between px-4 py-3">
         <span className="text-sm font-semibold tabular-nums" aria-live="polite">
-          {at + 1} / {images.length}
+          {images.length > 1 && `${at + 1} / ${images.length}`}
         </span>
         <button ref={close} type="button" aria-label={t('Đóng')} onClick={onClose} className={round}>
           <X className="size-5" />
         </button>
       </div>
       <div className="flex min-h-0 flex-1 items-center justify-center px-4 sm:px-20" onClick={(e) => e.target === e.currentTarget && onClose()}>
-        <img src={images[at]} alt={`${title} (${at + 1}/${images.length})`} className="max-h-full max-w-full rounded-sm object-contain" />
+        <img src={images[at]} alt={images.length > 1 ? `${title} (${at + 1}/${images.length})` : title} className="max-h-full max-w-full rounded-sm object-contain" />
       </div>
-      <div className="flex justify-center gap-4 py-4">
-        <button type="button" aria-label={t('Ảnh trước')} onClick={() => onMove(-1)} className={round}>
-          <ChevronLeft className="size-5" />
-        </button>
-        <button type="button" aria-label={t('Ảnh sau')} onClick={() => onMove(1)} className={round}>
-          <ChevronRight className="size-5" />
-        </button>
+      <div className={images.length > 1 ? 'flex justify-center gap-4 py-4' : 'h-14'}>
+        {images.length > 1 && (
+          <>
+            <button type="button" aria-label={t('Ảnh trước')} onClick={() => onMove(-1)} className={round}>
+              <ChevronLeft className="size-5" />
+            </button>
+            <button type="button" aria-label={t('Ảnh sau')} onClick={() => onMove(1)} className={round}>
+              <ChevronRight className="size-5" />
+            </button>
+          </>
+        )}
       </div>
     </div>
   )
@@ -70,7 +74,7 @@ export default function EventGallery({ images, title }) {
           </li>
         ))}
       </ul>
-      {at !== null && <Viewer images={images} at={at} onMove={move} onClose={() => setAt(null)} title={title} />}
+      {at !== null && <ImageViewer images={images} at={at} onMove={move} onClose={() => setAt(null)} title={title} />}
     </>
   )
 }

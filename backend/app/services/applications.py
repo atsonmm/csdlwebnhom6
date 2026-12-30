@@ -123,7 +123,9 @@ def _warnings(db: Session, a: App) -> list[str]:
     if db.scalar(select(Organizer.user_id).where(Organizer.user_id != a.user_id,
                                                  func.lower(Organizer.org_name) == a.org_name.lower()).limit(1)):
         out.append("Tên đơn vị trùng với một Ban tổ chức đang hoạt động")
-    if a.kind == "individual" and normalize_vi(a.bank_account_holder) != normalize_vi(a.contact_name):
+    # “Khắc Thái” khớp “NGUYEN KHAC THAI”: người đăng ký hay bỏ họ, ngân hàng thì ghi đủ
+    holder, contact = (set(normalize_vi(x).split()) for x in (a.bank_account_holder, a.contact_name))
+    if a.kind == "individual" and not (contact <= holder or holder <= contact):
         out.append("Tên chủ tài khoản khác tên người đại diện")
     return out
 
