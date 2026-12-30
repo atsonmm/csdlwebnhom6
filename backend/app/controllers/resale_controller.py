@@ -1,9 +1,10 @@
 """Controller — xử lý request/response cho routers/resale.py: chợ vé bán lại (đăng bán, gỡ tin, mua lại)"""
+from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
 
 from app.models.users import User
 from app.schemas.resale import HoldIn, ListingIn, ResaleWithdrawalIn
-from app.services import booking, resale, resale_payouts
+from app.services import booking, money_codes, resale, resale_payouts
 
 
 def _commit(db: Session, build):
@@ -48,9 +49,12 @@ def earnings(user: User, db: Session) -> dict:
             "withdrawals": [resale_payouts.to_json(w) for w in resale_payouts.list_for(db, user.id)]}
 
 
-def request_withdrawal(body: ResaleWithdrawalIn, user: User, db: Session) -> dict:
-    # POST /resale/withdrawals — khoá users + INSERT resale_withdrawals trong MỘT transaction
-    def build():
+def request_withdrawal(body: ResaleWithdrawalIn, user: User, db: Session) -> dict | JSONResponse:
+    # POST /resale/withdrawals — khoá users + INSERT resale_withdrawals + dùng mã trong MỘT transaction
+    def action() -> money_codes.Done:
         w = resale_payouts.request(db, user, body)
-        return {"withdrawal": resale_payouts.to_json(w), "balance": resale_payouts.balance(db, user.id)}
-    return _commit(db, build)
+        return money_codes.Done({"withdrawal": resale_payouts.to_json(w), "balance": resale_payouts.balance(db, user.id)},
+                                w.bank_name, w.account_no, w.account_name, w.amount)
+
+    result, done = money_codes.guard(db, user, "resale_withdraw", body.code, action)
+    return result if done else JSONResponse(result, 202)

@@ -27,3 +27,4 @@ class ResaleWithdrawalIn(BaseModel):
     bankName: Any = None
     accountNo: Any = None
     accountName: Any = None
+    code: Any = None  # mã xác nhận gửi qua email; không có = xin mã

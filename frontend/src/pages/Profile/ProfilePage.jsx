@@ -76,6 +76,8 @@ export function OrderList({ orders }) {
 }
 
 const GENDERS = [['male', 'Nam'], ['female', 'Nữ'], ['other', 'Khác']]
+/** Đổi email cần mật khẩu: mã xác nhận rút tiền gửi về email này */
+const emailChanged = (form, u) => u.hasPassword && !u.emailLocked && form.email.trim().toLowerCase() !== (u.email || '')
 const formOf = (u) => ({ name: u.name || '', email: u.email || '', phone: u.phone || '', birthDate: u.birthDate || '', gender: u.gender || '' })
 const today = () => new Date().toLocaleDateString('sv-SE') // YYYY-MM-DD theo giờ máy
 
@@ -146,6 +148,7 @@ export default function ProfilePage() {
   const [form, setForm] = useState(formOf({}))
   const [pw, setPw] = useState({ current: '', password: '', confirm: '' })
   const [pwError, setPwError] = useState({}) // lỗi hiện ngay dưới ô sai
+  const [emailPw, setEmailPw] = useState('')
   const [busy, setBusy] = useState('')
 
   const load = useCallback(() => {
@@ -168,9 +171,10 @@ export default function ProfilePage() {
     e.preventDefault()
     setBusy('profile')
     try {
-      const d = await api('/auth/profile', { method: 'PATCH', body: form })
+      const d = await api('/auth/profile', { method: 'PATCH', body: emailChanged(form, data.user) ? { ...form, currentPassword: emailPw } : form })
       setData(d)
       setForm(formOf(d.user))
+      setEmailPw('')
       updateUser({ ...user, name: d.user.name, email: d.user.email, phone: d.user.phone })
       toast(t('Đã lưu thông tin cá nhân'))
     } catch (err) {
@@ -209,6 +213,12 @@ export default function ProfilePage() {
             <Field label="Họ và tên" autoComplete="name" value={form.name} onChange={set('name')} />
             <Field label="Số điện thoại" type="tel" autoComplete="tel" value={form.phone} onChange={set('phone')} />
             <Field label="Email" type="email" autoComplete="email" locked={data.user.emailLocked} value={form.email} onChange={set('email')} />
+            {emailChanged(form, data.user) && (
+              <div className="space-y-1.5">
+                <TextField showLabel label="Mật khẩu hiện tại để đổi email" type="password" autoComplete="current-password" value={emailPw} onChange={(e) => setEmailPw(e.target.value)} />
+                <p className="text-xs text-muted">{t('Vé và mã xác nhận rút tiền sẽ gửi tới email mới, nên cần chắc chắn là bạn đang đổi.')}</p>
+              </div>
+            )}
             <Field label="Ngày sinh" type="date" autoComplete="bday" min="1900-01-01" max={today()} value={form.birthDate} onChange={set('birthDate')} />
             <fieldset className="o-nhap">
               <legend className="mb-1.5 text-sm font-semibold">{t('Giới tính')}</legend>

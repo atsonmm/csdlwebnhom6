@@ -6,6 +6,7 @@ import { formatVND } from '@/utils/format'
 import { Panel, Stamp, StatCard } from '@/components/common/widgets'
 import Button from '@/components/common/Button'
 import { useToast } from '@/components/common/Toast'
+import { CodeStep, Steps, Summary, useMoneyCode } from '@/components/common/MoneyCode'
 import PayoutAccount, { masked, PayoutDialog } from './PayoutAccount'
 
 export const MIN_WITHDRAW = 50000
@@ -59,11 +60,20 @@ function fieldOf(message) {
   return 'form'
 }
 
-/** Hộp rút tiền BÁN LẠI VÉ của khách (nhập tài khoản mỗi lần). Ban tổ chức dùng OrgWithdrawDialog */
+/** Hộp rút tiền BÁN LẠI VÉ của khách (nhập tài khoản mỗi lần, xác nhận bằng mã gửi qua email). Ban tổ chức dùng OrgWithdrawDialog */
 export function WithdrawDialog({ available, onClose, onDone, endpoint }) {
   const [f, setF] = useState({ amount: String(available), bankName: '', accountNo: '', accountName: '' })
   const [errors, setErrors] = useState({})
-  const [busy, setBusy] = useState(false)
+  const amount = Number(String(f.amount).replace(/\D/g, ''))
+  const money = useMoneyCode({
+    send: (extra) => api(endpoint, { method: 'POST', body: { amount, bankName: f.bankName.trim(), accountNo: f.accountNo.trim(), accountName: f.accountName.trim(), ...extra } }),
+    onDone,
+    onError: (err) => {
+      setErrors({ [err.status === 400 ? fieldOf(err.message) : 'form']: err.message })
+      if (err.status === 409) onDone(null) // số dư đã đổi → cha tải lại, hộp vẫn mở để báo lỗi
+    },
+  })
+  const { busy, sent } = money
   const set = (k) => (e) => setF((x) => ({ ...x, [k]: e.target.value }))
 
   useEffect(() => {
@@ -72,33 +82,34 @@ export function WithdrawDialog({ available, onClose, onDone, endpoint }) {
     return () => window.removeEventListener('keydown', onKey)
   }, [busy, onClose])
 
-  const submit = async (e) => {
+  const submit = (e) => {
     e.preventDefault()
+    if (sent) return money.ready && money.confirm()
     const errs = validate(f, available)
     setErrors(errs)
     if (Object.keys(errs).length) return
-    setBusy(true)
-    try {
-      const body = { amount: Number(String(f.amount).replace(/\D/g, '')), bankName: f.bankName.trim(), accountNo: f.accountNo.trim(), accountName: f.accountName.trim() }
-      onDone(await api(endpoint, { method: 'POST', body }))
-    } catch (err) {
-      setErrors({ [err.status === 409 ? 'form' : fieldOf(err.message)]: err.message })
-      if (err.status === 409) onDone(null) // số dư đã đổi → cha tải lại, hộp vẫn mở để báo lỗi
-      setBusy(false)
-    }
+    money.request()
   }
 
   const Err = ({ k }) => (errors[k] ? <span className="mt-1 block text-xs font-semibold text-danger">{errors[k]}</span> : null)
 
   return (
     <div className="fixed inset-0 z-50 grid place-items-center bg-ink/50 p-4" onMouseDown={(e) => e.target === e.currentTarget && !busy && onClose()}>
-      <form role="dialog" aria-modal="true" aria-label={tx('Rút tiền về ngân hàng')} onSubmit={submit} noValidate className="w-full max-w-md space-y-4 rounded-sm border border-line bg-surface p-6">
+      <form role="dialog" aria-modal="true" aria-label={tx('Rút tiền về ngân hàng')} onSubmit={submit} noValidate className="max-h-[92dvh] w-full max-w-md space-y-4 overflow-y-auto rounded-sm border border-line bg-surface p-6">
         <div className="flex items-start justify-between gap-3">
-          <h2 className="font-display text-2xl font-medium">{tx('Rút về ngân hàng')}</h2>
+          <h2 className="font-display text-2xl font-medium">{sent ? tx('Nhập mã xác nhận') : tx('Rút về ngân hàng')}</h2>
           <button type="button" aria-label="Đóng" onClick={onClose} disabled={busy} className="grid size-8 place-items-center rounded-full hover:bg-ink/10">
             <X className="size-4" />
           </button>
         </div>
+        <Steps labels={[tx('Thông tin rút'), tx('Mã xác nhận')]} at={sent ? 1 : 0} />
+        {sent && (
+          <>
+            <Summary rows={[[tx('Số tiền'), formatVND(amount)], [tx('Ngân hàng'), f.bankName.trim()], [tx('Số tài khoản'), f.accountNo.trim()], [tx('Tên chủ tài khoản'), f.accountName.trim()]]} />
+            <CodeStep {...money.step} />
+          </>
+        )}
+        <div hidden={Boolean(sent)} className="space-y-4">
         <p className="text-sm text-muted">
           Khả dụng: <b className="text-ink">{formatVND(available)}</b> · tối thiểu {formatVND(MIN_WITHDRAW)}
         </p>
@@ -127,12 +138,13 @@ export function WithdrawDialog({ available, onClose, onDone, endpoint }) {
           <input className={inputCls} value={f.accountName} onChange={set('accountName')} placeholder="NGUYEN VAN A" maxLength={60} />
           <Err k="accountName" />
         </label>
+        </div>
         <div className="flex justify-end gap-3">
-          <Button variant="light" onClick={onClose} disabled={busy}>
-            {tx('Huỷ')}
+          <Button variant="light" onClick={sent ? money.back : onClose} disabled={busy}>
+            {sent ? tx('Quay lại') : tx('Huỷ')}
           </Button>
-          <Button type="submit" variant="dark" className="bg-ok" disabled={busy}>
-            {busy ? tx('Đang gửi…') : tx('Gửi yêu cầu')}
+          <Button type="submit" variant="accent" disabled={busy || (Boolean(sent) && !money.ready)}>
+            {busy ? tx('Đang gửi…') : sent ? tx('Gửi yêu cầu') : tx('Gửi mã xác nhận')}
           </Button>
         </div>
       </form>
@@ -251,7 +263,7 @@ export default function WithdrawalsView({ wd, onWithdraw, onAccountSaved }) {
         {why && <p className="text-sm text-muted">{why}</p>}
       </div>
 
-      <PayoutAccount account={data.account} hasPassword={data.hasPassword} pending={b.pending > 0} onEdit={() => setEditing(true)} />
+      <PayoutAccount account={data.account} pending={b.pending > 0} onEdit={() => setEditing(true)} />
       <EventStatement events={data.events || []} />
 
       <Panel title="Lịch sử rút tiền">
@@ -269,6 +281,7 @@ export default function WithdrawalsView({ wd, onWithdraw, onAccountSaved }) {
       {editing && (
         <PayoutDialog
           account={data.account}
+          hasPassword={data.hasPassword}
           onClose={() => setEditing(false)}
           onSaved={(r) => {
             setEditing(false)

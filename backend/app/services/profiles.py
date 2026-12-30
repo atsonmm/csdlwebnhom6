@@ -4,12 +4,14 @@ from datetime import date, datetime
 from typing import Any
 
 from fastapi import HTTPException
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.middlewares.auth import public_user
+from app.middlewares.ratelimit import LoginLimiter
 from app.models.catalog import Event
+from app.models.money_codes import MoneyCode
 from app.models.sales import Order, Ticket
 from app.models.users import Organizer, User
 from app.services import uploads
@@ -85,8 +87,9 @@ def _gender(raw: Any) -> str | None:
     return raw
 
 
-def update_profile(db: Session, user: User, body: Any) -> dict:
-    """PATCH /auth/profile — đổi họ tên, email, số điện thoại (phải còn ít nhất một cách liên lạc), ngày sinh, giới tính (không gửi = giữ nguyên)"""
+def update_profile(db: Session, user: User, body: Any, limiter: LoginLimiter) -> dict:
+    """PATCH /auth/profile — đổi họ tên, email, số điện thoại (phải còn ít nhất một cách liên lạc), ngày sinh, giới tính (không gửi = giữ nguyên).
+    Đổi email cần mật khẩu: mã xác nhận rút tiền gửi về email này, ai mượn được phiên đăng nhập cũng không được tự trỏ sang hộp thư khác"""
     name = " ".join(as_str(body.name).split())
     if not 2 <= len(name) <= 80:
         raise HTTPException(400, BAD_NAME)
@@ -103,6 +106,14 @@ def update_profile(db: Session, user: User, body: Any) -> dict:
     for field, value, msg in (("email", email, "Email này đã được đăng ký"), ("phone", phone, "Số điện thoại này đã được đăng ký")):
         if value and db.scalar(select(User.id).where(getattr(User, field) == value, User.id != user.id)):
             raise HTTPException(409, msg)
+    if email != user.email:
+        key = f"email|{user.id}"
+        limiter.check(key)
+        if not verify_password(as_str(body.currentPassword), user.password_hash):
+            limiter.fail(key)
+            raise HTTPException(400, "Mật khẩu hiện tại không đúng")
+        limiter.clear(key)
+        db.execute(delete(MoneyCode).where(MoneyCode.user_id == user.id))  # mã đã gửi tới địa chỉ cũ thì bỏ
     birth_date = _birth_date(body.birthDate) if "birthDate" in body.model_fields_set else user.birth_date
     gender = _gender(body.gender) if "gender" in body.model_fields_set else user.gender
     user.name, user.email, user.phone, user.birth_date, user.gender = name, email, phone, birth_date, gender

@@ -9,7 +9,7 @@ from app.models.catalog import Event
 from app.models.payouts import Withdrawal
 from app.models.users import Organizer
 from app.services import manage, org_events, withdrawals
-from tests.api_helpers import drop_event, drop_org_event, make_org_event, save_account
+from tests.api_helpers import drop_event, drop_org_event, make_org_event, save_account, with_code
 from tests.booking_helpers import insert_order, login, make_customer
 
 
@@ -51,7 +51,7 @@ def get(c):
 
 
 def post(c, amount, **over):
-    return c.post("/api/organizer/withdrawals", json={"amount": amount, **over})
+    return with_code(lambda body: c.post("/api/organizer/withdrawals", json=body), {"amount": amount, **over})
 
 
 def test_balance_settled_vs_held(c, money):

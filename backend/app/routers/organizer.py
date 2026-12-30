@@ -62,14 +62,14 @@ def organizer_withdrawals(user: User = Depends(require_role("organizer")), db: S
 @router.post("/organizer/withdrawals", status_code=201)
 def organizer_request_withdrawal(body: WithdrawalIn, tasks: BackgroundTasks, user: User = Depends(require_role("organizer")),
                                  db: Session = Depends(get_db)) -> dict:
-    """Gửi yêu cầu rút tiền về ngân hàng: tối thiểu 50.000 ₫, không quá số dư khả dụng"""
+    """Gửi yêu cầu rút tiền về ngân hàng: tối thiểu 50.000 ₫, không quá số dư khả dụng. Gọi lần đầu không kèm `code` → 202, gửi mã 6 số qua email; gọi lại kèm `code` mới thực hiện."""
     return ctrl.organizer_request_withdrawal(body, user, db, tasks)
 
 
 @router.put("/organizer/payout")
 def organizer_save_payout(body: PayoutAccountIn, tasks: BackgroundTasks, user: User = Depends(require_role("organizer")),
                           db: Session = Depends(get_db), limiter: LoginLimiter = Depends(get_login_limiter)) -> dict:
-    """Lưu / đổi tài khoản nhận tiền: cần mật khẩu, ngân hàng trong danh sách, không có yêu cầu rút đang chờ; đổi xong gửi email báo"""
+    """Lưu / đổi tài khoản nhận tiền: cần mật khẩu, ngân hàng trong danh sách, không có yêu cầu rút đang chờ; đổi xong gửi email báo. Gọi lần đầu không kèm `code` → 202, gửi mã 6 số qua email; gọi lại kèm `code` mới thực hiện."""
     return ctrl.organizer_save_payout(body, user, db, tasks, limiter)
 
 

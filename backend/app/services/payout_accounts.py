@@ -1,4 +1,4 @@
-"""Tài khoản nhận tiền của Ban tổ chức: MỘT nơi duy nhất để lưu / đổi (PUT /organizer/payout), cần mật khẩu.
+"""Tài khoản nhận tiền của Ban tổ chức: MỘT nơi duy nhất để lưu / đổi (PUT /organizer/payout): cần mật khẩu (nếu có) + mã gửi qua email.
 
 Yêu cầu rút tiền luôn chuyển về tài khoản này (withdrawals.request chụp lại lúc gửi). Form tạo / sửa sự kiện không ghi vào đây.
 """
@@ -30,7 +30,6 @@ BANKS = {
     "Indovina Bank": "970434", "CIMB": "422589", "Cake": "546034", "Ubank": "546035", "Timo": "963388",
 }
 PENDING_MSG = "Đang có yêu cầu rút tiền chờ xử lý, chưa thể đổi tài khoản nhận tiền"
-NO_PASSWORD_MSG = "Tài khoản của bạn chưa có mật khẩu. Hãy đăng xuất, dùng “Quên mật khẩu” để tạo mật khẩu rồi quay lại"
 
 
 def _key(name: str) -> str:
@@ -71,14 +70,13 @@ def save(db: Session, user: User, body: Any, limiter: LoginLimiter) -> dict:
     holder = clean_holder(body.accountHolder)
     if not re.fullmatch(r"[A-Z0-9 .,&()/\-]{2,60}", holder):
         raise HTTPException(400, "Vui lòng nhập tên chủ tài khoản")
-    if user.password_hash == NO_PASSWORD:
-        raise HTTPException(409, NO_PASSWORD_MSG)
-    key = f"payout|{user.id}"
-    limiter.check(key)
-    if not verify_password(as_str(body.password), user.password_hash):
-        limiter.fail(key)
-        raise HTTPException(400, "Mật khẩu không đúng")
-    limiter.clear(key)
+    if user.password_hash != NO_PASSWORD:  # tài khoản Google không có mật khẩu: chỉ dựa vào mã gửi tới email Google
+        key = f"payout|{user.id}"
+        limiter.check(key)
+        if not verify_password(as_str(body.password), user.password_hash):
+            limiter.fail(key)
+            raise HTTPException(400, "Mật khẩu không đúng")
+        limiter.clear(key)
     org = db.scalar(select(Organizer).where(Organizer.user_id == user.id).with_for_update()
                     .execution_options(populate_existing=True))
     if org is None:
