@@ -71,9 +71,9 @@ test('CategoryRow: only that category, at most 4', async () => {
   expect(screen.queryByText(other.title)).toBeNull()
 })
 
-test('CategoryRow: "Xem tất cả" opens the home page filtered by that category', () => {
+test('CategoryRow: "Xem tất cả" opens the event list of that category', () => {
   show(<CategoryRow id="san-khau" title="Sân khấu" category="san-khau" />)
-  expect(screen.getByRole('link', { name: 'Xem tất cả →' })).toHaveAttribute('href', '/?danh-muc=san-khau')
+  expect(screen.getByRole('link', { name: 'Xem tất cả →' })).toHaveAttribute('href', '/su-kien?danh-muc=san-khau')
 })
 
 test('CityExplorer: default city filters by meta.cityId', async () => {
