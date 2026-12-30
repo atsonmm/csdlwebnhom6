@@ -806,5 +806,7 @@
   "Nhập tên in trên thẻ": "Enter the name on the card",
   "Định dạng MM/YY": "Use the MM/YY format",
   "Thẻ đã hết hạn": "This card has expired",
-  "CVV gồm 3 chữ số": "CVV must be 3 digits"
+  "CVV gồm 3 chữ số": "CVV must be 3 digits",
+  "Trang cá nhân": "My profile",
+  "Cá nhân": "Profile"
 }
