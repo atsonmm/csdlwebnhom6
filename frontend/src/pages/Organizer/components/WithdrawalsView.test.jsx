@@ -3,8 +3,9 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach, expect, test, vi } from 'vitest'
 import { api } from '@/services/api'
 import { fakeApi, renderPage } from '@/test/renderApp'
-import OrgWithdrawDialog from './OrgWithdrawDialog'
-import WithdrawalsView, { WithdrawDialog } from './WithdrawalsView'
+import PayoutFlow from './PayoutFlow'
+import WithdrawFlow from './WithdrawFlow'
+import WithdrawalsView from './WithdrawalsView'
 
 vi.mock('@/services/api', () => ({ api: vi.fn() }))
 
@@ -57,157 +58,171 @@ test('error state has retry', async () => {
   expect(state.reload).toHaveBeenCalled()
 })
 
-test('dialog validates on the client before calling the API', async () => {
-  renderPage(<WithdrawDialog endpoint="/resale/withdrawals" available={470000} onClose={() => {}} onDone={() => {}} />)
-  await userEvent.type(screen.getByLabelText('Số tài khoản'), '12ab')
-  await userEvent.click(screen.getByRole('button', { name: 'Gửi mã xác nhận' }))
-  expect(screen.getByText('Số tài khoản chỉ gồm 6–20 chữ số')).toBeInTheDocument()
-  expect(screen.getByText('Vui lòng nhập tên ngân hàng')).toBeInTheDocument()
-  expect(api).not.toHaveBeenCalledWith('/resale/withdrawals', expect.anything())
-})
+const show = (el) => renderPage(el, { path: '/ban-to-chuc', route: '/ban-to-chuc?muc=x' })
+const press = (name) => userEvent.click(screen.getByRole('button', { name }))
+const withdraw = (props = {}) => <WithdrawFlow balance={BALANCE} account={ACCOUNT} onExit={() => {}} onEditAccount={() => {}} onDone={() => {}} onStale={() => {}} {...props} />
+const payout = (props = {}) => <PayoutFlow account={null} hasPassword pending={false} canWithdraw onExit={() => {}} onWithdraw={() => {}} onSaved={() => {}} {...props} />
+const on = (path, value) => api.mockImplementation(fakeApi({ '/auth/me': { user: null }, '/orders': { orders: [] }, [path]: value }))
+const fillBank = async (number, again, holder) => {
+  await userEvent.selectOptions(screen.getByLabelText('Ngân hàng'), 'ACB')
+  await userEvent.type(screen.getByLabelText('Số tài khoản'), number)
+  await userEvent.type(screen.getByLabelText('Nhập lại số tài khoản'), again)
+  await userEvent.type(screen.getByLabelText(/Chủ tài khoản/), holder)
+}
 
-test('dialog sends the request and hands the result back', async () => {
-  const result = { withdrawal: { ...W, status: 'pending' }, balance: BALANCE }
-  api.mockImplementation(fakeApi({ '/auth/me': { user: null }, '/orders': { orders: [] }, '/resale/withdrawals': twoStep(result) }))
+test('withdraw page: amount, review, emailed code, result; only amount and code are sent', async () => {
+  const result = { withdrawal: { ...W, amount: 470000, status: 'pending' }, balance: { ...BALANCE, available: 0 } }
+  on('/organizer/withdrawals', twoStep(result))
   const onDone = vi.fn()
-  renderPage(<WithdrawDialog endpoint="/resale/withdrawals" available={470000} onClose={() => {}} onDone={onDone} />)
-  const amount = screen.getByLabelText('Số tiền (₫)')
-  await userEvent.clear(amount)
-  await userEvent.type(amount, '100000')
-  await userEvent.type(screen.getByLabelText('Ngân hàng'), 'Vietcombank')
-  await userEvent.type(screen.getByLabelText('Số tài khoản'), '0123456789')
-  await userEvent.type(screen.getByLabelText('Tên chủ tài khoản'), 'CONG TY')
-  await userEvent.click(screen.getByRole('button', { name: 'Gửi mã xác nhận' }))
-  expect(api).toHaveBeenCalledWith('/resale/withdrawals', {
-    method: 'POST',
-    body: { amount: 100000, bankName: 'Vietcombank', accountNo: '0123456789', accountName: 'CONG TY' },
-  })
-  expect(onDone).not.toHaveBeenCalled()
-  await userEvent.type(await screen.findByLabelText('Mã xác nhận'), '123456')
-  await userEvent.click(screen.getByRole('button', { name: 'Gửi yêu cầu' }))
-  expect(api).toHaveBeenLastCalledWith('/resale/withdrawals', {
-    method: 'POST',
-    body: { amount: 100000, bankName: 'Vietcombank', accountNo: '0123456789', accountName: 'CONG TY', code: '123456' },
-  })
-  expect(onDone).toHaveBeenCalledWith(result)
-})
-
-test('409 from the server shows the message and asks parent to reload', async () => {
-  api.mockImplementation(async (path) => {
-    if (path === '/resale/withdrawals') {
-      const err = new Error('Số dư khả dụng không đủ')
-      err.status = 409
-      throw err
-    }
-    return path === '/orders' ? { orders: [] } : { user: null }
-  })
-  const onDone = vi.fn()
-  renderPage(<WithdrawDialog endpoint="/resale/withdrawals" available={470000} onClose={() => {}} onDone={onDone} />)
-  await userEvent.type(screen.getByLabelText('Ngân hàng'), 'VCB')
-  await userEvent.type(screen.getByLabelText('Số tài khoản'), '0123456789')
-  await userEvent.type(screen.getByLabelText('Tên chủ tài khoản'), 'CONG TY')
-  await userEvent.click(screen.getByRole('button', { name: 'Gửi mã xác nhận' }))
-  expect(await screen.findByRole('alert')).toHaveTextContent('Số dư khả dụng không đủ')
-  expect(onDone).toHaveBeenCalledWith(null)
-})
-
-test('organizer withdraws: amount, review, emailed code; only amount and code are sent', async () => {
-  const result = { withdrawal: { ...W, status: 'pending' }, balance: BALANCE }
-  api.mockImplementation(fakeApi({ '/auth/me': { user: null }, '/orders': { orders: [] }, '/organizer/withdrawals': twoStep(result) }))
-  const onDone = vi.fn()
-  renderPage(<OrgWithdrawDialog available={470000} account={ACCOUNT} onClose={() => {}} onDone={onDone} />)
+  show(withdraw({ onDone }))
   const amount = screen.getByLabelText('Số tiền rút')
   fireEvent.change(amount, { target: { value: '40000' } })
-  await userEvent.click(screen.getByRole('button', { name: 'Tiếp tục' }))
+  await press('Tiếp tục')
   expect(screen.getByText('Số tiền rút tối thiểu 50.000 ₫')).toBeInTheDocument()
   fireEvent.change(amount, { target: { value: '470.001' } })
-  await userEvent.click(screen.getByRole('button', { name: 'Tiếp tục' }))
+  await press('Tiếp tục')
   expect(screen.getByText('Số dư khả dụng không đủ')).toBeInTheDocument()
-  await userEvent.click(screen.getByRole('button', { name: 'Rút tất cả' }))
+  await press('Rút tất cả')
   expect(amount).toHaveValue('470.000')
-  await userEvent.click(screen.getByRole('button', { name: 'Tiếp tục' }))
-  const dialog = screen.getByRole('dialog')
-  expect(dialog).toHaveTextContent('Kiểm tra yêu cầu rút')
-  expect(dialog).toHaveTextContent('Vietcombank')
-  expect(dialog).toHaveTextContent('**** 6789')
+  await press('Tiếp tục')
+  const form = screen.getByRole('form', { name: 'Rút tiền về ngân hàng' })
+  expect(form).toHaveTextContent('Kiểm tra yêu cầu rút')
+  expect(form).toHaveTextContent('**** 6789')
   expect(api).not.toHaveBeenCalledWith('/organizer/withdrawals', expect.anything())
-  await userEvent.click(screen.getByRole('button', { name: 'Gửi mã xác nhận' }))
+  await press('Gửi mã xác nhận')
   expect(api).toHaveBeenCalledWith('/organizer/withdrawals', { method: 'POST', body: { amount: 470000 } })
   const code = await screen.findByLabelText('Mã xác nhận')
-  expect(dialog).toHaveTextContent('bt***@x.vn')
+  expect(form).toHaveTextContent('bt***@x.vn')
   expect(screen.getByRole('button', { name: /Gửi lại sau/ })).toBeDisabled()
   expect(screen.getByRole('button', { name: 'Rút 470.000 ₫' })).toBeDisabled()
   expect(onDone).not.toHaveBeenCalled()
   await userEvent.type(code, '123 456')
-  await userEvent.click(screen.getByRole('button', { name: 'Rút 470.000 ₫' }))
+  await press('Rút 470.000 ₫')
   expect(api).toHaveBeenLastCalledWith('/organizer/withdrawals', { method: 'POST', body: { amount: 470000, code: '123456' } })
   expect(onDone).toHaveBeenCalledWith(result)
+  const done = await screen.findByRole('region', { name: 'Đã gửi yêu cầu rút tiền' })
+  expect(done).toHaveTextContent('RT-000003')
+  expect(done).toHaveTextContent('tìm nội dung RT000003')
 })
 
-test('a wrong code keeps the code step open and shows the reason', async () => {
-  api.mockImplementation(async (path, opts) => {
-    if (path !== '/organizer/withdrawals') return path === '/orders' ? { orders: [] } : { user: null }
-    if (!opts.body.code) return SENT
-    throw Object.assign(new Error('Mã xác nhận không đúng, còn 4 lần thử'), { status: 400 })
+test('going back and forward reuses the code; changing the amount asks for a new one', async () => {
+  on('/organizer/withdrawals', twoStep({}))
+  const sent = () => api.mock.calls.filter(([p]) => p === '/organizer/withdrawals').length
+  show(withdraw())
+  await press('Rút tất cả')
+  await press('Tiếp tục')
+  await press('Gửi mã xác nhận')
+  await screen.findByLabelText('Mã xác nhận')
+  await press('Quay lại')
+  await press('Gửi mã xác nhận')
+  await screen.findByLabelText('Mã xác nhận')
+  expect(sent()).toBe(1)
+  await press('Quay lại')
+  await press('Quay lại')
+  fireEvent.change(await screen.findByLabelText('Số tiền rút'), { target: { value: '60000' } })
+  await press('Tiếp tục')
+  await press('Gửi mã xác nhận')
+  await screen.findByLabelText('Mã xác nhận')
+  expect(sent()).toBe(2)
+  expect(api).toHaveBeenLastCalledWith('/organizer/withdrawals', { method: 'POST', body: { amount: 60000 } })
+})
+
+test('opening a later step directly falls back to the first one', () => {
+  renderPage(withdraw(), { path: '/ban-to-chuc', route: '/ban-to-chuc?muc=withdraw&buoc=3' })
+  expect(screen.getByLabelText('Số tiền rút')).toBeInTheDocument()
+  expect(screen.queryByLabelText('Mã xác nhận')).toBeNull()
+})
+
+test('a wrong code keeps the code step open; 409 returns to the amount and reloads', async () => {
+  let status = 400
+  on('/organizer/withdrawals', (_p, { body }) => {
+    if (!body.code) return SENT
+    throw Object.assign(new Error(status === 400 ? 'Mã xác nhận không đúng, còn 4 lần thử' : 'Số dư khả dụng không đủ'), { status })
   })
-  const onDone = vi.fn()
-  renderPage(<OrgWithdrawDialog available={470000} account={ACCOUNT} onClose={() => {}} onDone={onDone} />)
-  await userEvent.click(screen.getByRole('button', { name: 'Rút tất cả' }))
-  await userEvent.click(screen.getByRole('button', { name: 'Tiếp tục' }))
-  await userEvent.click(screen.getByRole('button', { name: 'Gửi mã xác nhận' }))
+  const onStale = vi.fn()
+  show(withdraw({ onStale }))
+  await press('Rút tất cả')
+  await press('Tiếp tục')
+  await press('Gửi mã xác nhận')
   await userEvent.type(await screen.findByLabelText('Mã xác nhận'), '000000')
-  await userEvent.click(screen.getByRole('button', { name: 'Rút 470.000 ₫' }))
+  await press('Rút 470.000 ₫')
   expect(await screen.findByRole('alert')).toHaveTextContent('còn 4 lần thử')
-  expect(screen.getByRole('textbox')).toHaveValue('000000')
-  expect(onDone).not.toHaveBeenCalled()
+  expect(screen.getByLabelText(/Mã xác nhận/)).toHaveValue('000000')
+  expect(onStale).not.toHaveBeenCalled()
+  status = 409
+  await press('Rút 470.000 ₫')
+  expect(await screen.findByLabelText('Số tiền rút')).toBeInTheDocument()
+  expect(screen.getByRole('alert')).toHaveTextContent('Số dư khả dụng không đủ')
+  expect(onStale).toHaveBeenCalled()
 })
 
-test('no saved account: cannot withdraw; saving one needs the password and cleans the name', async () => {
+test('withdraw page without an account or enough balance explains what to do', async () => {
+  const onEditAccount = vi.fn()
+  const { unmount } = show(withdraw({ account: null, onEditAccount }))
+  await press('Thêm tài khoản')
+  expect(onEditAccount).toHaveBeenCalled()
+  unmount()
+  show(withdraw({ balance: { ...BALANCE, available: 20000 } }))
+  expect(screen.getByText('Chưa đủ số dư để rút')).toBeInTheDocument()
+})
+
+test('account page needs matching numbers, the password and the code, and cleans the name', async () => {
   const saved = { hasPassword: true, account: { bankName: 'ACB', last4: '4321', accountHolder: 'CONG TY DAI PHAT' } }
-  api.mockImplementation(fakeApi({ '/auth/me': { user: null }, '/orders': { orders: [] }, '/organizer/payout': twoStep(saved) }))
-  const state = wd({ ...DATA, account: null, balance: { ...BALANCE, pending: 0 } })
-  const onAccountSaved = vi.fn()
-  renderPage(<WithdrawalsView wd={state} onWithdraw={() => {}} onAccountSaved={onAccountSaved} />)
-  expect(screen.getByRole('button', { name: 'Rút về ngân hàng' })).toBeDisabled()
-  await userEvent.click(screen.getByRole('button', { name: 'Thêm tài khoản' }))
-  await userEvent.selectOptions(screen.getByLabelText('Ngân hàng'), 'ACB')
-  await userEvent.type(screen.getByLabelText('Số tài khoản'), '9876 54321')
-  await userEvent.type(screen.getByLabelText(/Nhập lại số tài khoản/), '987654322')
-  await userEvent.type(screen.getByLabelText(/Chủ tài khoản/), 'Công ty Đại Phát')
-  await userEvent.click(screen.getByRole('button', { name: 'Tiếp tục' }))
-  const again = screen.getByLabelText(/Nhập lại số tài khoản/)
+  on('/organizer/payout', twoStep(saved))
+  const onSaved = vi.fn()
+  show(payout({ onSaved }))
+  await fillBank('9876 54321', '987654322', 'Công ty Đại Phát')
+  await press('Tiếp tục')
   expect(screen.getByText('Hai lần nhập số tài khoản chưa giống nhau')).toBeInTheDocument()
+  const again = screen.getByLabelText(/Nhập lại số tài khoản/)
   await userEvent.clear(again)
   await userEvent.type(again, '987654321')
-  await userEvent.click(screen.getByRole('button', { name: 'Tiếp tục' }))
-  expect(screen.getByRole('dialog')).toHaveTextContent('9876 5432 1')
-  await userEvent.click(screen.getByRole('button', { name: 'Gửi mã xác nhận' }))
+  await press('Tiếp tục')
+  expect(screen.getByRole('form')).toHaveTextContent('9876 5432 1')
+  await press('Gửi mã xác nhận')
   expect(screen.getByText('Vui lòng nhập mật khẩu')).toBeInTheDocument()
   await userEvent.type(screen.getByLabelText(/Mật khẩu/), 'matkhau1')
-  await userEvent.click(screen.getByRole('button', { name: 'Gửi mã xác nhận' }))
+  await press('Gửi mã xác nhận')
   expect(api).toHaveBeenCalledWith('/organizer/payout', {
     method: 'PUT', body: { bankName: 'ACB', accountNumber: '987654321', accountHolder: 'CONG TY DAI PHAT', password: 'matkhau1' },
   })
-  expect(onAccountSaved).not.toHaveBeenCalled()
+  expect(onSaved).not.toHaveBeenCalled()
   await userEvent.type(await screen.findByLabelText('Mã xác nhận'), '123456')
-  await userEvent.click(screen.getByRole('button', { name: 'Lưu tài khoản' }))
+  await press('Lưu tài khoản')
   expect(api.mock.lastCall[1].body.code).toBe('123456')
-  expect(onAccountSaved).toHaveBeenCalled()
-  expect(state.setData.mock.calls[0][0](DATA).account).toEqual(saved.account)
+  expect(onSaved).toHaveBeenCalledWith(saved)
+  expect(await screen.findByRole('region', { name: 'Đã lưu tài khoản nhận tiền' })).toHaveTextContent('**** 4321')
 })
 
-test('account locked while a request is pending; Google accounts are not asked for a password', async () => {
+test('account locked while a request is pending, on the overview and on its own page', () => {
   const { unmount } = renderPage(<WithdrawalsView wd={wd(DATA)} onWithdraw={() => {}} />)
   expect(screen.getByRole('button', { name: 'Thay đổi' })).toBeDisabled()
-  expect(screen.getByText(/Đang có yêu cầu rút chờ xử lý/)).toBeInTheDocument()
   unmount()
-  renderPage(<WithdrawalsView wd={wd({ ...DATA, account: null, hasPassword: false, balance: { ...BALANCE, pending: 0 } })} onWithdraw={() => {}} />)
-  await userEvent.click(screen.getByRole('button', { name: 'Thêm tài khoản' }))
-  await userEvent.selectOptions(screen.getByLabelText('Ngân hàng'), 'ACB')
-  await userEvent.type(screen.getByLabelText('Số tài khoản'), '123456')
-  await userEvent.type(screen.getByLabelText(/Nhập lại số tài khoản/), '123456')
-  await userEvent.type(screen.getByLabelText(/Chủ tài khoản/), 'An')
-  await userEvent.click(screen.getByRole('button', { name: 'Tiếp tục' }))
+  show(payout({ account: ACCOUNT, pending: true }))
+  expect(screen.getByText('Chưa đổi được tài khoản lúc này')).toBeInTheDocument()
+  expect(screen.queryByRole('form')).toBeNull()
+})
+
+test('Google accounts are not asked for a password', async () => {
+  show(payout({ hasPassword: false }))
+  await fillBank('123456', '123456', 'An')
+  await press('Tiếp tục')
   expect(screen.getByRole('button', { name: 'Gửi mã xác nhận' })).toBeEnabled()
   expect(screen.queryByLabelText(/Mật khẩu/)).toBeNull()
+})
+
+test('409 while saving the account returns to the first step with the reason', async () => {
+  on('/organizer/payout', (_p, { body }) => {
+    if (!body.code) return SENT
+    throw Object.assign(new Error('Đang có yêu cầu rút chờ xử lý'), { status: 409 })
+  })
+  show(payout({ hasPassword: false }))
+  await fillBank('123456', '123456', 'An')
+  await press('Tiếp tục')
+  await press('Gửi mã xác nhận')
+  await userEvent.type(await screen.findByLabelText('Mã xác nhận'), '123456')
+  await press('Lưu tài khoản')
+  expect(await screen.findByLabelText('Nhập lại số tài khoản')).toBeInTheDocument()
+  expect(screen.getByRole('alert')).toHaveTextContent('Đang có yêu cầu rút chờ xử lý')
+  expect(screen.getByRole('button', { name: 'Huỷ' })).toBeInTheDocument()
 })

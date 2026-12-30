@@ -22,6 +22,7 @@ import GatePage from '@/pages/Organizer/gate/GatePage'
 import ImageCreditsPage from '@/pages/Policy/ImageCreditsPage'
 import PolicyPage from '@/pages/Policy/PolicyPage'
 import EventResalePage from '@/pages/Resale/EventResalePage'
+import ResaleWithdrawPage from '@/pages/Resale/ResaleWithdrawPage'
 import SellerResalePage from '@/pages/Resale/SellerResalePage'
 import SavedPage from '@/pages/Saved/SavedPage'
 
@@ -71,6 +72,7 @@ function PublicSite() {
         <Route path="/su-kien/:slug/ban-lai" element={<EventResalePage />} />
         <Route path="/ve-cua-toi" element={<MyTicketsPage />} />
         <Route path="/ban-lai-ve" element={<SellerResalePage />} />
+        <Route path="/ban-lai-ve/rut-tien" element={<ResaleWithdrawPage />} />
         <Route path="/tai-khoan" element={<ProfilePage />} />
         <Route path="/da-luu" element={<SavedPage />} />
         <Route path="/ban-to-chuc/ho-so/:id" element={<OrganizerProfilePage />} />
