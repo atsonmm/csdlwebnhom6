@@ -808,5 +808,13 @@
   "Thẻ đã hết hạn": "This card has expired",
   "CVV gồm 3 chữ số": "CVV must be 3 digits",
   "Trang cá nhân": "My profile",
-  "Cá nhân": "Profile"
+  "Cá nhân": "Profile",
+  "Khách hàng": "Customer",
+  "Quản trị viên": "Administrator",
+  "Đăng nhập để xem trang cá nhân": "Sign in to view your profile",
+  "Quản lý thông tin tài khoản và đơn hàng của bạn.": "Manage your account details and orders.",
+  "Đã lưu thông tin cá nhân": "Profile saved",
+  "Điện thoại": "Phone",
+  "Hồ sơ Ban tổ chức": "Organizer profile",
+  "Xem trang công khai →": "View public page →"
 }
