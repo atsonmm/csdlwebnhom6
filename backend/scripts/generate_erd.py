@@ -91,7 +91,7 @@ def build_svg(data: dict) -> tuple[str, int, int]:
         h = HEAD_H + ROW_H * len(tables[n]["cols"]) + 8
         pos[n], colors[n] = (x, y, h), "#555"
         heights[-1] = y + h + GAP_Y
-    width = MARGIN * 2 + len(LAYOUT) * COL_W + (len(LAYOUT) - 1) * GAP_X
+    width = MARGIN * 2 + len(LAYOUT) * COL_W + (len(LAYOUT) - 1) * GAP_X + 30  # chừa chỗ cho đường nối vòng bên phải cột cuối
     height = max(heights) + 150
 
     def row_y(t: str, col: str) -> float:
