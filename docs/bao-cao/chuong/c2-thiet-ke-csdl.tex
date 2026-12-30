@@ -48,6 +48,9 @@ Tài chính, quản trị & \code{withdrawals}, \code{admin\_audit\_log}\\\hline
       cùng giữ một ghế.
 \item \code{resale\_listings} -- \code{resale\_listing\_tickets} -- \code{resale\_earnings}: tin bán lại, vé trong tin và sổ tiền của
       người bán (escrow).
+\item \code{bank\_transactions}: mỗi khoản tiền vào tài khoản là một dòng. Khoản không ra vé (thiếu tiền, trễ hạn, trùng, không rõ) được
+      Admin đánh dấu đã hoàn tiền hoặc bỏ qua, lưu ở bốn cột \code{resolution}, \code{resolved\_at}, \code{resolved\_by},
+      \code{resolution\_note}. Khoản đã ra vé thì không đánh dấu được.
 \end{itemize}
 
 \section{Quy tắc được bảo vệ ngay trong CSDL}
@@ -116,6 +119,7 @@ cho sự kiện cũ, 0017 điền \code{refund\_amount} cho đơn đã hoàn); b
 0013 & sơ đồ dạng ảnh & & \\\hline
 0026 & đăng nhập bằng Google & 0027 & ảnh đại diện, ngày sinh, giới tính\\\hline
 0028 & phòng chờ theo sự kiện & 0029 & sổ tiền chuyển khoản SePay\\\hline
+0030 & đối soát tiền chuyển khoản & &\\\hline
 \end{tabular}
 \end{table}
 
