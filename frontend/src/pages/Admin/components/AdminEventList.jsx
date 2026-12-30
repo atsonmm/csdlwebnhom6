@@ -45,7 +45,7 @@ export default function AdminEventList({ group, onPreview, refresh = 0 }) {
             const st = STATUS[e.phase] || { label: e.phase, tone: 'muted' }
             return (
               <li key={e.id} className="flex flex-wrap items-center gap-3 py-4">
-                <div className="min-w-0 flex-1">
+                <div className="min-w-0 flex-1 basis-56">
                   <p className="truncate font-semibold">{e.title}</p>
                   <p className="text-xs text-muted">
                     {e.orgName || 'Sàn tự bán'} · {e.city} · {e.date ? new Date(e.date).toLocaleDateString('vi-VN') : '—'} {e.startTime || ''} · {e.sold}/{e.capacity} vé · {formatVND(e.revenue)}

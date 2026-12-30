@@ -44,12 +44,12 @@ function UserRow({ u, onDone, onView }) {
   return (
     <li className="space-y-3 py-4">
       <div className="flex flex-wrap items-center gap-3">
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 flex-1 basis-56">
           <p className="truncate font-semibold">
             {u.name}
             {u.orgName && <span className="font-normal text-muted"> · {u.orgName}</span>}
           </p>
-          <p className="text-xs text-muted">
+          <p className="text-xs break-words text-muted">
             {u.email || u.phone} · {ROLE_LABEL[u.role] || u.role} · tham gia {fmtTime(u.createdAt)}
           </p>
           {u.locked && u.lockedReason && <p className="text-xs font-semibold text-danger">Lý do khoá: {u.lockedReason}</p>}
@@ -80,7 +80,7 @@ function UserRow({ u, onDone, onView }) {
             onChange={(e) => setReason(e.target.value)}
             maxLength={300}
             placeholder="Lý do khoá (5–300 ký tự, ghi vào nhật ký)"
-            className="h-9 min-w-0 flex-1 rounded-sm border border-line bg-white px-3 text-sm outline-none focus:border-accent"
+            className="h-9 min-w-0 flex-1 basis-56 rounded-sm border border-line bg-white px-3 text-sm outline-none focus:border-accent"
           />
           <Button size="sm" variant="danger" disabled={busy || reason.trim().length < 5} onClick={() => send(true)}>
             Xác nhận khoá

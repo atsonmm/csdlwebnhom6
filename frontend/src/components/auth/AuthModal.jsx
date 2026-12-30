@@ -392,7 +392,7 @@ export default function AuthModal({ view, resetToken, onViewChange, onClose, onS
           <h2 id="auth-title" className="relative font-display text-[34px] font-medium leading-none tracking-tight">
             {tr(title)}
           </h2>
-          <p className="relative mt-2 max-w-[60%] text-sm text-bg/85">{tr(sub)}</p>
+          <p className="relative mt-2 max-w-[60%] text-sm max-sm:max-w-[48%] text-bg/85">{tr(sub)}</p>
           <button
             type="button"
             onClick={onClose}

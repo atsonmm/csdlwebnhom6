@@ -133,11 +133,20 @@
   padding-bottom: max(1rem, env(safe-area-inset-bottom));
 }
 @utility pt-safe {
-  padding-top: env(safe-area-inset-top);
+  padding-top: max(0.75rem, env(safe-area-inset-top));
 }
 @utility px-safe {
   padding-left: max(1rem, env(safe-area-inset-left));
   padding-right: max(1rem, env(safe-area-inset-right));
+}
+/* Trang có thanh nút dính đáy (data-bottom-bar): nút chat đứng trên thanh, chân trang không bị che */
+@media (width < 64rem) {
+  body:has([data-bottom-bar]) {
+    padding-bottom: 4.5rem;
+  }
+  body:has([data-bottom-bar]) .chat-fab {
+    bottom: 5.5rem;
+  }
 }
 @utility tap-44 {
   min-height: 44px;

@@ -5,7 +5,7 @@ import { Link } from 'react-router-dom'
 export default function GateHeader({ title, progress, feedbackEnabled, onToggleFeedback, exitTo }) {
   const pct = progress?.total ? Math.min(100, (progress.checkedIn / progress.total) * 100) : 0
   return (
-    <header className="bg-dark px-4 pb-3 pt-3 text-bg pt-safe">
+    <header className="bg-dark px-4 pb-3 text-bg pt-safe">
       <div className="flex items-center gap-3">
         <Link to={exitTo} aria-label="Thoát chế độ soát vé" className="grid size-11 shrink-0 place-items-center rounded-sm border border-bg/30 hover:border-bg">
           <X aria-hidden className="size-5" />

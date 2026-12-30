@@ -35,12 +35,12 @@ export default function FullscreenPicker({
       {/* ---------- Sơ đồ ---------- */}
       <div className="relative flex h-[58dvh] min-h-0 flex-col lg:h-auto lg:flex-1">
         <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-start justify-between gap-3 bg-gradient-to-b from-[#0f1a14] via-[#0f1a14]/80 to-transparent px-4 pb-6 pt-3">
-          <Link to={backTo} onClick={onBack} className="pointer-events-auto inline-flex items-center gap-1.5 text-sm font-bold text-bg hover:text-white">
+          <Link to={backTo} onClick={onBack} className="pointer-events-auto inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-sm font-bold text-bg hover:text-white">
             <ArrowLeft className="size-5" /> {t('Trở về')}
           </Link>
           <div className="text-center">
             <p className="text-base text-bg sm:text-lg font-semibold">{title}</p>
-            <p className="text-xs text-bg/80 sm:text-sm">{hint}</p>
+            <p className="text-xs text-bg/80 max-sm:hidden sm:text-sm">{hint}</p>
           </div>
           <span className="flex min-w-16 justify-end">{timer}</span>
         </div>

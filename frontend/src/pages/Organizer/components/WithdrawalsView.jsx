@@ -178,7 +178,7 @@ export default function WithdrawalsView({ wd, onWithdraw }) {
               const st = withdrawStatus(w.status)
               return (
                 <li key={w.id} className="flex flex-wrap items-center gap-3 py-4">
-                  <div className="min-w-0 flex-1">
+                  <div className="min-w-0 flex-1 basis-48">
                     <p className="tabular-nums font-semibold">{formatVND(w.amount)}</p>
                     <p className="text-xs text-muted">
                       {w.bankName} · {w.accountNo} · {w.accountName} · gửi {fmtTime(w.createdAt)}
