@@ -7,6 +7,7 @@ import { fakeApi, renderPage } from '@/test/renderApp'
 import { DEFAULT_TERMS } from '@/pages/Organizer/create/questions'
 import { USER, makeHold } from './checkoutFixtures'
 import PaymentPage from './PaymentPage'
+import QrPayPage from './QrPayPage'
 
 vi.mock('@/services/api', () => ({ api: vi.fn() }))
 
@@ -44,7 +45,7 @@ function serve({ confirm, eventTerms = null, termsQuestion = DEFAULT_TERMS, hold
 const open = () => renderPage(<PaymentPage />, {
   path: '/dat-ve/:orderId/thanh-toan',
   route: '/dat-ve/TNHOLD0001/thanh-toan',
-  also: [['/dat-ve/:orderId/cau-hoi', <div>TRANG CAU HOI</div>], ['/su-kien/:slug/dat-ve', <div>TRANG CHON VE</div>]],
+  also: [['/dat-ve/:orderId/cau-hoi', <div>TRANG CAU HOI</div>], ['/su-kien/:slug/dat-ve', <div>TRANG CHON VE</div>], ['/dat-ve/:orderId/thanh-toan/qr', <QrPayPage />]],
 })
 
 const CONSENT = /Bằng việc tiến hành đặt mua/
@@ -341,4 +342,12 @@ test('no event terms link when the event has none', async () => {
   open()
   await screen.findByRole('checkbox', { name: CONSENT })
   expect(screen.queryByRole('button', { name: 'Điều khoản của sự kiện' })).toBeNull()
+})
+
+test('coming back from the QR page: the coupon stored on the order is applied again and sent again', async () => {
+  serveBank({ hold: { coupon: 'NHIP50', discount: 50000, total: 670000 } })
+  open()
+  expect(await screen.findByText('✓ Đã áp dụng NHIP50')).toBeInTheDocument()
+  await openQr()
+  await waitFor(() => expect(api).toHaveBeenCalledWith('/orders/TNHOLD0001/payment', { method: 'POST', body: { coupon: 'NHIP50' } }))
 })

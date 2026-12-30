@@ -10,7 +10,7 @@ import { useTranslation } from 'react-i18next'
  */
 const QUIET = 4
 
-export default function QrCode({ value, size = 128, className }) {
+export default function QrCode({ value, size = 128, label, className }) {
   const { t } = useTranslation()
   const { modules } = QRCodeLib.create(String(value), { errorCorrectionLevel: 'M' })
   const n = modules.size
@@ -37,7 +37,7 @@ export default function QrCode({ value, size = 128, className }) {
       width={size}
       height={size}
       role="img"
-      aria-label={t('Mã QR vé {{value}}', { value })}
+      aria-label={label || t('Mã QR vé {{value}}', { value })}
       data-qr-value={value}
       shapeRendering="crispEdges"
       className={className}

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useToast } from '@/components/common/Toast'
 import { api } from '@/services/api'
 import { formatVND } from '@/utils/format'
@@ -6,13 +6,27 @@ import { tx } from '@/i18n'
 
 /**
  * Mã giảm giá ở bước Thanh toán: kiểm tra qua GET /coupons/{code}; máy chủ áp lại khi xác nhận đơn.
+ * saved: mã đã chốt vào đơn (quay lại từ trang QR) → áp lại sẵn, không báo gì.
  * Trả { input, setInput, coupon, error, apply, discount } — discount = 0 nếu đơn chưa đủ mức tối thiểu của mã.
  */
-export function useCoupon(subtotal) {
+export function useCoupon(subtotal, saved = null) {
   const toast = useToast()
   const [input, setRaw] = useState('')
   const [coupon, setCoupon] = useState(null) // { code, amount, minOrder }
   const [error, setError] = useState('')
+
+  useEffect(() => {
+    if (!saved) return undefined
+    let alive = true
+    api(`/coupons/${encodeURIComponent(saved)}`).then((c) => {
+      if (!alive) return
+      setRaw(c.code)
+      setCoupon(c)
+    }, () => {}) // mã vừa hết hạn: để trống, khách nhập mã khác
+    return () => {
+      alive = false
+    }
+  }, [saved])
 
   const setInput = (v) => {
     setRaw(v)
