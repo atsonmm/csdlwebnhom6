@@ -194,14 +194,14 @@ def _withdrawal_rows(w: dict) -> list[tuple[str, str]]:
 
 @_notice
 def withdrawal_to_review(db: Session, w: dict, available: int) -> list[EmailMessage]:
-    """Báo mọi Quản trị đang hoạt động: có yêu cầu rút mới cần chuyển khoản. available: số dư còn lại sau yêu cầu này"""
+    """Báo Quản trị có yêu cầu rút mới cần chuyển khoản: gửi về chính hộp thư của sàn (SMTP_USER), vì email đăng nhập
+    của tài khoản Quản trị có thể không nhận được thư. available: số dư còn lại sau yêu cầu này"""
     org = db.scalar(select(Organizer.org_name).join(Withdrawal, Withdrawal.organizer_id == Organizer.user_id).where(Withdrawal.id == w["id"]))
     rows = [("Ban tổ chức", org or "")] + _withdrawal_rows(w) + [("Còn lại sau khi rút", _money(available)),
                                                                  ("Gửi lúc", _when(datetime.fromisoformat(w["createdAt"])))]
-    admins = db.scalars(select(User.email).where(User.role == "admin", User.locked_at.is_(None)).order_by(User.id)).all()
-    return [m for to in admins for m in _mail(
-        to, f"Cần chuyển {_money(w['amount'])} cho {org}", "Ban tổ chức vừa gửi yêu cầu rút tiền. Mở phiếu chi để quét mã QR và chuyển khoản.",
-        rows, link=("Mở phiếu chi", "/quan-tri?muc=money&tab=withdrawals"), note="Số tài khoản đầy đủ chỉ hiện trong trang quản trị.")]
+    return _mail(
+        settings.smtp_user, f"Cần chuyển {_money(w['amount'])} cho {org}", "Ban tổ chức vừa gửi yêu cầu rút tiền. Mở phiếu chi để quét mã QR và chuyển khoản.",
+        rows, link=("Mở phiếu chi", "/quan-tri?muc=money&tab=withdrawals"), note="Số tài khoản đầy đủ chỉ hiện trong trang quản trị.")
 
 
 @_notice
