@@ -24,7 +24,7 @@ const missing = new Map()
 const STR = /'((?:[^'\\\n]|\\.)*)'|"((?:[^"\\\n]|\\.)*)"|`((?:[^`\\]|\\.)*)`/g
 for (const f of walk('src')) {
   let inBlock = false
-  readFileSync(f, 'utf8').split('\n').forEach((line, i) => {
+  readFileSync(f, 'utf8').split(/\r?\n/).forEach((line, i) => {
     const tr = line.trim()
     if (inBlock) { if (tr.includes('*/')) inBlock = false; return }
     if (tr.startsWith('/*') && !tr.includes('*/')) { inBlock = true; return }
