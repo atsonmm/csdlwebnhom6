@@ -217,8 +217,8 @@ Khách quét QR, chuyển tiền thật vào tài khoản của nhóm; SePay bá
 4. Trên VM-BE, thêm vào `.env`:
 
    ```
-   BANK_CODE=MB
-   BANK_ACCOUNT=<số tài khoản>
+   BANK_CODE=<mã ngân hàng đã liên kết SePay, vd. BIDV>
+   BANK_ACCOUNT=<số tài khoản; BIDV: số VA của SePay>
    BANK_HOLDER=<TÊN CHỦ TÀI KHOẢN KHÔNG DẤU>
    PAY_AMOUNT=5000
    SEPAY_WEBHOOK_KEY=<khoá ở bước 2>
