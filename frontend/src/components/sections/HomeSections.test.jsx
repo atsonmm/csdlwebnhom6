@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, expect, test, vi } from 'vitest'
@@ -60,6 +60,31 @@ test('TrendingEvents: 4 items, link by slug', async () => {
   const link = (await screen.findByText(S.trending[0].title)).closest('a')
   expect(link).toHaveAttribute('href', `/su-kien/${S.trending[0].slug}`)
   for (const c of S.trending) expect(screen.getByText(c.title)).toBeInTheDocument()
+})
+
+test('TrendingEvents: arrows appear only on the side that still has events', async () => {
+  show(<TrendingEvents />)
+  const row = (await screen.findByText(S.trending[0].title)).closest('.overflow-x-auto')
+  const size = (scrollLeft) => {
+    for (const [k, value] of Object.entries({ scrollLeft, clientWidth: 1000, scrollWidth: 3000 })) Object.defineProperty(row, k, { value, configurable: true })
+    fireEvent.scroll(row)
+  }
+  const arrows = () => ['Sự kiện trước', 'Sự kiện tiếp theo'].map((name) => screen.queryByRole('button', { name }) !== null)
+  row.scrollBy = vi.fn()
+  size(0)
+  expect(arrows()).toEqual([false, true])
+  await userEvent.click(screen.getByRole('button', { name: 'Sự kiện tiếp theo' }))
+  expect(row.scrollBy).toHaveBeenCalledWith({ left: 800, behavior: 'smooth' })
+  size(800)
+  expect(arrows()).toEqual([true, true])
+  size(2000)
+  expect(arrows()).toEqual([true, false])
+})
+
+test('TrendingEvents: nothing coming up hides the whole block', async () => {
+  api.mockResolvedValue({ sections: { ...S, trending: [] } })
+  const { container } = show(<TrendingEvents />)
+  await vi.waitFor(() => expect(container).toBeEmptyDOMElement())
 })
 
 test('WeekendSchedule: weekend rows, then month rows', async () => {

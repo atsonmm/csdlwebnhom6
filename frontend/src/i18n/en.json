@@ -987,5 +987,7 @@
   "Xem tất cả kết quả cho “{{query}}”": "See all results for “{{query}}”",
   "Tìm gần đây": "Recent searches",
   "Xoá tất cả": "Clear all",
-  "Xoá “{{query}}” khỏi lịch sử": "Remove “{{query}}” from history"
+  "Xoá “{{query}}” khỏi lịch sử": "Remove “{{query}}” from history",
+  "Sự kiện trước": "Previous events",
+  "Sự kiện tiếp theo": "Next events"
 }
