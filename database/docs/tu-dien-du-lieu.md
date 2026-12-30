@@ -279,3 +279,76 @@ Phường / xã / đặc khu.
 | `province_code` | smallint | có | FK → `provinces` | Thuộc tỉnh nào. |
 | `name` | text | có |  | Tên. |
 | `division_type` | text | có |  | Loại đơn vị. |
+
+## Sơ đồ chỗ
+
+### `venue_maps`
+
+Sơ đồ của một địa điểm.
+
+| Cột | Kiểu | Bắt buộc | Khoá | Ý nghĩa |
+|---|---|---|---|---|
+| `id` | varchar(60) | có | PK | Mã sơ đồ. |
+| `kind` | varchar(10) | có |  | `zones` theo khu, `seats` theo ghế, `mixed` cả hai. |
+| `name` | text | có |  | Tên sơ đồ. |
+| `view_box` | text |  |  | Khung toạ độ của hình vẽ SVG. |
+| `decor` | jsonb | có |  | Hình trang trí như sân khấu, lối đi. |
+| `organizer_id` | integer |  | FK → `organizers` | Ban tổ chức sở hữu. Trống là sơ đồ mẫu. |
+| `created_at` | timestamptz | có |  | Thời điểm tạo dòng. |
+| `spec` | jsonb |  |  | Dữ liệu của trình dựng sơ đồ, để mở lại sửa. |
+| `image_url` | text |  |  | Ảnh sơ đồ nếu dùng ảnh. |
+
+### `map_groups`
+
+Nhóm giá trên sơ đồ.
+
+| Cột | Kiểu | Bắt buộc | Khoá | Ý nghĩa |
+|---|---|---|---|---|
+| `map_id` | varchar(60) | có | PK; FK → `venue_maps` | Sơ đồ. |
+| `id` | varchar(60) | có | PK | Mã nhóm trong sơ đồ. |
+| `label` | text | có |  | Tên nhóm. |
+| `color` | text | có |  | Màu tô. |
+| `ink` | boolean | có |  | Kiểu màu chữ trên nền nhóm. |
+| `max_per_order` | integer |  |  | Số vé tối đa mỗi đơn. |
+| `perks` | text | có |  | Quyền lợi. |
+| `sort_order` | integer | có |  | Thứ tự hiển thị. |
+| `min_age` | smallint |  |  | Độ tuổi tối thiểu. Trống là không giới hạn. |
+| `policy` | text | có |  | Chính sách của hạng, hiện khi chọn vé. |
+
+### `map_zones`
+
+Khu vực trên sơ đồ.
+
+| Cột | Kiểu | Bắt buộc | Khoá | Ý nghĩa |
+|---|---|---|---|---|
+| `map_id` | varchar(60) | có | PK; FK → `venue_maps`, `map_groups` | Sơ đồ. |
+| `id` | varchar(60) | có | PK | Mã khu. |
+| `label` | text | có |  | Tên khu. |
+| `group_id` | varchar(60) | có | FK → `map_groups` | Thuộc nhóm giá nào. |
+| `capacity` | integer | có |  | Sức chứa. |
+| `shape` | jsonb | có |  | Hình dạng và vị trí. |
+| `text` | jsonb | có |  | Chữ vẽ trên khu. |
+| `sort_order` | integer | có |  | Thứ tự vẽ. |
+| `kind` | varchar(8) | có |  | `standing` khu đứng, `seated` khu ngồi. |
+
+Quy tắc đáng chú ý:
+
+- Sức chứa lớn hơn 0.
+
+### `map_seats`
+
+Từng ghế trên sơ đồ.
+
+| Cột | Kiểu | Bắt buộc | Khoá | Ý nghĩa |
+|---|---|---|---|---|
+| `map_id` | varchar(60) | có | PK; FK → `venue_maps`, `map_groups` | Sơ đồ. |
+| `id` | varchar(30) | có | PK | Mã ghế. |
+| `section` | varchar(20) | có |  | Khu chứa ghế. |
+| `row_label` | varchar(10) | có |  | Tên hàng. |
+| `num` | integer | có |  | Số ghế trong hàng. |
+| `group_id` | varchar(60) | có | FK → `map_groups` | Thuộc nhóm giá nào. |
+| `label` | text | có |  | Nhãn ghế. |
+| `x` | float8 | có |  | Toạ độ ngang. |
+| `y` | float8 | có |  | Toạ độ dọc. |
+| `sort_order` | integer | có |  | Thứ tự vẽ. |
+| `seat_type` | varchar(12) | có |  | `standard` ghế thường, `accessible` ghế xe lăn. |
