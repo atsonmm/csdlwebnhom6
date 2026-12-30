@@ -953,5 +953,7 @@
   "Tắt nhắc": "Turn off reminder",
   "Sự kiện đã lưu": "Saved events",
   "Bỏ lưu": "Remove",
-  "Ban tổ chức đang theo dõi": "Organizers you follow"
+  "Ban tổ chức đang theo dõi": "Organizers you follow",
+  "Chưa tải được sự kiện": "Couldn't load this event",
+  "Kết nối mạng hoặc máy chủ đang gặp trục trặc. Bạn thử lại nhé.": "There is a problem with the network or our server. Please try again."
 }
