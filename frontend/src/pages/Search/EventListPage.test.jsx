@@ -120,3 +120,22 @@ test('the chosen order goes into the address and survives a category change', as
   expect(at).toBe('/su-kien?danh-muc=the-thao&sap-xep=gia-tang')
   expect(screen.getByLabelText('Sắp xếp')).toHaveValue('gia-tang')
 })
+
+test('"Xem thêm" shows 12 more each time, keeps the count in the address and starts over when the order changes', async () => {
+  const [first] = fixture('event-list').events
+  const events = Array.from({ length: 30 }, (_, i) => ({ ...first, slug: `su-kien-${i}`, title: `Sự kiện ${i}` }))
+  api.mockImplementation(fakeApi({ '/auth/me': { user: null }, '/orders': { orders: [] }, '/home': fixture('home'), '/events?*': { events } }))
+  open('/su-kien')
+  const cards = () => screen.getAllByRole('heading', { name: /^Sự kiện \d+$/ }).length
+  expect(await screen.findByText('Đang hiện 12 / 30 sự kiện')).toBeInTheDocument()
+  expect(cards()).toBe(12)
+  await userEvent.click(screen.getByRole('button', { name: 'Xem thêm' }))
+  expect(at).toBe('/su-kien?trang=2')
+  expect(cards()).toBe(24)
+  await userEvent.click(screen.getByRole('button', { name: 'Xem thêm' }))
+  expect(cards()).toBe(30)
+  expect(screen.queryByRole('button', { name: 'Xem thêm' })).toBeNull()
+  await userEvent.selectOptions(screen.getByLabelText('Sắp xếp'), 'Giá thấp → cao')
+  expect(at).toBe('/su-kien?sap-xep=gia-tang')
+  expect(cards()).toBe(12)
+})

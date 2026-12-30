@@ -6,7 +6,7 @@ const slugs = (list, filter, now) => filterEvents(list, filter, now).map((e) => 
 
 describe('địa chỉ ↔ bộ lọc', () => {
   test('đi và về giữ nguyên', () => {
-    const f = { category: 'nhac-song', query: '', day: 'tu-chon', from: '2026-12-01', to: '2026-12-31', price: '200-500', city: 'Hà Nội', status: 'dang-ban', sort: 'gia-tang' }
+    const f = { category: 'nhac-song', query: '', day: 'tu-chon', from: '2026-12-01', to: '2026-12-31', price: '200-500', city: 'Hà Nội', status: 'dang-ban', sort: 'gia-tang', page: 2 }
     expect(readEventFilter(new URLSearchParams(eventListPath(f).split('?')[1]))).toEqual(f)
     expect(countFilters(f)).toBe(4)
   })
@@ -17,7 +17,7 @@ describe('địa chỉ ↔ bộ lọc', () => {
   })
 
   test('giá trị lạ coi như không chọn', () => {
-    const f = readEventFilter(new URLSearchParams('danh-muc=x&ngay=x&gia=x&trang-thai=x&sap-xep=x&tu=2026-12-01'))
+    const f = readEventFilter(new URLSearchParams('danh-muc=x&ngay=x&gia=x&trang-thai=x&sap-xep=x&trang=-1&tu=2026-12-01'))
     expect(eventListPath(f)).toBe('/su-kien')
   })
 })

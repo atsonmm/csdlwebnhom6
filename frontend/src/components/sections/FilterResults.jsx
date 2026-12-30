@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { categories } from '@/constants/navigation'
 import { useEvents } from '@/hooks/useEvent'
 import { toTicketCard } from '@/utils/cards'
-import { SORTS, countFilters, filterEvents, readEventFilter, sortEvents } from '@/utils/eventFilter'
+import { PAGE_SIZE, SORTS, countFilters, filterEvents, readEventFilter, sortEvents } from '@/utils/eventFilter'
 import TicketCard from '@/components/cards/TicketCard'
 import Button from '@/components/common/Button'
 import Section from '@/components/common/Section'
@@ -25,6 +25,7 @@ export default function FilterResults({ category, query, filter = NO_FILTER, onF
   const { events, loading, error } = useEvents(category ? { category, limit: 200 } : { q: query || '', limit: 200 })
 
   const results = sortEvents(filterEvents(events, filter), filter.sort)
+  const shown = results.slice(0, filter.page * PAGE_SIZE)
   const filtering = Boolean(category || query || countFilters(filter))
   // Thành phố có sự kiện trong danh sách, nhiều sự kiện đứng trước; thành phố trên địa chỉ luôn có mặt để ô chọn hiện đúng
   const cities = useMemo(() => {
@@ -68,11 +69,21 @@ export default function FilterResults({ category, query, filter = NO_FILTER, onF
           </label>
         </div>
         {loading ? null : results.length ? (
-          <div key={category || query} className="grid animate-pop grid-cols-1 gap-5 min-[480px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-            {results.map((e) => (
-              <TicketCard key={e.slug} event={toTicketCard(e)} />
-            ))}
-          </div>
+          <>
+            <div key={category || query} className="grid animate-pop grid-cols-1 gap-5 min-[480px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+              {shown.map((e) => (
+                <TicketCard key={e.slug} event={toTicketCard(e)} />
+              ))}
+            </div>
+            {shown.length < results.length && (
+              <div className="mt-8 text-center">
+                <p className="mb-3 text-sm text-muted">{t('Đang hiện {{shown}} / {{total}} sự kiện', { shown: shown.length, total: results.length })}</p>
+                <Button variant="outline" onClick={() => onFilter({ page: filter.page + 1 })}>
+                  {t('Xem thêm')}
+                </Button>
+              </div>
+            )}
+          </>
         ) : (
           <div className="border border-dashed border-line bg-surface p-8 text-center">
             <p className="font-display text-2xl font-medium">{t('Chưa có sự kiện nào…')}</p>
