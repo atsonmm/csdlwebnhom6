@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { blogCategories, blogPosts } from '@/constants/discover'
+import { blogCategories, blogImage, blogPosts } from '@/constants/discover'
 import ImagePlaceholder from '@/components/common/ImagePlaceholder'
 import Section from '@/components/common/Section'
 import Tabs from '@/components/common/Tabs'
@@ -11,7 +11,7 @@ function FeaturedPost({ post }) {
   return (
     <article className="group grid overflow-hidden border border-line bg-surface sm:grid-cols-[45%_1fr]">
       <div className="overflow-hidden">
-        <ImagePlaceholder ratio="4:3" label={t('ẢNH BÀI VIẾT')} className="h-full transition-transform duration-500 group-hover:scale-[1.03]" />
+        <ImagePlaceholder ratio="4:3" label={t('ẢNH BÀI VIẾT')} src={blogImage(post.id)} className="h-full transition-transform duration-500 group-hover:scale-[1.03]" />
       </div>
       <div className="flex flex-col p-5 sm:p-7">
         <p className="text-xs font-semibold uppercase tracking-[0.1em] text-accent">{t(post.kicker)}</p>

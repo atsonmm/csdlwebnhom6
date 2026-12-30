@@ -37,6 +37,10 @@ export const blogCategories = [
   { id: 'uu-dai', label: 'Ưu đãi' },
 ]
 
+// Ảnh bài viết: src/assets/ban-tin/<id bài>.jpg (16:9)
+const BLOG_IMAGES = import.meta.glob('../assets/ban-tin/*.jpg', { eager: true, import: 'default' })
+export const blogImage = (id) => BLOG_IMAGES[`../assets/ban-tin/${id}.jpg`]
+
 export const blogPosts = [
   {
     id: 've-nha-mo-ban',
