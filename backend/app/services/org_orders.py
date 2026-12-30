@@ -179,3 +179,29 @@ def list_orders(db: Session, organizer_id: int | None, *, q: str, event_id: int 
         "summary": {"paidOrders": int(head["paid_orders"]), "paidRevenue": int(head["paid_revenue"]),
                     "tickets": int(head["paid_tickets"])},
     }
+
+
+def events_with_orders(db: Session, filter_organizer: int | None = None) -> list[dict]:
+    """Sổ đơn gom theo sự kiện (Admin). Cùng quy tắc với list_orders: bỏ đơn giữ chỗ / hết hạn; tiền và vé chỉ tính đơn
+    mua lần đầu đã trả → mỗi dòng khớp summary của list_orders(event_id=…)."""
+    sold = and_(Order.status == "paid", Order.kind == "primary")
+    per_order = (
+        select(Order.event_id, func.count().label("orders"), func.count().filter(sold).label("paid"),
+               func.coalesce(func.sum(Order.total).filter(sold), 0).label("revenue"),
+               func.max(Order.created_at).label("last_at"))
+        .where(Order.status.notin_(("pending", "expired"))).group_by(Order.event_id).subquery())
+    per_ticket = (
+        select(Order.event_id, func.count().label("tickets"), func.count(Ticket.checked_in_at).label("checked_in"))
+        .join(Ticket, Ticket.order_id == Order.id).where(sold).group_by(Order.event_id).subquery())
+    q = (select(Event.id, Event.title, Organizer.org_name, per_order.c.orders, per_order.c.paid, per_order.c.revenue,
+                per_order.c.last_at, func.coalesce(per_ticket.c.tickets, 0).label("tickets"),
+                func.coalesce(per_ticket.c.checked_in, 0).label("checked_in"))
+         .join(per_order, per_order.c.event_id == Event.id)
+         .outerjoin(per_ticket, per_ticket.c.event_id == Event.id)
+         .outerjoin(Organizer, Organizer.user_id == Event.organizer_id)
+         .order_by(per_order.c.last_at.desc(), Event.id.desc()))
+    if filter_organizer is not None:
+        q = q.where(Event.organizer_id == filter_organizer)
+    return [{"eventId": r.id, "title": r.title, "orgName": r.org_name, "orders": int(r.orders), "paidOrders": int(r.paid),
+             "tickets": int(r.tickets), "checkedIn": int(r.checked_in), "revenue": int(r.revenue),
+             "lastOrderAt": iso_vn(r.last_at)} for r in db.execute(q)]

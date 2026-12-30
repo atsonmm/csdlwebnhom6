@@ -1,4 +1,5 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { useState } from 'react'
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, expect, test, vi } from 'vitest'
 import { api } from '@/services/api'
@@ -107,4 +108,39 @@ test('admin sees the resale fee and the total fee; organizers do not', async () 
   renderPage(<ReportsView events={EVENTS} />)
   await screen.findAllByText('Đêm Nhạc Đang Bán')
   expect(screen.queryByText('Phí bán lại')).toBeNull()
+})
+
+/** Admin: một sự kiện nằm ở eventId trong địa chỉ của trang quản trị */
+function AdminMoney() {
+  const [focus, setFocus] = useState(null)
+  return <ReportsView scope="admin" focusEvent={focus} onOpenEvent={setFocus} head={(row) => <button onClick={() => setFocus(null)}>Đang xem {row?.title}</button>} />
+}
+const oneEvent = (id) => ({ ...REPORT, totals: { ...REPORT.totals, revenue: 777_000 }, byEvent: REPORT.byEvent.filter((e) => e.eventId === id), byTier: REPORT.byTier.filter((r) => r.eventId === id) })
+
+test('admin: event rows open that event with its ticket tiers; date range is kept both ways', async () => {
+  api.mockImplementation(fakeApi({ '/auth/me': { user: null }, '/orders': { orders: [] }, '/admin/reports*': (p) => (p.includes('eventId=42') ? oneEvent(42) : REPORT) }))
+  renderPage(<AdminMoney />)
+  const list = await screen.findByRole('table', { name: 'Theo sự kiện' })
+  expect(screen.queryByRole('table', { name: 'Theo hạng vé' })).toBeNull()
+  await userEvent.click(screen.getByRole('button', { name: '90 ngày' }))
+  await userEvent.click(within(list).getByRole('button', { name: 'Đêm Nhạc Đang Bán' }))
+  const tiers = await screen.findByRole('table', { name: 'Theo hạng vé' })
+  expect(within(tiers).queryByRole('columnheader', { name: 'Sự kiện' })).toBeNull()
+  expect(screen.queryByRole('table', { name: 'Theo sự kiện' })).toBeNull()
+  expect(screen.getByText('777.000 ₫')).toBeInTheDocument()
+  const asked = new URLSearchParams(api.mock.calls.at(-1)[0].split('?')[1])
+  expect([asked.get('eventId'), asked.get('from')]).toEqual(['42', daysAgo(89)])
+  await userEvent.click(screen.getByRole('button', { name: 'Đang xem Đêm Nhạc Đang Bán' }))
+  expect(await screen.findByRole('table', { name: 'Theo sự kiện' })).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: '90 ngày' })).toHaveAttribute('aria-pressed', 'true')
+})
+
+test('admin: while an event is loading, the numbers of the whole platform are not shown under it', async () => {
+  let answer
+  api.mockImplementation(fakeApi({ '/auth/me': { user: null }, '/orders': { orders: [] }, '/admin/reports*': (p) => (p.includes('eventId=42') ? new Promise((r) => (answer = r)) : REPORT) }))
+  renderPage(<AdminMoney />)
+  await userEvent.click(await screen.findByRole('button', { name: 'Đêm Nhạc Đang Bán' }))
+  expect(screen.queryByText('2.350.000 ₫')).toBeNull()
+  await act(async () => answer(oneEvent(42)))
+  expect(await screen.findByText('777.000 ₫')).toBeInTheDocument()
 })

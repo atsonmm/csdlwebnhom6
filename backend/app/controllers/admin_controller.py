@@ -18,6 +18,11 @@ def admin_orders(q: str, eventId: str, organizerId: str, status: str, day_from: 
     return org_orders.list_orders(db, None, **params, filter_organizer=org_orders.parse_organizer_id(organizerId))
 
 
+def admin_order_events(organizerId: str, _admin: User, db: Session) -> dict:
+    # GET /admin/order-events
+    return {"events": org_orders.events_with_orders(db, org_orders.parse_organizer_id(organizerId))}
+
+
 def admin_organizers(_admin: User, db: Session) -> dict:
     # GET /admin/organizers
     return {"organizers": manage.admin_organizers(db)}

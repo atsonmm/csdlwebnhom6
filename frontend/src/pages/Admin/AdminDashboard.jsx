@@ -13,6 +13,7 @@ import ApplicationsView from '@/pages/Admin/components/ApplicationsView'
 import OrganizersView from '@/pages/Admin/components/OrganizersView'
 import TicketLookup from '@/pages/Admin/components/TicketLookup'
 import EventPreview from '@/pages/Admin/components/EventPreview'
+import EventHead from '@/pages/Admin/components/EventHead'
 import FinanceView from '@/pages/Admin/components/FinanceView'
 import BankLedgerView from '@/pages/Admin/components/BankLedgerView'
 import UsersView from '@/pages/Admin/components/UsersView'
@@ -54,21 +55,25 @@ function sixWeeks() {
 /* ==================== Bàn làm việc của sàn ==================== */
 function AdminDesk() {
   const toast = useToast()
-  // Nhóm (?muc=), tab con (?tab=) và hồ sơ đang xem trước (?xem=) nằm trên địa chỉ → tải lại trang vẫn ở nguyên chỗ
+  // Nhóm (?muc=), tab con (?tab=), sự kiện đang mở trong sổ đơn / tiền (?sk=, kèm từ khoá ?q=) và hồ sơ đang xem trước (?xem=) nằm trên địa chỉ → tải lại trang vẫn ở nguyên chỗ
   const [params, setParams] = useSearchParams()
   const group = GROUP_TITLE[params.get('muc')] ? params.get('muc') : 'desk'
   const tab = SUBTABS[group]?.includes(params.get('tab')) ? params.get('tab') : SUBTABS[group]?.[0]
   const previewId = Number(params.get('xem')) || null
+  const openEvent = Number(params.get('sk')) || null
   const patchParams = (patch) => {
-    const next = { muc: group === 'desk' ? null : group, tab: params.get('tab'), xem: previewId, ...patch }
+    const next = { muc: group === 'desk' ? null : group, tab: params.get('tab'), sk: openEvent, q: params.get('q') || null, xem: previewId, ...patch }
     setParams(Object.fromEntries(Object.entries(next).filter(([, v]) => v != null && v !== 'desk').map(([k, v]) => [k, String(v)])))
   }
-  const go = (muc, sub = null) => patchParams({ muc, tab: sub })
+  // Đổi nhóm / tab / sự kiện: về đầu trang, bỏ sự kiện đang mở trừ khi chỉ rõ
+  const go = (muc, sub = null, sk = null, q = null) => {
+    patchParams({ muc, tab: sub, sk, q })
+    if (sk || openEvent) window.scrollTo(0, 0)
+  }
   const setPreviewId = (id) => patchParams({ xem: id })
   const [query, setQuery] = useState('')
   const [data, setData] = useState(null)
   const [mode, setMode] = useState('revenue')
-  const [orderQuery, setOrderQuery] = useState({ q: '', n: 0 }) // n: bấm lại cùng mã vẫn làm mới sổ
   const [weeks] = useState(sixWeeks)
   const { data: report } = useOrgReport({ ...weeks, groupBy: 'week' }, '/admin/reports')
   const [cancelling, setCancelling] = useState(null) // summary sự kiện đang gỡ từ màn xem trước
@@ -255,11 +260,18 @@ function AdminDesk() {
         <ResaleListingsView onChanged={() => setRefresh((n) => n + 1)} />
       ) : (
         <section id="so-don" className="min-w-0 space-y-6">
-          <TicketLookup onShowOrder={(id) => setOrderQuery((o) => ({ q: id, n: o.n + 1 }))} />
-          <AdminOrders key={orderQuery.n} initialQuery={orderQuery.q} />
+          {!openEvent && <TicketLookup onShowOrder={(orderId, eventId) => go('orders', null, eventId, orderId)} />}
+          <AdminOrders eventId={openEvent} query={params.get('q') || ''} onOpen={(id, q) => go('orders', null, id, q)} onBack={() => go('orders')} onMoney={(id) => go('money', null, id)} />
         </section>
       ),
-    money: tab === 'withdrawals' ? <FinanceView onChanged={refreshAll} /> : tab === 'bank' ? <BankLedgerView onChanged={() => setRefresh((n) => n + 1)} /> : <ReportsView scope="admin" />,
+    money: tab === 'withdrawals' ? <FinanceView onChanged={refreshAll} /> : tab === 'bank' ? <BankLedgerView onChanged={() => setRefresh((n) => n + 1)} /> : (
+      <ReportsView
+        scope="admin"
+        focusEvent={openEvent}
+        onOpenEvent={(id) => go('money', null, id)}
+        head={(row, waiting) => <EventHead eventId={openEvent} known={row} waiting={waiting} onBack={() => go('money')} link={{ label: 'Xem đơn của sự kiện này', onClick: () => go('orders', null, openEvent) }} />}
+      />
+    ),
     audit: <AuditView />,
   }[group]
 

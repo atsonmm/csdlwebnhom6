@@ -6,7 +6,7 @@ import pytest
 from sqlalchemy import select, update
 
 from app.models.catalog import Event, Show, TicketTier
-from app.models.sales import Order, TierStock
+from app.models.sales import Order, Ticket, TierStock
 from app.utils.timefmt import VN
 from tests.api_helpers import drop_event, drop_org_event, make_org_event
 from tests.booking_helpers import insert_order, login, make_customer
@@ -92,3 +92,37 @@ def test_organizers_list_for_filter(c, floor):
     assert me["orgName"] == "Công ty Sự kiện Thử" and me["code"] == f"ORG-{floor['org'].id:05d}"
     assert me["email"] == "btc@x.vn" and me["createdAt"].endswith("+07:00")
     assert floor["other"].organizer_id in rows
+
+
+ORDER_EVENTS = "/api/admin/order-events"
+
+
+def test_order_events_match_each_event_ledger(c, floor, api_db):
+    """Số trên danh sách sự kiện = tóm tắt sổ đơn khi mở sự kiện đó (kể cả đơn hoàn, đơn giữ chỗ, vé đã soát)"""
+    buyer = make_customer(api_db, "mua-them@x.vn")
+    mine = floor["mine"]
+    insert_order(api_db, buyer, mine.slug, mine._test_show_id, [("ve-1", 1)]).status = "refunded"
+    held = insert_order(api_db, buyer, mine.slug, mine._test_show_id, [("ve-1", 1)])
+    held.expires_at, held.status = datetime.now(VN) + timedelta(minutes=10), "pending"
+    api_db.scalars(select(Ticket).where(Ticket.order_id == floor["o_mine"].id)).first().checked_in_at = datetime.now(VN)
+    api_db.commit()
+    as_admin(c, floor)
+    rows = c.get(ORDER_EVENTS).json()["events"]
+    got = {e["eventId"]: e for e in rows}
+    assert {mine.id, floor["other"].id, floor["o_platform"].event_id} <= set(got)
+    for eid, e in got.items():
+        led = c.get(ADMIN_ORDERS, params={"eventId": eid}).json()
+        assert led["summary"] == {"paidOrders": e["paidOrders"], "paidRevenue": e["revenue"], "tickets": e["tickets"]}
+        assert led["total"] == e["orders"]
+    assert (got[mine.id]["orders"], got[mine.id]["paidOrders"], got[mine.id]["checkedIn"]) == (2, 1, 1)
+    assert got[mine.id]["orgName"] == "Công ty Sự kiện Thử" and got[floor["o_platform"].event_id]["orgName"] is None
+    times = [datetime.fromisoformat(e["lastOrderAt"]) for e in rows]
+    assert times == sorted(times, reverse=True)
+
+
+def test_order_events_filter_and_access(c, floor):
+    assert c.get(ORDER_EVENTS).status_code == 403  # c đang là BTC
+    as_admin(c, floor)
+    rows = c.get(ORDER_EVENTS, params={"organizerId": floor["other"].organizer_id}).json()["events"]
+    assert [e["eventId"] for e in rows] == [floor["other"].id]
+    assert c.get(ORDER_EVENTS, params={"organizerId": "abc"}).status_code == 400

@@ -76,7 +76,21 @@ def test_admin_report_matches_org_report(c, floor):
         got = adm[k]
         if k == "totals":
             got = {kk: v for kk, v in got.items() if kk not in ("platformRevenue", "resaleFee")}
+        if k == "byEvent":  # Admin thấy thêm tên Ban tổ chức ở từng sự kiện
+            assert {e["orgName"] for e in got} == {"Công ty Sự kiện Thử"}
+            got = [{kk: v for kk, v in e.items() if kk != "orgName"} for e in got]
         assert got == own[k], k
+
+
+def test_admin_report_of_one_event(c, floor):
+    """Trang tiền của một sự kiện: số tổng và hạng vé chỉ của sự kiện đó; sự kiện sàn tự bán mang tên sàn, không phí"""
+    login(c, floor["admin"])
+    for ev, order, name in ((floor["mine"], floor["o_mine"], "Công ty Sự kiện Thử"), (floor["platform"], floor["o_plat"], "Sàn TicketNow")):
+        body = c.get("/api/admin/reports", params=RANGE | {"eventId": ev.id}).json()
+        assert [(e["eventId"], e["orgName"]) for e in body["byEvent"]] == [(ev.id, name)]
+        assert {t["eventId"] for t in body["byTier"]} == {ev.id}
+        assert body["totals"]["revenue"] == order.total == sum(s["revenue"] for s in body["series"])
+        assert body["totals"]["fee"] == (0 if name == "Sàn TicketNow" else fee_of(order.total))
 
 
 def test_admin_report_validation(c, floor):

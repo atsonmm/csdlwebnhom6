@@ -16,14 +16,14 @@ const ENDPOINT = { organizer: '/organizer/orders', admin: '/admin/orders' }
 const DEBOUNCE_MS = 300
 
 const pad = (n) => String(n).padStart(2, '0')
-const when = (iso) => {
+export const when = (iso) => {
   const d = new Date(iso)
   return `${pad(d.getHours())}:${pad(d.getMinutes())} ${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`
 }
 const input = 'h-10 rounded-sm border border-line bg-surface px-3 text-sm outline-none focus:border-accent'
 
 /** Gõ xong DEBOUNCE_MS mới đổi giá trị (không gọi API theo từng phím) */
-function useDebounced(value) {
+export function useDebounced(value) {
   const [v, setV] = useState(value)
   useEffect(() => {
     const t = setTimeout(() => setV(value), DEBOUNCE_MS)
@@ -35,9 +35,10 @@ function useDebounced(value) {
 /**
  * Hoá đơn & đơn hàng: tìm, lọc, tổng hợp, phân trang.
  * scope='admin' → /admin/orders; extraFilters (vd. { organizerId }) và children (ô lọc thêm) do Admin truyền vào.
+ * oneEvent: đang xem đơn của đúng một sự kiện → không lặp tên sự kiện ở từng dòng.
  * initialQuery: từ khoá có sẵn (Admin bấm "Xem đơn trong sổ" từ ô tra mã vé).
  */
-export default function OrdersView({ events = [], scope = 'organizer', extraFilters = {}, initialQuery = '', children }) {
+export default function OrdersView({ events = [], scope = 'organizer', extraFilters = {}, initialQuery = '', oneEvent = false, children }) {
   const [text, setText] = useState(initialQuery)
   const q = useDebounced(text.trim())
   const [filters, setFilters] = useState({ eventId: '', status: 'all', from: '', to: '' })
@@ -66,7 +67,7 @@ export default function OrdersView({ events = [], scope = 'organizer', extraFilt
         <StatCard tone="forest" eyebrow="Vé đã bán" value={(s?.tickets ?? 0).toLocaleString('vi-VN')} note="của các đơn đã thanh toán" />
       </div>
 
-      <Panel title="Sổ đơn hàng">
+      <Panel title={oneEvent ? 'Đơn của sự kiện' : 'Sổ đơn hàng'}>
         <div className="mb-5 flex flex-col gap-3">
           <div className="flex flex-col gap-3 lg:flex-row">
             <label className="relative flex-1">
@@ -116,7 +117,7 @@ export default function OrdersView({ events = [], scope = 'organizer', extraFilt
             {orders.map((o) => {
               const st = orderStatus(o.status)
               return (
-                <li key={o.id} className="grid gap-2 py-4 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1.3fr)_minmax(0,1.4fr)_auto_auto] md:items-center md:gap-4">
+                <li key={o.id} className="grid gap-2 py-4 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1.3fr)_minmax(0,1.4fr)_7rem_6rem] md:items-center md:gap-4">
                   <div>
                     <p className="tabular-nums text-sm font-semibold">{o.id}</p>
                     <p className="text-xs text-muted">{when(o.createdAt)}</p>
@@ -128,10 +129,10 @@ export default function OrdersView({ events = [], scope = 'organizer', extraFilt
                     </p>
                   </div>
                   <div className="min-w-0">
-                    <p className="truncate text-sm">{o.eventTitle}</p>
+                    <p className="truncate text-sm">{oneEvent ? o.items : o.eventTitle}</p>
                     <p className="truncate text-xs text-muted">
-                      {o.items} · đã soát {o.checkedIn}/{o.tickets}
-                      {scope === 'admin' && ` · ${o.orgName ?? 'Sàn TicketNow'}`}
+                      {!oneEvent && `${o.items} · `}đã soát {o.checkedIn}/{o.tickets}
+                      {scope === 'admin' && !oneEvent && ` · ${o.orgName ?? 'Sàn TicketNow'}`}
                     </p>
                   </div>
                   <p className="tabular-nums text-sm font-semibold md:text-right">{formatVND(o.total)}</p>

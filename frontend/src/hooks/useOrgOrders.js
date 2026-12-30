@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { api } from '@/services/api'
 
 /** Chuỗi query bỏ các khoá rỗng: { q: '', page: 1 } → "page=1" */
@@ -10,18 +10,21 @@ export function toQuery(params) {
 
 /**
  * GET {path}?{params} — đổi params → bỏ kết quả của lần gọi cũ (không để phản hồi chậm ghi đè).
- * → { data, error, loading, reload }
+ * → { data, dataParams, error, loading, reload }; dataParams = tham số đã cho ra data (khi đang tải, data còn là của lần trước)
  */
 export function useApiQuery(path, params) {
   const query = toQuery(params)
+  const latest = useRef(params)
+  latest.current = params
   const [state, setState] = useState({ data: null, error: '', loading: true })
   const [tick, setTick] = useState(0)
 
   useEffect(() => {
     let alive = true
+    const asked = latest.current
     setState((s) => ({ ...s, loading: true }))
     api(`${path}?${query}`)
-      .then((data) => alive && setState({ data, error: '', loading: false }))
+      .then((data) => alive && setState({ data, dataParams: asked, error: '', loading: false }))
       .catch((err) => alive && setState((s) => ({ ...s, error: err.message, loading: false })))
     return () => {
       alive = false

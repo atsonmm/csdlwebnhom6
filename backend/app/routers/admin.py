@@ -21,6 +21,12 @@ def admin_orders(q: str = "", eventId: str = "", organizerId: str = "", status: 
     return ctrl.admin_orders(q, eventId, organizerId, status, day_from, to, page, pageSize, _admin, db)
 
 
+@router.get("/admin/order-events")
+def admin_order_events(organizerId: str = "", _admin: User = Depends(ADMIN), db: Session = Depends(get_db)) -> dict:
+    """Sổ đơn gom theo sự kiện: mỗi sự kiện có đơn một dòng (số đơn, vé, đã soát, doanh thu), sự kiện có đơn mới nhất trước"""
+    return ctrl.admin_order_events(organizerId, _admin, db)
+
+
 @router.get("/admin/organizers")
 def admin_organizers(_admin: User = Depends(ADMIN), db: Session = Depends(get_db)) -> dict:
     """Danh sách Ban tổ chức trên sàn"""

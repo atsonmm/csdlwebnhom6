@@ -144,6 +144,9 @@ def report(db: Session, organizer_id: int | None, *, day_from: date, day_to: dat
     }
     if platform:
         out["byOrganizer"] = _by_organizer(db, by_event)
+        names = {o["organizerId"]: o["orgName"] for o in out["byOrganizer"]}
+        for row, e in zip(out["byEvent"], by_event):
+            row["orgName"] = names[e["organizerId"]]
         out["totals"]["platformRevenue"] = sum(e["revenue"] for e in by_event if e["organizerId"] is None)
         out["totals"]["resaleFee"] = fee_total(db, *any_kind)
     return out

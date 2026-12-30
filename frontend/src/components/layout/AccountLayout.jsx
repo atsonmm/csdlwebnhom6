@@ -9,7 +9,7 @@ import { cn } from '@/utils/utils'
 const MENU = [
   { icon: UserRound, label: 'Cài đặt tài khoản', to: '/tai-khoan', page: 'Thông tin tài khoản' },
   { icon: Ticket, label: 'Đơn hàng của tôi', to: '/ve-cua-toi', page: 'Vé của tôi' },
-  { icon: CalendarHeart, label: 'Sự kiện của tôi', to: '/ban-to-chuc' },
+  { icon: CalendarHeart, label: 'Sự kiện của tôi', to: '/ban-to-chuc?muc=events' },
 ]
 
 /** Khung các trang tài khoản (đã đăng nhập): đường dẫn, menu trái, tiêu đề. Trên điện thoại menu nằm ngang phía trên */
