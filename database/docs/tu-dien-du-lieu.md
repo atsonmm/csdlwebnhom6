@@ -550,3 +550,88 @@ Quy tắc đáng chú ý:
 
 - `provider_id` là duy nhất nên SePay gửi lại cũng không sinh vé hai lần.
 - Khoản đã ra vé thì không được đánh dấu hoàn tiền hay bỏ qua.
+
+## Bán lại vé
+
+### `resale_listings`
+
+Tin bán lại vé của khách.
+
+| Cột | Kiểu | Bắt buộc | Khoá | Ý nghĩa |
+|---|---|---|---|---|
+| `id` | varchar(12) | có | PK | Mã tin. |
+| `seller_id` | integer | có | FK → `users` | Người bán. |
+| `event_id` | integer | có | FK → `shows`, `ticket_tiers` | Sự kiện. |
+| `show_id` | varchar(13) | có | FK → `shows` | Suất. |
+| `tier_id` | varchar(60) | có | FK → `ticket_tiers` | Hạng vé. |
+| `price` | integer | có |  | Giá mỗi vé. |
+| `allow_partial` | boolean | có |  | Cho mua lẻ một phần số vé hay không. |
+| `status` | varchar(10) | có |  | `listed` đang bán, `sold` đã bán, `cancelled` đã gỡ. |
+| `created_at` | timestamptz | có |  | Lúc đăng. |
+| `closed_at` | timestamptz |  |  | Lúc đóng tin. Trống là đang bán. |
+| `fee_pct` | smallint | có |  | Phần trăm phí người bán chịu (0 đến 50). |
+
+Quy tắc đáng chú ý:
+
+- Một tin gồm các vé cùng suất, cùng hạng. Giá không cao hơn giá gốc (kiểm ở backend).
+
+### `resale_listing_tickets`
+
+Từng vé trong một tin.
+
+| Cột | Kiểu | Bắt buộc | Khoá | Ý nghĩa |
+|---|---|---|---|---|
+| `listing_id` | varchar(12) | có | PK; FK → `resale_listings` | Tin bán. |
+| `ticket_code` | varchar(20) | có | PK; FK → `tickets` | Vé đem bán. |
+| `status` | varchar(10) | có |  | `listed`, `held` đang có người giữ, `sold`, `cancelled`. |
+| `buyer_order_id` | varchar(20) |  | FK → `orders` | Đơn của người mua lại. |
+| `new_ticket_code` | varchar(20) |  | FK → `tickets` | Vé mới cấp cho người mua. |
+| `held_order_id` | varchar(20) |  | FK → `orders` | Đơn đang giữ vé này. |
+
+Quy tắc đáng chú ý:
+
+- Một vé chỉ nằm trong một tin đang mở (`uq_resale_ticket_listed`).
+
+### `resale_earnings`
+
+Tiền bán lại sàn giữ hộ người bán.
+
+| Cột | Kiểu | Bắt buộc | Khoá | Ý nghĩa |
+|---|---|---|---|---|
+| `id` | integer | có | PK | Mã dòng. |
+| `listing_id` | varchar(12) | có | FK → `resale_listings` | Tin bán. |
+| `order_id` | varchar(20) | có | FK → `orders`; UNIQUE | Đơn mua lại. |
+| `seller_id` | integer | có | FK → `users` | Người bán. |
+| `event_id` | integer | có | FK → `events` | Sự kiện. |
+| `qty` | integer | có |  | Số vé. |
+| `gross` | integer | có |  | Tiền người mua trả. |
+| `fee` | integer | có |  | Phí sàn. |
+| `net` | integer | có |  | Người bán nhận. |
+| `created_at` | timestamptz | có |  | Thời điểm tạo dòng. |
+
+Quy tắc đáng chú ý:
+
+- Mỗi đơn mua lại chỉ có một dòng.
+- `net = gross - fee`.
+
+### `resale_withdrawals`
+
+Yêu cầu rút tiền bán lại của khách.
+
+| Cột | Kiểu | Bắt buộc | Khoá | Ý nghĩa |
+|---|---|---|---|---|
+| `id` | integer | có | PK | Mã yêu cầu. |
+| `user_id` | integer | có | FK → `users` | Người rút. |
+| `amount` | integer | có |  | Số tiền (đồng). |
+| `bank_name` | text | có |  | Ngân hàng nhận. |
+| `account_no` | varchar(20) | có |  | Số tài khoản nhận. |
+| `account_name` | text | có |  | Tên chủ tài khoản. |
+| `status` | varchar(10) | có |  | `pending` chờ xử lý, `paid` đã chuyển, `rejected` từ chối. |
+| `note` | text |  |  | Ghi chú của Admin, bắt buộc khi từ chối. |
+| `created_at` | timestamptz | có |  | Lúc gửi yêu cầu. |
+| `processed_at` | timestamptz |  |  | Lúc xử lý. Trống là đang chờ. |
+| `processed_by` | integer |  | FK → `users` | Admin xử lý. |
+
+Quy tắc đáng chú ý:
+
+- Từ chối thì phải ghi lý do.
