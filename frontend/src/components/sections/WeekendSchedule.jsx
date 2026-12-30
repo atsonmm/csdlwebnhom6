@@ -7,6 +7,7 @@ import { homeCards, useHome } from '@/hooks/useHome'
 import { toScheduleItem } from '@/utils/cards'
 import { formatK } from '@/utils/format'
 import { Bone } from '@/components/common/Skeleton'
+import EmptyNote from '@/components/common/EmptyNote'
 import Section from '@/components/common/Section'
 import Tabs from '@/components/common/Tabs'
 
@@ -21,6 +22,7 @@ export default function WeekendSchedule() {
   const navigate = useNavigate()
   const [tab, setTab] = useState('weekend')
   const { sections, loading } = useHome()
+  if (!loading && TABS.every(({ id }) => homeCards(sections, `schedule-${id}`).length === 0)) return null // cả hai tab trống, hoặc tải lỗi (banner đầu trang đã báo)
   const data = { ...schedules[tab], items: homeCards(sections, `schedule-${tab}`).map((c) => toScheduleItem(c, tab)) }
 
   return (
@@ -76,6 +78,7 @@ export default function WeekendSchedule() {
           </li>
         ))}
       </ul>
+      {!loading && data.items.length === 0 && <EmptyNote className="border-t-0">{t('Chưa có lịch diễn nào trong thời gian này.')}</EmptyNote>}
     </Section>
   )
 }
