@@ -75,7 +75,7 @@ def test_admin_report_matches_org_report(c, floor):
     for k in ("range", "totals", "series", "byEvent", "byTier"):
         got = adm[k]
         if k == "totals":
-            got = {kk: v for kk, v in got.items() if kk != "platformRevenue"}
+            got = {kk: v for kk, v in got.items() if kk not in ("platformRevenue", "resaleFee")}
         assert got == own[k], k
 
 

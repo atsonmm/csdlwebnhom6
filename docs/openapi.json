@@ -1946,7 +1946,7 @@
     },
     "/api/admin/reports": {
       "get": {
-        "description": "Báo cáo toàn sàn: như /organizer/reports, thêm byOrganizer (sàn tự bán = organizerId null) và totals.platformRevenue",
+        "description": "Báo cáo toàn sàn: như /organizer/reports, thêm byOrganizer (sàn tự bán = organizerId null) và totals.platformRevenue, totals.resaleFee",
         "operationId": "admin_reports_api_admin_reports_get",
         "parameters": [
           {

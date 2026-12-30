@@ -13,6 +13,7 @@ from app.models.catalog import Event, TicketTier
 from app.models.sales import Order, OrderItem, Ticket
 from app.models.users import Organizer
 from app.services.manage import fee_of
+from app.services.resale_payouts import fee_total
 from app.services.org_orders import ID_RE, own_event, parse_day, vn_start
 from app.services.stock import tier_stats
 from app.utils.timefmt import VN, iso_vn
@@ -74,13 +75,14 @@ def report(db: Session, organizer_id: int | None, *, day_from: date, day_to: dat
     platform = organizer_id is None
     if event_id is not None and not platform:
         own_event(db, organizer_id, event_id)
-    scope = [Order.created_at >= vn_start(day_from), Order.created_at < vn_start(day_to + timedelta(days=1)),
-             Order.kind == "primary"]  # 0016: đơn bán lại giữa khách không vào báo cáo
+    scope = [Order.created_at >= vn_start(day_from), Order.created_at < vn_start(day_to + timedelta(days=1))]
     owner = filter_organizer if platform else organizer_id
     if owner is not None:
         scope.append(Event.organizer_id == owner)
     if event_id is not None:
         scope.append(Order.event_id == event_id)
+    any_kind = scope  # riêng phí bán lại của sàn lấy từ đơn mua lại
+    scope = [*scope, Order.kind == "primary"]  # 0016: đơn bán lại giữa khách không vào báo cáo
     paid = [*scope, Order.status == "paid"]
 
     def orders_q(*cols):
@@ -143,6 +145,7 @@ def report(db: Session, organizer_id: int | None, *, day_from: date, day_to: dat
     if platform:
         out["byOrganizer"] = _by_organizer(db, by_event)
         out["totals"]["platformRevenue"] = sum(e["revenue"] for e in by_event if e["organizerId"] is None)
+        out["totals"]["resaleFee"] = fee_total(db, *any_kind)
     return out
 
 

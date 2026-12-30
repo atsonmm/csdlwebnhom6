@@ -453,6 +453,7 @@ def overview(db: Session) -> dict:
     org_revenue = [int(r) for is_org, r in per_event if is_org]
     platform_revenue = sum(int(r) for is_org, r in per_event if not is_org)
     from app.models.payouts import Withdrawal  # import muộn: payouts không phụ thuộc manage
+    from app.services import resale_payouts  # import muộn: resale_payouts import manage
 
     return {
         "pendingWithdrawals": count(select(func.count()).select_from(Withdrawal).where(Withdrawal.status == "pending")),
@@ -464,6 +465,7 @@ def overview(db: Session) -> dict:
             "orgRevenue": sum(org_revenue),
             "platformRevenue": platform_revenue,  # sự kiện sàn tự bán — không tính phí
             "fee": sum(fee_of(r) for r in org_revenue),
+            "resaleFee": resale_payouts.fee_total(db),  # phí người bán lại trả, ngoài "fee" thu của Ban tổ chức
             "orders": count(select(func.count()).select_from(Order).where(paid)),
             "tickets": count(select(func.count()).select_from(Ticket).join(Order, Order.id == Ticket.order_id).where(paid)),
             "customers": count(select(func.count()).select_from(User).where(User.role == "customer")),
