@@ -116,7 +116,7 @@ số lần đăng nhập sai, và chuẩn hoá lỗi.
       404 không tồn tại, \textbf{409 xung đột} (hết vé, ghế vừa bị người khác lấy, yêu cầu đã được xử lý), 422 sai kiểu dữ liệu.
 \item Phiên đăng nhập là cookie \code{httpOnly}; mật khẩu băm \emph{scrypt}; token phiên chỉ lưu dạng SHA-256 trong bảng \code{sessions}.
 \item Tài liệu API (OpenAPI~3) được xuất thẳng từ mã bằng \code{backend/scripts/export\_openapi.py} vào \code{docs/openapi.json}:
-      69 đường dẫn, 77 thao tác. Một test tự động báo lỗi nếu file lệch với mã. Ngoài ra có trang \code{/docs} của FastAPI và bộ
+      81 đường dẫn, 94 thao tác. Một test tự động báo lỗi nếu file lệch với mã. Ngoài ra có trang \code{/docs} của FastAPI và bộ
       sưu tập Postman trong \code{backend/postman}.
 \end{itemize}
 
@@ -125,7 +125,44 @@ Giao diện React gọi API qua một lớp \emph{hook} riêng (ví dụ \code{u
 liệu đều lấy từ CSDL, không có dữ liệu giả lập. Mỗi màn hình xử lý bốn trạng thái: \emph{đang tải}, \emph{rỗng} (thông báo rõ lý do, ví
 dụ ``chưa có đơn nào trong khoảng ngày này''), \emph{lỗi} (hiện thông điệp \code{error} của API) và \emph{xung đột 409} (ví dụ ghế vừa bị
 người khác mua: tải lại sơ đồ và yêu cầu chọn lại).
-\todo{Chèn ảnh bản phác Figma và ảnh màn hình thật: trang sự kiện, chọn ghế, thanh toán, dashboard Ban tổ chức, trang Quản trị.}
+Hình~\ref{fig:mhkhach} đến Hình~\ref{fig:mhquanly} là ảnh chụp các màn hình chính ngày 30/12/2026.
+\todo{Chèn ảnh bản phác Figma}
+
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{0.485\linewidth}\centering
+\includegraphics[width=\linewidth]{mh-trang-chu.jpg}\\[2pt]{\footnotesize (a) Trang chủ}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.485\linewidth}\centering
+\includegraphics[width=\linewidth]{mh-su-kien.jpg}\\[2pt]{\footnotesize (b) Trang sự kiện}
+\end{minipage}
+\caption{Trang công khai, chụp trên \code{https://ticketnow.duckdns.org}}\label{fig:mhkhach}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{0.485\linewidth}\centering
+\includegraphics[width=\linewidth]{mh-chon-ghe.jpg}\\[2pt]{\footnotesize (a) Chọn ghế trên sơ đồ}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.485\linewidth}\centering
+\includegraphics[width=\linewidth]{mh-thanh-toan.jpg}\\[2pt]{\footnotesize (b) Thanh toán}
+\end{minipage}
+
+\vspace{6pt}
+\includegraphics[width=0.485\linewidth]{mh-qr.jpg}\\[2pt]{\footnotesize (c) Trang chuyển khoản VietQR}
+\caption{Luồng đặt vé, chụp trên máy phát triển với dữ liệu mẫu và số tài khoản giả}\label{fig:mhdatve}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{0.485\linewidth}\centering
+\includegraphics[width=\linewidth]{mh-ban-to-chuc.jpg}\\[2pt]{\footnotesize (a) Bảng điều khiển Ban tổ chức}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.485\linewidth}\centering
+\includegraphics[width=\linewidth]{mh-quan-tri.jpg}\\[2pt]{\footnotesize (b) Bàn làm việc của Quản trị}
+\end{minipage}
+\caption{Màn hình quản lý, chụp trên máy phát triển với dữ liệu mẫu}\label{fig:mhquanly}
+\end{figure}
 
 \section*{Kết luận chương}
 \addcontentsline{toc}{section}{Kết luận chương}

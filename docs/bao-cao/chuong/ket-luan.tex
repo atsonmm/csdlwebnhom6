@@ -14,12 +14,14 @@
 \item Hai chỉ mục đo bằng \code{EXPLAIN (ANALYZE, BUFFERS)}: truy vấn tìm đơn nhanh khoảng 180 lần (116,8 $\rightarrow$ 0,65\,ms).
 \item Sao lưu và khôi phục đã chạy thử, khớp số dòng và checksum; đóng gói Docker ba dịch vụ; chatbot trả lời bằng dữ liệu của hệ thống
       có kiểm soát quyền.
+\item Triển khai trên ba máy ảo Azure với tên miền và HTTPS; chịu được 400 khách cùng lúc trong phép thử tải, không bán quá vé.
+\item Thanh toán chuyển khoản VietQR: tiền về thì vé tự sinh, đã thử bằng giao dịch thật.
 \end{itemize}
 
 \section*{Hạn chế}
 \begin{itemize}
-\item \textbf{Chưa có cổng thanh toán thật và dịch vụ email/SMS}: thanh toán là mô phỏng; liên kết đặt lại mật khẩu ghi vào log máy chủ.
-\item \textbf{Ba máy ảo}: \todo{ghi tình trạng thật -- đã dựng và có minh chứng, hay mới chạy Docker trên một máy}.
+\item \textbf{Thanh toán} chỉ có chuyển khoản VietQR, mỗi đơn thu tối đa 5\,000\,đ; chưa có thẻ, ví điện tử. Hoàn tiền phải chuyển tay. Chưa có SMS.
+\item \textbf{Triển khai} còn làm thủ công; mỗi tầng chỉ có một máy nên một máy hỏng thì web ngừng. Điểm nghẽn khi đông khách là CPU của máy backend.
 \item \textbf{Chỉ mục bán lại} \code{ix\_resale\_listings\_browse} được dùng nhưng gần như không nhanh hơn (4,5 $\rightarrow$ 3,8\,ms) vì bảng
       chỉ khoảng 8\,000 dòng; lợi ích chỉ rõ khi bảng lớn hơn nhiều.
 \item \textbf{Chatbot} được kiểm tự động bằng client giả (vòng gọi công cụ, phân quyền, lỗi API); chất lượng câu chữ với mô hình thật cần
@@ -30,6 +32,6 @@
 \end{itemize}
 
 \section*{Hướng phát triển}
-Tích hợp cổng thanh toán và email; chạy các kịch bản đồng thời ở quy mô lớn hơn trên nhiều tiến trình (giới hạn đăng nhập sai hiện đếm
+Tích hợp cổng thanh toán thẻ và ví điện tử, hoàn tiền tự động; chạy các kịch bản đồng thời ở quy mô lớn hơn trên nhiều tiến trình (giới hạn đăng nhập sai hiện đếm
 trong bộ nhớ từng tiến trình); tách tác vụ nền dọn giữ chỗ khỏi từng worker; sinh thêm dữ liệu bán lại đã bán để đo truy vấn số dư
-escrow ở quy mô lớn; bổ sung tên miền, HTTPS và quy trình CI/CD triển khai tự động.
+escrow ở quy mô lớn; bật triển khai tự động qua CI/CD và chạy nhiều máy backend.
