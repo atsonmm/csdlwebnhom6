@@ -54,7 +54,7 @@ test('searching, then choosing a category, changes the address and empties the s
   expect(at).toBe('/su-kien?danh-muc=the-thao')
   expect(box()).toHaveValue('')
   await userEvent.click(bar().getByRole('button', { name: 'Tất cả' }))
-  expect(at).toBe('/')
+  expect(at).toBe('/su-kien')
 })
 
 test('old links /?danh-muc=… go to the new address', async () => {
@@ -62,7 +62,28 @@ test('old links /?danh-muc=… go to the new address', async () => {
   await waitFor(() => expect(at).toBe('/su-kien?danh-muc=nhac-song'))
 })
 
-test('without a usable filter the page goes back home', async () => {
+test('without a filter the page lists every event, with nothing to clear', async () => {
+  open('/su-kien')
+  await screen.findByText(/^Tìm thấy/)
+  expect(api).toHaveBeenCalledWith('/events?limit=200')
+  expect(screen.getByRole('heading', { name: 'Tất cả sự kiện' })).toBeInTheDocument()
+  expect(document.title).toBe('Tất cả sự kiện · TicketNow')
+  expect(bar().getByRole('button', { name: 'Tất cả' })).toHaveAttribute('aria-pressed', 'true')
+  expect(screen.queryByRole('button', { name: 'Xoá bộ lọc' })).toBeNull()
+})
+
+test('"Xoá bộ lọc" leads to every event', async () => {
+  open('/su-kien?q=da+lat')
+  await userEvent.click(await screen.findByRole('button', { name: 'Xoá bộ lọc' }))
+  expect(at).toBe('/su-kien')
+})
+
+test('an unknown category in the address shows every event', async () => {
   open('/su-kien?danh-muc=khong-co')
-  await waitFor(() => expect(at).toBe('/'))
+  expect(await screen.findByRole('heading', { name: 'Tất cả sự kiện' })).toBeInTheDocument()
+})
+
+test('on the home page no category is marked as chosen', () => {
+  open('/')
+  expect(bar().getByRole('button', { name: 'Tất cả' })).toHaveAttribute('aria-pressed', 'false')
 })

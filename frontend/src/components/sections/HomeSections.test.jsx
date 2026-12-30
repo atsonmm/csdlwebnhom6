@@ -49,6 +49,11 @@ test('FeaturedEvents: upcoming tab then new tab', async () => {
   for (const c of S['featured-new']) expect(await screen.findByText(c.title)).toBeInTheDocument()
 })
 
+test('FeaturedEvents: the button under the tabs opens the full event list', () => {
+  show(<FeaturedEvents />)
+  expect(screen.getByRole('link', { name: 'Xem tất cả sự kiện →' })).toHaveAttribute('href', '/su-kien')
+})
+
 test('TrendingEvents: 4 items, link by slug', async () => {
   show(<TrendingEvents />)
   const link = (await screen.findByText(S.trending[0].title)).closest('a')

@@ -37,8 +37,11 @@ function PublicSite() {
   // Bộ lọc nằm trên địa chỉ trang /su-kien (danh mục ở header, từ khoá ở ô tìm kiếm); trang khác thì không lọc
   const [params] = useSearchParams()
   const filter = readEventFilter(params)
-  const { category, query } = pathname === '/su-kien' ? filter : NO_FILTER
-  // Bấm danh mục đang chọn hoặc "Tất cả" → về trang chủ
+  const onList = pathname === '/su-kien'
+  const { category, query } = onList ? filter : NO_FILTER
+  // "Tất cả" chỉ sáng ở trang tất cả sự kiện (không danh mục, không từ khoá)
+  const activeCategory = category ?? (onList && !query ? 'all' : null)
+  // Bấm danh mục đang chọn hoặc "Tất cả" → trang tất cả sự kiện
   const changeCategory = (id) => {
     navigate(eventListPath({ category: id }))
     window.scrollTo({ top: 0 })
@@ -47,7 +50,7 @@ function PublicSite() {
   if (pathname === '/' && filter.category) return <Navigate to={eventListPath(filter)} replace />
 
   return (
-    <Layout activeCategory={category} query={query} onCategoryChange={changeCategory} onSearch={(q) => navigate(eventListPath({ query: q }))}>
+    <Layout activeCategory={activeCategory} query={query} onCategoryChange={changeCategory} onSearch={(q) => navigate(eventListPath({ query: q }))}>
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/su-kien" element={<EventListPage />} />

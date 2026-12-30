@@ -1,6 +1,9 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { homeCards, useHome } from '@/hooks/useHome'
 import { toEventCard } from '@/utils/cards'
+import { eventListPath } from '@/utils/eventFilter'
+import Button from '@/components/common/Button'
 import LoadError from '@/components/common/LoadError'
 import EventCard from '@/components/cards/EventCard'
 import ScrollRow from '@/components/common/ScrollRow'
@@ -31,6 +34,11 @@ export default function FeaturedEvents() {
             <EventCard key={e.id} event={e} />
           ))}
         </ScrollRow>
+      </div>
+      <div className="mt-6 text-center">
+        <Button as={Link} to={eventListPath()} variant="outline">
+          {t('Xem tất cả sự kiện →')}
+        </Button>
       </div>
     </Section>
   )

@@ -9,7 +9,7 @@ import Button from '@/components/common/Button'
 import Section from '@/components/common/Section'
 
 /**
- * Kết quả khi chọn danh mục ở header hoặc tìm kiếm — tìm trên toàn bộ kho sự kiện.
+ * Danh sách sự kiện của trang /su-kien: theo danh mục, theo từ khoá, hoặc tất cả khi không lọc gì.
  * Tự cuộn tới khi bộ lọc thay đổi.
  */
 export default function FilterResults({ category, query, onClear }) {
@@ -27,12 +27,12 @@ export default function FilterResults({ category, query, onClear }) {
       <Section
         id="ket-qua"
         className="border-b border-line"
-        title={cat ? cat.label : t('Kết quả cho “{{query}}”', { query })}
-        action={
+        title={cat ? cat.label : query ? t('Kết quả cho “{{query}}”', { query }) : t('Tất cả sự kiện')}
+        action={(category || query) && (
           <Button variant="outline" size="sm" onClick={onClear} className="shrink-0">
             <X className="size-3.5" /> {t('Xoá bộ lọc')}
           </Button>
-        }
+        )}
       >
         <p className="-mt-2 mb-5 text-sm text-muted">{loading ? t('Đang tìm…') : error ? t('Không tìm được: {{error}}', { error }) : t('Tìm thấy {{count}} sự kiện', { count: results.length })}</p>
         {loading ? null : results.length ? (
