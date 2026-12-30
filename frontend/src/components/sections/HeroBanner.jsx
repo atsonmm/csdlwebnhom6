@@ -31,7 +31,7 @@ function Banner({ banner }) {
           className="transition-transform duration-700 group-hover:scale-[1.02]"
         />
         {/* Mép ảnh tan dần vào nền chữ */}
-        <div aria-hidden className="absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-dark to-transparent md:inset-y-0 md:right-auto md:h-auto md:w-28 md:bg-gradient-to-r" />
+        <div aria-hidden className="absolute inset-x-0 -bottom-px h-12 bg-gradient-to-t from-dark from-5% to-transparent md:inset-y-0 md:-left-px md:right-auto md:h-auto md:w-28 md:bg-gradient-to-r" />
       </div>
       <Container className="relative flex flex-1 flex-col pb-16 pt-4 md:justify-center md:py-16">
         <div className="md:w-[40%]">

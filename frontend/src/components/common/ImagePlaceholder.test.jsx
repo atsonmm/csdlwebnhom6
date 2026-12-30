@@ -14,3 +14,13 @@ test('with a ratio it stays a relative box', () => {
   const { container } = render(<ImagePlaceholder ratio="16:9" />)
   expect(container.firstChild.className.split(/\s+/)).toContain('relative')
 })
+
+test('images load lazily unless marked eager (hero banner)', () => {
+  const { container } = render(
+    <>
+      <ImagePlaceholder src="/a.jpg" />
+      <ImagePlaceholder src="/b.jpg" eager />
+    </>,
+  )
+  expect([...container.querySelectorAll('img')].map((i) => i.getAttribute('loading'))).toEqual(['lazy', 'eager'])
+})
