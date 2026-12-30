@@ -7,7 +7,8 @@ from sqlalchemy.orm import Mapped, mapped_column
 from app.config.database import Base
 
 ACTIONS = ("event_approve", "event_reject", "event_cancel", "withdraw_paid", "withdraw_reject",
-           "resale_withdraw_paid", "resale_withdraw_reject", "user_lock", "user_unlock", "listing_remove")
+           "resale_withdraw_paid", "resale_withdraw_reject", "user_lock", "user_unlock", "listing_remove",
+           "organizer_approve", "organizer_reject")
 
 
 class AdminAudit(Base):

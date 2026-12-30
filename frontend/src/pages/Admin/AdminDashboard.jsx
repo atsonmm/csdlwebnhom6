@@ -8,6 +8,7 @@ import { useAuth } from '@/context/AuthProvider'
 import { AccountRow, ForbiddenScreen, FullLoader, SignInScreen } from '@/components/layout/Access'
 import DashboardShell from '@/components/layout/DashboardShell'
 import AdminOrders from '@/pages/Admin/components/AdminOrders'
+import ApplicationsView from '@/pages/Admin/components/ApplicationsView'
 import OrganizersView from '@/pages/Admin/components/OrganizersView'
 import TicketLookup from '@/pages/Admin/components/TicketLookup'
 import EventPreview from '@/pages/Admin/components/EventPreview'
@@ -34,7 +35,7 @@ const MODES = [
 const GROUP_TITLE = { events: 'Sự kiện', people: 'Ban tổ chức & người dùng', orders: 'Đơn & vé', money: 'Tiền', audit: 'Nhật ký thao tác' }
 const SUBTABS = {
   events: ['pending', 'open', 'closed'],
-  people: ['organizers', 'users'],
+  people: ['organizers', 'applications', 'users'],
   orders: ['ledger', 'listings'],
   money: ['reports', 'withdrawals'],
 }
@@ -83,12 +84,13 @@ function AdminDesk() {
   const t = data?.totals
   const queue = useDeskQueue({ pending, stale: [], refresh })
   const moneyBadge = queue.items.filter((i) => i.kind === 'money').length
+  const signupBadge = queue.items.filter((i) => i.kind === 'signup').length
   const abuseBadge = queue.items.filter((i) => i.kind === 'abuse').length
 
   const NAV = [
     { id: 'desk', label: 'Bàn làm việc' },
     { id: 'events', label: 'Sự kiện', badge: pending.length || null },
-    { id: 'people', label: 'Ban tổ chức & người dùng' },
+    { id: 'people', label: 'Ban tổ chức & người dùng', badge: signupBadge || null },
     { id: 'orders', label: 'Đơn & vé', badge: abuseBadge || null },
     { id: 'money', label: 'Tiền', badge: moneyBadge || null },
   ]
@@ -131,6 +133,7 @@ function AdminDesk() {
     ],
     people: [
       { id: 'organizers', label: 'Ban tổ chức' },
+      { id: 'applications', label: `Hồ sơ đăng ký${signupBadge ? ` (${signupBadge})` : ''}` },
       { id: 'users', label: 'Người dùng' },
     ],
     orders: [
@@ -153,6 +156,9 @@ function AdminDesk() {
           <p className="mt-3 flex flex-wrap gap-x-7 gap-y-1 text-sm text-ink-2">
             <span>
               <b className="text-xl font-semibold tabular-nums text-ink">{pending.length}</b> sự kiện chờ duyệt
+            </span>
+            <span>
+              <b className="text-xl font-semibold tabular-nums text-ink">{signupBadge}</b> hồ sơ Ban tổ chức
             </span>
             <span>
               <b className="text-xl font-semibold tabular-nums text-ink">{moneyBadge}</b> yêu cầu rút tiền
@@ -234,7 +240,7 @@ function AdminDesk() {
           )}
         </section>
       ),
-    people: tab === 'users' ? <UsersView /> : <OrganizersView onPreview={setPreviewId} refresh={refresh} />,
+    people: tab === 'users' ? <UsersView /> : tab === 'applications' ? <ApplicationsView onChanged={() => setRefresh((n) => n + 1)} /> : <OrganizersView onPreview={setPreviewId} refresh={refresh} />,
     orders:
       tab === 'listings' ? (
         <ResaleListingsView onChanged={() => setRefresh((n) => n + 1)} />

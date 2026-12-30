@@ -41,6 +41,7 @@ beforeEach(() => {
     '/admin/overview': OVERVIEW,
     '/admin/organizers': { organizers: [] },
     '/admin/events/stale*': { events: [] },
+    '/admin/organizer-applications*': { pending: 0, applications: [] },
     '/admin/withdrawals*': () => ({ withdrawals: WITHDRAWALS }),
     '/admin/resale-withdrawals*': { withdrawals: [] },
     '/admin/resale-listings*': () => ({ listings: LISTINGS }),

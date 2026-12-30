@@ -5,7 +5,6 @@ from typing import Any
 
 from fastapi import HTTPException
 from sqlalchemy import exists, func, select, text, update
-from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
 from app.models.catalog import Category, Event, Show, TicketTier
@@ -16,7 +15,7 @@ from app.config.rules import TIER_MAX_PER_ORDER
 from app.services.stock import tier_stats
 from app.utils.textnorm import search_text_for, slugify
 from app.utils.timefmt import VN, hhmm, iso_vn
-from app.utils.validators import as_str, is_phone, normalize_phone
+from app.utils.validators import as_str
 
 
 def unique_slug(db: Session, title: str) -> str:
@@ -71,27 +70,6 @@ def event_summaries(db: Session, events: list[Event]) -> list[dict]:
 
 
 # ---------------------------------------------------------------- Ban tổ chức
-def register_organizer(db: Session, user: User, org_name_raw: Any, phone_raw: Any, description_raw: Any) -> User:
-    if user.role == "admin":
-        raise HTTPException(400, "Tài khoản quản trị không thể đăng ký làm Ban tổ chức")
-    org_name = as_str(org_name_raw).strip()
-    phone = as_str(phone_raw).strip()
-    description = as_str(description_raw).strip()
-    if not 2 <= len(org_name) <= 120:
-        raise HTTPException(400, "Vui lòng nhập tên đơn vị tổ chức (2–120 ký tự)")
-    if not is_phone(phone):
-        raise HTTPException(400, "Số điện thoại liên hệ không hợp lệ")
-    if len(description) > 1000:
-        raise HTTPException(400, "Giới thiệu tối đa 1000 ký tự")
-    stmt = insert(Organizer).values(user_id=user.id, org_name=org_name, phone=normalize_phone(phone),
-                                    description=description)
-    db.execute(stmt.on_conflict_do_update(index_elements=["user_id"], set_={
-        "org_name": stmt.excluded.org_name, "phone": stmt.excluded.phone, "description": stmt.excluded.description}))
-    user.role = "organizer"
-    db.flush()
-    return user
-
-
 def _recent_orders(db: Session, organizer_id: int, limit: int = 6, event_id: int | None = None) -> list[dict]:
     stmt = (select(Order, User.name).join(Event, Event.id == Order.event_id).join(User, User.id == Order.user_id)
             .where(Event.organizer_id == organizer_id, Order.status == "paid", Order.kind == "primary"))  # đơn hoàn / huỷ / bán lại không phải tiền vào

@@ -2,20 +2,14 @@
 Router chỉ khai báo đường dẫn + quyền; xử lý nằm ở app/controllers/manage_controller.py"""
 from fastapi import APIRouter, BackgroundTasks, Depends, Query
 from sqlalchemy.orm import Session
-from app.middlewares.auth import require_role, require_user
+from app.middlewares.auth import require_role
 from app.config.database import get_db
 from app.models.users import User
 from app.services import manage
-from app.schemas.manage import OrganizerIn, OrganizerProfileIn, ReviewIn
+from app.schemas.manage import OrganizerProfileIn, ReviewIn
 from app.controllers import manage_controller as ctrl
 
 router = APIRouter(tags=["Ban tổ chức & Quản trị"])
-
-
-@router.post("/organizer/register", status_code=201)
-def organizer_register(body: OrganizerIn, user: User = Depends(require_user), db: Session = Depends(get_db)) -> dict:
-    """Khách đăng ký trở thành Ban tổ chức (đăng ký lại = cập nhật hồ sơ)"""
-    return ctrl.organizer_register(body, user, db)
 
 
 @router.get("/organizer/me")

@@ -14,6 +14,69 @@
         "title": "AnswersIn",
         "type": "object"
       },
+      "ApplicationIn": {
+        "properties": {
+          "acceptTerms": {
+            "default": false,
+            "title": "Acceptterms"
+          },
+          "address": {
+            "default": "",
+            "title": "Address"
+          },
+          "category": {
+            "default": "",
+            "title": "Category"
+          },
+          "contactName": {
+            "default": "",
+            "title": "Contactname"
+          },
+          "contactTitle": {
+            "default": "",
+            "title": "Contacttitle"
+          },
+          "description": {
+            "default": "",
+            "title": "Description"
+          },
+          "email": {
+            "default": "",
+            "title": "Email"
+          },
+          "kind": {
+            "default": "",
+            "title": "Kind"
+          },
+          "logoUrl": {
+            "title": "Logourl"
+          },
+          "orgName": {
+            "default": "",
+            "title": "Orgname"
+          },
+          "payout": {
+            "title": "Payout"
+          },
+          "phone": {
+            "default": "",
+            "title": "Phone"
+          },
+          "provinceCode": {
+            "title": "Provincecode"
+          },
+          "taxCode": {
+            "default": "",
+            "title": "Taxcode"
+          },
+          "website": {
+            "default": "",
+            "title": "Website"
+          }
+        },
+        "title": "ApplicationIn",
+        "type": "object"
+      },
       "Availability": {
         "description": "Vé còn lại của một suất; unavailableSeats chỉ có với sự kiện bán theo ghế",
         "properties": {
@@ -166,6 +229,20 @@
           "minOrder"
         ],
         "title": "CouponOut",
+        "type": "object"
+      },
+      "DecideApplicationIn": {
+        "properties": {
+          "decision": {
+            "default": "",
+            "title": "Decision"
+          },
+          "reason": {
+            "default": "",
+            "title": "Reason"
+          }
+        },
+        "title": "DecideApplicationIn",
         "type": "object"
       },
       "DecideWithdrawalIn": {
@@ -869,24 +946,6 @@
           }
         },
         "title": "OrgEventIn",
-        "type": "object"
-      },
-      "OrganizerIn": {
-        "properties": {
-          "description": {
-            "default": "",
-            "title": "Description"
-          },
-          "orgName": {
-            "default": "",
-            "title": "Orgname"
-          },
-          "phone": {
-            "default": "",
-            "title": "Phone"
-          }
-        },
-        "title": "OrganizerIn",
         "type": "object"
       },
       "OrganizerOut": {
@@ -1848,6 +1907,117 @@
         "summary": "Admin Orders",
         "tags": [
           "Quản trị sàn — vận hành"
+        ]
+      }
+    },
+    "/api/admin/organizer-applications": {
+      "get": {
+        "description": "Hồ sơ đăng ký theo trạng thái, kèm tài khoản gửi, số lần gửi và các điểm cần xem kỹ",
+        "operationId": "admin_applications_api_admin_organizer_applications_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "default": "pending",
+              "title": "Status",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "default": "",
+              "title": "Q",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Admin Applications Api Admin Organizer Applications Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Admin Applications",
+        "tags": [
+          "Đăng ký Ban tổ chức"
+        ]
+      }
+    },
+    "/api/admin/organizer-applications/{application_id}/decide": {
+      "post": {
+        "description": "Duyệt (approve) hoặc trả lại (reject, lý do 5–300 ký tự); chỉ xử lý được hồ sơ đang chờ",
+        "operationId": "admin_decide_application_api_admin_organizer_applications__application_id__decide_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "application_id",
+            "required": true,
+            "schema": {
+              "title": "Application Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DecideApplicationIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Admin Decide Application Api Admin Organizer Applications  Application Id  Decide Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Admin Decide Application",
+        "tags": [
+          "Đăng ký Ban tổ chức"
         ]
       }
     },
@@ -4178,6 +4348,30 @@
         ]
       }
     },
+    "/api/organizer/application": {
+      "get": {
+        "description": "Hồ sơ mới nhất của chính mình: pending / approved / rejected (kèm lý do); null = chưa gửi",
+        "operationId": "organizer_application_api_organizer_application_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Organizer Application Api Organizer Application Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Organizer Application",
+        "tags": [
+          "Đăng ký Ban tổ chức"
+        ]
+      }
+    },
     "/api/organizer/checkin": {
       "post": {
         "description": "Soát một mã vé (QR hoặc gõ tay): checked-in lần đầu, already nếu đã soát (kèm giờ soát đầu)",
@@ -4842,13 +5036,13 @@
     },
     "/api/organizer/register": {
       "post": {
-        "description": "Khách đăng ký trở thành Ban tổ chức (đăng ký lại = cập nhật hồ sơ)",
+        "description": "Khách gửi hồ sơ đăng ký Ban tổ chức → chờ sàn duyệt (vai trò tài khoản CHƯA đổi)",
         "operationId": "organizer_register_api_organizer_register_post",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/OrganizerIn"
+                "$ref": "#/components/schemas/ApplicationIn"
               }
             }
           },
@@ -4880,7 +5074,7 @@
         },
         "summary": "Organizer Register",
         "tags": [
-          "Ban tổ chức & Quản trị"
+          "Đăng ký Ban tổ chức"
         ]
       }
     },

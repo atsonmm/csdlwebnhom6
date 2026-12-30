@@ -16,7 +16,7 @@ from app.middlewares.request_guard import install_request_guard
 from app.middlewares.security_headers import install_security_headers
 from app.middlewares.security_log import install_security_log
 from app.utils.spa import install_spa
-from app.routers import admin, auth, catalog, chatbot, locations, manage, orders, organizer, payments, profiles, questions, queue, resale, uploads
+from app.routers import admin, applications, auth, catalog, chatbot, locations, manage, orders, organizer, payments, profiles, questions, queue, resale, uploads
 from app.services import hold_sweeper
 
 
@@ -57,6 +57,7 @@ app.include_router(catalog.router, prefix="/api")
 app.include_router(auth.router, prefix="/api")
 app.include_router(orders.router, prefix="/api")
 app.include_router(payments.router, prefix="/api")
+app.include_router(applications.router, prefix="/api")
 app.include_router(manage.router, prefix="/api")
 app.include_router(organizer.router, prefix="/api")
 app.include_router(admin.router, prefix="/api")

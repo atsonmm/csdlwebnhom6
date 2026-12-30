@@ -2,20 +2,12 @@
 import re
 from fastapi import BackgroundTasks
 from sqlalchemy.orm import Session
-from app.middlewares.auth import public_user
 from app.models.users import User
 from app.middlewares.errors import not_found
 from sqlalchemy import select
 from app.models.catalog import Event
 from app.services import admin_tools, manage, notify
-from app.schemas.manage import OrganizerIn, OrganizerProfileIn, ReviewIn
-
-
-def organizer_register(body: OrganizerIn, user: User, db: Session) -> dict:
-    # POST /organizer/register
-    manage.register_organizer(db, user, body.orgName, body.phone, body.description)
-    db.commit()
-    return {"user": public_user(user)}
+from app.schemas.manage import OrganizerProfileIn, ReviewIn
 
 
 def organizer_update_profile(body: OrganizerProfileIn, user: User, db: Session) -> dict:

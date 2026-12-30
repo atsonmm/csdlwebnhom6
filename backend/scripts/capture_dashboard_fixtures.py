@@ -12,7 +12,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from fastapi.testclient import TestClient  # noqa: E402
-from sqlalchemy import update  # noqa: E402
+from sqlalchemy import select, update  # noqa: E402
 from sqlalchemy.orm import Session  # noqa: E402
 
 from app.config.settings import settings  # noqa: E402
@@ -20,6 +20,7 @@ from app.config.database import get_db, make_engine  # noqa: E402
 from app.main import app  # noqa: E402
 from app.models.catalog import Event  # noqa: E402
 from app.models.sales import Order  # noqa: E402
+from app.models.users import Organizer, User  # noqa: E402
 from app.seed import load_catalog, reset_all  # noqa: E402
 from app.utils.timefmt import VN  # noqa: E402
 
@@ -57,7 +58,11 @@ with Session(engine) as db:
 try:
     org, buyer = TestClient(app), TestClient(app)
     ok(org.post("/api/auth/register", json={"name": "BTC Fixture", "identifier": "btc@fixture.vn", "password": "matkhau123"}))
-    ok(org.post("/api/organizer/register", json={"orgName": "Công ty Fixture", "phone": "0912000999", "description": ""}))
+    with Session(engine) as db:  # Ban tổ chức đã được duyệt (luồng gửi hồ sơ: tests/test_api_applications.py)
+        user = db.scalar(select(User).where(User.email == "btc@fixture.vn"))
+        db.add(Organizer(user_id=user.id, org_name="Công ty Fixture", phone="0912000999", description=""))
+        user.role = "organizer"
+        db.commit()
     day = (datetime.now(VN) + timedelta(days=30)).date()
     base = {"category": "nhac-song", "city": "Hà Nội", "venue": "Nhà hát Lớn", "address": "", "date": day.isoformat(),
             "startTime": "19:30", "endTime": "22:00", "description": "Sự kiện tạm để chụp dữ liệu dashboard.",
