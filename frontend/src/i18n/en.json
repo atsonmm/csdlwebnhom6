@@ -786,5 +786,8 @@
   "[SỐ TÀI KHOẢN]": "[ACCOUNT NUMBER]",
   "Đã sao chép": "Copied",
   "Không sao chép được": "Could not copy",
-  "Sao chép {{label}}": "Copy {{label}}"
+  "Sao chép {{label}}": "Copy {{label}}",
+  "Đang kiểm tra giao dịch…": "Checking the transaction…",
+  "Tôi đã chuyển khoản {{v0}}": "I have transferred {{v0}}",
+  "Chuyển khoản xong, bấm “Tôi đã chuyển khoản” để nhận vé.": "After the transfer, press “I have transferred” to get your tickets."
 }
