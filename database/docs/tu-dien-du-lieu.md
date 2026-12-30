@@ -321,7 +321,7 @@ Khu vực trên sơ đồ.
 
 | Cột | Kiểu | Bắt buộc | Khoá | Ý nghĩa |
 |---|---|---|---|---|
-| `map_id` | varchar(60) | có | PK; FK → `map_groups`, `venue_maps` | Sơ đồ. |
+| `map_id` | varchar(60) | có | PK; FK → `venue_maps`, `map_groups` | Sơ đồ. |
 | `id` | varchar(60) | có | PK | Mã khu. |
 | `label` | text | có |  | Tên khu. |
 | `group_id` | varchar(60) | có | FK → `map_groups` | Thuộc nhóm giá nào. |
@@ -341,7 +341,7 @@ Từng ghế trên sơ đồ.
 
 | Cột | Kiểu | Bắt buộc | Khoá | Ý nghĩa |
 |---|---|---|---|---|
-| `map_id` | varchar(60) | có | PK; FK → `map_groups`, `venue_maps` | Sơ đồ. |
+| `map_id` | varchar(60) | có | PK; FK → `venue_maps`, `map_groups` | Sơ đồ. |
 | `id` | varchar(30) | có | PK | Mã ghế. |
 | `section` | varchar(20) | có |  | Khu chứa ghế. |
 | `row_label` | varchar(10) | có |  | Tên hàng. |
@@ -396,3 +396,78 @@ Lời nhắc khi sự kiện mở bán.
 | `event_id` | integer | có | PK; FK → `events` | Sự kiện. |
 | `created_at` | timestamptz | có |  | Lúc đặt lời nhắc. |
 | `sent_at` | timestamptz |  |  | Lúc gửi email. Trống là chưa gửi. |
+
+## Đơn hàng và vé
+
+### `coupons`
+
+Mã giảm giá.
+
+| Cột | Kiểu | Bắt buộc | Khoá | Ý nghĩa |
+|---|---|---|---|---|
+| `code` | varchar(30) | có | PK | Mã nhập khi thanh toán. |
+| `amount` | integer | có |  | Số tiền giảm (đồng). |
+| `min_order` | integer | có |  | Giá trị đơn tối thiểu. |
+| `active` | boolean | có |  | Còn dùng được hay không. |
+
+### `orders`
+
+Đơn hàng.
+
+| Cột | Kiểu | Bắt buộc | Khoá | Ý nghĩa |
+|---|---|---|---|---|
+| `id` | varchar(20) | có | PK | Mã đơn. |
+| `user_id` | integer | có | FK → `users` | Người đặt. |
+| `event_id` | integer | có | FK → `shows` | Sự kiện. |
+| `show_id` | varchar(13) | có | FK → `shows` | Suất. |
+| `subtotal` | integer | có |  | Tiền vé trước giảm. |
+| `discount` | integer | có |  | Số tiền giảm. |
+| `coupon_code` | varchar(30) |  | FK → `coupons` | Mã giảm giá đã dùng. |
+| `total` | integer | có |  | Số tiền phải trả. |
+| `method` | varchar(10) |  |  | `qr`, `wallet`, `card`. |
+| `buyer_name` | text |  |  | Tên người nhận vé. |
+| `buyer_email` | varchar(254) |  |  | Email nhận vé. |
+| `buyer_phone` | varchar(20) |  |  | Số điện thoại. |
+| `status` | varchar(10) | có |  | `pending` giữ chỗ, `paid` đã trả, `refunded` đã hoàn, `cancelled` đã huỷ, `expired` hết hạn. |
+| `created_at` | timestamptz | có |  | Lúc đặt. |
+| `refunded_at` | timestamptz |  |  | Lúc hoàn tiền. |
+| `kind` | varchar(10) | có |  | `primary` mua từ Ban tổ chức, `resale` mua lại từ khách khác. |
+| `refund_amount` | integer |  |  | Số tiền thực hoàn, không vượt `total`. |
+| `expires_at` | timestamptz |  |  | Hạn giữ chỗ. |
+
+Quy tắc đáng chú ý:
+
+- `total = subtotal - discount` và không âm.
+- Đơn đang giữ chỗ phải có hạn giữ.
+- Đơn đã qua bước giữ chỗ phải đủ thông tin người mua và cách trả tiền.
+
+### `order_items`
+
+Dòng đơn: mỗi hạng vé một dòng.
+
+| Cột | Kiểu | Bắt buộc | Khoá | Ý nghĩa |
+|---|---|---|---|---|
+| `order_id` | varchar(20) | có | PK; FK → `orders` | Đơn hàng. |
+| `tier_id` | varchar(60) | có | PK; FK → `ticket_tiers` | Hạng vé. |
+| `event_id` | integer | có | FK → `orders`, `ticket_tiers` | Sự kiện. |
+| `price` | integer | có |  | Giá tại lúc mua. |
+| `qty` | integer | có |  | Số lượng, lớn hơn 0. |
+
+Quy tắc đáng chú ý:
+
+- Vé và đơn phải cùng một sự kiện (khoá ngoại ghép).
+
+### `tickets`
+
+Vé điện tử, mỗi vé một mã check-in.
+
+| Cột | Kiểu | Bắt buộc | Khoá | Ý nghĩa |
+|---|---|---|---|---|
+| `code` | varchar(20) | có | PK | Mã trên vé, dùng để soát. |
+| `order_id` | varchar(20) | có | FK → `orders` | Đơn sinh ra vé. |
+| `event_id` | integer | có | FK → `orders`, `ticket_tiers` | Sự kiện. |
+| `tier_id` | varchar(60) | có | FK → `ticket_tiers` | Hạng vé. |
+| `price` | integer | có |  | Giá vé. |
+| `seat_id` | varchar(30) |  |  | Ghế, nếu bán theo ghế. |
+| `checked_in_at` | timestamptz |  |  | Lúc soát vé. Trống là chưa vào cổng. |
+| `transferred_at` | timestamptz |  |  | Lúc bán lại thành công, vé này hết hiệu lực. |
