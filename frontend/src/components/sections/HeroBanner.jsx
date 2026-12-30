@@ -14,41 +14,45 @@ import ImagePlaceholder from '@/components/common/ImagePlaceholder'
 import EventBadge from '@/components/cards/EventBadge'
 import { useTranslation } from 'react-i18next'
 
-/** Một banner toàn rộng: ảnh nền, tiêu đề serif lớn, ngày giờ, địa điểm và nút xem chi tiết */
+/** Một banner toàn rộng: chữ và ảnh nằm hai phần riêng (máy tính: trái / phải, điện thoại: dưới / trên) để chữ không đè lên người trong ảnh */
 function Banner({ banner }) {
   const { t } = useTranslation()
   return (
-    <article className="group relative h-[460px] overflow-hidden bg-dark text-white md:h-[600px]">
-      <ImagePlaceholder
-        ratio={null}
-        tone="dark"
-        label={t('ẢNH BANNER · 4:3')}
-        src={banner.wide}
-        alt={banner.title}
-        showLabel={false}
-        className="transition-transform duration-700 group-hover:scale-[1.02]"
-      />
-      <div aria-hidden className="absolute inset-0 bg-gradient-to-r from-black/75 via-black/35 to-black/10" />
-      <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
-      <Container className="relative flex h-full flex-col justify-end pb-12 md:pb-16">
-        <div className="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.12em] text-white/85">
-          <EventBadge state={banner.state} label={banner.status} />
-          <span>№ {banner.no}</span>
-        </div>
-        <h2 className="mt-4 max-w-3xl font-display text-[40px] font-medium leading-[1] tracking-tight md:text-7xl">{banner.title}</h2>
-        <p className="mt-4 flex flex-wrap gap-x-6 gap-y-1 text-sm text-white/90 md:text-base">
-          <span>
-            <b className="font-semibold">
-              {banner.weekday} · {banner.day} {banner.month}
-            </b>{' '}
-            · {banner.time}
-          </span>
-          <span>{banner.venue}</span>
-        </p>
-        <div className="mt-7">
-          <Button as={Link} to={banner.slug ? slugPath(banner.slug) : eventPath(banner.title)} variant="accent" size="lg">
-            {t('Xem chi tiết →')}
-          </Button>
+    <article className="group relative flex h-full flex-col overflow-hidden bg-dark text-white md:h-[600px]">
+      <div className="relative h-56 shrink-0 overflow-hidden sm:h-80 md:absolute md:inset-y-0 md:left-[44%] md:right-0 md:h-auto">
+        <ImagePlaceholder
+          ratio={null}
+          tone="dark"
+          label={t('ẢNH BANNER · 4:3')}
+          src={banner.wide}
+          alt={banner.title}
+          showLabel={false}
+          className="transition-transform duration-700 group-hover:scale-[1.02]"
+        />
+        {/* Mép ảnh tan dần vào nền chữ */}
+        <div aria-hidden className="absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-dark to-transparent md:inset-y-0 md:right-auto md:h-auto md:w-28 md:bg-gradient-to-r" />
+      </div>
+      <Container className="relative flex flex-1 flex-col pb-16 pt-4 md:justify-center md:py-16">
+        <div className="md:w-[40%]">
+          <div className="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.12em] text-white/85">
+            <EventBadge state={banner.state} label={banner.status} />
+            <span>№ {banner.no}</span>
+          </div>
+          <h2 className="mt-4 text-balance font-display text-[36px] font-medium leading-[1.05] tracking-tight md:text-[40px] lg:text-5xl xl:text-6xl">{banner.title}</h2>
+          <p className="mt-4 flex flex-wrap gap-x-6 gap-y-1 text-sm text-white/90 md:text-base">
+            <span>
+              <b className="font-semibold">
+                {banner.weekday} · {banner.day} {banner.month}
+              </b>{' '}
+              · {banner.time}
+            </span>
+            <span>{banner.venue}</span>
+          </p>
+          <div className="mt-5 md:mt-7">
+            <Button as={Link} to={banner.slug ? slugPath(banner.slug) : eventPath(banner.title)} variant="accent" size="lg">
+              {t('Xem chi tiết →')}
+            </Button>
+          </div>
         </div>
       </Container>
     </article>
