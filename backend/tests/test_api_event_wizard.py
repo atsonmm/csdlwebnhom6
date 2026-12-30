@@ -140,10 +140,21 @@ def _approve(api_db, eid):
 def _patch_body(c, eid, **over) -> dict:
     f = form_of(c, eid)
     keys = ("title", "category", "city", "venue", "address", "date", "startTime", "endTime", "description", "saleStart",
-            "saleEnd", "layout", "posterUrl", "bannerUrl", "introImages", "isOnline", "terms")
+            "saleEnd", "layout", "posterUrl", "bannerUrl", "introImages", "isOnline", "terms", "contactEmail")
     body = {k: f[k] for k in keys}
     body["tiers"] = [{k: t[k] for k in ("id", "name", "price", "quantity", "perks", "maxPerOrder")} for t in f["tiers"]]
     return body | over
+
+
+def test_contact_email_is_optional_and_editable_after_approval(c, logged_organizer, api_db):
+    for bad in ("khong-phai-email", "a@x.vn,b@x.vn", "a,b@x.vn", "a@x.vn\nBcc: c@x.vn", "Tên <a@x.vn>", "a" * 250 + "@x.vn"):
+        assert create(c, contactEmail=bad).status_code == 400, bad
+    eid = create(c).json()["event"]["id"]
+    assert form_of(c, eid)["contactEmail"] == ""
+    _approve(api_db, eid)
+    for value in ("hotro@btc.vn", ""):  # thêm rồi bỏ
+        assert c.patch(f"{EVENTS}/{eid}", json=_patch_body(c, eid, contactEmail=value)).status_code == 200
+        assert form_of(c, eid)["contactEmail"] == value
 
 
 def test_limited_can_change_media_terms_maxperorder(c, logged_organizer, api_db):

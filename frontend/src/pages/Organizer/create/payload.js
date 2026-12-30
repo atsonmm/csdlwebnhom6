@@ -39,7 +39,7 @@ export function emptyDraft() {
     date: '', startTime: '19:30', endTime: '22:00',
     seating: { layout: 'list', mapId: null, prices: {}, perks: {} },
     tiers: [{ ...emptyTier(), name: 'Vé thường' }],
-    saleStart: '', saleEnd: '', terms: '',
+    saleStart: '', saleEnd: '', terms: '', contactEmail: '',
     questions: null, // bảng câu hỏi khi đặt vé: null = chưa đụng tới → không gửi gì (xem EventWizard.submit)
     organizer: { orgName: '', description: '', logoUrl: null },
   }
@@ -73,7 +73,7 @@ export function draftFromForm(form, organizer) {
       id: t.id, name: str(t.name), price: str(t.price), quantity: str(t.quantity), perks: str(t.perks),
       maxPerOrder: str(t.maxPerOrder ?? TIER_MAX_PER_ORDER), sold: t.sold || 0,
     })),
-    saleStart: str(form.saleStart), saleEnd: str(form.saleEnd), terms: str(form.terms),
+    saleStart: str(form.saleStart), saleEnd: str(form.saleEnd), terms: str(form.terms), contactEmail: str(form.contactEmail),
     questions: null, // câu hỏi đã lưu được QuestionsEditor tải riêng (GET /organizer/events/{id}/questions)
     organizer: { orgName: str(organizer?.orgName), description: str(organizer?.description), logoUrl: organizer?.logoUrl ?? null },
   }
@@ -90,7 +90,7 @@ export function buildPayload(d) {
     address: located ? '' : d.address.trim(),
     ...(located ? { provinceCode: d.provinceCode, wardCode: d.wardCode, street: d.street.trim() } : {}),
     ...(org?.orgName.trim() ? { organizer: { orgName: org.orgName.trim(), description: org.description.trim(), logoUrl: org.logoUrl } } : {}), date: d.date, startTime: d.startTime, endTime: d.endTime, description: d.description.trim(),
-    saleStart: d.saleStart, saleEnd: d.saleEnd, terms: d.terms.trim(),
+    saleStart: d.saleStart, saleEnd: d.saleEnd, terms: d.terms.trim(), contactEmail: d.contactEmail.trim(),
     posterUrl: d.posterUrl, bannerUrl: d.bannerUrl, introImages: d.introImages, isOnline: d.isOnline,
     layout: d.seating.layout,
     ...(list
@@ -105,6 +105,9 @@ export function buildPayload(d) {
       : [],
   }
 }
+
+/** Một địa chỉ duy nhất — cùng luật với máy chủ (services/manage.py) */
+const CONTACT_EMAIL = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/
 
 const between = (n, lo, hi) => n >= lo && n <= hi
 
@@ -126,6 +129,7 @@ export function validateStep(step, d, ctx = {}) {
     else if (serializeContent(content).length > MAX_DESCRIPTION) e.description = `Phần giới thiệu tối đa ${MAX_DESCRIPTION} ký tự (mỗi ảnh tính ~60 ký tự)`
     if (!between(d.organizer.orgName.trim().length, 2, 80)) e.orgName = 'Nhập tên ban tổ chức (2–80 ký tự)'
     if (d.organizer.description.trim().length > 500) e.orgDescription = 'Thông tin ban tổ chức tối đa 500 ký tự'
+    if (d.contactEmail.trim() && !CONTACT_EMAIL.test(d.contactEmail.trim())) e.contactEmail = 'Email liên hệ không hợp lệ'
   }
   if (step === 1) {
     if (!d.date) e.date = 'Chọn ngày diễn'

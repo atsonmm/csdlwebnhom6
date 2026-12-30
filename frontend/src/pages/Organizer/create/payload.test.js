@@ -8,7 +8,7 @@ const FORM = {
   title: 'Đêm Nhạc Wizard', category: 'nhac-song', city: 'Hà Nội', venue: 'Nhà hát Lớn', address: '1 Tràng Tiền',
   date: '2026-12-20', startTime: '19:30', endTime: '22:00', description: 'Một đêm nhạc dài hơn hai mươi ký tự.',
   saleStart: '2026-12-01T09:00', saleEnd: '2026-12-19T23:00', layout: 'list', mapId: null, prices: null,
-  posterUrl: '/api/uploads/' + 'a'.repeat(32) + '.jpg', bannerUrl: null, isOnline: false, terms: 'Không hoàn vé.',
+  posterUrl: '/api/uploads/' + 'a'.repeat(32) + '.jpg', bannerUrl: null, isOnline: false, terms: 'Không hoàn vé.', contactEmail: 'hotro@btc.vn',
   tiers: [{ id: 've-1', name: 'VIP', price: 500000, quantity: 20, perks: 'Ghế đầu', maxPerOrder: 4, sold: 3 }],
 }
 
@@ -26,7 +26,7 @@ describe('buildPayload', () => {
       title: FORM.title, category: 'nhac-song', city: 'Hà Nội', venue: 'Nhà hát Lớn', address: '1 Tràng Tiền',
       date: '2026-12-20', startTime: '19:30', endTime: '22:00', description: FORM.description,
       saleStart: '2026-12-01T09:00', saleEnd: '2026-12-19T23:00', layout: 'list',
-      posterUrl: FORM.posterUrl, bannerUrl: null, isOnline: false, terms: 'Không hoàn vé.',
+      posterUrl: FORM.posterUrl, bannerUrl: null, isOnline: false, terms: 'Không hoàn vé.', contactEmail: 'hotro@btc.vn',
     })
     expect(body.tiers).toEqual([{ id: 've-1', name: 'VIP', price: 500000, quantity: 20, perks: 'Ghế đầu', maxPerOrder: 4 }])
   })
@@ -63,6 +63,12 @@ describe('validateStep', () => {
       venue: 'Nhập nền tảng tổ chức (Zoom, YouTube…)',
     })
     expect(validateStep(0, filled())).toEqual({})
+  })
+
+  test('step 1: contact email may be empty but not malformed', () => {
+    expect(validateStep(0, { ...filled(), contactEmail: '' }).contactEmail).toBeUndefined()
+    expect(validateStep(0, { ...filled(), contactEmail: ' hotro@btc.vn ' }).contactEmail).toBeUndefined()
+    for (const bad of ['hotro', 'a@x.vn,b@x.vn', 'a,b@x.vn']) expect(validateStep(0, { ...filled(), contactEmail: bad }).contactEmail).toBeTruthy()
   })
 
   test('step 2: date, times and tier rows', () => {

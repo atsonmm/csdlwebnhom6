@@ -147,7 +147,7 @@ function EventView({ event: baseEvent }) {
             <EventLocation event={event} />
             <TicketInfo event={event} onBuy={buyShow} onSale={onSale && !soldOut} saleClosed={saleClosed} />
             <EventTerms terms={event.terms} />
-            <OrganizerInfo organizer={event.organizer} />
+            <OrganizerInfo event={event} />
           </div>
           <Sidebar event={event} />
         </div>

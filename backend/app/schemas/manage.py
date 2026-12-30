@@ -35,6 +35,7 @@ class OrgEventIn(BaseModel):
     provinceCode: Any = None  # có → máy chủ suy ra city (tên ngắn) và address; không có → dùng city / address như cũ
     wardCode: Any = None
     street: Any = ""
+    contactEmail: Any = ""  # email nhận câu hỏi của khách, tuỳ chọn; "" = không có nút Liên hệ (migration 0034)
     organizer: Any = None  # {orgName, description, logoUrl} → lưu lên hồ sơ Ban tổ chức
 
 

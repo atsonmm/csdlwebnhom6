@@ -222,6 +222,7 @@ export function DetailTab({ d, prices }) {
     ['Phường / xã', d.ward],
     ['Số nhà, đường', d.street || d.address],
     ['Người dẫn / nghệ sĩ', d.hostName],
+    ['Email liên hệ', d.contactEmail],
     ['Thể loại', d.category],
     ['Bắt đầu bán vé', d.saleStart ? fmt(d.saleStart) : 'Ngay khi duyệt'],
     ['Đóng bán vé', d.saleEnd ? fmt(d.saleEnd) : 'Khi suất cuối bắt đầu'],

@@ -181,6 +181,17 @@ def sale_opened(db: Session, rows: list[tuple[int, int]]) -> list[EmailMessage]:
 
 
 # ---------------------------------------------------------------- Ban tổ chức, rút tiền
+def organizer_question(to: str, sender: User, event: Event, message: str) -> list[EmailMessage]:
+    """Câu hỏi của khách gửi Ban tổ chức; bấm Trả lời là thư về thẳng email người hỏi. Nội dung nằm trong bảng, không dựng thành liên kết"""
+    out = _mail(to, f"Câu hỏi về sự kiện {event.title}", "Một khách trên TicketNow vừa gửi câu hỏi cho bạn.",
+                [("Sự kiện", event.title), ("Người hỏi", sender.name), ("Email", sender.email), ("Câu hỏi", message)],
+                link=("Xem sự kiện", f"/su-kien/{event.slug}"),
+                note="Bấm Trả lời để gửi thư cho người hỏi. TicketNow không bao giờ hỏi mật khẩu hay mã xác nhận qua email này.")
+    for msg in out:
+        msg["Reply-To"] = sender.email
+    return out
+
+
 @_notice
 def application_received(db: Session, application_id: int) -> list[EmailMessage]:
     a = db.get(OrganizerApplication, application_id)

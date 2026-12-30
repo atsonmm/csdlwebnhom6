@@ -227,13 +227,20 @@ def validate_event_form(db: Session, body: OrgEventIn, *, organizer_id: int | No
     terms = as_str(body.terms).strip()
     if len(terms) > 4000:
         raise HTTPException(400, "Điều khoản tối đa 4000 ký tự")
+    contact = as_str(body.contactEmail).strip()
+    if contact and not CONTACT_EMAIL_RE.fullmatch(contact):
+        raise HTTPException(400, "Email liên hệ không hợp lệ")
     return {"layout": layout, "map_id": map_id, "title": title, "category": cat, "city": city, "venue": venue, "address": address, "day": day,
             "start": start_s, "end": end_s, "show_start": show_start, "sale_start": sale_start,
             "description_paras": paras, "tiers": tiers,
             "poster_url": image_url(body.posterUrl), "banner_url": image_url(body.bannerUrl), "intro_images": intro_images,
             "is_online": is_online,
-            "terms": terms or None, "sale_end": sale_end,
+            "terms": terms or None, "contact_email": contact or None, "sale_end": sale_end,
             "location": location, "organizer": validated_organizer(body.organizer)}
+
+
+# Một địa chỉ duy nhất: chặn dấu phẩy, ngoặc… để không chèn thêm người nhận
+CONTACT_EMAIL_RE = re.compile(r"(?=.{1,254}\Z)[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}")
 
 
 def validated_organizer(raw: Any) -> dict | None:
@@ -349,9 +356,10 @@ def payout_of(org: Organizer | None) -> dict | None:
 
 
 def apply_media(ev: Event, v: dict) -> None:
-    """Trường wizard đổi được ở mọi mức sửa (kể cả đã duyệt): ảnh, điều khoản, giờ đóng bán"""
+    """Trường wizard đổi được ở mọi mức sửa (kể cả đã duyệt): ảnh, điều khoản, email liên hệ, giờ đóng bán"""
     ev.poster_url, ev.banner_url, ev.terms_and_conditions = v["poster_url"], v["banner_url"], v["terms"]
     ev.intro_images = v["intro_images"]
+    ev.contact_email = v["contact_email"]
     ev.ticket_sale_end_at = v["sale_end"]
 
 
@@ -605,7 +613,7 @@ def event_form(db: Session, ev: Event, show: Show | None) -> dict:
         "layout": ev.layout, "mapId": ev.map_id, "prices": prices, "perks": perks,
         "posterUrl": ev.poster_url, "bannerUrl": ev.banner_url, "introImages": list(ev.intro_images or []), "isOnline": bool(ev.is_online),
         "provinceCode": ev.province_code, "wardCode": ev.ward_code, "street": ev.street or "",
-        "terms": ev.terms_and_conditions or "",
+        "terms": ev.terms_and_conditions or "", "contactEmail": ev.contact_email or "",
         "saleEnd": ev.ticket_sale_end_at.astimezone(VN).strftime("%Y-%m-%dT%H:%M") if ev.ticket_sale_end_at else "",
         "tiers": [{"id": t.id, "name": t.name, "price": t.price, "quantity": t.capacity, "perks": t.perks,
                    "maxPerOrder": min(t.max_per_order, TIER_MAX_PER_ORDER),  # hạng cũ (luật 1–20) kẹp về 10 để form lưu lại được

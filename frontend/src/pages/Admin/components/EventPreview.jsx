@@ -115,7 +115,7 @@ export default function EventPreview({ eventId, onClose, onReview, onCancel }) {
                       <div inert className="min-w-0 select-none space-y-6">
                         <EventAbout event={event} />
                         <TicketInfo event={event} onBuy={blocked} onSale={false} />
-                        <OrganizerInfo organizer={event.organizer} preview />
+                        <OrganizerInfo event={event} preview />
                       </div>
                       {event.map && <MapPreview mapId={event.map} prices={prices} />}
                     </div>
