@@ -1,11 +1,12 @@
 """Controller — xử lý request/response cho routers/organizer.py: API vận hành của Ban tổ chức (giai đoạn 2): sổ đơn, báo cáo, soát vé, sửa/huỷ sự kiện, rút tiền"""
 import re
 from fastapi import BackgroundTasks
+from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
 from app.middlewares.errors import not_found
 from app.middlewares.ratelimit import LoginLimiter
-from app.models.users import User
-from app.services import checkin, manage, notify, org_events, org_maps, org_orders, org_reports, payout_accounts, withdrawals
+from app.models.users import Organizer, User
+from app.services import checkin, manage, money_codes, notify, org_events, org_maps, org_orders, org_reports, payout_accounts, withdrawals
 from app.schemas.organizer import CheckinIn, CancelIn, PayoutAccountIn, VenueMapSpecIn, WithdrawalIn
 
 
@@ -78,30 +79,35 @@ def organizer_withdrawals(user: User, db: Session) -> dict:
             "withdrawals": [withdrawals.to_json(w) for w in withdrawals.list_for(db, user.id)]}
 
 
-def organizer_request_withdrawal(body: WithdrawalIn, user: User, db: Session, tasks: BackgroundTasks) -> dict:
-    # POST /organizer/withdrawals — khoá organizers + INSERT withdrawals trong MỘT transaction
-    try:
+def organizer_request_withdrawal(body: WithdrawalIn, user: User, db: Session, tasks: BackgroundTasks) -> dict | JSONResponse:
+    # POST /organizer/withdrawals — khoá organizers + INSERT withdrawals + dùng mã trong MỘT transaction
+    email = user.email
+
+    def action() -> money_codes.Done:
         w = withdrawals.request(db, user.id, body)
-        result = {"withdrawal": withdrawals.to_json(w), "balance": withdrawals.balance(db, user.id)}
-        email = user.email
-        db.commit()
-    except Exception:
-        db.rollback()
-        raise
+        return money_codes.Done({"withdrawal": withdrawals.to_json(w), "balance": withdrawals.balance(db, user.id)},
+                                w.bank_name, w.account_no, w.account_name, w.amount)
+
+    result, done = money_codes.guard(db, user, "withdraw", body.code, action)
+    if not done:
+        return JSONResponse(result, 202)
     notify.withdrawal_requested(tasks, db, email, result["withdrawal"])
     notify.withdrawal_to_review(tasks, db, result["withdrawal"], result["balance"]["available"])
     return result
 
 
-def organizer_save_payout(body: PayoutAccountIn, user: User, db: Session, tasks: BackgroundTasks, limiter: LoginLimiter) -> dict:
-    # PUT /organizer/payout — khoá organizers + kiểm yêu cầu đang chờ trong MỘT transaction
-    try:
-        result = payout_accounts.save(db, user, body, limiter)
-        email = user.email
-        db.commit()
-    except Exception:
-        db.rollback()
-        raise
+def organizer_save_payout(body: PayoutAccountIn, user: User, db: Session, tasks: BackgroundTasks, limiter: LoginLimiter) -> dict | JSONResponse:
+    # PUT /organizer/payout — khoá organizers + kiểm yêu cầu đang chờ + dùng mã trong MỘT transaction
+    email = user.email
+
+    def action() -> money_codes.Done:
+        view = payout_accounts.save(db, user, body, limiter)
+        org = db.get(Organizer, user.id)
+        return money_codes.Done(view, org.bank_name, org.bank_account_number, org.bank_account_holder)
+
+    result, done = money_codes.guard(db, user, "payout", body.code, action)
+    if not done:
+        return JSONResponse(result, 202)
     notify.payout_account_changed(tasks, db, email, result["account"])
     return result
 

@@ -7,11 +7,12 @@ from sqlalchemy import delete
 
 from app.main import app
 from app.middlewares.ratelimit import LoginLimiter, get_login_limiter
+from app.models.money_codes import MoneyCode
 from app.models.payouts import Withdrawal
 from app.models.users import Organizer, User
 from app.services import payout_accounts, payments
 from app.utils.security import NO_PASSWORD
-from tests.api_helpers import save_account
+from tests.api_helpers import save_account, with_code
 from tests.booking_helpers import PASSWORD
 
 URL = "/api/organizer/payout"
@@ -39,7 +40,7 @@ def org(c, logged_organizer, api_db):
 
 
 def put(c, **over):
-    return c.put(URL, json=BODY | over)
+    return with_code(lambda body: c.put(URL, json=body), BODY | over)
 
 
 def saved_number(api_db, org):
@@ -78,12 +79,16 @@ def test_password_guessing_is_locked(c, org, api_db):
     assert saved_number(api_db, org) is None
 
 
-def test_google_only_account_must_create_a_password(c, org, api_db):
+def test_google_only_account_needs_just_the_code(c, org, api_db):
     api_db.get(User, org.id).password_hash = NO_PASSWORD
     api_db.commit()
     assert c.get("/api/organizer/withdrawals").json()["hasPassword"] is False
-    r = put(c, password="")
-    assert r.status_code == 409 and "chưa có mật khẩu" in r.json()["error"]
+    assert c.put(URL, json=BODY | {"password": ""}).status_code == 202
+    assert saved_number(api_db, org) is None  # chưa nhập mã thì chưa đổi
+    api_db.execute(delete(MoneyCode))
+    api_db.commit()
+    assert put(c, password="").status_code == 200
+    assert saved_number(api_db, org) == "0123456789"
 
 
 def test_locked_while_a_withdrawal_is_pending(c, org, api_db):

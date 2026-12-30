@@ -1,4 +1,5 @@
 """Email thông báo: đúng người, đúng nội dung, đúng một lần; email lỗi không làm hỏng giao dịch. SMTP giả, không gửi ra mạng"""
+import re
 import smtplib
 from datetime import datetime, timedelta, timezone
 
@@ -191,11 +192,18 @@ def test_one_refused_address_does_not_block_the_rest(smtp, monkeypatch):
     assert smtp.calls.count("tls") == 1  # chung một kết nối
 
 
+def code_in(msg) -> str:
+    return re.search(r"Mã xác nhận: (\d{6})", text_of(msg)).group(1)
+
+
 def test_payout_account_change_emails_organizer(c, logged_organizer, smtp):
     body = {"bankName": "ACB", "accountNumber": "0123456789", "accountHolder": "Công ty Thử", "password": PASSWORD}
     assert c.put("/api/organizer/payout", json=body | {"password": "sai"}).status_code == 400
     assert smtp.sent == []
-    assert c.put("/api/organizer/payout", json=body).status_code == 200
+    sent = c.put("/api/organizer/payout", json=body)
+    assert sent.status_code == 202 and sent.json()["codeSent"]["email"] == "bt***@x.vn" and "devCode" not in sent.json()["codeSent"]
+    code = code_in(smtp.sent.pop())
+    assert c.put("/api/organizer/payout", json=body | {"code": code}).status_code == 200
     msg, = smtp.sent
     assert msg["To"] == "btc@x.vn" and "ACB" in text_of(msg) and "6789" in text_of(msg)
     assert "0123456789" not in text_of(msg) + html_of(msg)
@@ -209,7 +217,11 @@ def test_withdrawal_request_emails_organizer_and_platform_inbox(c, logged_organi
         save_account(api_db, logged_organizer.id)
         assert c.post("/api/organizer/withdrawals", json={"amount": 9_000_000}).status_code == 409
         assert smtp.sent == []  # bị từ chối thì không gửi
-        r = c.post("/api/organizer/withdrawals", json={"amount": 60000})
+        assert c.post("/api/organizer/withdrawals", json={"amount": 60000}).status_code == 202
+        mail = smtp.sent.pop()
+        assert mail["To"] == "btc@x.vn" and "60.000 ₫" in text_of(mail) and "0123456789" not in text_of(mail) + html_of(mail)
+        assert smtp.sent == []  # mới gửi mã, chưa báo Quản trị
+        r = c.post("/api/organizer/withdrawals", json={"amount": 60000, "code": code_in(mail)})
         assert r.status_code == 201, r.text
         by_to = {m["To"]: m for m in smtp.sent}
         assert len(smtp.sent) == 2

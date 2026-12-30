@@ -31,6 +31,13 @@ def ticket(cid: str, code: str, label: str) -> str:
             f'<div style="font-family:{MONO};font-size:20px;font-weight:700;letter-spacing:2px;color:{INK}">{escape(code)}</div></td></tr></table>')
 
 
+def code_box(code: str) -> str:
+    """Mã xác nhận, chữ lớn, tách đôi cho dễ đọc; bôi đen chép ra vẫn là 6 số liền"""
+    half = f'{escape(code[:3])}<span style="padding-left:14px">{escape(code[3:])}</span>'
+    return (f'<table {TABLE} style="margin:0 0 24px"><tr><td align="center" bgcolor="{BG}" style="background:{BG};padding:20px 12px;'
+            f'border-radius:12px;font-size:36px;font-weight:700;letter-spacing:6px;color:{ACCENT}">{half}</td></tr></table>')
+
+
 def _details(rows: list[tuple[str, str]]) -> str:
     if not rows:
         return ""

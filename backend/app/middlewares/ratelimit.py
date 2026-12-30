@@ -86,4 +86,5 @@ register_quota = RequestQuota(30, timedelta(hours=1))  # cả lớp có thể ch
 chatbot_quota = RequestQuota(20, timedelta(minutes=1))  # mỗi câu hỏi có thể tốn tiền API
 login_quota = RequestQuota(100, timedelta(minutes=15))  # dò mật khẩu RẢI trên nhiều tài khoản: LoginLimiter khoá theo IP + tài khoản nên không thấy
 upload_quota = RequestQuota(60, timedelta(hours=1))  # theo TÀI KHOẢN: gọi thẳng API tải ảnh liên tục làm đầy đĩa
-QUOTAS = (upload_quota, login_quota, forgot_quota, register_quota, chatbot_quota)
+money_code_quota = RequestQuota(10, timedelta(hours=1))  # theo TÀI KHOẢN: mỗi lần xin mã là một email
+QUOTAS = (money_code_quota, upload_quota, login_quota, forgot_quota, register_quota, chatbot_quota)

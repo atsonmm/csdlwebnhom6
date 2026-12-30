@@ -69,3 +69,13 @@ test('đổi mật khẩu: sai thì báo ngay dưới ô, không gửi lên máy
   expect(screen.getByLabelText('Nhập lại mật khẩu mới')).toHaveAccessibleDescription('Mật khẩu nhập lại không khớp')
   expect(api).not.toHaveBeenCalledWith('/auth/password', expect.anything())
 })
+
+test('đổi email thì hỏi mật khẩu hiện tại, không đổi thì không hỏi', async () => {
+  await open()
+  expect(screen.queryByLabelText('Mật khẩu hiện tại để đổi email')).toBeNull()
+  fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'moi@x.vn' } })
+  fireEvent.change(screen.getByLabelText('Mật khẩu hiện tại để đổi email'), { target: { value: 'matkhau1' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Lưu thay đổi' }))
+  await waitFor(() => expect(updateUser).toHaveBeenCalled())
+  expect(api.mock.lastCall[1].body).toMatchObject({ email: 'moi@x.vn', currentPassword: 'matkhau1' })
+})

@@ -15,6 +15,7 @@ TABLE_COMMENTS = {
     "users": "Tài khoản: khách (customer), Ban tổ chức (organizer), quản trị sàn (admin)",
     "sessions": "Phiên đăng nhập; chỉ lưu SHA-256 của token, không lưu token gốc",
     "password_resets": "Yêu cầu đặt lại mật khẩu (token băm, hạn dùng, đã dùng chưa)",
+    "money_codes": "Mã xác nhận gửi qua email cho thao tác tiền (rút tiền, đổi tài khoản nhận tiền); chỉ lưu bản băm, dùng xong thì xoá",
     "organizers": "Hồ sơ Ban tổ chức; 1 tài khoản = 1 đơn vị tổ chức",
     "organizer_applications": "Hồ sơ đăng ký Ban tổ chức: khách gửi, Admin duyệt (ghi vào organizers) hoặc trả lại kèm lý do",
     "coupons": "Mã giảm giá: số tiền giảm và giá trị đơn tối thiểu",

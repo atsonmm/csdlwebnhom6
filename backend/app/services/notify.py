@@ -65,13 +65,13 @@ def _qr_png(code: str) -> bytes:
 
 
 def _mail(to: str | None, subject: str, intro: str, rows: list[tuple[str, str]] = (), *, link: tuple[str, str] | None = None,
-          tickets: list[dict] = (), note: str = "", alert: bool = False) -> list[EmailMessage]:
+          tickets: list[dict] = (), note: str = "", alert: bool = False, code: str = "") -> list[EmailMessage]:
     """Một email gồm lời dẫn, bảng thông tin, vé kèm QR và nút mở web. Không có địa chỉ nhận → []"""
     if not to:
         return []
     subject = " ".join(subject.split())  # tiêu đề email không được có ký tự xuống dòng
-    text = [intro, ""] + [f"{k}: {v}" for k, v in rows]
-    images, cards = {mail_layout.LOGO_CID: mail_layout.logo_png()}, ""
+    text = [intro, ""] + ([f"Mã xác nhận: {code}", ""] if code else []) + [f"{k}: {v}" for k, v in rows]
+    images, cards = {mail_layout.LOGO_CID: mail_layout.logo_png()}, mail_layout.code_box(code) if code else ""
     for i, t in enumerate(tickets):
         cid = f"ve{i}@ticketnow"
         images[cid] = _qr_png(t["code"])
@@ -105,6 +105,26 @@ def password_changed(db: Session, email: str | None) -> list[EmailMessage]:
     return _mail(email, "Mật khẩu TicketNow đã được thay đổi", "Mật khẩu tài khoản TicketNow của bạn vừa được thay đổi.",
                  link=("Mở TicketNow", "/"),
                  note="Nếu không phải bạn thực hiện, hãy dùng “Quên mật khẩu” để đặt lại ngay và liên hệ hỗ trợ.")
+
+
+@_notice
+def email_changed(db: Session, old: str | None, new: str | None) -> list[EmailMessage]:
+    """Báo về địa chỉ CŨ: nếu người khác đổi thì chủ tài khoản còn biết"""
+    return _mail(old, "Email TicketNow của bạn đã được thay đổi", "Từ giờ TicketNow gửi vé và mã xác nhận tới địa chỉ mới." if new else "Tài khoản của bạn không còn gắn với email này.",
+                 [("Email mới", new)] if new else [], note="Nếu không phải bạn thực hiện, hãy liên hệ hỗ trợ ngay.")
+
+
+MONEY_STEPS = {"withdraw": "rút tiền bán vé", "resale_withdraw": "rút tiền bán lại vé", "payout": "đổi tài khoản nhận tiền"}
+
+
+def money_code(email: str, purpose: str, code: str, minutes: int, bank: str, account_no: str, holder: str, amount: int | None) -> list[EmailMessage]:
+    """Email mã xác nhận. Không phải @_notice: money_codes gửi ngay trong yêu cầu để báo được lỗi gửi"""
+    what = MONEY_STEPS[purpose]
+    rows = ([("Số tiền", _money(amount))] if amount else []) + [
+        ("Ngân hàng", bank), ("Tài khoản nhận", f"•••• {account_no[-4:]}"), ("Chủ tài khoản", holder)]
+    return _mail(email, f"Mã xác nhận {what}", f"Nhập mã này trên TicketNow để {what}. Mã có hiệu lực {minutes} phút và chỉ dùng được một lần.",
+                 rows, code=code, note="Không đưa mã cho bất kỳ ai, kể cả người tự xưng là nhân viên TicketNow. "
+                                       "Nếu không phải bạn yêu cầu, hãy đổi mật khẩu ngay.")
 
 
 # ---------------------------------------------------------------- đơn vé
