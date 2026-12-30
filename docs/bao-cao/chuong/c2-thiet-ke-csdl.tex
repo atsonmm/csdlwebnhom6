@@ -13,7 +13,7 @@ các bảng theo nhóm nghiệp vụ. Sơ đồ ERD (Hình~\ref{fig:erd}) đư�
 \begin{tabular}{|p{3.4cm}|p{10.6cm}|}
 \hline
 \textbf{Nhóm} & \textbf{Bảng}\\\hline
-Tài khoản, Ban tổ chức & \code{users}, \code{sessions}, \code{password\_resets}, \code{organizers}\\\hline
+Tài khoản, Ban tổ chức & \code{users}, \code{sessions}, \code{password\_resets}, \code{organizers}, \code{organizer\_applications}\\\hline
 Danh mục sự kiện & \code{categories}, \code{events}, \code{shows}, \code{home\_slots}, \code{provinces}, \code{wards}\\\hline
 Hạng vé, sơ đồ chỗ & \code{ticket\_tiers}, \code{venue\_maps}, \code{map\_groups}, \code{map\_zones}, \code{map\_seats}\\\hline
 Bán vé & \code{coupons}, \code{orders}, \code{order\_items}, \code{tickets}, \code{tier\_stock}, \code{seat\_holds}, \code{event\_queue}, \code{bank\_transactions}\\\hline
@@ -51,6 +51,8 @@ Tài chính, quản trị & \code{withdrawals}, \code{admin\_audit\_log}\\\hline
 \item \code{bank\_transactions}: mỗi khoản tiền vào tài khoản là một dòng. Khoản không ra vé (thiếu tiền, trễ hạn, trùng, không rõ) được
       Admin đánh dấu đã hoàn tiền hoặc bỏ qua, lưu ở bốn cột \code{resolution}, \code{resolved\_at}, \code{resolved\_by},
       \code{resolution\_note}. Khoản đã ra vé thì không đánh dấu được.
+\item \code{organizer\_applications}: hồ sơ xin làm Ban tổ chức (thông tin đơn vị, người liên hệ, tài khoản nhận tiền). Admin duyệt thì
+      mới ghi vào \code{organizers} và đổi vai trò tài khoản; bị trả lại thì có lý do và người dùng được nộp lại.
 \end{itemize}
 
 \section{Quy tắc được bảo vệ ngay trong CSDL}
@@ -119,7 +121,7 @@ cho sự kiện cũ, 0017 điền \code{refund\_amount} cho đơn đã hoàn); b
 0013 & sơ đồ dạng ảnh & & \\\hline
 0026 & đăng nhập bằng Google & 0027 & ảnh đại diện, ngày sinh, giới tính\\\hline
 0028 & phòng chờ theo sự kiện & 0029 & sổ tiền chuyển khoản SePay\\\hline
-0030 & đối soát tiền chuyển khoản & &\\\hline
+0030 & đối soát tiền chuyển khoản & 0031 & hồ sơ đăng ký Ban tổ chức\\\hline
 \end{tabular}
 \end{table}
 
