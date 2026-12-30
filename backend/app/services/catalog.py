@@ -217,6 +217,7 @@ def build_event_detail(db: Session, ev: Event, *, with_related: bool = True) -> 
         intro_images=list(ev.intro_images or []),
         is_online=bool(ev.is_online),
         terms=ev.terms_and_conditions,
+        can_contact=bool(ev.contact_email),
         sale_ends_at=iso_vn(ev.ticket_sale_end_at),
     )
 

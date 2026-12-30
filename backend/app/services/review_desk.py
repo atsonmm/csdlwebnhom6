@@ -178,7 +178,7 @@ def detail_block(db: Session, ev: Event) -> dict:
                                "bankAccountHolder": org.bank_account_holder, "bankBranch": org.bank_branch} if org else None),
             "posterUrl": ev.poster_url, "bannerUrl": ev.banner_url, "isOnline": bool(ev.is_online), "layout": ev.layout,
             "venue": ev.venue, "address": ev.address, "city": ev.city, "category": ev.category_id,
-            "description": ev.description or [], "notes": ev.notes or [], "terms": ev.terms_and_conditions or "",
+            "description": ev.description or [], "notes": ev.notes or [], "terms": ev.terms_and_conditions or "", "contactEmail": ev.contact_email,
             "saleStart": iso_vn(ev.sale_start) if ev.sale_start else None,
             "saleEnd": iso_vn(ev.ticket_sale_end_at) if ev.ticket_sale_end_at else None,
             "shows": [{"id": s.id, "startsAt": iso_vn(s.starts_at), "endTime": s.end_time.strftime("%H:%M")} for s in shows],

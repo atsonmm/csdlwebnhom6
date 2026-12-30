@@ -93,6 +93,7 @@ class EventDetail(EventCard):
     intro_images: list[str] = []
     is_online: bool = False
     terms: str | None = None
+    can_contact: bool = False  # có email liên hệ → hiện nút Liên hệ; không trả địa chỉ email ra ngoài
     sale_ends_at: str | None = None  # giờ đóng bán (ISO +07:00); None = bán tới khi suất diễn bắt đầu
 
 

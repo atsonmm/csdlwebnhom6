@@ -377,6 +377,11 @@
             ],
             "title": "Bannerurl"
           },
+          "canContact": {
+            "default": false,
+            "title": "Cancontact",
+            "type": "boolean"
+          },
           "category": {
             "title": "Category",
             "type": "string"
@@ -866,6 +871,10 @@
             "default": "",
             "title": "City"
           },
+          "contactEmail": {
+            "default": "",
+            "title": "Contactemail"
+          },
           "date": {
             "default": "",
             "title": "Date"
@@ -1074,6 +1083,16 @@
           }
         },
         "title": "ProfileIn",
+        "type": "object"
+      },
+      "QuestionIn": {
+        "properties": {
+          "message": {
+            "default": "",
+            "title": "Message"
+          }
+        },
+        "title": "QuestionIn",
         "type": "object"
       },
       "QuestionsIn": {
@@ -3666,6 +3685,61 @@
         "summary": "Event Availability",
         "tags": [
           "Danh mục"
+        ]
+      }
+    },
+    "/api/events/{slug}/contact": {
+      "post": {
+        "description": "Gửi câu hỏi tới email Ban tổ chức (10–1000 ký tự, tối đa 5 câu mỗi giờ); Ban tổ chức trả lời thẳng vào email người hỏi",
+        "operationId": "ask_organizer_api_events__slug__contact_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QuestionIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Ask Organizer Api Events  Slug  Contact Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Ask Organizer",
+        "tags": [
+          "Liên hệ Ban tổ chức"
         ]
       }
     },
