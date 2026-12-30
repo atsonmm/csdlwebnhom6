@@ -152,7 +152,7 @@ test('API error: one message at the banner, the sections that need the data are 
   })
   show(<HomePage />)
   await waitFor(() => expect(document.querySelector('[data-skeleton]')).toBeNull())
-  expect(screen.getAllByText(/Không kết nối được máy chủ/)).toHaveLength(1)
+  expect(screen.getAllByRole('alert')).toHaveLength(1)
   expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(['Bản tin TicketNow'])
 })
 

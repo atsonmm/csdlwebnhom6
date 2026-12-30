@@ -6,6 +6,7 @@ import { useEvents } from '@/hooks/useEvent'
 import { toTicketCard } from '@/utils/cards'
 import { cn } from '@/utils/utils'
 import TicketCard from '@/components/cards/TicketCard'
+import LoadError from '@/components/common/LoadError'
 import Container from '@/components/common/Container'
 import { skeletonCards } from '@/components/common/Skeleton'
 import NotFoundPage from '../NotFound/NotFoundPage'
@@ -16,7 +17,7 @@ export default function CityPage() {
   const { t } = useTranslation()
   const { cityId } = useParams()
   const city = cities.find((c) => c.id === cityId)
-  const { events, loading, error } = useEvents({ limit: 200, sort: 'start' })
+  const { events, loading, error, reload } = useEvents({ limit: 200, sort: 'start' })
   usePageTitle(city && t(city.name))
   if (!city) return <NotFoundPage />
   const list = events.filter((e) => inCity(cityId, e.city))
@@ -33,7 +34,7 @@ export default function CityPage() {
 
       <h1 className="font-display text-4xl font-medium tracking-tight md:text-5xl">{t(city.name)}</h1>
       <p className="mt-2 text-sm text-muted">
-        {loading ? t('Đang tải…') : error ? error : t('Tìm thấy {{count}} sự kiện', { count: list.length })}
+        {loading ? t('Đang tải…') : !error && t('Tìm thấy {{count}} sự kiện', { count: list.length })}
       </p>
 
       <div role="tablist" aria-label={t('Chọn thành phố')} className="mt-6 flex flex-wrap gap-2">
@@ -52,6 +53,8 @@ export default function CityPage() {
 
       {loading ? (
         <div className="mt-8 grid grid-cols-1 gap-5 min-[480px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">{skeletonCards('ticket', 8)}</div>
+      ) : error ? (
+        <LoadError onRetry={reload} className="mt-8" />
       ) : list.length ? (
         <div className="mt-8 grid animate-pop grid-cols-1 gap-5 min-[480px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
           {list.map((e) => (

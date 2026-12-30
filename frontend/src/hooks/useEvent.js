@@ -31,12 +31,17 @@ export function useEvent(slug) {
 
 /**
  * Danh sách thẻ sự kiện từ GET /api/events (q, category, city, organizer, sort, limit).
- * → { events, loading, error } — events là thẻ của API (dùng toTicketCard để hiển thị).
+ * → { events, loading, error, reload } — events là thẻ của API (dùng toTicketCard để hiển thị); reload: tải lại khi lỗi.
  */
 export function useEvents(params) {
   const query = new URLSearchParams(Object.entries(params).filter(([, v]) => v !== undefined && v !== null && v !== ''))
   const path = `/events?${query}`
   const [state, setState] = useState({ path: null, events: [], error: null })
+  const [tries, setTries] = useState(0)
+  const reload = useCallback(() => {
+    setState({ path: null, events: [], error: null })
+    setTries((n) => n + 1)
+  }, [])
 
   useEffect(() => {
     let alive = true
@@ -46,9 +51,9 @@ export function useEvents(params) {
     return () => {
       alive = false
     }
-  }, [path])
+  }, [path, tries])
 
-  return { events: state.events, loading: state.path !== path, error: state.error }
+  return { events: state.events, loading: state.path !== path, error: state.error, reload }
 }
 
 /** Sự kiện mới do Ban tổ chức đăng (đã duyệt), mới duyệt trước */

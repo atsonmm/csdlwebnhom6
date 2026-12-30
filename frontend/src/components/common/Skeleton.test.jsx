@@ -52,7 +52,7 @@ test('home: skeletons do not stay when the data fails to load', async () => {
   await waitFor(() => expect(count('hero')).toBe(1))
   fail()
   await waitFor(() => expect(any()).toBe(0))
-  expect(screen.getAllByText(/Mất mạng/).length).toBeGreaterThan(0)
+  expect(screen.getByRole('alert')).toHaveTextContent('Không tải được sự kiện')
 })
 
 test.each(['/su-kien', '/thanh-pho/hn'])('%s: eight skeleton cards, then the real ones', async (route) => {

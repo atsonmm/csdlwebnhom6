@@ -8,6 +8,7 @@ import { PAGE_SIZE, SORTS, countFilters, filterEvents, readEventFilter, sortEven
 import TicketCard from '@/components/cards/TicketCard'
 import Button from '@/components/common/Button'
 import { skeletonCards } from '@/components/common/Skeleton'
+import LoadError from '@/components/common/LoadError'
 import Section from '@/components/common/Section'
 import EventFilters from './EventFilters'
 
@@ -23,7 +24,7 @@ export default function FilterResults({ category, query, filter = NO_FILTER, onF
   const { t } = useTranslation()
   const ref = useRef(null)
   const cat = categories.find((c) => c.id === category)
-  const { events, loading, error } = useEvents(category ? { category, limit: 200 } : { q: query || '', limit: 200 })
+  const { events, loading, error, reload } = useEvents(category ? { category, limit: 200 } : { q: query || '', limit: 200 })
 
   const results = sortEvents(filterEvents(events, filter), filter.sort)
   const shown = results.slice(0, filter.page * PAGE_SIZE)
@@ -53,7 +54,7 @@ export default function FilterResults({ category, query, filter = NO_FILTER, onF
       >
         <EventFilters value={filter} cities={cities} onChange={onFilter} />
         <div className="mb-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-          <p className="text-sm text-muted">{loading ? t('Đang tìm…') : error ? t('Không tìm được: {{error}}', { error }) : t('Tìm thấy {{count}} sự kiện', { count: results.length })}</p>
+          <p className="text-sm text-muted">{loading ? t('Đang tìm…') : !error && t('Tìm thấy {{count}} sự kiện', { count: results.length })}</p>
           <label className="flex items-center gap-2 text-sm text-muted">
             <span className="shrink-0">{t('Sắp xếp')}</span>
             <select
@@ -71,6 +72,8 @@ export default function FilterResults({ category, query, filter = NO_FILTER, onF
         </div>
         {loading ? (
           <div className="grid grid-cols-1 gap-5 min-[480px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">{skeletonCards('ticket', 8)}</div>
+        ) : error ? (
+          <LoadError onRetry={reload} />
         ) : results.length ? (
           <>
             <div key={category || query} className="grid animate-pop grid-cols-1 gap-5 min-[480px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">

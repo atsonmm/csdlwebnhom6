@@ -1,3 +1,4 @@
+import { Fragment, useState } from 'react'
 import BlogSection from '@/components/sections/BlogSection'
 import CategoryRow from '@/components/sections/CategoryRow'
 import CityExplorer from '@/components/sections/CityExplorer'
@@ -12,10 +13,11 @@ import { useTranslation } from 'react-i18next'
 /** Trang chủ "/" */
 export default function HomePage() {
   const { t } = useTranslation()
+  const [tries, setTries] = useState(0) // bấm "Thử lại": dựng lại mọi khu để cùng tải lại dữ liệu
   return (
-    <>
+    <Fragment key={tries}>
       <h1 className="sr-only">{t('TicketNow: mua vé concert, sân khấu và sự kiện')}</h1>
-      <HeroBanner />
+      <HeroBanner onRetry={() => setTries((n) => n + 1)} />
       <FeaturedEvents />
       <CommunityEvents />
       <TrendingEvents />
@@ -25,6 +27,6 @@ export default function HomePage() {
       <WeekendSchedule />
       <CityExplorer />
       <BlogSection />
-    </>
+    </Fragment>
   )
 }
