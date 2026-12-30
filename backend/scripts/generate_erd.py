@@ -85,7 +85,7 @@ def build_svg(data: dict) -> tuple[str, int, int]:
         heights.append(y)
     missing = sorted(set(tables) - placed)  # bảng mới chưa có trong LAYOUT → thêm vào cột cuối
     for n in missing:
-        x = MARGIN + 3 * (COL_W + GAP_X)
+        x = MARGIN + (len(LAYOUT) - 1) * (COL_W + GAP_X)
         y = heights[-1]
         h = HEAD_H + ROW_H * len(tables[n]["cols"]) + 8
         pos[n], colors[n] = (x, y, h), "#555"
