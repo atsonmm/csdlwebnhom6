@@ -821,5 +821,12 @@
   "Mật khẩu hiện tại": "Current password",
   "Tối thiểu 8 ký tự": "At least 8 characters",
   "Đang đổi…": "Changing…",
-  "Đã đổi mật khẩu": "Password changed"
+  "Đã đổi mật khẩu": "Password changed",
+  "Hoạt động": "Activity",
+  "Đơn đã thanh toán": "Paid orders",
+  "Vé đã mua": "Tickets bought",
+  "Tổng chi tiêu": "Total spent",
+  "Đơn hàng gần đây": "Recent orders",
+  "Tất cả →": "All →",
+  "Chưa có đơn hàng nào.": "No orders yet."
 }
