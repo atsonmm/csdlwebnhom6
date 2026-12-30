@@ -16,6 +16,7 @@ import { useCheckout } from '@/hooks/useCheckout'
 import { confirmOrder, getPaymentStatus, startPayment } from '@/services/checkout'
 import { formatVND } from '@/utils/format'
 import { cn } from '@/utils/utils'
+import { usePageTitle } from '@/hooks/usePageTitle'
 
 const pad = (n) => String(n).padStart(2, '0')
 const POLL_MS = 3000
@@ -45,6 +46,7 @@ function Timer({ left }) {
  */
 export default function QrPayPage() {
   const { t } = useTranslation()
+  usePageTitle(t('Thanh toán'))
   const { orderId } = useParams()
   const navigate = useNavigate()
   const toast = useToast()

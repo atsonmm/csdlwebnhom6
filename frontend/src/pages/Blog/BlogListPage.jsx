@@ -5,6 +5,7 @@ import { blogCategories, blogImage, blogPosts } from '@/constants/discover'
 import Container from '@/components/common/Container'
 import ImagePlaceholder from '@/components/common/ImagePlaceholder'
 import Tabs from '@/components/common/Tabs'
+import { usePageTitle } from '@/hooks/usePageTitle'
 
 /** Thẻ bài viết trong danh sách bản tin */
 export function PostCard({ post }) {
@@ -28,6 +29,7 @@ export function PostCard({ post }) {
 /** Trang riêng cho bản tin: /ban-tin?muc=su-kien|bi-kip|uu-dai */
 export default function BlogListPage() {
   const { t } = useTranslation()
+  usePageTitle(t('Bản tin'))
   const [params, setParams] = useSearchParams()
   const cat = blogCategories.some((c) => c.id === params.get('muc')) ? params.get('muc') : 'all'
   const posts = cat === 'all' ? blogPosts : blogPosts.filter((p) => p.cat === cat)

@@ -217,7 +217,7 @@ function AdminDesk() {
         </div>
         <p className="flex items-center gap-1.5 text-xs text-muted">
           <ExternalLink className="size-3.5" />
-          <Link to="/" className="underline underline-offset-2 hover:text-ink">
+          <Link to="/" className="inline-flex min-h-11 items-center underline md:min-h-0 underline-offset-2 hover:text-ink">
             Xem trang khách
           </Link>
           để kiểm tra sự kiện vừa duyệt.

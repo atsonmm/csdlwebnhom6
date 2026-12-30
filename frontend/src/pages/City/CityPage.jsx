@@ -8,6 +8,7 @@ import { cn } from '@/utils/utils'
 import TicketCard from '@/components/cards/TicketCard'
 import Container from '@/components/common/Container'
 import NotFoundPage from '../NotFound/NotFoundPage'
+import { usePageTitle } from '@/hooks/usePageTitle'
 
 /** Toàn bộ sự kiện trong một thành phố: /thanh-pho/:cityId (từ nút "Hiện tất cả" ở mục Theo thành phố) */
 export default function CityPage() {
@@ -15,6 +16,7 @@ export default function CityPage() {
   const { cityId } = useParams()
   const city = cities.find((c) => c.id === cityId)
   const { events, loading, error } = useEvents({ limit: 200, sort: 'start' })
+  usePageTitle(city && t(city.name))
   if (!city) return <NotFoundPage />
   const list = events.filter((e) => inCity(cityId, e.city))
 

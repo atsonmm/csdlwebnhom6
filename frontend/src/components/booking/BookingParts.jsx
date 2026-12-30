@@ -20,12 +20,12 @@ export function Steps({ step }) {
                 'grid size-8 shrink-0 place-items-center rounded-full border border-line text-sm font-semibold',
                 state === 'done' && 'bg-ok text-bg',
                 state === 'current' && 'bg-accent text-white',
-                state === 'todo' && 'bg-surface text-ink/40',
+                state === 'todo' && 'bg-surface text-muted',
               )}
             >
               {state === 'done' ? <Check className="size-4" strokeWidth={3} /> : n}
             </span>
-            <span className={cn('hidden text-sm font-bold sm:block', state === 'todo' && 'text-ink/40')}>{t(label)}</span>
+            <span className={cn('hidden text-sm font-bold sm:block', state === 'todo' && 'text-muted')}>{t(label)}</span>
             {n < items.length && <span className={cn('h-0.5 flex-1 rounded', step > n ? 'bg-ok' : 'bg-ink/15')} />}
           </li>
         )

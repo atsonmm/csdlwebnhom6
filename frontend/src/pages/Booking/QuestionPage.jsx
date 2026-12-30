@@ -12,6 +12,7 @@ import { getQuestions, saveAnswers } from '@/services/checkout'
 import { TERMS_QUESTION, buyerErrors, missingAnswers } from './buyerFields'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/utils/utils'
+import { usePageTitle } from '@/hooks/usePageTitle'
 
 const mark = (q) => (q.required ? <span className="text-danger"> *</span> : null)
 
@@ -81,6 +82,7 @@ function Question({ q, value, onChange }) {
 /** Bước Bảng câu hỏi: /dat-ve/:orderId/cau-hoi — người nhận vé + câu hỏi do ban tổ chức dựng; lưu vào đơn đang giữ chỗ */
 export default function QuestionPage() {
   const { t } = useTranslation()
+  usePageTitle(t('Bảng câu hỏi'))
   const { orderId } = useParams()
   const navigate = useNavigate()
   const toast = useToast()

@@ -26,7 +26,7 @@ const STAMPS = {
   cobalt: 'border-accent text-accent',
   tomato: 'border-danger text-danger',
   amber: 'border-[#a87400] text-[#a87400]',
-  muted: 'border-line text-ink/60',
+  muted: 'border-line text-muted',
   ink: 'border-line text-ink',
 }
 
@@ -64,7 +64,7 @@ export function Toggle({ items, value, onChange }) {
           role="tab"
           aria-selected={value === it.id}
           onClick={() => onChange(it.id)}
-          className={cn('press h-9 whitespace-nowrap rounded-sm border border-line px-3.5 text-sm font-bold', value === it.id ? 'bg-ink text-bg' : 'bg-surface')}
+          className={cn('press h-11 whitespace-nowrap rounded-sm border border-line px-3.5 text-sm font-bold md:h-9', value === it.id ? 'bg-ink text-bg' : 'bg-surface')}
         >
           {it.label}
         </button>

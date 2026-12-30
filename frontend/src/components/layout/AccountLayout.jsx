@@ -22,7 +22,7 @@ export default function AccountLayout({ title, children }) {
   return (
     <Container className="py-6 md:py-10">
       <nav aria-label={t('Đường dẫn trang')} className="flex flex-wrap items-center gap-2 text-xs text-muted">
-        <Link to="/" className="hover:text-ink hover:underline">{t('Trang chủ')}</Link>
+        <Link to="/" className="inline-flex min-h-11 items-center hover:text-ink hover:underline">{t('Trang chủ')}</Link>
         {current && <><ChevronRight className="size-3.5" aria-hidden /><span>{t(current.label)}</span></>}
         <ChevronRight className="size-3.5" aria-hidden />
         <span aria-current="page" className="font-semibold text-ink">{title}</span>

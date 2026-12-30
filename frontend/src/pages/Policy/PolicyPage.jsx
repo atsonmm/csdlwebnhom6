@@ -5,14 +5,15 @@ import { cn } from '@/utils/utils'
 import { PolicyContent } from '@/components/legal/Policy'
 import Container from '@/components/common/Container'
 import { useTranslation } from 'react-i18next'
+import { usePageTitle } from '@/hooks/usePageTitle'
 
 /** Trang văn bản pháp lý (điều khoản, chính sách, quy chế…) */
 export default function PolicyPage({ id }) {
   const { t } = useTranslation()
   const navigate = useNavigate()
+  usePageTitle(t(POLICIES[id].title))
   useEffect(() => {
     window.scrollTo(0, 0)
-    document.title = `${POLICIES[id].title} · TicketNow`
   }, [id])
 
   return (

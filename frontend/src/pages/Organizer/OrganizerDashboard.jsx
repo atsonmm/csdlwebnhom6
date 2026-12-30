@@ -226,10 +226,10 @@ function EventDrawer({ ev, open, onToggle, onEdit, onCancel }) {
         </div>
         <div className="grid items-center gap-4 p-5 md:grid-cols-[1.4fr_1fr_auto] md:gap-8">
           <div className="min-w-0">
-            <h3 className="flex items-center gap-1.5 text-lg font-medium">
+            <h2 className="flex items-center gap-1.5 text-lg font-medium">
               <span className="truncate">{ev.title}</span>
-              <ChevronDown aria-hidden className={cn('size-4 shrink-0 transition-transform', open && '')} />
-            </h3>
+              <ChevronDown aria-hidden className={cn('size-4 shrink-0 transition-transform', open && '-scale-y-100')} />
+            </h2>
             <p className="text-sm text-muted">
               {cat?.label} · {ev.startTime} · {ev.city}
             </p>

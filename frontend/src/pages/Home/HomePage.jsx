@@ -16,6 +16,7 @@ export default function HomePage({ category, query, onClearFilter }) {
   if (category || query) return <FilterResults category={category} query={query} onClear={onClearFilter} />
   return (
     <>
+      <h1 className="sr-only">{t('TicketNow: mua vé concert, sân khấu và sự kiện')}</h1>
       <HeroBanner />
       <FeaturedEvents />
       <CommunityEvents />

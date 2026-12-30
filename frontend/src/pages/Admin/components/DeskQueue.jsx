@@ -173,7 +173,7 @@ export default function DeskQueue({ queue, onPreview, onDecideEvent, onGo }) {
               role="tab"
               aria-selected={kind === k.id}
               onClick={() => setKind(k.id)}
-              className={cn('h-7 rounded-sm px-2.5 text-xs font-semibold', kind === k.id ? 'bg-ink text-bg' : 'text-ink-2 hover:bg-ink/5')}
+              className={cn('h-11 rounded-sm md:h-7 px-2.5 text-xs font-semibold', kind === k.id ? 'bg-ink text-bg' : 'text-ink-2 hover:bg-ink/5')}
             >
               {k.label} {count(k.id)}
             </button>

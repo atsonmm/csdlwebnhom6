@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import Button from '@/components/common/Button'
 import { categories } from '@/constants/navigation'
 import { cn } from '@/utils/utils'
 
@@ -25,7 +26,7 @@ export default function PendingCard({ item, onDecide, onPreview }) {
     <li className="relative pt-3">
       <span aria-hidden className="absolute left-0 top-0 h-4 w-24 rounded-t-sm border border-b-0 border-line bg-accent" />
       <div className="relative overflow-hidden rounded-sm rounded-tl-none border border-line bg-surface p-5">
-        <h3 className="text-lg font-medium">{item.title}</h3>
+        <h2 className="text-lg font-medium">{item.title}</h2>
         <p className="text-sm text-muted">
           {item.orgName} · gửi {ago(item.createdAt)}
         </p>
@@ -51,16 +52,16 @@ export default function PendingCard({ item, onDecide, onPreview }) {
             </div>
           </div>
         ) : (
-          <div className="mt-4 flex flex-wrap gap-3">
-            <button type="button" disabled={!!stamped} onClick={() => decide('approve')} className="press rounded-sm border border-ok px-4 py-2 text-xs font-semibold uppercase tracking-[0.1em] text-ok hover:bg-ok hover:text-bg">
+          <div className="mt-4 flex flex-wrap gap-2">
+            <Button size="sm" variant="accent" disabled={!!stamped} onClick={() => decide('approve')}>
               Đóng dấu duyệt
-            </button>
-            <button type="button" disabled={!!stamped} onClick={() => setRejecting(true)} className="press rounded-sm border border-line px-4 py-2 text-sm font-bold hover:bg-ink hover:text-bg">
-              Trả lại
-            </button>
-            <button type="button" onClick={() => onPreview(item.id)} className="rounded-sm px-3 py-2 text-sm font-bold underline underline-offset-2 hover:text-danger">
+            </Button>
+            <Button size="sm" variant="light" onClick={() => onPreview(item.id)}>
               Xem hồ sơ
-            </button>
+            </Button>
+            <Button size="sm" variant="dangerLight" disabled={!!stamped} onClick={() => setRejecting(true)}>
+              Trả lại
+            </Button>
           </div>
         )}
         {stamped && (

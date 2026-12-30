@@ -20,10 +20,12 @@ import { confirmOrder, getQuestions, startPayment } from '@/services/checkout'
 import { DEFAULT_TERMS } from '@/pages/Organizer/create/questions'
 import { TERMS_QUESTION } from './buyerFields'
 import { useTranslation } from 'react-i18next'
+import { usePageTitle } from '@/hooks/usePageTitle'
 
 /** Bước Thanh toán: /dat-ve/:orderId/thanh-toan — mã giảm giá + phương thức; xác nhận đơn đang giữ chỗ → vé điện tử */
 export default function PaymentPage() {
   const { t } = useTranslation()
+  usePageTitle(t('Thanh toán'))
   const { orderId } = useParams()
   const navigate = useNavigate()
   const toast = useToast()

@@ -12,6 +12,7 @@ import { useToast } from '@/components/common/Toast'
 import { slugPath } from '@/utils/eventFormat'
 import { formatVND, seatCode } from '@/utils/format'
 import { useTranslation } from 'react-i18next'
+import { usePageTitle } from '@/hooks/usePageTitle'
 
 const inputCls = 'h-10 w-full rounded-sm border border-line bg-white px-3 text-sm outline-none transition focus:border-accent'
 
@@ -242,6 +243,7 @@ function GroupForm({ group: g, feePct = 0, cutoffHours = 2, onSubmit }) {
 /** Trang /ban-lai-ve — người bán: vé có thể bán lại, tin đang bán, tin đã đóng, tiền đã nhận */
 export default function SellerResalePage() {
   const { t: tr } = useTranslation()
+  usePageTitle(tr('Bán lại vé'))
   const { user, ready } = useAuth()
   const { data, loading, error, reload, createListing, cancelListing } = useResaleMine(Boolean(user))
   const toast = useToast()

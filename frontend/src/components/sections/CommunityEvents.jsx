@@ -9,7 +9,8 @@ import { useTranslation } from 'react-i18next'
 /** Sự kiện do Ban tổ chức đăng và đã được sàn duyệt (lấy từ máy chủ) */
 export default function CommunityEvents() {
   const { t } = useTranslation()
-  const events = useCommunityEvents()
+  // Suất đã diễn không còn là "mới": bỏ khỏi hàng này (trang sự kiện vẫn mở được)
+  const events = useCommunityEvents().filter((e) => e.saleState !== 'ended')
   if (!events.length) return null
   return (
     <Section

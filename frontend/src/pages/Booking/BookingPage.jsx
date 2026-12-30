@@ -23,6 +23,7 @@ import Container from '@/components/common/Container'
 import { useToast } from '@/components/common/Toast'
 import NotFoundPage from '../NotFound/NotFoundPage'
 import { useTranslation } from 'react-i18next'
+import { usePageTitle } from '@/hooks/usePageTitle'
 
 
 /* ==================== Luồng đặt vé cho một suất diễn ==================== */
@@ -314,6 +315,7 @@ export default function BookingPage() {
   const [params, setParams] = useSearchParams()
   const { user, ready } = useAuth()
   const { event, loading } = useEvent(slug)
+  usePageTitle(event && `${tr('Chọn vé')}: ${event.title}`)
   const { map, loading: mapLoading, error: mapError } = useMap(event?.map)
   const [epoch, setEpoch] = useState(0) // tăng sau khi hủy đơn cũ: dựng lại Booking để tải lại tồn kho / ghế
   const navigate = useNavigate()
@@ -344,7 +346,7 @@ export default function BookingPage() {
     }} />
     <Container className="py-6 md:py-10">
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <Link to={slugPath(event.slug)} onClick={picking ? queue.leave : undefined} className="inline-flex items-center gap-1.5 text-sm font-semibold text-muted hover:text-ink">
+        <Link to={slugPath(event.slug)} onClick={picking ? queue.leave : undefined} className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-muted hover:text-ink">
           <ArrowLeft className="size-4" /> {tr('Quay lại sự kiện')}
         </Link>
         <div className="flex items-center gap-3">
