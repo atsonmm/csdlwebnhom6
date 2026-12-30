@@ -224,7 +224,14 @@ Khách quét QR, chuyển tiền thật vào tài khoản của nhóm; SePay bá
    SEPAY_WEBHOOK_KEY=<khoá ở bước 2>
    ```
 5. Sao lưu CSDL (mục C, vì có migration 0029), rồi build lại backend và frontend.
-6. Đặt thử một vé và chuyển 5.000 ₫. Vé phải tự hiện trong vài giây.
+6. Kiểm tra backend đã nhận cấu hình, phải hiện `{'auto': True, 'maxAmount': 5000}`:
+
+   ```bash
+   docker compose exec backend python -c "from app.services import payments; print(payments.public_config())"
+   ```
+
+   `None`: thiếu `BANK_ACCOUNT` hoặc sai `BANK_CODE`. `'auto': False`: thiếu `SEPAY_WEBHOOK_KEY`.
+7. Đặt thử một vé và chuyển 5.000 ₫. Vé phải tự hiện trong vài giây.
 
 | Cấu hình | Kết quả |
 |---|---|
