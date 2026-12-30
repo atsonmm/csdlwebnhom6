@@ -1,15 +1,95 @@
 import { categories } from '@/constants/navigation'
 
-/** Bộ lọc → địa chỉ trang danh sách: { category } → /su-kien?danh-muc=…, { query } → /su-kien?q=… ; không lọc gì → /su-kien (tất cả sự kiện) */
-export function eventListPath({ category, query } = {}) {
-  if (category) return `/su-kien?${new URLSearchParams({ 'danh-muc': category })}`
-  if (query) return `/su-kien?${new URLSearchParams({ q: query })}`
-  return '/su-kien'
+/* ==========================================================================
+   Bộ lọc trang danh sách sự kiện — nằm hết trên địa chỉ nên F5, Back và gửi link đều giữ nguyên.
+   /su-kien?danh-muc=nhac-song&ngay=cuoi-tuan&gia=duoi-200&thanh-pho=Hà+Nội&trang-thai=dang-ban
+   ========================================================================== */
+export const DAYS = [
+  { id: 'hom-nay', label: 'Hôm nay' },
+  { id: 'cuoi-tuan', label: 'Cuối tuần này' },
+  { id: 'thang-nay', label: 'Tháng này' },
+  { id: 'tu-chon', label: 'Tự chọn ngày' },
+]
+export const PRICES = [
+  { id: 'duoi-200', label: 'Dưới 200K', min: 0, max: 200_000 },
+  { id: '200-500', label: '200K – 500K', min: 200_000, max: 500_000 },
+  { id: '500-1000', label: '500K – 1 triệu', min: 500_000, max: 1_000_000 },
+  { id: 'tu-1000', label: 'Từ 1 triệu', min: 1_000_000, max: Infinity },
+]
+export const STATUSES = [
+  { id: 'dang-ban', label: 'Đang bán', states: ['on-sale', 'new', 'low'] },
+  { id: 'sap-mo', label: 'Sắp mở bán', states: ['coming'] },
+  { id: 'het-ve', label: 'Hết vé / đóng bán', states: ['sold-out', 'closed'] },
+  { id: 'da-dien', label: 'Đã diễn ra', states: ['ended'] },
+]
+
+const PARAM = { category: 'danh-muc', query: 'q', day: 'ngay', from: 'tu', to: 'den', price: 'gia', city: 'thanh-pho', status: 'trang-thai' }
+
+/** Bộ lọc → địa chỉ trang danh sách; không lọc gì → /su-kien (tất cả sự kiện). Có danh mục thì bỏ từ khoá; ngày từ–đến chỉ đi với "Tự chọn ngày" */
+export function eventListPath(filter = {}) {
+  const f = { ...filter }
+  if (f.category) f.query = ''
+  if (f.day !== 'tu-chon') f.from = f.to = ''
+  const params = new URLSearchParams()
+  for (const [key, name] of Object.entries(PARAM)) if (f[key]) params.set(name, f[key])
+  return params.size ? `/su-kien?${params}` : '/su-kien'
 }
 
-/** Địa chỉ → bộ lọc. Danh mục lạ (gõ tay, link hỏng) coi như không chọn; có danh mục thì bỏ qua từ khoá */
+const known = (list, id) => (list.some((x) => x.id === id) ? id : '')
+const date = (s) => (/^\d{4}-\d{2}-\d{2}$/.test(s || '') ? s : '')
+
+/** Địa chỉ → bộ lọc. Giá trị lạ (gõ tay, link hỏng) coi như không chọn */
 export function readEventFilter(params) {
-  const id = params.get('danh-muc')
-  const category = categories.some((c) => c.id === id) ? id : null
-  return { category, query: category ? '' : (params.get('q') || '').trim() }
+  const get = (key) => params.get(PARAM[key])
+  const category = known(categories, get('category')) || null
+  const day = known(DAYS, get('day'))
+  const custom = day === 'tu-chon'
+  return {
+    category,
+    query: category ? '' : (get('query') || '').trim(),
+    day,
+    from: custom ? date(get('from')) : '',
+    to: custom ? date(get('to')) : '',
+    price: known(PRICES, get('price')),
+    city: (get('city') || '').trim(),
+    status: known(STATUSES, get('status')),
+  }
+}
+
+/** Số ô lọc đang bật (không tính danh mục, từ khoá) */
+export const countFilters = (f = {}) => [f.day, f.price, f.city, f.status].filter(Boolean).length
+
+const DAY_MS = 86_400_000
+const isoDay = (ms) => new Date(ms).toISOString().slice(0, 10)
+
+/** [từ, đến] dạng yyyy-mm-dd theo giờ Việt Nam; '' = không giới hạn */
+function dayRange({ day, from, to }, now) {
+  const vn = now.getTime() + 7 * 3_600_000
+  const today = isoDay(vn)
+  if (day === 'hom-nay') return [today, today]
+  if (day === 'cuoi-tuan') {
+    const dow = new Date(vn).getUTCDay()
+    const sat = vn + (dow === 0 ? -1 : 6 - dow) * DAY_MS // Chủ nhật vẫn thuộc cuối tuần này
+    return [isoDay(sat), isoDay(sat + DAY_MS)]
+  }
+  if (day === 'thang-nay') return [`${today.slice(0, 7)}-01`, `${today.slice(0, 7)}-31`]
+  if (day === 'tu-chon') return from && to && from > to ? [to, from] : [from, to]
+  return ['', '']
+}
+
+/** Lọc các thẻ của GET /api/events (start là suất đầu, dạng ISO giờ Việt Nam) */
+export function filterEvents(events, filter = {}, now = new Date()) {
+  const [from, to] = dayRange(filter, now)
+  const price = PRICES.find((p) => p.id === filter.price)
+  const status = STATUSES.find((s) => s.id === filter.status)
+  return events.filter((e) => {
+    const on = e.start.slice(0, 10)
+    return (
+      (!from || on >= from) &&
+      (!to || on <= to) &&
+      (!price || (e.minPrice >= price.min && e.minPrice < price.max)) &&
+      (!filter.city || e.city === filter.city) &&
+      (!status || status.states.includes(e.saleState))
+    )
+  })
 }

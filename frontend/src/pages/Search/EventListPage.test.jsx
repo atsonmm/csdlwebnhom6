@@ -87,3 +87,26 @@ test('on the home page no category is marked as chosen', () => {
   open('/')
   expect(bar().getByRole('button', { name: 'Tất cả' })).toHaveAttribute('aria-pressed', 'false')
 })
+
+test('the filters narrow the list, go into the address and can be cleared', async () => {
+  const events = fixture('event-list').events
+  const city = events[0].city
+  open('/su-kien')
+  await screen.findByText(`Tìm thấy ${events.length} sự kiện`)
+  await userEvent.selectOptions(screen.getByLabelText('Thành phố'), city)
+  expect(new URLSearchParams(at.split('?')[1]).get('thanh-pho')).toBe(city)
+  expect(screen.getByText(`Tìm thấy ${events.filter((e) => e.city === city).length} sự kiện`)).toBeInTheDocument()
+  // đổi danh mục vẫn giữ ô lọc; "Tất cả" bỏ hết
+  await userEvent.click(bar().getByRole('button', { name: 'Thể thao' }))
+  expect(new URLSearchParams(at.split('?')[1]).get('thanh-pho')).toBe(city)
+  await userEvent.click(bar().getByRole('button', { name: 'Tất cả' }))
+  expect(at).toBe('/su-kien')
+})
+
+test('filters from the address are applied; no match offers to clear them', async () => {
+  open('/su-kien?ngay=tu-chon&tu=1999-01-01&den=1999-01-02')
+  expect(await screen.findByText('Không có sự kiện khớp bộ lọc. Thử nới bớt điều kiện nhé.')).toBeInTheDocument()
+  expect(screen.getByLabelText('Từ ngày')).toHaveValue('1999-01-01')
+  await userEvent.click(screen.getAllByRole('button', { name: 'Xoá bộ lọc' }).at(-1))
+  expect(at).toBe('/su-kien')
+})
