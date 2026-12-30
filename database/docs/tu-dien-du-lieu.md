@@ -215,3 +215,43 @@ Quy tắc đáng chú ý:
 - Bán theo danh sách (`list`) thì không có sơ đồ, các kiểu còn lại bắt buộc có.
 - Sự kiện đã huỷ phải đủ lý do, thời điểm và người huỷ.
 - Phường / xã phải thuộc đúng tỉnh (khoá ngoại ghép).
+
+## Suất diễn và hạng vé
+
+### `shows`
+
+Các suất của một sự kiện.
+
+| Cột | Kiểu | Bắt buộc | Khoá | Ý nghĩa |
+|---|---|---|---|---|
+| `event_id` | integer | có | PK; FK → `events` | Sự kiện. |
+| `id` | varchar(13) | có | PK | Mã suất dạng `YYYYMMDD-HHMM`. |
+| `starts_at` | timestamptz | có |  | Giờ bắt đầu. |
+| `end_time` | time | có |  | Giờ kết thúc. |
+| `active` | boolean | có |  | Sai là đã bỏ suất nhưng còn giữ vì có đơn. |
+
+Quy tắc đáng chú ý:
+
+- Khoá chính gồm cả sự kiện và mã suất.
+
+### `ticket_tiers`
+
+Hạng vé của sự kiện.
+
+| Cột | Kiểu | Bắt buộc | Khoá | Ý nghĩa |
+|---|---|---|---|---|
+| `event_id` | integer | có | PK; FK → `events` | Sự kiện. |
+| `id` | varchar(60) | có | PK | Mã hạng trong sự kiện. |
+| `name` | text | có |  | Tên hạng. |
+| `price` | integer | có |  | Giá một vé (đồng). |
+| `capacity` | integer | có |  | Sức chứa mỗi suất. |
+| `max_per_order` | integer | có |  | Số vé tối đa mỗi đơn. |
+| `perks` | text | có |  | Quyền lợi. |
+| `group_id` | varchar(60) |  |  | Nhóm tương ứng trên sơ đồ. |
+| `sort_order` | integer | có |  | Thứ tự hiển thị. |
+| `active` | boolean | có |  | Sai là đã ngừng bán hạng này. |
+| `seated` | boolean | có |  | Đúng là bán theo ghế, sai là bán theo số lượng. |
+
+Quy tắc đáng chú ý:
+
+- Giá và sức chứa không âm, giới hạn mỗi đơn lớn hơn 0.
