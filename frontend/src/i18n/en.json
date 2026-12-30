@@ -867,5 +867,7 @@
   "Nhập mã NHIP50 ở bước thanh toán cho đơn hàng từ 500.000 ₫ để được giảm ngay 50.000 ₫.": "Enter code NHIP50 at checkout on orders from 500,000 ₫ to get 50,000 ₫ off.",
   "Mã áp dụng cho mọi sự kiện đang bán trên TicketNow, mỗi tài khoản dùng một lần, không quy đổi thành tiền mặt.": "The code works for every event on sale on TicketNow, can be used once per account and cannot be exchanged for cash.",
   "Chủ thẻ thành viên được mua vé sớm 48 giờ trước giờ mở bán chung với các sự kiện tham gia chương trình.": "Membership card holders can buy tickets 48 hours before general sale for participating events.",
-  "Ngoài ra, chủ thẻ nhận quà tặng độc quyền tại quầy check-in của mỗi đêm diễn.": "Card holders also receive an exclusive gift at the check-in desk on every show night."
+  "Ngoài ra, chủ thẻ nhận quà tặng độc quyền tại quầy check-in của mỗi đêm diễn.": "Card holders also receive an exclusive gift at the check-in desk on every show night.",
+  "Tên A → Z": "Name A → Z",
+  "Không tải được": "Could not load"
 }
