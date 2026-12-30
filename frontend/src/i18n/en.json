@@ -800,5 +800,11 @@
   "Ngày hết hạn": "Expiry date",
   "Thông tin thẻ được mã hoá và không lưu trên TicketNow.": "Card details are encrypted and not stored on TicketNow.",
   "Xác nhận thanh toán {{v0}}": "Confirm payment of {{v0}}",
-  "Điền thông tin thẻ và xác nhận để nhận vé.": "Enter your card details and confirm to get your tickets."
+  "Điền thông tin thẻ và xác nhận để nhận vé.": "Enter your card details and confirm to get your tickets.",
+  "Chỉ nhận thẻ Visa hoặc Mastercard": "Only Visa or Mastercard is accepted",
+  "Số thẻ không hợp lệ": "Invalid card number",
+  "Nhập tên in trên thẻ": "Enter the name on the card",
+  "Định dạng MM/YY": "Use the MM/YY format",
+  "Thẻ đã hết hạn": "This card has expired",
+  "CVV gồm 3 chữ số": "CVV must be 3 digits"
 }
