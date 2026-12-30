@@ -13,7 +13,7 @@ các bảng theo nhóm nghiệp vụ. Sơ đồ ERD (Hình~\ref{fig:erd}) đư�
 \begin{tabular}{|p{3.4cm}|p{10.6cm}|}
 \hline
 \textbf{Nhóm} & \textbf{Bảng}\\\hline
-Tài khoản, Ban tổ chức & \code{users}, \code{sessions}, \code{password\_resets}, \code{organizers}, \code{organizer\_applications}\\\hline
+Tài khoản, Ban tổ chức & \code{users}, \code{sessions}, \code{password\_resets}, \code{organizers}, \code{organizer\_applications}, \code{money\_codes}\\\hline
 Danh mục sự kiện & \code{categories}, \code{events}, \code{shows}, \code{home\_slots}, \code{provinces}, \code{wards}\\\hline
 Hạng vé, sơ đồ chỗ & \code{ticket\_tiers}, \code{venue\_maps}, \code{map\_groups}, \code{map\_zones}, \code{map\_seats}\\\hline
 Bán vé & \code{coupons}, \code{orders}, \code{order\_items}, \code{tickets}, \code{tier\_stock}, \code{seat\_holds}, \code{event\_queue}, \code{bank\_transactions}\\\hline
@@ -53,6 +53,8 @@ Tài chính, quản trị & \code{withdrawals}, \code{admin\_audit\_log}\\\hline
       \code{resolution\_note}. Khoản đã ra vé thì không đánh dấu được.
 \item \code{organizer\_applications}: hồ sơ xin làm Ban tổ chức (thông tin đơn vị, người liên hệ, tài khoản nhận tiền). Admin duyệt thì
       mới ghi vào \code{organizers} và đổi vai trò tài khoản; bị trả lại thì có lý do và người dùng được nộp lại.
+\item \code{money\_codes}: mã xác nhận gửi qua email khi rút tiền hoặc đổi tài khoản nhận tiền. CSDL chỉ lưu bản băm của mã; mỗi
+      người có tối đa một mã cho mỗi loại thao tác, mã có hạn dùng và chỉ được nhập sai tối đa 5 lần.
 \end{itemize}
 
 \section{Quy tắc được bảo vệ ngay trong CSDL}
@@ -122,6 +124,7 @@ cho sự kiện cũ, 0017 điền \code{refund\_amount} cho đơn đã hoàn); b
 0026 & đăng nhập bằng Google & 0027 & ảnh đại diện, ngày sinh, giới tính\\\hline
 0028 & phòng chờ theo sự kiện & 0029 & sổ tiền chuyển khoản SePay\\\hline
 0030 & đối soát tiền chuyển khoản & 0031 & hồ sơ đăng ký Ban tổ chức\\\hline
+0032 & mã xác nhận thao tác tiền & &\\\hline
 \end{tabular}
 \end{table}
 
