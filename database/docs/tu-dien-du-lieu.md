@@ -672,3 +672,23 @@ Câu trả lời theo đơn.
 Quy tắc đáng chú ý:
 
 - Câu hỏi đã có người trả lời thì không xoá được.
+
+## Quản trị
+
+### `admin_audit_log`
+
+Nhật ký thao tác của Admin.
+
+| Cột | Kiểu | Bắt buộc | Khoá | Ý nghĩa |
+|---|---|---|---|---|
+| `id` | integer | có | PK | Mã dòng. |
+| `admin_id` | integer |  | FK → `users` | Admin thực hiện. |
+| `action` | varchar(30) | có |  | Loại thao tác, ví dụ duyệt sự kiện, khoá tài khoản. |
+| `target_type` | varchar(20) | có |  | Loại đối tượng bị tác động. |
+| `target_id` | varchar(40) | có |  | Mã đối tượng. |
+| `summary` | text | có |  | Mô tả ngắn. |
+| `created_at` | timestamptz | có |  | Lúc thực hiện. |
+
+Quy tắc đáng chú ý:
+
+- Chỉ nhận các loại thao tác trong danh sách của ràng buộc `ck_admin_audit_action`.
