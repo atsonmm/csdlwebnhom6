@@ -886,5 +886,13 @@
   "Không tải được": "Could not load",
   "TicketNow: mua vé concert, sân khấu và sự kiện": "TicketNow: tickets for concerts, theatre and events",
   "Còn thiếu": "Still missing",
-  "Tích ô đồng ý ở trên để thanh toán.": "Tick the agreement box above to pay."
+  "Tích ô đồng ý ở trên để thanh toán.": "Tick the agreement box above to pay.",
+  "Đang bán lại": "On resale",
+  "Đã check-in": "Checked in",
+  "Thông tin cá nhân": "Personal details",
+  "Mở mã QR": "Open QR code",
+  "Mã vé": "Ticket code",
+  "Không tải được vé của bạn": "Could not load your tickets",
+  "Vé vẫn còn trong tài khoản. Kiểm tra mạng rồi thử lại.": "Your tickets are still in your account. Check your connection and try again.",
+  "Mật khẩu mới cần ít nhất 8 ký tự.": "The new password needs at least 8 characters."
 }

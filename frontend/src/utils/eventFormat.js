@@ -68,3 +68,13 @@ export function reviveEvent(api) {
     related: (api.related || []).map(toTicketCard),
   }
 }
+
+const toMinutes = (hhmm) => {
+  const [h, m] = String(hhmm || '').split(':').map(Number)
+  return h * 60 + m
+}
+/** Đơn / suất đã KẾT THÚC chưa (tính tới giờ kết thúc, không phải giờ bắt đầu; diễn qua nửa đêm vẫn đúng) */
+export const isOver = ({ start, startTime, endTime }, now = Date.now()) => {
+  const length = (toMinutes(endTime) - toMinutes(startTime) + 1440) % 1440 || 0
+  return new Date(start).getTime() + length * 60000 <= now
+}

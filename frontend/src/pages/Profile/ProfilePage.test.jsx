@@ -54,3 +54,18 @@ test('menu tài khoản: đánh dấu trang đang mở', async () => {
   expect(screen.getByRole('link', { name: 'Cài đặt tài khoản' })).toHaveAttribute('aria-current', 'page')
   expect(screen.getByRole('link', { name: 'Đơn hàng của tôi' })).toHaveAttribute('href', '/ve-cua-toi')
 })
+
+test('đổi mật khẩu: sai thì báo ngay dưới ô, không gửi lên máy chủ', async () => {
+  await open()
+  const type = (label, value) => fireEvent.change(screen.getByLabelText(label), { target: { value } })
+  type('Mật khẩu hiện tại', 'cu-12345')
+  type('Mật khẩu mới', 'ngan')
+  type('Nhập lại mật khẩu mới', 'ngan')
+  const submit = screen.getByRole('button', { name: 'Đổi mật khẩu' })
+  fireEvent.click(submit)
+  expect(screen.getByLabelText('Mật khẩu mới')).toHaveAccessibleDescription('Tối thiểu 8 ký tự')
+  type('Mật khẩu mới', 'moi-123456')
+  fireEvent.click(submit)
+  expect(screen.getByLabelText('Nhập lại mật khẩu mới')).toHaveAccessibleDescription('Mật khẩu nhập lại không khớp')
+  expect(api).not.toHaveBeenCalledWith('/auth/password', expect.anything())
+})

@@ -9,6 +9,7 @@ export function OrdersProvider({ children }) {
   const { user } = useAuth()
   const [orders, setOrders] = useState([])
   const [loading, setLoading] = useState(false)
+  const [failed, setFailed] = useState(false) // lần tải gần nhất bị lỗi: đừng báo "chưa có vé nào"
 
   useEffect(() => {
     if (!user) {
@@ -18,8 +19,12 @@ export function OrdersProvider({ children }) {
     let alive = true
     setLoading(true)
     api('/orders')
-      .then((d) => alive && setOrders(d.orders))
-      .catch(() => {})
+      .then((d) => {
+        if (!alive) return
+        setOrders(d.orders)
+        setFailed(false)
+      })
+      .catch(() => alive && setFailed(true))
       .finally(() => alive && setLoading(false))
     return () => {
       alive = false
@@ -30,8 +35,11 @@ export function OrdersProvider({ children }) {
   const reload = useCallback(() => {
     if (!user) return Promise.resolve()
     return api('/orders')
-      .then((d) => setOrders(d.orders))
-      .catch(() => {})
+      .then((d) => {
+        setOrders(d.orders)
+        setFailed(false)
+      })
+      .catch(() => setFailed(true))
   }, [user])
 
   /** Tạo đơn trên máy chủ (máy chủ tự tính giá & trừ vé). Lỗi → ném ApiError */
@@ -44,7 +52,7 @@ export function OrdersProvider({ children }) {
   /** Đưa đơn vừa thanh toán (POST /orders/{id}/confirm) vào danh sách "Vé của tôi" mà không cần tải lại */
   const addOrder = useCallback((order) => setOrders((prev) => [order, ...prev.filter((o) => o.id !== order.id)]), [])
 
-  const value = useMemo(() => ({ orders, loading, createOrder, addOrder, reload }), [orders, loading, createOrder, addOrder, reload])
+  const value = useMemo(() => ({ orders, loading, failed, createOrder, addOrder, reload }), [orders, loading, failed, createOrder, addOrder, reload])
   return <OrdersContext.Provider value={value}>{children}</OrdersContext.Provider>
 }
 

@@ -11,6 +11,7 @@ import AccountLayout from '@/components/layout/AccountLayout'
 import Tabs from '@/components/common/Tabs'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/utils/utils'
+import { isOver } from '@/utils/eventFormat'
 import { usePageTitle } from '@/hooks/usePageTitle'
 
 const STATUSES = [
@@ -29,7 +30,7 @@ export default function MyTicketsPage() {
   const { t: tr } = useTranslation()
   usePageTitle(tr('Vé của tôi'))
   const { user, ready } = useAuth()
-  const { orders, loading, reload } = useOrders()
+  const { orders, loading, failed, reload } = useOrders()
   const [status, setStatus] = useState('all')
   const [tab, setTab] = useState('upcoming')
 
@@ -56,10 +57,9 @@ export default function MyTicketsPage() {
     )
   }
 
-  const now = Date.now()
   // Đơn đang giữ chỗ không có ở đây (máy chủ chỉ trả đơn đã thanh toán hoặc đã hoàn / huỷ)
   const hasStatus = (o, id) => id === 'all' || (o.status === 'paid') === (id === 'paid')
-  const inTab = (o, id) => (new Date(o.start).getTime() >= now) === (id === 'upcoming')
+  const inTab = (o, id) => isOver(o) === (id === 'past')
   const shown = orders.filter((o) => hasStatus(o, status))
   const list = shown.filter((o) => inTab(o, tab))
   const tabs = TABS.map((x) => ({ ...x, count: loading ? null : shown.filter((o) => inTab(o, x.id)).length }))
@@ -88,6 +88,12 @@ export default function MyTicketsPage() {
       {loading ? (
         <div className="grid place-items-center py-16">
           <Loader2 className="size-8 animate-spin text-muted" />
+        </div>
+      ) : failed && !orders.length ? (
+        <div role="alert" className="rounded-sm border border-danger bg-danger/10 p-8 text-center">
+          <p className="font-semibold text-danger">{tr('Không tải được vé của bạn')}</p>
+          <p className="mt-1 text-sm">{tr('Vé vẫn còn trong tài khoản. Kiểm tra mạng rồi thử lại.')}</p>
+          <Button variant="light" className="mt-4" onClick={reload}>{tr('Thử lại')}</Button>
         </div>
       ) : list.length ? (
         <div key={status + tab} className="animate-pop space-y-7">

@@ -61,7 +61,7 @@ export function OrderList({ orders }) {
         return (
           <li key={o.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-sm">
             <span className="min-w-0">
-              <Link to={`/su-kien/${o.slug}`} className="block truncate font-semibold hover:underline">{o.event}</Link>
+              <Link to={`/su-kien/${o.slug}`} className="block truncate py-2 font-semibold hover:underline md:py-0">{o.event}</Link>
               <span className="text-xs text-muted">#{o.id} · {fmtDate(o.createdAt)}</span>
             </span>
             <span className="flex items-center gap-2">
@@ -79,15 +79,14 @@ const GENDERS = [['male', 'Nam'], ['female', 'Nữ'], ['other', 'Khác']]
 const formOf = (u) => ({ name: u.name || '', email: u.email || '', phone: u.phone || '', birthDate: u.birthDate || '', gender: u.gender || '' })
 const today = () => new Date().toLocaleDateString('sv-SE') // YYYY-MM-DD theo giờ máy
 
-/** Ô nhập có nhãn phía trên */
-function Field({ label, locked, ...props }) {
+/** Ô nhập có nhãn phía trên; locked = email Google, không đổi được */
+function Field({ locked, ...props }) {
   const { t } = useTranslation()
   return (
-    <div>
-      <p aria-hidden className="mb-1.5 text-sm font-semibold">{t(label)}</p>
+    <div className="o-nhap">
       <div className="relative">
-        <TextField label={label} placeholder="" disabled={locked} {...props} />
-        {locked && <CircleCheck className="absolute right-3 top-3.5 size-5 text-ok" aria-hidden />}
+        <TextField showLabel disabled={locked} {...props} />
+        {locked && <CircleCheck className="absolute bottom-3.5 right-3 size-5 text-ok" aria-hidden />}
       </div>
       {locked && <p className="mt-1.5 text-xs text-muted">{t('Email đã được Google xác minh nên không đổi được.')}</p>}
     </div>
@@ -146,6 +145,7 @@ export default function ProfilePage() {
   const [error, setError] = useState('')
   const [form, setForm] = useState(formOf({}))
   const [pw, setPw] = useState({ current: '', password: '', confirm: '' })
+  const [pwError, setPwError] = useState({}) // lỗi hiện ngay dưới ô sai
   const [busy, setBusy] = useState('')
 
   const load = useCallback(() => {
@@ -181,7 +181,9 @@ export default function ProfilePage() {
   }
   const changePw = async (e) => {
     e.preventDefault()
-    if (pw.password !== pw.confirm) return toast(t('Mật khẩu nhập lại không khớp'))
+    const wrong = pw.password.length < 8 ? { password: 'Tối thiểu 8 ký tự' } : pw.password !== pw.confirm ? { confirm: 'Mật khẩu nhập lại không khớp' } : {}
+    setPwError(wrong)
+    if (Object.keys(wrong).length) return
     setBusy('pw')
     try {
       await api('/auth/password', { method: 'POST', body: { current: pw.current, password: pw.password } })
@@ -200,14 +202,15 @@ export default function ProfilePage() {
       {!data && !error && <Loader2 className="mx-auto my-16 size-8 animate-spin text-muted" />}
       {data && (
         <>
-          <form onSubmit={save} className="mx-auto max-w-sm space-y-5">
+          <Box title={t('Thông tin cá nhân')}>
+          <form onSubmit={save} className="grid gap-5 sm:grid-cols-2 [&>:not(.o-nhap)]:sm:col-span-2">
             <AvatarPicker user={user} onChange={(avatarUrl) => updateUser({ ...user, avatarUrl })} />
             <p className="text-center text-sm text-muted">{t('Thông tin chính xác giúp bạn mua vé nhanh hơn và xác thực vé khi cần.')}</p>
             <Field label="Họ và tên" autoComplete="name" value={form.name} onChange={set('name')} />
             <Field label="Số điện thoại" type="tel" autoComplete="tel" value={form.phone} onChange={set('phone')} />
             <Field label="Email" type="email" autoComplete="email" locked={data.user.emailLocked} value={form.email} onChange={set('email')} />
             <Field label="Ngày sinh" type="date" autoComplete="bday" min="1900-01-01" max={today()} value={form.birthDate} onChange={set('birthDate')} />
-            <fieldset>
+            <fieldset className="o-nhap">
               <legend className="mb-1.5 text-sm font-semibold">{t('Giới tính')}</legend>
               <div className="flex gap-6">
                 {GENDERS.map(([id, label]) => (
@@ -220,16 +223,18 @@ export default function ProfilePage() {
             </fieldset>
             <Button type="submit" variant="accent" className="w-full" disabled={busy === 'profile'}>{busy === 'profile' ? t('Đang lưu…') : t('Lưu thay đổi')}</Button>
           </form>
+          </Box>
 
-          <div className="mt-12 space-y-6">
+          <div className="mt-6 space-y-6">
             {/* Tài khoản tạo bằng Google không có mật khẩu → không hiện phần đổi mật khẩu */}
             {data.user.hasPassword && (
               <Box title={t('Đổi mật khẩu')}>
                 <form onSubmit={changePw} className="max-w-sm space-y-4">
-                  <TextField label="Mật khẩu hiện tại" type="password" autoComplete="current-password" value={pw.current} onChange={(e) => setPw((p) => ({ ...p, current: e.target.value }))} />
-                  <TextField label="Mật khẩu mới" type="password" autoComplete="new-password" hint="Tối thiểu 8 ký tự" value={pw.password} onChange={(e) => setPw((p) => ({ ...p, password: e.target.value }))} />
-                  <TextField label="Nhập lại mật khẩu mới" type="password" autoComplete="new-password" value={pw.confirm} onChange={(e) => setPw((p) => ({ ...p, confirm: e.target.value }))} />
-                  <Button type="submit" variant="dark" disabled={busy === 'pw' || !pw.current || !pw.password}>{busy === 'pw' ? t('Đang đổi…') : t('Đổi mật khẩu')}</Button>
+                  <TextField showLabel label="Mật khẩu hiện tại" type="password" autoComplete="current-password" value={pw.current} onChange={(e) => setPw((p) => ({ ...p, current: e.target.value }))} />
+                  <TextField showLabel error={pwError.password} label="Mật khẩu mới" type="password" autoComplete="new-password" value={pw.password} onChange={(e) => setPw((p) => ({ ...p, password: e.target.value }))} />
+                  <TextField showLabel error={pwError.confirm} label="Nhập lại mật khẩu mới" type="password" autoComplete="new-password" value={pw.confirm} onChange={(e) => setPw((p) => ({ ...p, confirm: e.target.value }))} />
+                  <p className="text-xs text-muted">{t('Mật khẩu mới cần ít nhất 8 ký tự.')}</p>
+                  <Button type="submit" variant="dark" disabled={busy === 'pw' || !pw.current || !pw.password || !pw.confirm}>{busy === 'pw' ? t('Đang đổi…') : t('Đổi mật khẩu')}</Button>
                 </form>
               </Box>
             )}
