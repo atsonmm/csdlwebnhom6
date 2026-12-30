@@ -54,9 +54,9 @@ export function CopyRow({ label, value }) {
   }
   return (
     <div className="flex items-center justify-between gap-3 border-b border-line py-2.5 last:border-b-0">
-      <dt className="text-sm text-muted">{label}</dt>
-      <dd className="flex items-center gap-2 text-right text-sm font-semibold">
-        <span className="break-all">{value}</span>
+      <dt className="min-w-0 text-sm text-muted">{label}</dt>
+      <dd className="flex shrink-0 items-center gap-2 text-right text-sm font-semibold">
+        <span className="max-w-[46vw] break-words">{value}</span>
         <button type="button" onClick={copy} aria-label={t('Sao chép {{label}}', { label })} className="grid size-8 shrink-0 place-items-center rounded-sm border border-line hover:bg-bg">
           <Copy className="size-3.5" />
         </button>

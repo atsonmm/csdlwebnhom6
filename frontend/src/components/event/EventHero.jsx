@@ -115,11 +115,11 @@ export default function EventHero({ event, onBuy, onShowTickets, saleClosed = fa
           </button>
 
           {ended ? (
-            <Button variant="light" size="lg" className="mt-4 w-full" disabled>
+            <Button variant="light" size="lg" className={cn('mt-4 w-full', !preview && 'max-lg:hidden')} disabled>
               {tr('Sự kiện đã diễn ra')}
             </Button>
           ) : onSale ? (
-            <Button variant="accent" size="lg" className="mt-4 w-full" onClick={onBuy} disabled={preview || soldOut || saleClosed}>
+            <Button variant="accent" size="lg" className={cn('mt-4 w-full', !preview && 'max-lg:hidden')} onClick={onBuy} disabled={preview || soldOut || saleClosed}>
               {saleClosed ? tr('Đã đóng bán vé') : soldOut ? tr('Đã bán hết vé') : tr('Mua vé ngay')}
             </Button>
           ) : (

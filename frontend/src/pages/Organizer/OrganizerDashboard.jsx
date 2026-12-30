@@ -413,7 +413,7 @@ function OrganizerDesk() {
             <StatCard tone="tomato" eyebrow="Đang bán" value={live} note={`${pending} sự kiện chờ sàn đóng dấu`} />
           </div>
 
-          <div className="grid gap-6 xl:grid-cols-[1fr_400px]">
+          <div className="grid grid-cols-1 gap-6 xl:grid-cols-[1fr_400px]">
             <Panel
               title="Xấp vé bán ra · 7 ngày"
               action={

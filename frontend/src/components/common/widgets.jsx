@@ -41,7 +41,7 @@ export function Stamp({ tone = 'forest', className, children }) {
 /* ==================== Khung panel ==================== */
 export function Panel({ title, action, className, children }) {
   return (
-    <section className={cn('rounded-sm border border-line bg-surface p-5 sm:p-7', className)}>
+    <section className={cn('min-w-0 rounded-sm border border-line bg-surface p-5 sm:p-7', className)}>
       {(title || action) && (
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
           {title && <h2 className="font-display text-2xl font-medium tracking-tight sm:text-[28px]">{title}</h2>}
@@ -88,19 +88,19 @@ export function BarChart({ data, valueKey, format, emptyText = 'Chưa có dữ l
 
   return (
     <div className="relative">
-      <div className={cn('flex h-64 items-end border-b-[3px] border-line sm:h-72', dense ? 'gap-0.5 sm:gap-1' : 'gap-3 sm:gap-5')}>
+      <div className={cn('flex h-64 items-end border-b-[3px] border-line sm:h-72', dense ? 'gap-0.5 sm:gap-1' : 'gap-1.5 sm:gap-5')}>
         {data.map((d, i) => {
           const v = d[valueKey]
           const top = v === max
           return (
             <div
               key={d.date ?? d.day}
-              className="group flex h-full flex-1 flex-col items-center justify-end"
+              className="group flex h-full min-w-0 flex-1 flex-col items-center justify-end"
               onMouseEnter={() => setHover(i)}
               onMouseLeave={() => setHover(null)}
             >
               {(!dense || top || hover === i) && (
-                <span className={cn('mb-1.5 whitespace-nowrap tabular-nums text-xs font-semibold transition-colors sm:text-xs', hover === i && 'text-accent')}>{format(v)}</span>
+                <span className={cn('mb-1.5 whitespace-nowrap tabular-nums text-[11px] font-semibold transition-colors sm:text-xs', hover === i && 'text-accent')}>{format(v)}</span>
               )}
               <div
                 className={cn(
@@ -114,9 +114,9 @@ export function BarChart({ data, valueKey, format, emptyText = 'Chưa có dữ l
           )
         })}
       </div>
-      <div className={cn('mt-2 flex', dense ? 'gap-0.5 sm:gap-1' : 'gap-3 sm:gap-5')}>
+      <div className={cn('mt-2 flex', dense ? 'gap-0.5 sm:gap-1' : 'gap-1.5 sm:gap-5')}>
         {data.map((d, i) => (
-          <span key={d.date ?? d.day} className="flex-1 overflow-visible whitespace-nowrap text-center tabular-nums text-xs font-semibold">
+          <span key={d.date ?? d.day} className={cn('flex min-w-0 flex-1 justify-center whitespace-nowrap tabular-nums text-[11px] font-semibold sm:text-xs', dense && i % (labelStep * 2) !== 0 && 'max-sm:invisible')}>
             {!dense || i % labelStep === 0 ? labelOf(d) : ''}
           </span>
         ))}

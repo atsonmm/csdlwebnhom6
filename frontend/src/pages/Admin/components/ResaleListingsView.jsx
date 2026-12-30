@@ -42,7 +42,7 @@ function ListingRow({ l, onDone }) {
   return (
     <li className="space-y-3 py-4">
       <div className="flex flex-wrap items-center gap-3">
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 flex-1 basis-56">
           <p className="truncate font-semibold">
             {l.id} · {l.eventTitle}
           </p>
@@ -76,7 +76,7 @@ function ListingRow({ l, onDone }) {
             onChange={(e) => setReason(e.target.value)}
             maxLength={300}
             placeholder="Lý do gỡ (5–300 ký tự, ghi vào nhật ký)"
-            className="h-9 min-w-0 flex-1 rounded-sm border border-line bg-white px-3 text-sm outline-none focus:border-accent"
+            className="h-9 min-w-0 flex-1 basis-56 rounded-sm border border-line bg-white px-3 text-sm outline-none focus:border-accent"
           />
           <Button size="sm" variant="danger" disabled={busy || reason.trim().length < 5} onClick={remove}>
             Xác nhận gỡ

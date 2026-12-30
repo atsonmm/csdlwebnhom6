@@ -132,9 +132,9 @@ function ShowTiers({ event, show }) {
         {groups.map((g) => {
           const stock = stockOf(g.remaining)
           return (
-            <li key={g.id} className="flex items-center gap-3 rounded-sm border border-line bg-white px-4 py-3">
+            <li key={g.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-sm border border-line bg-white px-4 py-3">
               {g.color && <span className="h-4 w-6 shrink-0 rounded border border-line" style={{ background: g.color }} />}
-              <div className="min-w-0 flex-1">
+              <div className="min-w-0 flex-1 basis-32">
                 <p className={cn('font-bold', g.remaining === 0 && 'text-ink/40')}>
                   {g.label}
                   {g.zones.length > 1 && <span className="ml-1.5 text-xs font-normal text-muted">{g.zones.length} khu</span>}

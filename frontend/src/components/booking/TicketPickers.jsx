@@ -106,7 +106,7 @@ export function ListPicker({ tiers, qty, onQty }) {
           const n = qty[t.id] || 0
           return (
             <li key={t.id} className={cn('flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-line px-5 py-4 last:border-b-0', n > 0 && 'bg-accent/10')}>
-              <div className="min-w-0 flex-1">
+              <div className="min-w-0 flex-1 max-sm:basis-full">
                 <p className={cn('font-bold', soldOut && 'text-ink/40')}>{t.name}</p>
                 <p className="mt-0.5 text-xs text-muted">{t.perks}</p>
                 <p className="mt-1 tabular-nums text-[11px] font-semibold text-muted">
@@ -115,7 +115,7 @@ export function ListPicker({ tiers, qty, onQty }) {
                 </p>
                 {t.quotaFull && <p className="mt-0.5 text-xs font-semibold text-danger">{tr('Bạn đã mua đủ vé hạng này')}</p>}
               </div>
-              <p className={cn('text-lg font-semibold', soldOut ? 'text-ink/40 line-through' : 'text-ok')}>{formatVND(t.price)}</p>
+              <p className={cn('text-lg font-semibold max-sm:mr-auto', soldOut ? 'text-ink/40 line-through' : 'text-ok')}>{formatVND(t.price)}</p>
               <Stepper label={t.name} value={n} max={Math.min(t.max, t.remaining)} disabled={soldOut} onChange={(v) => onQty(t, v)} />
             </li>
           )

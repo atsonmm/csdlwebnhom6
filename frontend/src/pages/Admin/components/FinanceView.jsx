@@ -41,7 +41,7 @@ function Row({ w, onDone, base, who }) {
   return (
     <li className="space-y-3 py-4">
       <div className="flex flex-wrap items-center gap-3">
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 flex-1 basis-56">
           <p className="font-semibold">
             {who} · <span className="tabular-nums">{formatVND(w.amount)}</span>
           </p>
@@ -73,7 +73,7 @@ function Row({ w, onDone, base, who }) {
             onChange={(e) => setNote(e.target.value)}
             maxLength={300}
             placeholder="Lý do từ chối (3–300 ký tự, người nhận sẽ thấy)"
-            className="h-9 min-w-0 flex-1 rounded-sm border border-line bg-white px-3 text-sm outline-none focus:border-accent"
+            className="h-9 min-w-0 flex-1 basis-56 rounded-sm border border-line bg-white px-3 text-sm outline-none focus:border-accent"
           />
           <Button size="sm" variant="danger" disabled={busy || note.trim().length < 3} onClick={() => decide('rejected')}>
             Xác nhận từ chối

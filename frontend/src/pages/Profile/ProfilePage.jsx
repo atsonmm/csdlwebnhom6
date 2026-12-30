@@ -39,9 +39,9 @@ export function StatRow({ stats }) {
     [t('Tổng chi tiêu'), formatVND(stats.spent)],
   ]
   return (
-    <div className="grid grid-cols-3 gap-3">
+    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
       {items.map(([label, v]) => (
-        <div key={label} className="rounded-sm border border-line bg-bg p-3">
+        <div key={label} className="rounded-sm border border-line bg-bg p-3 max-sm:last:col-span-2">
           <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-muted">{label}</p>
           <p className="mt-1 font-display text-2xl font-medium tabular-nums">{v}</p>
         </div>

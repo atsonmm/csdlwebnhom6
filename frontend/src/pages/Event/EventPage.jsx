@@ -107,14 +107,14 @@ function EventView({ event: baseEvent }) {
     <div className="pb-24 lg:pb-0">
       <Container className="pt-5 md:pt-8">
         <nav aria-label="Breadcrumb" className="mb-4 flex items-center gap-1.5 text-xs text-muted">
-          <Link to="/" className="inline-flex min-h-11 items-center hover:text-ink hover:underline">
+          <Link to="/" className="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap hover:text-ink hover:underline">
             {tr('Trang chủ')}
           </Link>
-          <ChevronRight className="size-3.5" />
-          <Link to={`/?danh-muc=${event.category}`} className="inline-flex min-h-11 items-center hover:text-ink hover:underline">
+          <ChevronRight className="size-3.5 shrink-0" />
+          <Link to={`/?danh-muc=${event.category}`} className="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap hover:text-ink hover:underline">
             {event.categoryLabel}
           </Link>
-          <ChevronRight className="size-3.5" />
+          <ChevronRight className="size-3.5 shrink-0" />
           <span className="truncate font-semibold text-ink">{event.title}</span>
         </nav>
 
@@ -156,7 +156,7 @@ function EventView({ event: baseEvent }) {
       )}
 
       {/* Thanh mua vé cố định trên mobile */}
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 px-4 py-3 backdrop-blur lg:hidden">
+      <div data-bottom-bar className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 px-4 py-3 backdrop-blur lg:hidden">
         <div className="mx-auto flex max-w-site items-center gap-3">
           <div className="flex-1">
             <p className="text-xs text-muted">{tr('Giá từ')}</p>
