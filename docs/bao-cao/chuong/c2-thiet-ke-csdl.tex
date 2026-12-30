@@ -20,6 +20,7 @@ Bán vé & \code{coupons}, \code{orders}, \code{order\_items}, \code{tickets}, \
 Câu hỏi khi đặt vé & \code{event\_questions}, \code{order\_answers}\\\hline
 Chợ vé bán lại & \code{resale\_listings}, \code{resale\_listing\_tickets}, \code{resale\_earnings}, \code{resale\_withdrawals}\\\hline
 Tài chính, quản trị & \code{withdrawals}, \code{admin\_audit\_log}\\\hline
+Lưu, theo dõi & \code{saved\_events}, \code{organizer\_follows}, \code{sale\_reminders}\\\hline
 \end{tabular}
 \end{table}
 
@@ -55,6 +56,8 @@ Tài chính, quản trị & \code{withdrawals}, \code{admin\_audit\_log}\\\hline
       mới ghi vào \code{organizers} và đổi vai trò tài khoản; bị trả lại thì có lý do và người dùng được nộp lại.
 \item \code{money\_codes}: mã xác nhận gửi qua email khi rút tiền hoặc đổi tài khoản nhận tiền. CSDL chỉ lưu bản băm của mã; mỗi
       người có tối đa một mã cho mỗi loại thao tác, mã có hạn dùng và chỉ được nhập sai tối đa 5 lần.
+\item \code{saved\_events}, \code{organizer\_follows}, \code{sale\_reminders}: sự kiện khách đã lưu, Ban tổ chức khách theo dõi và lời
+      nhắc mở bán. Cả ba dùng khoá chính ghép nên bấm hai lần không sinh hai dòng; \code{sent\_at} còn trống nghĩa là chưa gửi email nhắc.
 \end{itemize}
 
 \section{Quy tắc được bảo vệ ngay trong CSDL}
@@ -124,7 +127,7 @@ cho sự kiện cũ, 0017 điền \code{refund\_amount} cho đơn đã hoàn); b
 0026 & đăng nhập bằng Google & 0027 & ảnh đại diện, ngày sinh, giới tính\\\hline
 0028 & phòng chờ theo sự kiện & 0029 & sổ tiền chuyển khoản SePay\\\hline
 0030 & đối soát tiền chuyển khoản & 0031 & hồ sơ đăng ký Ban tổ chức\\\hline
-0032 & mã xác nhận thao tác tiền & &\\\hline
+0032 & mã xác nhận thao tác tiền & 0033 & lưu, theo dõi, nhắc mở bán\\\hline
 \end{tabular}
 \end{table}
 
