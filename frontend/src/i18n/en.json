@@ -789,5 +789,9 @@
   "Sao chép {{label}}": "Copy {{label}}",
   "Đang kiểm tra giao dịch…": "Checking the transaction…",
   "Tôi đã chuyển khoản {{v0}}": "I have transferred {{v0}}",
-  "Chuyển khoản xong, bấm “Tôi đã chuyển khoản” để nhận vé.": "After the transfer, press “I have transferred” to get your tickets."
+  "Chuyển khoản xong, bấm “Tôi đã chuyển khoản” để nhận vé.": "After the transfer, press “I have transferred” to get your tickets.",
+  "Thanh toán bằng ví điện tử": "Pay with an e-wallet",
+  "Mở ứng dụng ví, chọn “Quét mã” và quét mã bên dưới.": "Open your wallet app, choose “Scan” and scan the code below.",
+  "QUÉT BẰNG VÍ": "SCAN WITH WALLET",
+  "Môi trường thử nghiệm: chưa kết nối cổng thanh toán thật, không trừ tiền và không lưu thông tin thanh toán.": "Test environment: no real payment gateway is connected, you will not be charged and payment details are not stored."
 }
