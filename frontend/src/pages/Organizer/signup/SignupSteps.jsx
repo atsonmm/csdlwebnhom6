@@ -1,3 +1,4 @@
+import { BANKS } from '@/constants/banks'
 import { Building2, User } from 'lucide-react'
 import { categories } from '@/constants/navigation'
 import { useProvinces } from '@/hooks/useLocations'
@@ -110,7 +111,12 @@ export function StepBank({ d, set, errors }) {
       </p>
       <div className="grid gap-5 sm:grid-cols-2">
         <Field label="Ngân hàng" required error={errors.bankName}>
-          <input className={inputCls} {...text('bankName')} maxLength={60} placeholder="Vietcombank" />
+          <select className={inputCls} {...text('bankName')}>
+            <option value="">Chọn ngân hàng</option>
+            {BANKS.map((b) => (
+              <option key={b}>{b}</option>
+            ))}
+          </select>
         </Field>
         <Field label="Chi nhánh" hint="Không bắt buộc.">
           <input className={inputCls} {...text('branch')} maxLength={60} placeholder="Hà Nội" />

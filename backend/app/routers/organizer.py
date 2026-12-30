@@ -3,10 +3,11 @@ Router chỉ khai báo đường dẫn + quyền; xử lý nằm ở app/control
 from fastapi import APIRouter, BackgroundTasks, Depends, Query
 from sqlalchemy.orm import Session
 from app.middlewares.auth import require_role
+from app.middlewares.ratelimit import LoginLimiter, get_login_limiter
 from app.config.database import get_db
 from app.models.users import User
 from app.services import manage
-from app.schemas.organizer import CheckinIn, CancelIn, VenueMapSpecIn, WithdrawalIn
+from app.schemas.organizer import CheckinIn, CancelIn, PayoutAccountIn, VenueMapSpecIn, WithdrawalIn
 from app.controllers import organizer_controller as ctrl
 
 router = APIRouter(tags=["Ban tổ chức — vận hành"])
@@ -63,6 +64,13 @@ def organizer_request_withdrawal(body: WithdrawalIn, user: User = Depends(requir
                                  db: Session = Depends(get_db)) -> dict:
     """Gửi yêu cầu rút tiền về ngân hàng: tối thiểu 50.000 ₫, không quá số dư khả dụng"""
     return ctrl.organizer_request_withdrawal(body, user, db)
+
+
+@router.put("/organizer/payout")
+def organizer_save_payout(body: PayoutAccountIn, tasks: BackgroundTasks, user: User = Depends(require_role("organizer")),
+                          db: Session = Depends(get_db), limiter: LoginLimiter = Depends(get_login_limiter)) -> dict:
+    """Lưu / đổi tài khoản nhận tiền: cần mật khẩu, ngân hàng trong danh sách, không có yêu cầu rút đang chờ; đổi xong gửi email báo"""
+    return ctrl.organizer_save_payout(body, user, db, tasks, limiter)
 
 
 @router.get("/organizer/top-customers")

@@ -17,7 +17,8 @@ import ReportsView from '@/pages/Organizer/components/ReportsView'
 import OrganizerSignup from '@/pages/Organizer/signup/OrganizerSignup'
 import EventWizard from '@/pages/Organizer/create/EventWizard'
 import { removeDraft } from '@/hooks/useDraftState'
-import WithdrawalsView, { MIN_WITHDRAW, WithdrawDialog, useWithdrawals } from '@/pages/Organizer/components/WithdrawalsView'
+import OrgWithdrawDialog from '@/pages/Organizer/components/OrgWithdrawDialog'
+import WithdrawalsView, { MIN_WITHDRAW, useWithdrawals } from '@/pages/Organizer/components/WithdrawalsView'
 import { BarChart, Panel, Progress, StatCard, Stamp, Toggle } from '@/components/common/widgets'
 import Button from '@/components/common/Button'
 import { useToast } from '@/components/common/Toast'
@@ -384,7 +385,7 @@ function OrganizerDesk() {
           {bal ? `Đang tạm giữ: ${money(bal.held)} ₫ — rút được sau khi sự kiện diễn xong` : wd.error || `Đã trừ phí sàn ${FEE_RATE}%`}
         </p>
         {bal?.pending > 0 && <p className="mt-1 text-xs font-medium">Chờ duyệt: {money(bal.pending)} ₫</p>}
-        <Button variant="light" className="mt-4 w-full" disabled={!bal || bal.available < MIN_WITHDRAW} onClick={() => setWithdrawing(true)}>
+        <Button variant="light" className="mt-4 w-full" disabled={!bal || bal.available < MIN_WITHDRAW} onClick={() => (wd.data.account ? setWithdrawing(true) : onNav('withdrawals'))}>
           Rút về ngân hàng
         </Button>
       </div>
@@ -413,7 +414,7 @@ function OrganizerDesk() {
       {error && <ErrorBox message={error} />}
 
       {view === 'withdrawals' ? (
-        <WithdrawalsView wd={wd} onWithdraw={() => setWithdrawing(true)} />
+        <WithdrawalsView wd={wd} onWithdraw={() => setWithdrawing(true)} onAccountSaved={reload} />
       ) : view === 'orders' ? (
         <OrdersView events={events} />
       ) : view === 'reports' ? (
@@ -551,16 +552,16 @@ function OrganizerDesk() {
           {data && <WatchList events={events} onOpen={openEvent} onAll={() => onNav('events')} />}
         </>
       )}
-      {withdrawing && bal && (
-        <WithdrawDialog
+      {withdrawing && bal && wd.data.account && (
+        <OrgWithdrawDialog
           available={bal.available}
-          defaults={data?.organizer?.payout}
+          account={wd.data.account}
           onClose={() => setWithdrawing(false)}
           onDone={(r) => {
             if (!r) return wd.reload() // 409: số dư đã đổi
             setWithdrawing(false)
-            wd.setData((d) => ({ balance: r.balance, withdrawals: [r.withdrawal, ...(d?.withdrawals || [])] }))
-            toast(`Đã gửi yêu cầu rút ${money(r.withdrawal.amount)} ₫`)
+            wd.setData((d) => ({ ...d, balance: r.balance, withdrawals: [r.withdrawal, ...(d?.withdrawals || [])] }))
+            toast(`Đã gửi yêu cầu ${r.withdrawal.code}: rút ${money(r.withdrawal.amount)} ₫`)
           }}
         />
       )}

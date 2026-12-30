@@ -60,7 +60,7 @@ async function fillAll() {
   await userEvent.selectOptions(screen.getByLabelText(/Tỉnh/), '1')
   await userEvent.type(screen.getByLabelText(/Địa chỉ trụ sở/), '1 Tràng Tiền')
   await next()
-  await userEvent.type(screen.getByLabelText(/^\* Ngân hàng/), 'BIDV')
+  await userEvent.selectOptions(screen.getByLabelText(/^\* Ngân hàng/), 'BIDV')
   await userEvent.type(screen.getByLabelText(/Số tài khoản/), '1234 567890')
   await userEvent.type(screen.getByLabelText(/Chủ tài khoản/), 'CONG TY ABC')
   await next()

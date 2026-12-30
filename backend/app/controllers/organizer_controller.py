@@ -3,9 +3,10 @@ import re
 from fastapi import BackgroundTasks
 from sqlalchemy.orm import Session
 from app.middlewares.errors import not_found
+from app.middlewares.ratelimit import LoginLimiter
 from app.models.users import User
-from app.services import checkin, manage, notify, org_events, org_maps, org_orders, org_reports, withdrawals
-from app.schemas.organizer import CheckinIn, CancelIn, VenueMapSpecIn, WithdrawalIn
+from app.services import checkin, manage, notify, org_events, org_maps, org_orders, org_reports, payout_accounts, withdrawals
+from app.schemas.organizer import CheckinIn, CancelIn, PayoutAccountIn, VenueMapSpecIn, WithdrawalIn
 
 
 def parse_event_id(raw: str, message: str) -> int:
@@ -72,7 +73,8 @@ def organizer_update_event(event_id: str, body: manage.OrgEventIn, user: User, d
 
 def organizer_withdrawals(user: User, db: Session) -> dict:
     # GET /organizer/withdrawals
-    return {"balance": withdrawals.balance(db, user.id),
+    return {"balance": withdrawals.balance(db, user.id), "events": withdrawals.events_of(db, user.id),
+            **payout_accounts.view(db, user),
             "withdrawals": [withdrawals.to_json(w) for w in withdrawals.list_for(db, user.id)]}
 
 
@@ -85,6 +87,19 @@ def organizer_request_withdrawal(body: WithdrawalIn, user: User, db: Session) ->
     except Exception:
         db.rollback()
         raise
+    return result
+
+
+def organizer_save_payout(body: PayoutAccountIn, user: User, db: Session, tasks: BackgroundTasks, limiter: LoginLimiter) -> dict:
+    # PUT /organizer/payout — khoá organizers + kiểm yêu cầu đang chờ trong MỘT transaction
+    try:
+        result = payout_accounts.save(db, user, body, limiter)
+        email = user.email
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
+    notify.payout_account_changed(tasks, db, email, result["account"])
     return result
 
 

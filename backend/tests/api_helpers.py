@@ -51,6 +51,13 @@ def make_org_event(db: Session, *, slug: str, status: str = "approved", org_desc
     return ev
 
 
+def save_account(db: Session, organizer_id: int, number: str = "0123456789", bank: str = "Vietcombank") -> None:
+    """Tài khoản nhận tiền đã lưu của Ban tổ chức (điều kiện để gửi yêu cầu rút)"""
+    org = db.get(Organizer, organizer_id)
+    org.bank_name, org.bank_account_number, org.bank_account_holder = bank, number, "CONG TY SU KIEN THU"
+    db.commit()
+
+
 def drop_event(db: Session, ev: Event) -> None:
     """Xoá một sự kiện (và đơn của nó) nhưng giữ Ban tổ chức"""
     from app.models.sales import Order

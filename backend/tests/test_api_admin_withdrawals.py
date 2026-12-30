@@ -7,12 +7,12 @@ from sqlalchemy.orm import Session
 
 from app.models.payouts import Withdrawal
 from app.models.users import User
-from app.services import withdrawals
-from tests.api_helpers import drop_org_event, make_org_event
+from app.services import payments, withdrawals
+from tests.api_helpers import drop_org_event, make_org_event, save_account
 from tests.booking_helpers import insert_order, login, make_customer
 from tests.concurrency import race, winner_loser
 
-BANK = {"bankName": "Vietcombank", "accountNo": "0123456789", "accountName": "CONG TY SU KIEN THU"}
+REF = "FT2636400001"
 HOLD = 0.3
 
 
@@ -24,7 +24,8 @@ def desk(c, api, api_db, auth_db):
     buyer = make_customer(api_db, "khach-duyet-rut@x.vn")
     for _ in range(2):
         insert_order(api_db, buyer, ev.slug, ev._test_show_id, [("ve-1", 1)])
-    w = withdrawals.request(api_db, ev.organizer_id, {"amount": 100000, **BANK})
+    save_account(api_db, ev.organizer_id)
+    w = withdrawals.request(api_db, ev.organizer_id, {"amount": 100000})
     api_db.commit()
     admin = make_customer(api_db, "quantri-rut@x.vn")
     admin.role = "admin"
@@ -54,7 +55,7 @@ def test_admin_lists_pending_with_org_name(c, desk, engine):
 
 
 def test_mark_paid_sets_processed(c, desk, engine):
-    r = decide(c, desk["w"].id, "paid")
+    r = decide(c, desk["w"].id, "paid", REF)
     assert r.status_code == 200, r.text
     w = r.json()["withdrawal"]
     assert w["status"] == "paid" and w["processedAt"].endswith("+07:00") and w["orgName"] == "Đơn vị duyet-rut"
@@ -85,26 +86,26 @@ def test_bad_decision_400(c, desk):
 
 
 def test_decide_twice_409(c, desk):
-    assert decide(c, desk["w"].id, "paid").status_code == 200
+    assert decide(c, desk["w"].id, "paid", REF).status_code == 200
     r = decide(c, desk["w"].id, "rejected", "Đổi ý")
     assert r.status_code == 409 and r.json() == {"error": "Yêu cầu này đã được xử lý"}
 
 
 @pytest.mark.parametrize("wid", ["0", "99999999", "abc", "12345678901", "2147483648"])
 def test_unknown_404(c, desk, wid):
-    r = decide(c, wid, "paid")
+    r = decide(c, wid, "paid", REF)
     assert r.status_code == 404 and r.json() == {"error": "Không tìm thấy yêu cầu rút tiền"}
 
 
 def test_not_admin_403(c, desk):
     login(c, desk["buyer"].email)
     assert c.get("/api/admin/withdrawals").status_code == 403
-    assert decide(c, desk["w"].id, "paid").status_code == 403
+    assert decide(c, desk["w"].id, "paid", REF).status_code == 403
 
 
 def test_overview_counts_pending(c, desk):
     assert c.get("/api/admin/overview").json()["pendingWithdrawals"] == 1
-    decide(c, desk["w"].id, "paid")
+    decide(c, desk["w"].id, "paid", REF)
     assert c.get("/api/admin/overview").json()["pendingWithdrawals"] == 0
 
 
@@ -127,7 +128,7 @@ def test_two_admins_decide_concurrently(desk, api_db, engine, monkeypatch):
     a, b, wid = desk["admin"].id, other.id, desk["w"].id  # lấy id trước: luồng không được chạm session của test
 
     def by_a(s):
-        return withdrawals.decide(s, s.get(User, a), wid, "paid", None)
+        return withdrawals.decide(s, s.get(User, a), wid, "paid", REF)
 
     def by_b(s):
         return withdrawals.decide(s, s.get(User, b), wid, "rejected", "Sai số tài khoản")
@@ -148,16 +149,35 @@ def test_decide_rollback_on_midway_error(c, desk, engine, monkeypatch):
 
     monkeypatch.setattr(withdrawals, "to_json", boom)  # chạy SAU câu UPDATE
     with pytest.raises(RuntimeError):
-        decide(c, desk["w"].id, "paid")
+        decide(c, desk["w"].id, "paid", REF)
     monkeypatch.undo()
     with Session(engine) as s:  # kết nối khác
         row = s.get(Withdrawal, desk["w"].id)
         assert row.status == "pending" and row.processed_at is None and row.processed_by is None
 
 
-def test_paid_note_over_300_is_400_not_truncated(c, desk, engine):
-    """Ghi chú khi 'Đã chuyển' là tuỳ chọn nhưng nếu có thì cũng ≤ 300 ký tự (trước đây bị cắt ngầm)"""
-    r = decide(c, desk["w"].id, "paid", "x" * 301)
-    assert r.status_code == 400 and r.json() == {"error": "Ghi chú tối đa 300 ký tự"}
-    ok = decide(c, desk["w"].id, "paid", "  Mã GD  123  ")
-    assert ok.status_code == 200 and ok.json()["withdrawal"]["note"] == "Mã GD 123"
+@pytest.mark.parametrize("ref", [None, "", "abc", "x" * 41, "Mã 123", 12345])
+def test_paid_needs_a_bank_reference(c, desk, engine, ref):
+    r = decide(c, desk["w"].id, "paid", ref)
+    assert r.status_code == 400 and r.json() == {"error": "Vui lòng nhập mã giao dịch ngân hàng (4–40 chữ và số)"}
+    with Session(engine) as s:
+        assert s.get(Withdrawal, desk["w"].id).status == "pending"
+
+
+def test_bank_reference_is_cleaned_and_used_once(c, desk, api_db):
+    second = withdrawals.request(api_db, desk["ev"].organizer_id, {"amount": 50000})
+    api_db.commit()
+    assert decide(c, desk["w"].id, "paid", " ft26 364 00001 ").json()["withdrawal"]["note"] == REF
+    r = decide(c, second.id, "paid", REF)
+    assert r.status_code == 400 and r.json() == {"error": f"Mã giao dịch này đã dùng cho yêu cầu RT-{desk['w'].id:06d}"}
+
+
+def test_pending_request_has_transfer_qr(c, desk, api_db):
+    """Mã QR theo tài khoản chụp lúc gửi yêu cầu, không theo hồ sơ hiện tại; ngân hàng lạ thì không có mã"""
+    save_account(api_db, desk["ev"].organizer_id, "5555555555", "ACB")
+    got = lambda: {w["id"]: w for w in c.get("/api/admin/withdrawals").json()["withdrawals"]}[desk["w"].id]  # noqa: E731
+    memo = f"RT{desk['w'].id:06d}"
+    assert got()["transfer"] == {"memo": memo, "qr": payments.vietqr("970436", "0123456789", 100000, memo)}
+    api_db.get(Withdrawal, desk["w"].id).bank_name = "Ngân hàng lạ"
+    api_db.commit()
+    assert got()["transfer"]["qr"] is None

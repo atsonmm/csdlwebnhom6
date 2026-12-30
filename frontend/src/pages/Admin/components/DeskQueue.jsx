@@ -30,7 +30,8 @@ const ago = (iso) => {
 /**
  * Hàng đợi việc cần quyết định của Admin — gom từ 6 nguồn có sẵn (không có API riêng):
  * đăng ký Ban tổ chức, hồ sơ chờ duyệt, yêu cầu rút tiền BTC + bán lại, tin bán lại giá thấp, sự kiện ế đơn.
- * Việc cần nhập lý do (từ chối, gỡ tin) mở sang màn tương ứng; việc một chạm (Duyệt, Đã chuyển) làm ngay tại dòng.
+ * Việc cần nhập lý do (từ chối, gỡ tin) mở sang màn tương ứng; việc một chạm (Duyệt, Đã chuyển tiền bán lại) làm ngay tại dòng;
+ * chuyển tiền cho BTC cần mã giao dịch nên mở sang mục Rút tiền.
  */
 export function useDeskQueue({ pending, stale, refresh }) {
   const btc = useApiQuery('/admin/withdrawals', { status: 'pending', r: refresh })
@@ -65,9 +66,8 @@ function Row({ it, onPreview, onDecideEvent, onGo, onDone }) {
 
   const pay = async () => {
     setBusy(true)
-    const base = it.scope === 'btc' ? '/admin/withdrawals' : '/admin/resale-withdrawals'
     try {
-      await api(`${base}/${it.w.id}/decide`, { method: 'POST', body: { decision: 'paid' } })
+      await api(`/admin/resale-withdrawals/${it.w.id}/decide`, { method: 'POST', body: { decision: 'paid' } })
       toast(`Đã đánh dấu chuyển ${formatVND(it.w.amount)}`)
     } catch (err) {
       toast(err.message)
@@ -103,8 +103,14 @@ function Row({ it, onPreview, onDecideEvent, onGo, onDone }) {
   } else if (it.kind === 'money') {
     const w = it.w
     title = `${formatVND(w.amount)} · ${w.orgName || w.userName}${it.scope === 'resale' ? ' (bán lại vé)' : ''}`
-    sub = `${w.bankName} · khả dụng ${formatVND(w.orgAvailable ?? w.userAvailable)}${(w.orgAvailable ?? w.userAvailable) >= w.amount ? ' · hợp lệ' : ' · KHÔNG ĐỦ SỐ DƯ'}`
-    actions = (
+    sub = it.scope === 'btc'
+      ? `${w.code} · ${w.bankName} · còn lại ${formatVND(w.orgAvailable)}${w.covered ? ' · hợp lệ' : ' · KHÔNG ĐỦ SỐ DƯ'}`
+      : `${w.bankName} · khả dụng ${formatVND(w.userAvailable)}`
+    actions = it.scope === 'btc' ? (
+      <Button size="sm" variant="accent" onClick={() => onGo('money', 'withdrawals')}>
+        Xử lý
+      </Button>
+    ) : (
       <>
         <Button size="sm" variant="light" onClick={() => onGo('money', 'withdrawals')}>
           Từ chối…

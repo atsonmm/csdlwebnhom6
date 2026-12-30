@@ -25,6 +25,9 @@ AMOUNT_MSG = "Số tiền rút tối thiểu 50.000 ₫"
 BANK_MSG = "Vui lòng nhập tên ngân hàng"
 ACCOUNT_NO_MSG = "Số tài khoản chỉ gồm 6–20 chữ số"
 ACCOUNT_NAME_MSG = "Vui lòng nhập tên chủ tài khoản"
+NO_ACCOUNT_MSG = "Bạn chưa lưu tài khoản nhận tiền"
+REF_MSG = "Vui lòng nhập mã giao dịch ngân hàng (4–40 chữ và số)"
+REF_RE = re.compile(r"[A-Z0-9._/\-]{4,40}")
 ACCOUNT_NO_RE = re.compile(r"[0-9]{6,20}")  # chỉ chữ số ASCII
 
 
@@ -52,8 +55,34 @@ def balance(db: Session, organizer_id: int) -> dict:
     return balances(db, [organizer_id])[organizer_id]
 
 
+def events_of(db: Session, organizer_id: int) -> list[dict]:
+    """Bảng kê số dư theo từng sự kiện (mới diễn trước): cộng net theo state = settledNet / held của balance()"""
+    last = select(func.max(Show.starts_at)).where(Show.event_id == Event.id).correlate(Event).scalar_subquery()
+    rows = db.execute(
+        select(Event, last.label("last_start"), func.sum(Order.total).label("revenue"))
+        .join(Order, Order.event_id == Event.id)
+        .where(Event.organizer_id == organizer_id, Event.status == "approved", Order.status == "paid", Order.kind == "primary")
+        .group_by(Event.id).order_by(last.desc(), Event.id.desc())).all()
+    now, out = manage.now_utc(), []
+    for ev, last_start, revenue in rows:
+        revenue = int(revenue)
+        fee = manage.fee_of(revenue)
+        out.append({"eventId": ev.id, "title": ev.title, "lastShowAt": iso_vn(last_start), "revenue": revenue, "fee": fee,
+                    "net": revenue - fee, "state": "settled" if manage.phase_of(ev, last_start, now) == "ended" else "held"})
+    return out
+
+
+def code_of(withdrawal_id: int) -> str:
+    return f"RT-{withdrawal_id:06d}"
+
+
+def memo_of(withdrawal_id: int) -> str:
+    """Nội dung chuyển khoản: chỉ chữ và số (nhiều ngân hàng bỏ dấu gạch)"""
+    return code_of(withdrawal_id).replace("-", "")
+
+
 def to_json(w: Withdrawal, org_name: str | None = None) -> dict:
-    out = {"id": w.id, "amount": w.amount, "bankName": w.bank_name, "accountNo": w.account_no,
+    out = {"id": w.id, "code": code_of(w.id), "amount": w.amount, "bankName": w.bank_name, "accountNo": w.account_no,
            "accountName": w.account_name, "status": w.status, "note": w.note,
            "createdAt": iso_vn(w.created_at), "processedAt": iso_vn(w.processed_at)}
     if org_name is not None:
@@ -73,10 +102,16 @@ def _text(v: Any, lo: int, hi: int) -> str | None:
     return s if lo <= len(s) <= hi else None
 
 
-def _validate(body: dict) -> dict:
+def _amount(body: dict) -> int:
     amount = manage._int(body.get("amount"))
     if amount is None or amount < MIN_AMOUNT:
         raise HTTPException(400, AMOUNT_MSG)
+    return amount
+
+
+def _validate(body: dict) -> dict:
+    """Số tiền + tài khoản gõ tay — chỉ còn dùng cho rút tiền BÁN LẠI VÉ (resale_payouts)"""
+    amount = _amount(body)
     bank = _text(body.get("bankName"), 2, 60)
     if bank is None:
         raise HTTPException(400, BANK_MSG)
@@ -90,17 +125,21 @@ def _validate(body: dict) -> dict:
 
 
 def request(db: Session, organizer_id: int, body: Any) -> Withdrawal:
-    """Tạo yêu cầu rút. Khoá dòng organizers FOR UPDATE TRƯỚC khi tính số dư: hai yêu cầu của cùng BTC xếp hàng,
+    """Tạo yêu cầu rút về tài khoản ĐÃ LƯU của Ban tổ chức (chụp lại vào yêu cầu; số tài khoản gửi kèm bị bỏ qua). Khoá dòng organizers FOR UPDATE TRƯỚC khi tính số dư: hai yêu cầu của cùng BTC xếp hàng,
     bên sau thấy khoản 'pending' của bên trước → không rút quá số dư. Người gọi commit (lỗi → rollback)."""
     data = body if isinstance(body, dict) else body.model_dump()
-    v = _validate(data)
-    locked = db.scalar(select(Organizer.user_id).where(Organizer.user_id == organizer_id).with_for_update())
-    if locked is None:
+    amount = _amount(data)
+    org = db.scalar(select(Organizer).where(Organizer.user_id == organizer_id).with_for_update()
+                    .execution_options(populate_existing=True))
+    if org is None:
         raise HTTPException(404, "Không tìm thấy Ban tổ chức")
     _after_lock()
-    if v["amount"] > balance(db, organizer_id)["available"]:
+    if not org.bank_account_number:
+        raise HTTPException(409, NO_ACCOUNT_MSG)
+    if amount > balance(db, organizer_id)["available"]:
         raise HTTPException(409, NOT_ENOUGH)
-    w = Withdrawal(organizer_id=organizer_id, **v)
+    w = Withdrawal(organizer_id=organizer_id, amount=amount, bank_name=org.bank_name, account_no=org.bank_account_number,
+                   account_name=org.bank_account_holder)
     db.add(w)
     db.flush()
     db.refresh(w)
@@ -126,8 +165,22 @@ def admin_list(db: Session, status: str) -> list[dict]:
     q = q.order_by(Withdrawal.created_at, Withdrawal.id) if status == "pending" else         q.order_by(Withdrawal.created_at.desc(), Withdrawal.id.desc())
     rows = db.execute(q).all()
     bal = balances(db, list({w.organizer_id for w, _ in rows})) if rows else {}
-    return [to_json(w, name) | {"organizerId": w.organizer_id, "orgAvailable": bal[w.organizer_id]["available"]}
-            for w, name in rows]
+    return [to_json(w, name) | {"organizerId": w.organizer_id, "orgAvailable": bal[w.organizer_id]["available"],
+                                   "covered": _covered(bal[w.organizer_id])}
+            | ({"transfer": _transfer(w)} if w.status == "pending" else {}) for w, name in rows]
+
+
+def _covered(b: dict) -> bool:
+    """Tiền đã quyết toán còn đủ trả các yêu cầu đang chờ? (available bị chặn ở 0 nên không cho biết thiếu, vd đơn vừa hoàn tiền)"""
+    return b["settledNet"] - b["paid"] >= b["pending"]
+
+
+def _transfer(w: Withdrawal) -> dict:
+    """Để Admin chuyển khoản không phải gõ tay: nội dung + mã VietQR theo tài khoản chụp trong yêu cầu (ngân hàng lạ → qr None)"""
+    from app.services import payments, payout_accounts  # import muộn: payout_accounts → payments → booking
+
+    bank_bin, memo = payout_accounts.bin_of(w.bank_name), memo_of(w.id)
+    return {"memo": memo, "qr": payments.vietqr(bank_bin, w.account_no, w.amount, memo) if bank_bin else None}
 
 
 def parse_id(raw: str) -> int:
@@ -144,10 +197,19 @@ def decide(db: Session, admin: Any, withdrawal_id: int, decision: Any, note: Any
     text = " ".join(note.split()) if isinstance(note, str) else ""
     if decision == "rejected" and not 3 <= len(text) <= 300:
         raise HTTPException(400, NOTE_MSG)
-    if len(text) > 300:  # 'paid': ghi chú tuỳ chọn nhưng không cắt ngầm
-        raise HTTPException(400, "Ghi chú tối đa 300 ký tự")
+    if decision == "paid":  # cột note giữ mã giao dịch ngân hàng để hai bên đối chiếu
+        text = text.replace(" ", "").upper()
+        if not REF_RE.fullmatch(text):
+            raise HTTPException(400, REF_MSG)
+        # hai admin nhập cùng một mã cho hai yêu cầu: xếp hàng theo mã tới khi bên trước commit
+        db.execute(select(func.pg_advisory_xact_lock(func.hashtext(f"rut-tien:{text}"))))
+        _after_lock()
+        used = db.scalar(select(Withdrawal.id).where(Withdrawal.status == "paid", Withdrawal.note == text,
+                                                     Withdrawal.id != withdrawal_id).limit(1))
+        if used:
+            raise HTTPException(400, f"Mã giao dịch này đã dùng cho yêu cầu {code_of(used)}")
     w = db.scalar(update(Withdrawal).where(Withdrawal.id == withdrawal_id, Withdrawal.status == "pending")
-                  .values(status=decision, note=text or None, processed_at=func.now(), processed_by=admin.id)
+                  .values(status=decision, note=text, processed_at=func.now(), processed_by=admin.id)
                   .returning(Withdrawal).execution_options(populate_existing=True))
     if w is None:
         exists = db.scalar(select(Withdrawal.id).where(Withdrawal.id == withdrawal_id))

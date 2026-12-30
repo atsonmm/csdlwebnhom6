@@ -1,3 +1,4 @@
+import { BANKS } from '@/constants/banks'
 /* Dữ liệu và kiểm tra của hồ sơ đăng ký Ban tổ chức (4 bước). Máy chủ kiểm tra lại đúng các quy tắc này. */
 export const STEPS = ['Đơn vị', 'Liên hệ', 'Nhận tiền', 'Xác nhận']
 export const DESCRIPTION_MIN = 30
@@ -54,7 +55,7 @@ export function validateStep(step, d) {
     if (!between(d.address, 5, 200)) e.address = 'Nhập địa chỉ, từ 5 ký tự'
   } else if (step === 2) {
     const p = d.payout
-    if (!between(p.bankName, 2, 60)) e.bankName = 'Nhập tên ngân hàng'
+    if (!BANKS.includes(p.bankName)) e.bankName = 'Chọn ngân hàng trong danh sách'
     if (!/^\d{6,20}$/.test(p.accountNumber.replace(/\s/g, ''))) e.accountNumber = 'Số tài khoản gồm 6–20 chữ số'
     if (!between(p.accountHolder, 2, 60)) e.accountHolder = 'Nhập tên chủ tài khoản'
   }

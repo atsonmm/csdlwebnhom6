@@ -121,7 +121,6 @@ def update_event(db: Session, organizer_id: int, event_id: int, body: manage.Org
     if v["sale_end"] != ev.ticket_sale_end_at:  # giữ nguyên giờ đóng bán cũ (kể cả đã qua) thì không kiểm
         manage.check_sale_end_future(v["sale_end"])
     manage.apply_media(ev, v)
-    manage.apply_payout(db, organizer_id, v["payout"])
     manage.apply_organizer(db, organizer_id, v["organizer"])
     db.execute(select(TierStock.tier_id).where(TierStock.event_id == ev.id).with_for_update())  # khoá kho
     if mode == "full":

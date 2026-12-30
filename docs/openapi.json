@@ -895,9 +895,6 @@
           "organizer": {
             "title": "Organizer"
           },
-          "payout": {
-            "title": "Payout"
-          },
           "perks": {
             "title": "Perks"
           },
@@ -1028,6 +1025,24 @@
           }
         },
         "title": "PaymentStartIn",
+        "type": "object"
+      },
+      "PayoutAccountIn": {
+        "properties": {
+          "accountHolder": {
+            "title": "Accountholder"
+          },
+          "accountNumber": {
+            "title": "Accountnumber"
+          },
+          "bankName": {
+            "title": "Bankname"
+          },
+          "password": {
+            "title": "Password"
+          }
+        },
+        "title": "PayoutAccountIn",
         "type": "object"
       },
       "ProfileIn": {
@@ -1471,18 +1486,10 @@
         "type": "object"
       },
       "WithdrawalIn": {
+        "description": "Chỉ số tiền: tiền luôn về tài khoản đã lưu (PUT /organizer/payout)",
         "properties": {
-          "accountName": {
-            "title": "Accountname"
-          },
-          "accountNo": {
-            "title": "Accountno"
-          },
           "amount": {
             "title": "Amount"
-          },
-          "bankName": {
-            "title": "Bankname"
           }
         },
         "title": "WithdrawalIn",
@@ -5154,6 +5161,50 @@
           }
         },
         "summary": "Organizer Orders",
+        "tags": [
+          "Ban tổ chức — vận hành"
+        ]
+      }
+    },
+    "/api/organizer/payout": {
+      "put": {
+        "description": "Lưu / đổi tài khoản nhận tiền: cần mật khẩu, ngân hàng trong danh sách, không có yêu cầu rút đang chờ; đổi xong gửi email báo",
+        "operationId": "organizer_save_payout_api_organizer_payout_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PayoutAccountIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Organizer Save Payout Api Organizer Payout Put",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Organizer Save Payout",
         "tags": [
           "Ban tổ chức — vận hành"
         ]

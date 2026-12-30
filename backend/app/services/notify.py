@@ -180,14 +180,24 @@ def event_reviewed(db: Session, event_id: int) -> list[EmailMessage]:
 
 
 @_notice
+def payout_account_changed(db: Session, email: str | None, account: dict) -> list[EmailMessage]:
+    return _mail(email, "Tài khoản nhận tiền của bạn vừa được thay đổi", "Tiền bán vé từ giờ sẽ được chuyển về tài khoản này khi bạn rút tiền.",
+                 [("Ngân hàng", account["bankName"]), ("Tài khoản", f"•••• {account['last4']}"), ("Chủ tài khoản", account["accountHolder"])],
+                 link=("Xem tài khoản nhận tiền", "/ban-to-chuc?muc=withdrawals"),
+                 note="Nếu không phải bạn thực hiện, hãy đổi mật khẩu ngay và liên hệ hỗ trợ.")
+
+
+@_notice
 def withdrawal_decided(db: Session, w: dict, resale: bool) -> list[EmailMessage]:
     """w: JSON của yêu cầu rút; resale: của người bán lại (không thì của Ban tổ chức). Số tài khoản chỉ hiện 4 số cuối"""
     owner = select(ResaleWithdrawal.user_id).where(ResaleWithdrawal.id == w["id"]) if resale \
         else select(Withdrawal.organizer_id).where(Withdrawal.id == w["id"])
     paid = w["status"] == "paid"
     rows = [("Số tiền", _money(w["amount"])), ("Ngân hàng", w["bankName"]), ("Tài khoản", f"•••• {w['accountNo'][-4:]}")]
+    if not resale:
+        rows.insert(0, ("Mã yêu cầu", w["code"]))
     if w["note"]:
-        rows.append(("Ghi chú" if paid else "Lý do", w["note"]))
+        rows.append(("Lý do" if not paid else "Ghi chú" if resale else "Mã giao dịch", w["note"]))
     return _mail(_email_of(db, db.scalar(owner)), "Yêu cầu rút tiền đã được chuyển" if paid else "Yêu cầu rút tiền bị từ chối",
                  "TicketNow đã chuyển khoản cho yêu cầu rút tiền của bạn." if paid
-                 else "Yêu cầu rút tiền của bạn bị từ chối. Số tiền đã trở lại số dư khả dụng.", rows, link=("Xem số dư", "/ban-lai-ve" if resale else "/ban-to-chuc"), alert=not paid)
+                 else "Yêu cầu rút tiền của bạn bị từ chối. Số tiền đã trở lại số dư khả dụng.", rows, link=("Xem số dư", "/ban-lai-ve" if resale else "/ban-to-chuc?muc=withdrawals"), alert=not paid)

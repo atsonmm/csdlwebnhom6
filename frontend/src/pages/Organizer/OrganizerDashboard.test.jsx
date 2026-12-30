@@ -10,7 +10,7 @@ import OrganizerDashboard from './OrganizerDashboard'
 
 vi.mock('@/services/api', () => ({ api: vi.fn() }))
 
-const ME = fixture('org-me')
+const ME = { ...fixture('org-me'), organizer: { ...fixture('org-me').organizer, payout: { bankName: 'Vietcombank', last4: '6789', accountHolder: 'CONG TY' } } }
 const STATS = fixture('org-stats')
 const DETAIL = fixture('org-event-detail')
 const ON_SALE = ME.events.find((e) => e.phase === 'on-sale')
@@ -121,9 +121,6 @@ async function createThroughWizard({ saleStart } = {}) {
   await next()
   if (saleStart) set('Mở bán lúc', saleStart)
   await next()
-  set('Chủ tài khoản', 'CONG TY')
-  set('Số tài khoản', '0123456789')
-  set('Tên ngân hàng', 'Vietcombank')
   await userEvent.click(screen.getByRole('button', { name: 'Gửi sàn duyệt' }))
   await waitFor(() => expect(posted).not.toBeNull())
 }

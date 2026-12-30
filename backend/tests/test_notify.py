@@ -10,7 +10,7 @@ from app.models.payouts import ResaleWithdrawal
 from app.models.sales import Order, Ticket
 from app.models.users import User
 from app.services import mailer, notify, withdrawals
-from tests.api_helpers import drop_org_event, make_org_event
+from tests.api_helpers import drop_org_event, make_org_event, save_account
 from tests.booking_helpers import PASSWORD, insert_order, login, make_customer
 from tests.resale_helpers import BUYER, LIST_EVENT, buy, future_show
 from tests.test_api_hold import clean  # noqa: F401  (fixture tự chạy dọn dữ liệu)
@@ -143,11 +143,13 @@ def test_withdrawal_emails_organizer_without_full_account(c, logged_admin, api_d
     ev = org_event(f"rut-mail-{decision}", reviewed_at=datetime.now(timezone.utc) - timedelta(days=20),
                    starts_at=datetime.now(timezone.utc) - timedelta(days=3))
     insert_order(api_db, make_customer(api_db, "khach-rut-mail@x.vn"), ev.slug, ev._test_show_id, [("ve-1", 2)])
-    w = withdrawals.request(api_db, ev.organizer_id, {"amount": 100000, **BANK})
+    save_account(api_db, ev.organizer_id, BANK["accountNo"])
+    w = withdrawals.request(api_db, ev.organizer_id, {"amount": 100000})
     api_db.commit()
-    r = c.post(f"/api/admin/withdrawals/{w.id}/decide", json={"decision": decision, "note": "Sai tài khoản"})
+    r = c.post(f"/api/admin/withdrawals/{w.id}/decide", json={"decision": decision, "note": "FT2636400001" if decision == "paid" else "Sai tài khoản"})
     assert r.status_code == 200, r.text
     msg, = smtp.sent
+    assert withdrawals.code_of(w.id) in text_of(msg)
     assert msg["To"] == f"{ev.slug}@btc.vn" and word in text_of(msg)
     assert "6789" in text_of(msg) and BANK["accountNo"] not in msg.as_string()
 
@@ -187,3 +189,13 @@ def test_one_refused_address_does_not_block_the_rest(smtp, monkeypatch):
     monkeypatch.setattr(smtp, "send_message", send)
     assert mailer.send_all(msgs) == 2 and [m["To"] for m in smtp.sent] == ["a@x.vn", "b@x.vn"]
     assert smtp.calls.count("tls") == 1  # chung một kết nối
+
+
+def test_payout_account_change_emails_organizer(c, logged_organizer, smtp):
+    body = {"bankName": "ACB", "accountNumber": "0123456789", "accountHolder": "Công ty Thử", "password": PASSWORD}
+    assert c.put("/api/organizer/payout", json=body | {"password": "sai"}).status_code == 400
+    assert smtp.sent == []
+    assert c.put("/api/organizer/payout", json=body).status_code == 200
+    msg, = smtp.sent
+    assert msg["To"] == "btc@x.vn" and "ACB" in text_of(msg) and "6789" in text_of(msg)
+    assert "0123456789" not in text_of(msg) + html_of(msg)

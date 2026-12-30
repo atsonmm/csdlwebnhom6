@@ -125,7 +125,7 @@ def test_approve_creates_organizer_with_payout(c, admin, logged_customer, api_db
     assert r.status_code == 200 and r.json() == {"ok": True, "status": "approved"}
     assert c.get("/api/auth/me").json()["user"]["role"] == "organizer"
     org = c.get("/api/organizer/me").json()["organizer"]
-    assert org["orgName"] == "Công ty ABC" and org["payout"]["accountNumber"] == "1234567890"
+    assert org["orgName"] == "Công ty ABC" and org["payout"]["last4"] == "7890"
     log = api_db.scalar(select(AdminAudit).order_by(AdminAudit.id.desc()).limit(1))
     assert log.action == "organizer_approve" and "Công ty ABC" in log.summary
 
