@@ -6,6 +6,7 @@ import { api } from '@/services/api'
 import { fixture } from '@/test/fixtures'
 import { renderPage } from '@/test/renderApp'
 import { pickSuggestions } from '@/hooks/useEventSuggestions'
+import { addSearch, readSearches } from '@/utils/searchHistory'
 import SearchBar from './SearchBar'
 
 vi.mock('@/services/api', () => ({ api: vi.fn() }))
@@ -36,6 +37,7 @@ test('typing suggests at most 5 real events, one request after the pause, and a 
   expect(api).toHaveBeenCalledWith('/events?q=futsal&limit=200')
   expect(at).toBe('/su-kien/futsal-2')
   expect(onPick).toHaveBeenCalled()
+  expect(readSearches()).toEqual(['Futsal 2'])
   expect(onSubmit).not.toHaveBeenCalled()
 })
 
@@ -82,4 +84,28 @@ test('only events whose title, venue or city has a word starting with the typed 
   expect(titles('anh')).toEqual(['Ánh Kim', 'Vũ Trụ Đỏ'])
   expect(titles('da lat')).toEqual(['Thành Phố Mở Màng'])
   expect(titles('kim anh')).toEqual(['Ánh Kim'])
+})
+
+test('the history keeps the 5 latest searches without repeats', () => {
+  ;['a', 'b', 'Đà Lạt', 'c', 'd', 'e', 'da lat'].forEach(addSearch)
+  expect(readSearches()).toEqual(['da lat', 'e', 'd', 'c', 'b'])
+  localStorage.setItem('search.recent', 'hỏng')
+  expect(readSearches()).toEqual([])
+})
+
+test('recent searches can be searched again, removed one by one or all at once', async () => {
+  ;['futsal', 'kịch', 'concert'].forEach(addSearch)
+  show()
+  await userEvent.click(box())
+  await userEvent.click(screen.getByRole('button', { name: 'Xoá “kịch” khỏi lịch sử' }))
+  expect(screen.queryByRole('button', { name: 'kịch' })).toBeNull()
+  expect(readSearches()).toEqual(['concert', 'futsal'])
+  await userEvent.click(screen.getByRole('button', { name: 'futsal' }))
+  expect(onSubmit).toHaveBeenCalledWith('futsal')
+  expect(readSearches()).toEqual(['futsal', 'concert'])
+  await userEvent.clear(box())
+  await userEvent.click(box())
+  await userEvent.click(screen.getByRole('button', { name: 'Xoá tất cả' }))
+  expect(screen.queryByText('Tìm gần đây')).toBeNull()
+  expect(readSearches()).toEqual([])
 })
