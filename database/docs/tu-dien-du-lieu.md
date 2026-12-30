@@ -255,3 +255,27 @@ Hạng vé của sự kiện.
 Quy tắc đáng chú ý:
 
 - Giá và sức chứa không âm, giới hạn mỗi đơn lớn hơn 0.
+
+## Địa giới hành chính
+
+### `provinces`
+
+Tỉnh / thành phố sau sáp nhập 01/07/2025.
+
+| Cột | Kiểu | Bắt buộc | Khoá | Ý nghĩa |
+|---|---|---|---|---|
+| `code` | smallint | có | PK | Mã tỉnh. |
+| `name` | text | có |  | Tên đầy đủ. |
+| `short_name` | text | có | UNIQUE | Tên ngắn, dùng cho `events.city`. |
+| `division_type` | text | có |  | Loại đơn vị. |
+
+### `wards`
+
+Phường / xã / đặc khu.
+
+| Cột | Kiểu | Bắt buộc | Khoá | Ý nghĩa |
+|---|---|---|---|---|
+| `code` | integer | có | PK | Mã phường / xã. |
+| `province_code` | smallint | có | FK → `provinces` | Thuộc tỉnh nào. |
+| `name` | text | có |  | Tên. |
+| `division_type` | text | có |  | Loại đơn vị. |
