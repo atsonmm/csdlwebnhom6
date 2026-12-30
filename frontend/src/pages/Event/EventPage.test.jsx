@@ -135,10 +135,12 @@ test('after the sale end time the buy buttons are disabled and read "Đã đóng
 })
 
 test('before the sale end time buying is still possible', async () => {
+  const later = new Date(Date.now() + 30 * 86_400_000).toISOString() // ngày diễn trong dữ liệu mẫu là cố định
   api.mockImplementation(fakeApi({
     '/auth/me': { user: null },
     '/orders': { orders: [] },
-    '/events/con-ban': { ...ORG, slug: 'con-ban', saleEndsAt: new Date(Date.now() + 864e5).toISOString() },
+    '/events/con-ban': { ...ORG, slug: 'con-ban', start: later, shows: [{ ...ORG.shows[0], start: later }],
+      saleEndsAt: new Date(Date.now() + 864e5).toISOString() },
     '/events/con-ban/availability*': { show: ORG.shows[0].id, tiers: ORG.tiers.map((t) => ({ id: t.id, remaining: t.remaining })) },
   }))
   renderPage(<EventPage />, { path: '/su-kien/:slug', route: '/su-kien/con-ban' })
