@@ -100,7 +100,7 @@ def build_svg(data: dict) -> tuple[str, int, int]:
     out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}" '
            f'font-family="Segoe UI, Arial, sans-serif">',
            '<rect width="100%" height="100%" fill="#ffffff"/>',
-           f'<text x="{MARGIN}" y="{MARGIN + 6}" font-size="26" font-weight="700" fill="#1c1914">ERD — CSDL TicketNhịp '
+           f'<text x="{MARGIN}" y="{MARGIN + 6}" font-size="26" font-weight="700" fill="#1c1914">ERD — CSDL TicketNow '
            f'(PostgreSQL 18, migration {html.escape(str(data["version"]))})</text>',
            f'<text x="{MARGIN}" y="{MARGIN + 32}" font-size="14" fill="#555">{len(tables)} bảng · '
            f'{sum(len(t["fks"]) for t in tables.values())} khoá ngoại · PK = khoá chính, FK = khoá ngoại, '

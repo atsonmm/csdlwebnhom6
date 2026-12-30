@@ -1,6 +1,6 @@
 {
   "info": {
-    "name": "TicketNhịp API (FastAPI)",
+    "name": "TicketNow API (FastAPI)",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -1372,7 +1372,7 @@
             "url": "{{baseUrl}}/organizer/events",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"title\": \"Đêm nhạc theo sơ đồ (Postman)\",\n  \"category\": \"nhac-song\",\n  \"city\": \"Hà Nội\",\n  \"venue\": \"Sân khấu Arena\",\n  \"address\": \"\",\n  \"date\": \"2027-03-15\",\n  \"startTime\": \"19:30\",\n  \"endTime\": \"22:00\",\n  \"description\": \"Sự kiện thử bán theo sơ đồ khu có sẵn của sàn TicketNhịp.\",\n  \"layout\": \"zones\",\n  \"mapId\": \"arena\",\n  \"prices\": {\n    \"sky\": 300000,\n    \"svip\": 4000000,\n    \"vip\": 3000000,\n    \"fanzone\": 2500000,\n    \"ga1\": 1100000,\n    \"ga2\": 900000,\n    \"cat1\": 800000,\n    \"cat2\": 600000,\n    \"cat3\": 400000\n  }\n}"
+              "raw": "{\n  \"title\": \"Đêm nhạc theo sơ đồ (Postman)\",\n  \"category\": \"nhac-song\",\n  \"city\": \"Hà Nội\",\n  \"venue\": \"Sân khấu Arena\",\n  \"address\": \"\",\n  \"date\": \"2027-03-15\",\n  \"startTime\": \"19:30\",\n  \"endTime\": \"22:00\",\n  \"description\": \"Sự kiện thử bán theo sơ đồ khu có sẵn của sàn TicketNow.\",\n  \"layout\": \"zones\",\n  \"mapId\": \"arena\",\n  \"prices\": {\n    \"sky\": 300000,\n    \"svip\": 4000000,\n    \"vip\": 3000000,\n    \"fanzone\": 2500000,\n    \"ga1\": 1100000,\n    \"ga2\": 900000,\n    \"cat1\": 800000,\n    \"cat2\": 600000,\n    \"cat3\": 400000\n  }\n}"
             }
           },
           "event": [

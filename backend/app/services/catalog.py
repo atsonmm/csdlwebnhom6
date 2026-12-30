@@ -16,7 +16,7 @@ from app.schemas.catalog import Availability, Category, CouponOut, EventCard, Ho
 from app.utils.textnorm import normalize_vi
 from app.utils.timefmt import hhmm, iso_vn
 
-DEFAULT_ORG_BIO = "Ban tổ chức trên TicketNhịp."
+DEFAULT_ORG_BIO = "Ban tổ chức trên TicketNow."
 RELATED_LIMIT = 4
 NEW_FOR = timedelta(days=7)  # "mới mở bán" trong 7 ngày đầu
 LOW_SHARE = 0.1  # "sắp hết vé" khi còn từ 10% số vé trở xuống
@@ -109,6 +109,7 @@ def _cards(db: Session, events: list[Event]) -> list[EventCard]:
                                       sale_end=e.ticket_sale_end_at, remaining=remaining, capacity=capacity),
                 sale_opens_at=iso_vn(e.sale_start),
                 poster_url=e.poster_url,
+                banner_url=e.banner_url,
                 resale_count=resale.get(e.id, 0),  # 0016: vé đang bán lại thật (tin còn mở)
             )
         )
@@ -209,7 +210,6 @@ def build_event_detail(db: Session, ev: Event, *, with_related: bool = True) -> 
         max_per_order=MAX_PER_ORDER,
         sold_out=sold_out,
         related=_related(db, ev) if with_related else [],
-        banner_url=ev.banner_url,
         intro_images=list(ev.intro_images or []),
         is_online=bool(ev.is_online),
         terms=ev.terms_and_conditions,

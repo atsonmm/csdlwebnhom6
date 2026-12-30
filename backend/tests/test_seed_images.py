@@ -52,3 +52,26 @@ def test_refresh_swaps_only_the_old_sample_image(db, make_category, tmp_path, mo
     assert (up / stale.poster_url.rsplit("/", 1)[1]).read_bytes() == new and stale.banner_url == own
     assert (owned.poster_url, owned.banner_url) == (own, own)
     assert refresh(db, src) == []
+
+
+def test_a_portrait_file_goes_to_the_poster_and_the_wide_one_to_the_banner(db, make_category, tmp_path, monkeypatch):
+    up, src = tmp_path / "up", tmp_path / "src"
+    src.mkdir()
+    monkeypatch.setattr(settings, "upload_dir", up)
+    wide, tall = JPG + b"ngang", JPG + b"doc"
+    (src / "mau.jpg").write_bytes(wide)
+    (src / "mau.poster.jpg").write_bytes(tall)
+    ev = Event(**event_kwargs(make_category.id, slug="mau"))
+    db.add(ev)
+    db.flush()
+    read = lambda url: (up / url.rsplit("/", 1)[1]).read_bytes()
+
+    assert attach(db, src) == ["mau"]
+    assert (read(ev.poster_url), read(ev.banner_url)) == (tall, wide)
+
+    (src / "replaced.json").write_text(json.dumps({"mau": [hashlib.sha256(b).hexdigest() for b in (wide, tall)]}), encoding="utf-8")
+    (src / "mau.jpg").write_bytes(wide + b"2")
+    (src / "mau.poster.jpg").write_bytes(tall + b"2")
+    assert refresh(db, src) == ["mau"]
+    assert (read(ev.poster_url), read(ev.banner_url)) == (tall + b"2", wide + b"2")
+    assert refresh(db, src) == []

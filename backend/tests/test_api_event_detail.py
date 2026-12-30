@@ -100,7 +100,7 @@ def test_approved_org_event_uses_organizer_profile(api, api_db):
                         starts_at=datetime(2036, 12, 20, 12, 30, tzinfo=timezone.utc))
     try:
         body = api.get("/api/events/btc-da-duyet").json()
-        assert body["organizer"] == {"id": ev.organizer_id, "name": "Đơn vị btc-da-duyet", "bio": "Ban tổ chức trên TicketNhịp.", "logoUrl": None}
+        assert body["organizer"] == {"id": ev.organizer_id, "name": "Đơn vị btc-da-duyet", "bio": "Ban tổ chức trên TicketNow.", "logoUrl": None}
         assert body["status"] == "on-sale" and body["start"] == "2036-12-20T19:30:00+07:00"
     finally:
         drop_org_event(api_db, ev)

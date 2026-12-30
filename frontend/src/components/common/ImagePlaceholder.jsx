@@ -41,7 +41,7 @@ export default function ImagePlaceholder({
       )}
     >
       {src && (
-        <img src={src} alt={alt} loading="lazy" className="absolute inset-0 size-full object-cover" />
+        <img src={src} alt={alt} loading="lazy" className="absolute inset-0 size-full object-cover object-[center_20%]" />
       )}
       {showLabel && !src && (
         <span className="pointer-events-none absolute right-3 top-2.5 flex items-center gap-1.5 text-[11px] uppercase tracking-[0.1em] sm:text-[10px]">

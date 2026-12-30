@@ -1,4 +1,4 @@
-"""Ứng dụng FastAPI của TicketNhịp — mọi API nằm dưới /api"""
+"""Ứng dụng FastAPI của TicketNow — mọi API nằm dưới /api"""
 import asyncio
 import contextlib
 from contextlib import asynccontextmanager
@@ -35,7 +35,7 @@ async def lifespan(_app: FastAPI):
                 await task
 
 
-app = FastAPI(title="TicketNhịp API", lifespan=lifespan)
+app = FastAPI(title="TicketNow API", lifespan=lifespan)
 install_error_handlers(app)
 
 install_overload_gate(app)  # gắn đầu tiên = lớp trong cùng: phản hồi 503 vẫn được ghi log và có header bảo mật

@@ -1,4 +1,5 @@
 """Bộ 5 sự kiện mẫu có Hà An Huy (app.seed_ha_an_huy)"""
+import hashlib
 import json
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -8,7 +9,7 @@ from sqlalchemy import func, select
 
 from app import seed_ha_an_huy as pack
 from app.config.settings import settings
-from app.models.catalog import Event, HomeSlot, MapSeat, MapZone
+from app.models.catalog import Event, HomeSlot, MapSeat, MapZone, Show
 from app.models.questions import EventQuestion
 from app.models.sales import SeatHold, TierStock
 from app.seed import load_catalog
@@ -115,3 +116,29 @@ def test_cover_events_say_they_are_simulated_once_and_keep_their_text(db, make_c
         db.flush()
     assert (ev.description, ev.notes, ev.terms_and_conditions) == ([pack.DEMO, "Giới thiệu"], [pack.DEMO, "Lưu ý"], pack.DEMO)
     assert other.description == ["Khác"]
+
+
+def test_rerun_swaps_only_the_old_sample_poster(db, loaded, tmp_path):
+    slug = "ha-an-huy-duong-chan-troi"
+    ev = _event(db, slug)
+    folder = tmp_path / "bo" / slug
+    folder.mkdir(parents=True)
+    now = (tmp_path / ev.poster_url.rsplit("/", 1)[1]).read_bytes()
+    (folder / "poster.jpg").write_bytes(now + b"moi")
+    before, banner = ev.poster_url, ev.banner_url
+    (folder.parent / "replaced.json").write_text("{}", encoding="utf-8")
+    pack._pictures(ev, folder)
+    assert ev.poster_url == before  # ảnh không nằm trong danh sách bản cũ thì giữ
+    (folder.parent / "replaced.json").write_text(json.dumps({slug: [hashlib.sha256(now).hexdigest()]}), encoding="utf-8")
+    pack._pictures(ev, folder)
+    assert (tmp_path / ev.poster_url.rsplit("/", 1)[1]).read_bytes() == now + b"moi" and ev.banner_url == banner
+
+
+def test_refreshing_pictures_keeps_the_show_dates(db, loaded):
+    ev = _event(db, "ha-an-huy-duong-chan-troi")
+    ev.poster_url = None
+    db.flush()
+    starts = select(Show.starts_at).where(Show.event_id == ev.id)
+    before = db.scalars(starts).all()
+    pack.refresh_pictures(db)
+    assert ev.poster_url and before and db.scalars(starts).all() == before

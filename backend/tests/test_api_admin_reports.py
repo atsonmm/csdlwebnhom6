@@ -59,7 +59,7 @@ def test_admin_report_totals_equal_sum_of_organizers(c, floor):
     assert sum(r["revenue"] for r in body["byOrganizer"]) == body["totals"]["revenue"]
     assert sum(r["fee"] for r in body["byOrganizer"]) == body["totals"]["fee"]
     plat = rows[None]
-    assert plat["orgName"] == "Sàn TicketNhịp" and plat["fee"] == 0 and plat["revenue"] >= floor["o_plat"].total
+    assert plat["orgName"] == "Sàn TicketNow" and plat["fee"] == 0 and plat["revenue"] >= floor["o_plat"].total
     assert body["totals"]["platformRevenue"] == plat["revenue"]
     me = rows[floor["org"].id]
     assert me["orgName"] == "Công ty Sự kiện Thử" and me["revenue"] == floor["o_mine"].total

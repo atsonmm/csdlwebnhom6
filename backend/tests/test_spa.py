@@ -22,7 +22,7 @@ def make_app(dist) -> TestClient:
 
 def build_dist(tmp_path):
     (tmp_path / "assets").mkdir()
-    (tmp_path / "index.html").write_text("<!doctype html><title>TicketNhịp</title>", encoding="utf-8")
+    (tmp_path / "index.html").write_text("<!doctype html><title>TicketNow</title>", encoding="utf-8")
     (tmp_path / "assets" / "app.js").write_text("console.log(1)", encoding="utf-8")
     (tmp_path / "favicon.svg").write_text("<svg/>", encoding="utf-8")
     return tmp_path
@@ -32,7 +32,7 @@ def test_client_routes_get_index_html(tmp_path):
     c = make_app(build_dist(tmp_path))
     for path in ("/", "/su-kien/abc", "/ban-to-chuc?loc=dang-ban"):
         r = c.get(path)
-        assert r.status_code == 200 and "text/html" in r.headers["content-type"] and "TicketNhịp" in r.text, path
+        assert r.status_code == 200 and "text/html" in r.headers["content-type"] and "TicketNow" in r.text, path
 
 
 def test_static_files_are_served(tmp_path):

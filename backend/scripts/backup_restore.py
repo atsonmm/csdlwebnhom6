@@ -1,4 +1,4 @@
-"""Sao lưu / khôi phục CSDL PostgreSQL của TicketNhịp bằng pg_dump / pg_restore + đối chiếu số dòng.
+"""Sao lưu / khôi phục CSDL PostgreSQL của TicketNow bằng pg_dump / pg_restore + đối chiếu số dòng.
 
     cd backend
     # sao lưu (định dạng custom -Fc, nén) + ghi kèm file đếm dòng <file>.counts.json
@@ -97,7 +97,7 @@ def restore(url: str, dump: Path) -> bool:
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="Sao lưu / khôi phục CSDL TicketNhịp (pg_dump / pg_restore)")
+    ap = argparse.ArgumentParser(description="Sao lưu / khôi phục CSDL TicketNow (pg_dump / pg_restore)")
     ap.add_argument("action", choices=["backup", "restore", "verify"])
     ap.add_argument("--database-url", required=True)
     ap.add_argument("--file", type=Path)

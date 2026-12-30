@@ -1,7 +1,7 @@
 """Điền địa điểm cho sự kiện mẫu đang có trong CSDL: python -m app.fill_venues"""
 import json
 
-from app.fill_venues import BLANK, fill
+from app.fill_venues import BLANK, OLD_NAME, fill, rename
 from app.models.catalog import Event
 from app.seed import CATALOG_FILE
 from app.seed_ha_an_huy import DEMO
@@ -40,3 +40,16 @@ def test_fills_the_description_when_it_starts_with_the_simulated_event_line(db, 
     db.flush()
     assert fill(db, {"events": [SAMPLE]}) == ["mau"]
     assert ev.description == [DEMO, "Câu đã sửa tay.", "Diễn tại Nhà hát Mới."]
+
+
+def test_renames_the_old_platform_name_in_sample_events_only(db, make_category):
+    text = {"host_bio": f"Đối tác của {OLD_NAME}.", "description": [f"Bán qua {OLD_NAME}.", "Giữ câu này."], "notes": ["Giữ."]}
+    ev = Event(**event_kwargs(make_category.id, slug="mau", **text))
+    other = Event(**event_kwargs(make_category.id, slug="khong-phai-mau", **text))
+    db.add_all([ev, other])
+    db.flush()
+    assert rename(db, {"events": [SAMPLE]}, dry_run=True) == ["mau"] and OLD_NAME in ev.host_bio
+    assert rename(db, {"events": [SAMPLE]}) == ["mau"]
+    assert (ev.host_bio, ev.description, ev.notes) == ("Đối tác của TicketNow.", ["Bán qua TicketNow.", "Giữ câu này."], ["Giữ."])
+    assert OLD_NAME in other.host_bio
+    assert rename(db, {"events": [SAMPLE]}) == []

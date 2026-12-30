@@ -2,12 +2,14 @@
 
     python -m app.seed_ha_an_huy            # xem trước, không ghi
     python -m app.seed_ha_an_huy --apply    # ghi (nên sao lưu trước)
+    python -m app.seed_ha_an_huy --pictures # chỉ đổi poster mẫu bản cũ sang bản mới, không đụng ngày diễn
 
 ĐÂY LÀ DỮ LIỆU MÔ PHỎNG của đồ án: không có đêm diễn nào thật, địa điểm là tên tự đặt. Câu DEMO luôn đứng đầu phần
 giới thiệu, lưu ý và điều khoản để người xem không nhầm là sự kiện thật.
 Chạy lại bao nhiêu lần cũng được: ngày tính theo lúc chạy, vé khách đã mua và câu trả lời của khách được giữ nguyên.
 `python -m app.seed` gỡ bộ này ra khỏi trang chủ → muốn có lại thì chạy lại lệnh này."""
 import argparse
+import json
 import sys
 from dataclasses import dataclass
 from datetime import datetime, time, timedelta
@@ -25,6 +27,7 @@ from app.models.catalog import Event, HomeSlot, MapGroup, MapSeat, MapZone, Tick
 from app.models.questions import EventQuestion
 from app.models.sales import SeatHold, TierStock
 from app.seed import SeedReport, _load_event, _upsert
+from app.seed_images import is_old_sample
 from app.services import map_builder
 from app.services.org_maps import tiers_for_map
 from app.services.questions import DEFAULT_QUESTION
@@ -266,13 +269,21 @@ def _presold(db: Session, ev: Event, share: dict[str, int], seated: set[str]) ->
 
 
 def _pictures(ev: Event, folder: Path) -> None:
-    """Chỉ điền ảnh còn trống → chạy lại không sinh thêm tệp"""
-    if not ev.poster_url:
+    """Chỉ điền ảnh còn trống, và đổi poster mẫu bản cũ (replaced.json) → chạy lại không sinh thêm tệp"""
+    old = json.loads((folder.parent / "replaced.json").read_text(encoding="utf-8")).get(ev.slug, [])
+    if not ev.poster_url or is_old_sample(ev.poster_url, old):
         ev.poster_url = save_image((folder / "poster.jpg").read_bytes())
     if not ev.banner_url:
         ev.banner_url = save_image((folder / "banner.jpg").read_bytes())
     if not ev.intro_images:
         ev.intro_images = [save_image(p.read_bytes()) for p in sorted(folder.glob("[0-9]*.jpg"))]
+
+
+def refresh_pictures(db: Session) -> None:
+    """Chỉ đổi ảnh của các sự kiện đang có, giữ nguyên ngày diễn (load_shows tính lại ngày theo lúc chạy)"""
+    for ev in db.scalars(select(Event).where(Event.slug.in_([s.slug for s in SHOWS]))):
+        _pictures(ev, IMAGES / ev.slug)
+    db.flush()
 
 
 def _place(db: Session, section: str, ids: list[int]) -> None:
@@ -334,9 +345,16 @@ def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser(description="Nạp 5 sự kiện mẫu có Hà An Huy")
     ap.add_argument("--apply", action="store_true", help="ghi vào CSDL (mặc định chỉ xem trước)")
+    ap.add_argument("--pictures", action="store_true", help="chỉ đổi ảnh mẫu bản cũ, ghi ngay")
     args = ap.parse_args()
     engine = make_engine(settings.database_url)
     engine.echo = False
+    if args.pictures:
+        with Session(engine) as db:
+            refresh_pictures(db)
+            db.commit()
+        print("Đã cập nhật ảnh")
+        return
     with Session(engine) as db:
         done = load_shows(db, images=args.apply)
         marked = mark_covers(db)

@@ -108,7 +108,7 @@ const makeTiers = (baseK, h) => [
 const defaultDescription = (title, venue, city) => [
   `${title} là một trong những sự kiện được mong chờ nhất mùa này tại ${city}. Chương trình được đầu tư kỹ lưỡng từ nội dung, âm thanh đến không gian tại ${venue}.`,
   'Khán giả sẽ được trải nghiệm trọn vẹn không khí của buổi diễn trực tiếp, cùng nhiều hoạt động bên lề và quà tặng dành cho những người đến sớm.',
-  'Số lượng vé có hạn và được phân phối chính thức qua TicketNhịp. Vé điện tử kèm mã QR sẽ được gửi ngay sau khi thanh toán thành công.',
+  'Số lượng vé có hạn và được phân phối chính thức qua TicketNow. Vé điện tử kèm mã QR sẽ được gửi ngay sau khi thanh toán thành công.',
 ]
 
 export const DEFAULT_NOTES = [
@@ -177,7 +177,7 @@ function finalize(slug, r) {
     saleOpensAt: r.saleOpensAt || new Date(2026, 10, 20, 10, 0),
     organizer: r.organizer || {
       name: '[BAN TỔ CHỨC]',
-      bio: 'Đơn vị tổ chức sự kiện đối tác chính thức của TicketNhịp.',
+      bio: 'Đơn vị tổ chức sự kiện đối tác chính thức của TicketNow.',
     },
     description: r.description || defaultDescription(r.title, venue, city),
     notes: r.notes || DEFAULT_NOTES,

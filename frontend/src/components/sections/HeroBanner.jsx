@@ -23,7 +23,7 @@ function Banner({ banner }) {
         ratio={null}
         tone="dark"
         label={t('ẢNH BANNER · 4:3')}
-        src={banner.poster}
+        src={banner.wide}
         alt={banner.title}
         showLabel={false}
         className="transition-transform duration-700 group-hover:scale-[1.02]"

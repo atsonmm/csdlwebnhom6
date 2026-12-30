@@ -86,13 +86,13 @@ describe('tương phản (mẫu C)', () => {
     expect(bad, `\n${bad.join('\n')}`).toEqual([])
   })
 
-  it('Button có biến thể danger/dangerLight và toHeroBanner mang theo poster', async () => {
+  it('Button có biến thể danger/dangerLight và toHeroBanner mang theo ảnh', async () => {
     const btn = readFileSync(join(SRC, 'components/common/Button.jsx'), 'utf8')
     expect(btn).toMatch(/danger: 'bg-danger text-white/)
     expect(btn).toMatch(/dangerLight: 'border border-danger/)
     const { toHeroBanner } = await import('@/utils/cards')
     const { fixture } = await import('@/test/fixtures')
     const hero = fixture('home').sections.hero[0]
-    expect(toHeroBanner({ ...hero, posterUrl: '/api/uploads/x.jpg' }).poster).toBe('/api/uploads/x.jpg')
+    expect(toHeroBanner({ ...hero, posterUrl: '/api/uploads/x.jpg' }).wide).toBe('/api/uploads/x.jpg')
   })
 })

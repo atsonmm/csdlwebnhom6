@@ -45,3 +45,11 @@ test('toCatalogCard / toTicketCard — "dd Th m", price in thousands, cityId fro
   expect(toCatalogCard(c)).toMatchObject({ slug: 'birthday-show-bach-khanh', city: 'Hà Nội', cityId: 'hn', date: '21 Th 11', price: 850, category: 'nhac-song' })
   expect(toTicketCard(c)).toMatchObject({ slug: c.slug, date: '21 Th 11', price: 850 })
 })
+
+
+test('wide cards and the hero use the banner; portrait cards use the poster', () => {
+  const c = { ...S.hero[0], posterUrl: '/doc.jpg', bannerUrl: '/ngang.jpg' }
+  expect([toHeroBanner(c).wide, toTrendingCard(c).wide, toTicketCard(c).wide]).toEqual(['/ngang.jpg', '/ngang.jpg', '/ngang.jpg'])
+  expect([toEventCard(c, 'featured-new').poster, toTicketCard(c).poster]).toEqual(['/doc.jpg', '/doc.jpg'])
+  expect(toTrendingCard({ ...c, bannerUrl: null }).wide).toBe('/doc.jpg') // chưa có ảnh ngang thì dùng tạm ảnh dọc
+})

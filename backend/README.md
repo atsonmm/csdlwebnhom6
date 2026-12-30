@@ -1,4 +1,4 @@
-# TicketNhịp — Backend (FastAPI + PostgreSQL)
+# TicketNow — Backend (FastAPI + PostgreSQL)
 
 Server API cho giao diện React. Chạy song song với server Node cũ (`../server/`) cho tới khi chuyển xong.
 

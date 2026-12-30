@@ -43,7 +43,7 @@ export default function FilterResults({ category, query, onClear }) {
           </div>
         ) : (
           <div className="border border-dashed border-line bg-surface p-8 text-center">
-            <p className="font-display text-2xl font-medium">{t('Chưa thấy nhịp nào…')}</p>
+            <p className="font-display text-2xl font-medium">{t('Chưa có sự kiện nào…')}</p>
             <p className="mt-1 text-sm text-muted">{t('Thử từ khoá khác, hoặc bỏ dấu cũng được nhé.')}</p>
           </div>
         )}

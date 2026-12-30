@@ -1,4 +1,5 @@
-"""Thay địa điểm / địa chỉ / ban tổ chức còn dạng [ĐỊA ĐIỂM]… của sự kiện mẫu ĐÃ nằm trong CSDL, lấy từ seed/catalog.json.
+"""Thay địa điểm / địa chỉ / ban tổ chức còn dạng [ĐỊA ĐIỂM]… của sự kiện mẫu ĐÃ nằm trong CSDL, lấy từ seed/catalog.json;
+đổi luôn tên sàn cũ còn sót trong phần chữ của các sự kiện đó.
 
     python -m app.fill_venues            # xem trước
     python -m app.fill_venues --apply    # ghi
@@ -51,6 +52,28 @@ def fill(db: Session, catalog: dict, *, dry_run: bool = False) -> list[str]:
     return done
 
 
+OLD_NAME, NAME = "TicketNhịp", "TicketNow"
+
+
+def rename(db: Session, catalog: dict, *, dry_run: bool = False) -> list[str]:
+    """Đổi tên sàn cũ còn nằm trong chữ của sự kiện mẫu → slug các sự kiện được đổi"""
+    done = []
+    for ev in db.scalars(select(Event).where(Event.slug.in_([e["slug"] for e in catalog["events"]])).order_by(Event.id)):
+        new = {}
+        for field in ("host_bio", "terms_and_conditions", "description", "notes"):
+            old = getattr(ev, field)  # chữ, danh sách đoạn hoặc None
+            value = [p.replace(OLD_NAME, NAME) for p in old] if isinstance(old, list) else old and old.replace(OLD_NAME, NAME)
+            if value != old:
+                new[field] = value
+        if new:
+            done.append(ev.slug)
+            if not dry_run:
+                for field, value in new.items():
+                    setattr(ev, field, value)
+    db.flush()
+    return done
+
+
 def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser(description="Điền địa điểm, địa chỉ, ban tổ chức cho sự kiện mẫu")
@@ -59,10 +82,13 @@ def main() -> None:
     engine = make_engine(settings.database_url)
     engine.echo = False
     with Session(engine) as db:
-        done = fill(db, json.loads(CATALOG_FILE.read_text(encoding="utf-8")), dry_run=not args.apply)
+        catalog = json.loads(CATALOG_FILE.read_text(encoding="utf-8"))
+        done = fill(db, catalog, dry_run=not args.apply)
+        renamed = rename(db, catalog, dry_run=not args.apply)
         if args.apply:
             db.commit()
     print(f"{'Đã thay' if args.apply else 'Sẽ thay'} {len(done)} sự kiện: {', '.join(done) or '(không có)'}")
+    print(f"Đổi tên sàn {OLD_NAME} → {NAME}: {len(renamed)} sự kiện")
 
 
 if __name__ == "__main__":

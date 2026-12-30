@@ -21,6 +21,8 @@ const ddmmyyyy = (d) => `${ddmm(d)}.${d.getFullYear()}`
 const priceK = (c) => c.minPrice / 1000
 /** Poster BTC upload (wizard, migration 0009); null → thẻ giữ ảnh giữ chỗ cũ */
 const poster = (c) => c.posterUrl || null
+/** Thẻ ngang (16:9, 16:10) và banner: ảnh ngang trước; dùng ảnh dọc ở đây sẽ bị cắt mất đầu người */
+const wide = (c) => c.bannerUrl || c.posterUrl || null
 
 /** Chữ trên nhãn tình trạng bán (EventBadge) */
 const SALE_LABEL = {
@@ -40,7 +42,7 @@ const saleState = (c) => c.saleState ?? (c.status === 'coming' ? 'coming' : 'on-
 
 /** TicketCard / SquareEventCard: { id, slug, title, city, date: "dd Th m", price, category } */
 export function toTicketCard(c) {
-  return { id: c.slug, slug: c.slug, title: c.title, city: c.city, date: dayTh(date(c.start)), price: priceK(c), category: c.category, poster: poster(c), state: saleState(c) }
+  return { id: c.slug, slug: c.slug, title: c.title, city: c.city, date: dayTh(date(c.start)), price: priceK(c), category: c.category, poster: poster(c), wide: wide(c), state: saleState(c) }
 }
 
 /** CityExplorer / CategoryRow (khu "catalog" của trang chủ): như TicketCard + cityId từ meta */
@@ -63,7 +65,7 @@ export function toHeroBanner(c) {
     day: pad(d.getDate()),
     month: `TH ${pad(d.getMonth() + 1)}`,
     time: c.startTime,
-    poster: poster(c),
+    wide: wide(c),
   }
 }
 
@@ -86,7 +88,7 @@ export function toEventCard(c, section) {
 
 /** TrendingCard: rank + màu số từ meta */
 export function toTrendingCard(c) {
-  return { id: c.slug, slug: c.slug, rank: c.meta?.rank, num: c.meta?.num, date: ddmm(date(c.start)), title: c.title, poster: poster(c), state: saleState(c) }
+  return { id: c.slug, slug: c.slug, rank: c.meta?.rank, num: c.meta?.num, date: ddmm(date(c.start)), title: c.title, wide: wide(c), state: saleState(c) }
 }
 
 /** Dòng lịch diễn: cuối tuần dùng "T7"/"CN", lịch tháng dùng "dd.mm" */

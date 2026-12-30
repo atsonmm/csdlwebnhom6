@@ -65,7 +65,7 @@ def _key_label(d: date, group: str) -> tuple[str, str]:
     return d.isoformat(), d.strftime("%d/%m")
 
 
-PLATFORM_NAME = "Sàn TicketNhịp"
+PLATFORM_NAME = "Sàn TicketNow"
 
 
 def report(db: Session, organizer_id: int | None, *, day_from: date, day_to: date, event_id: int | None,
