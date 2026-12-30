@@ -77,7 +77,7 @@ test('EventPage: unknown slug shows 404 page', async () => {
 
 /* ---------- Trạng thái bán chung (giai đoạn 2 · S2) ---------- */
 function twoShowEvent({ firstClosed = false, soldOut = false } = {}) {
-  const s1 = ORG.shows[0]
+  const s1 = { ...ORG.shows[0], start: LATER }
   const d2 = new Date(new Date(s1.start).getTime() + 86400000).toISOString()
   return {
     ...ORG,
