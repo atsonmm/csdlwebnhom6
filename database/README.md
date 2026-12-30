@@ -30,7 +30,7 @@ cd backend
 
 Nguồn dữ liệu danh mục: `backend/seed/catalog.json`.
 
-`seed.sql` (bản SQL của bộ dữ liệu mẫu) và script sinh **bộ dữ liệu lớn** (≥ 100.000 đơn) sẽ được thêm ở Task G1 của plan `docs/plans/2026-11-07-organizer-dashboard-phase-2.md`.
+Muốn đo hiệu năng thì dùng **bộ dữ liệu lớn** (100.000 đơn), sinh bằng `backend/app/seed_large.py` vào CSDL riêng `ticketnow_large`. Cách chạy xem [`du-lieu-lon.md`](docs/du-lieu-lon.md).
 
 ## Minh chứng (`docs/`)
 
