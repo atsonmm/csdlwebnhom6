@@ -113,3 +113,45 @@ Quy tắc đáng chú ý:
 - Mỗi tài khoản chỉ có một hồ sơ đang chờ (`uq_org_applications_one_pending`).
 - Doanh nghiệp bắt buộc có mã số thuế, cá nhân thì không có.
 - Hồ sơ bị trả lại phải có lý do.
+
+## Rút tiền
+
+### `withdrawals`
+
+Yêu cầu rút tiền bán vé của Ban tổ chức.
+
+| Cột | Kiểu | Bắt buộc | Khoá | Ý nghĩa |
+|---|---|---|---|---|
+| `id` | integer | có | PK | Mã yêu cầu. |
+| `organizer_id` | integer | có | FK → `organizers` | Ban tổ chức rút tiền. |
+| `amount` | integer | có |  | Số tiền (đồng). |
+| `bank_name` | text | có |  | Ngân hàng nhận. |
+| `account_no` | varchar(20) | có |  | Số tài khoản nhận. |
+| `account_name` | text | có |  | Tên chủ tài khoản. |
+| `status` | varchar(10) | có |  | `pending` chờ xử lý, `paid` đã chuyển, `rejected` từ chối. |
+| `note` | text |  |  | Ghi chú của Admin, bắt buộc khi từ chối. |
+| `created_at` | timestamptz | có |  | Lúc gửi yêu cầu. |
+| `processed_at` | timestamptz |  |  | Lúc xử lý. Trống là đang chờ. |
+| `processed_by` | integer |  | FK → `users` | Admin xử lý. |
+
+Quy tắc đáng chú ý:
+
+- Số tiền lớn hơn 0. Kiểm tra số dư nằm ở backend, có khoá dòng Ban tổ chức.
+
+### `money_codes`
+
+Mã xác nhận gửi qua email trước khi thao tác với tiền.
+
+| Cột | Kiểu | Bắt buộc | Khoá | Ý nghĩa |
+|---|---|---|---|---|
+| `user_id` | integer | có | PK; FK → `users` | Người xin mã. |
+| `purpose` | varchar(20) | có | PK | `withdraw` rút tiền, `payout` đổi tài khoản nhận, `resale_withdraw` rút tiền bán lại. |
+| `code_hash` | varchar(64) | có |  | Bản băm của mã. |
+| `payload_hash` | varchar(64) | có |  | Bản băm nội dung thao tác, đổi nội dung thì mã không còn dùng được. |
+| `attempts` | integer | có |  | Số lần đã nhập, tối đa 5. |
+| `created_at` | timestamptz | có |  | Lúc cấp mã. |
+| `expires_at` | timestamptz | có |  | Hạn dùng mã (10 phút). |
+
+Quy tắc đáng chú ý:
+
+- Mỗi người chỉ có một mã cho mỗi loại thao tác, xin mã mới thì mã cũ hết dùng.
