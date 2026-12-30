@@ -30,9 +30,9 @@ function Banner({ banner }) {
           eager
           className="transition-transform duration-700 group-hover:scale-[1.02]"
         />
-        {/* Mép ảnh tan dần vào nền chữ */}
-        <div aria-hidden className="absolute inset-x-0 -bottom-px h-12 bg-gradient-to-t from-dark from-5% to-transparent md:inset-y-0 md:-left-px md:right-auto md:h-auto md:w-28 md:bg-gradient-to-r" />
       </div>
+      {/* Mép ảnh tan dần vào nền chữ; nằm ngoài khung ảnh và lấn qua mép 2px để không lộ vạch mờ */}
+      <div aria-hidden className="absolute inset-x-0 top-[calc(11rem+2px)] h-12 bg-gradient-to-t from-dark from-5% to-transparent sm:top-[calc(17rem+2px)] md:inset-y-0 md:left-[calc(44%-2px)] md:right-auto md:h-auto md:w-28 md:bg-gradient-to-r" />
       <Container className="relative flex flex-1 flex-col pb-16 pt-4 md:justify-center md:py-16">
         <div className="md:w-[40%]">
           <div className="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.12em] text-white/85">
