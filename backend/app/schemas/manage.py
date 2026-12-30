@@ -31,7 +31,6 @@ class OrgEventIn(BaseModel):
     isOnline: Any = False
     terms: Any = ""  # điều khoản, ≤ 4000 ký tự
     saleEnd: Any = ""  # "YYYY-MM-DDTHH:mm" giờ VN — giờ đóng bán
-    payout: Any = None  # {bankName, accountNumber, accountHolder, branch} → lưu lên hồ sơ Ban tổ chức
     # Bước 1 chi tiết (migration 0010): địa chỉ theo mã tỉnh / phường + khối Ban tổ chức
     provinceCode: Any = None  # có → máy chủ suy ra city (tên ngắn) và address; không có → dùng city / address như cũ
     wardCode: Any = None

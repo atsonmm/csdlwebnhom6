@@ -7,11 +7,11 @@ from sqlalchemy.orm import Session
 
 from app.models.catalog import Event
 from app.models.payouts import Withdrawal
+from app.models.users import Organizer
 from app.services import manage, org_events, withdrawals
-from tests.api_helpers import drop_event, drop_org_event, make_org_event
+from tests.api_helpers import drop_event, drop_org_event, make_org_event, save_account
 from tests.booking_helpers import insert_order, login, make_customer
 
-BANK = {"bankName": "Vietcombank", "accountNo": "0123456789", "accountName": "CONG TY SU KIEN THU"}
 
 
 def net(revenue: int) -> int:
@@ -22,6 +22,7 @@ def net(revenue: int) -> int:
 def money(c, logged_organizer, api_db, auth_db):
     """Sự kiện của BTC đang đăng nhập: ended(...) đã diễn 3 ngày trước, live(...) đang bán"""
     made = []
+    save_account(api_db, logged_organizer.id)
     buyer = make_customer(api_db, "khach-rut@x.vn")
     reviewed = datetime.now(timezone.utc) - timedelta(days=20)
 
@@ -50,7 +51,7 @@ def get(c):
 
 
 def post(c, amount, **over):
-    return c.post("/api/organizer/withdrawals", json={"amount": amount, **BANK, **over})
+    return c.post("/api/organizer/withdrawals", json={"amount": amount, **over})
 
 
 def test_balance_settled_vs_held(c, money):
@@ -77,9 +78,9 @@ def test_request_reduces_available(c, money):
     assert r.status_code == 201, r.text
     body = r.json()
     w = body["withdrawal"]
-    assert set(w) == {"id", "amount", "bankName", "accountNo", "accountName", "status", "note", "createdAt", "processedAt"}
+    assert set(w) == {"id", "code", "amount", "bankName", "accountNo", "accountName", "status", "note", "createdAt", "processedAt"}
     assert (w["amount"], w["status"], w["note"], w["processedAt"]) == (100000, "pending", None, None)
-    assert w["bankName"] == BANK["bankName"] and w["createdAt"].endswith("+07:00")
+    assert w["code"] == f"RT-{w['id']:06d}" and w["bankName"] == "Vietcombank" and w["createdAt"].endswith("+07:00")
     assert body["balance"]["pending"] == 100000 and body["balance"]["available"] == net(200000) - 100000
     listed = get(c)
     assert [x["id"] for x in listed["withdrawals"]] == [w["id"]] and listed["balance"] == body["balance"]
@@ -107,20 +108,10 @@ def test_two_requests_each_full_balance_second_409(c, money):
     ({"amount": "abc"}, "Số tiền rút tối thiểu 50.000 ₫"),
     ({"amount": 60000.5}, "Số tiền rút tối thiểu 50.000 ₫"),
     ({"amount": True}, "Số tiền rút tối thiểu 50.000 ₫"),
-    ({"bankName": "V"}, "Vui lòng nhập tên ngân hàng"),
-    ({"bankName": None}, "Vui lòng nhập tên ngân hàng"),
-    ({"bankName": "x" * 61}, "Vui lòng nhập tên ngân hàng"),
-    ({"accountNo": "12345"}, "Số tài khoản chỉ gồm 6–20 chữ số"),
-    ({"accountNo": "12345a78"}, "Số tài khoản chỉ gồm 6–20 chữ số"),
-    ({"accountNo": "1" * 21}, "Số tài khoản chỉ gồm 6–20 chữ số"),
-    ({"accountNo": "１２３４５６７"}, "Số tài khoản chỉ gồm 6–20 chữ số"),
-    ({"accountName": " "}, "Vui lòng nhập tên chủ tài khoản"),
-    ({"accountName": 12}, "Vui lòng nhập tên chủ tài khoản"),
 ])
 def test_validation_400(c, money, over, message):
     money["event"]("rut-du-lieu-sai", ended=True, revenues=[200000])
-    body = {"amount": 60000, **BANK, **over}
-    r = c.post("/api/organizer/withdrawals", json=body)
+    r = c.post("/api/organizer/withdrawals", json=over)
     assert r.status_code == 400 and r.json() == {"error": message}
 
 
@@ -188,3 +179,30 @@ def test_request_rollback_on_midway_error(c, money, engine, monkeypatch):
     with Session(engine) as s:  # kết nối khác
         assert s.scalar(select(Withdrawal.id).where(Withdrawal.organizer_id == money["org"].id)) is None
     assert get(c)["balance"] == before
+
+
+def test_money_always_goes_to_the_saved_account(c, money, engine):
+    """Số tài khoản gửi kèm bị bỏ qua: chiếm được phiên đăng nhập cũng không rút về tài khoản khác"""
+    money["event"]("rut-tai-khoan-la", ended=True, revenues=[200000])
+    w = post(c, 60000, bankName="ACB", accountNo="99999999", accountName="KE GIAN").json()["withdrawal"]
+    assert (w["bankName"], w["accountNo"], w["accountName"]) == ("Vietcombank", "0123456789", "CONG TY SU KIEN THU")
+
+
+def test_no_saved_account_409(c, money, api_db):
+    money["event"]("rut-chua-co-tk", ended=True, revenues=[200000])
+    org = api_db.get(Organizer, money["org"].id)
+    org.bank_name = org.bank_account_number = org.bank_account_holder = None
+    api_db.commit()
+    assert get(c)["account"] is None
+    r = post(c, 60000)
+    assert r.status_code == 409 and r.json() == {"error": "Bạn chưa lưu tài khoản nhận tiền"}
+
+
+def test_events_add_up_to_the_balance(c, money):
+    money["event"]("rut-ke-a", ended=True, revenues=[10010, 99990])
+    money["event"]("rut-ke-b", ended=True, revenues=[33333])
+    money["event"]("rut-ke-c", ended=False, revenues=[200000])
+    body = get(c)
+    total = lambda state: sum(e["net"] for e in body["events"] if e["state"] == state)  # noqa: E731
+    assert (total("settled"), total("held")) == (body["balance"]["settledNet"], body["balance"]["held"])
+    assert len(body["events"]) == 3 and all(e["revenue"] - e["fee"] == e["net"] for e in body["events"])

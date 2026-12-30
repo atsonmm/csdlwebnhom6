@@ -20,7 +20,8 @@ const OVERVIEW = {
 let WITHDRAWALS
 let LISTINGS
 const WD = { id: 3, amount: 8000000, bankName: 'Vietcombank', accountNo: '0123456789', accountName: 'A', status: 'pending', note: null,
-  createdAt: '2026-11-22T10:00:00+07:00', processedAt: null, orgName: 'Công ty Sắc Màu', orgAvailable: 9420000 }
+  createdAt: '2026-11-22T10:00:00+07:00', processedAt: null, orgName: 'Công ty Sắc Màu', orgAvailable: 1420000, covered: true, code: 'RT-000003',
+  transfer: { memo: 'RT000003', qr: 'QR-RT000003' } }
 
 const REPORT = {
   ...fixture('org-reports'),
@@ -134,7 +135,7 @@ test('ticket lookup in the order ledger links to the order', async () => {
   expect(screen.getByRole('searchbox', { name: 'Tìm mã đơn, tên, email, SĐT' })).toHaveValue('TNK7QF29XM')
 })
 
-test('desk queue gathers withdrawals + low-price listings; "Đã chuyển" decides inline', async () => {
+test('desk queue gathers withdrawals + low-price listings; organizer payout opens the money page', async () => {
   WITHDRAWALS = [WD]
   LISTINGS = [{ id: 'RSL000000001', eventTitle: 'Show A', tierName: 'Thường', price: 100000, facePrice: 400000, qty: 2, status: 'listed',
                 sellerName: 'Mới Toanh', createdAt: '2026-11-22T09:00:00+07:00', flags: ['low_price'] }]
@@ -143,8 +144,10 @@ test('desk queue gathers withdrawals + low-price listings; "Đã chuyển" decid
   const queue = screen.getByRole('region', { name: 'Cần xử lý' })
   expect(within(queue).getByText(/8\.000\.000 ₫ · Công ty Sắc Màu/)).toBeInTheDocument()
   expect(within(queue).getByText(/25% giá gốc/)).toBeInTheDocument()
-  await userEvent.click(within(queue).getByRole('button', { name: 'Đã chuyển' }))
-  await waitFor(() => expect(api).toHaveBeenCalledWith('/admin/withdrawals/3/decide', expect.objectContaining({ method: 'POST', body: { decision: 'paid' } })))
+  expect(within(queue).getByText(/RT-000003 .* hợp lệ/)).toBeInTheDocument()
+  await userEvent.click(within(queue).getByRole('button', { name: 'Xử lý' }))
+  expect(await screen.findByRole('button', { name: 'Chuyển tiền' })).toBeInTheDocument()
+  expect(api).not.toHaveBeenCalledWith('/admin/withdrawals/3/decide', expect.anything())
 })
 
 test('audit log reachable from the desk feed', async () => {

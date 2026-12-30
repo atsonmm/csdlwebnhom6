@@ -11,25 +11,22 @@ const FORM = {
   posterUrl: '/api/uploads/' + 'a'.repeat(32) + '.jpg', bannerUrl: null, isOnline: false, terms: 'Không hoàn vé.',
   tiers: [{ id: 've-1', name: 'VIP', price: 500000, quantity: 20, perks: 'Ghế đầu', maxPerOrder: 4, sold: 3 }],
 }
-const PAYOUT = { bankName: 'Vietcombank', accountNumber: '0123456789', accountHolder: 'CONG TY', branch: null }
 
 const filled = () => ({
   ...emptyDraft(),
   title: 'Đêm Nhạc Wizard', city: 'Hà Nội', venue: 'Nhà hát Lớn', description: 'Một đêm nhạc dài hơn hai mươi ký tự.',
   date: '2026-12-20', tiers: [{ name: 'GA', price: '200.000', quantity: '100', maxPerOrder: '6', perks: '' }],
-  payout: { bankName: 'VCB', accountNumber: '0123456789', accountHolder: 'CONG TY', branch: '' },
   organizer: { orgName: 'Công ty ABC', description: '', logoUrl: null },
 })
 
 describe('buildPayload', () => {
   test('form → draft → payload keeps every API field and the tier id', () => {
-    const body = buildPayload(draftFromForm(FORM, PAYOUT))
+    const body = buildPayload(draftFromForm(FORM))
     expect(body).toMatchObject({
       title: FORM.title, category: 'nhac-song', city: 'Hà Nội', venue: 'Nhà hát Lớn', address: '1 Tràng Tiền',
       date: '2026-12-20', startTime: '19:30', endTime: '22:00', description: FORM.description,
       saleStart: '2026-12-01T09:00', saleEnd: '2026-12-19T23:00', layout: 'list',
       posterUrl: FORM.posterUrl, bannerUrl: null, isOnline: false, terms: 'Không hoàn vé.',
-      payout: { bankName: 'Vietcombank', accountNumber: '0123456789', accountHolder: 'CONG TY', branch: '' },
     })
     expect(body.tiers).toEqual([{ id: 've-1', name: 'VIP', price: 500000, quantity: 20, perks: 'Ghế đầu', maxPerOrder: 4 }])
   })
@@ -47,8 +44,8 @@ describe('buildPayload', () => {
     expect(buildPayload({ ...filled(), isOnline: true, city: 'Hà Nội' })).toMatchObject({ isOnline: true, city: '' })
   })
 
-  test('empty payout is not sent', () => {
-    const d = { ...filled(), payout: { bankName: '', accountNumber: '', accountHolder: '', branch: '' } }
+  test('payout is never sent, even from an old saved draft', () => {
+    const d = { ...filled(), payout: { bankName: 'ACB', accountNumber: '99999999', accountHolder: 'AI DO', branch: '' } }
     expect(buildPayload(d)).not.toHaveProperty('payout')
   })
 })
@@ -94,16 +91,6 @@ describe('validateStep', () => {
     expect(validateStep(2, { ...filled(), terms: 'x'.repeat(4001) })).toEqual({ terms: 'Điều khoản tối đa 4000 ký tự' })
   })
 
-  test('step 4: bank info', () => {
-    const d = { ...filled(), payout: { bankName: 'V', accountNumber: '12ab', accountHolder: '', branch: 'x'.repeat(61) } }
-    expect(validateStep(3, d)).toEqual({
-      bankName: 'Vui lòng nhập tên ngân hàng',
-      accountNumber: 'Số tài khoản chỉ gồm 6–20 chữ số',
-      accountHolder: 'Vui lòng nhập tên chủ tài khoản',
-      branch: 'Chi nhánh tối đa 60 ký tự',
-    })
-    expect(validateStep(3, filled())).toEqual({})
-  })
 })
 
 describe('bước 1 chi tiết (migration 0010)', () => {
@@ -139,7 +126,7 @@ describe('bước 1 chi tiết (migration 0010)', () => {
   })
 
   test('draftFromForm reads codes, street and the saved organizer profile', () => {
-    const d = draftFromForm({ ...FORM, provinceCode: 1, wardCode: 70, street: '1 Tràng Tiền' }, PAYOUT,
+    const d = draftFromForm({ ...FORM, provinceCode: 1, wardCode: 70, street: '1 Tràng Tiền' },
       { orgName: 'Công ty ABC', description: null, logoUrl: null })
     expect(d).toMatchObject({ provinceCode: 1, wardCode: 70, street: '1 Tràng Tiền', organizer: { orgName: 'Công ty ABC', description: '', logoUrl: null } })
   })
@@ -155,7 +142,7 @@ describe('bước 1 chi tiết (migration 0010)', () => {
 describe('questions draft', () => {
   test('a draft starts with questions = null (untouched: nothing is saved to the server)', () => {
     expect(emptyDraft().questions).toBeNull()
-    expect(draftFromForm(FORM, PAYOUT).questions).toBeNull()
+    expect(draftFromForm(FORM).questions).toBeNull()
   })
 
   test('validateStep(2) reports a bad question list under questions', () => {

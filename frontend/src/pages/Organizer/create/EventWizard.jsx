@@ -24,8 +24,6 @@ export function stepOfError(message) {
   return 0
 }
 
-const hasPayoutInput = (p) => [p.bankName, p.accountNumber, p.accountHolder, p.branch].some((v) => v.trim())
-
 /**
  * Wizard 4 bước tạo / sửa sự kiện (kiểu Ticketbox): Thông tin → Thời gian & Loại vé → Cài đặt → Thông tin thanh toán.
  * Tạo mới: "Tiếp tục" kiểm tra bước hiện tại; bước cuối "Gửi sàn duyệt".
@@ -37,12 +35,12 @@ export default function EventWizard({ eventId, initial, mode = 'full', canEditSa
   const toast = useToast()
   const editing = eventId != null
   const locked = editing && mode === 'limited'
-  // payout / organizer: hồ sơ đã lưu của Ban tổ chức (GET /organizer/me) → điền sẵn bước 1 (khối BTC) và bước 4
+  // payout / organizer: hồ sơ đã lưu của Ban tổ chức (GET /organizer/me) → điền sẵn bước 1 (khối BTC); bước 4 chỉ xem tài khoản
   const fresh = () => {
     const first = { step: 0, maxSeen: editing ? STEPS.length - 1 : 0 }
-    if (initial) return { ...first, d: draftFromForm(initial, payout, organizer) }
-    const saved = draftFromForm({}, payout, organizer)
-    return { ...first, d: { ...emptyDraft(), payout: saved.payout, organizer: saved.organizer } }
+    if (initial) return { ...first, d: draftFromForm(initial, organizer) }
+    const saved = draftFromForm({}, organizer)
+    return { ...first, d: { ...emptyDraft(), organizer: saved.organizer } }
   }
   // w = { d, step, maxSeen } — một khối để lưu / khôi phục bản nháp cùng lúc
   const draft = useDraftState(draftKey, fresh, { session: editing })
@@ -72,7 +70,7 @@ export default function EventWizard({ eventId, initial, mode = 'full', canEditSa
 
   const set = (patch) => setD((x) => ({ ...x, ...patch }))
   const check = (i) => {
-    if (i === 3 && editing && !hasPayoutInput(d.payout)) return {} // sửa: ngân hàng chỉ kiểm khi có nhập
+    if (i === 3) return editing || payout ? {} : { payout: 'Cần có tài khoản nhận tiền trước khi gửi sàn duyệt' }
     return validateStep(i, d, { maps })
   }
   const go = (i) => {
@@ -178,14 +176,14 @@ export default function EventWizard({ eventId, initial, mode = 'full', canEditSa
       {locked && (
         <p className="rounded-sm border border-line bg-bg px-3 py-2.5 text-sm">
           Sự kiện đã được duyệt: không đổi được tên, danh mục, hình thức, nơi tổ chức, ngày giờ diễn và kiểu bán vé; giá của loại vé đã có người mua bị khoá.
-          Vẫn sửa được ảnh, địa chỉ, giới thiệu, số lượng (không thấp hơn số đã bán), tối đa mỗi đơn, giờ đóng bán, điều khoản và tài khoản nhận tiền.
+          Vẫn sửa được ảnh, địa chỉ, giới thiệu, số lượng (không thấp hơn số đã bán), tối đa mỗi đơn, giờ đóng bán và điều khoản.
         </p>
       )}
 
       {step === 0 && <StepInfo d={d} set={set} errors={errors} locked={locked} />}
       {step === 1 && <StepTickets d={d} set={set} errors={errors} locked={locked} soldGroups={soldGroups} onMaps={setMaps} />}
       {step === 2 && <StepSettings d={d} set={set} errors={errors} canEditSaleStart={canEditSaleStart} editing={editing} eventId={eventId ?? null} />}
-      {step === 3 && <StepPayout d={d} set={set} errors={errors} />}
+      {step === 3 && <StepPayout payout={payout} error={errors.payout} />}
 
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-dashed border-line pt-5">
         <Button variant="light" size="lg" onClick={() => go(step - 1)} disabled={step === 0 || busy}>

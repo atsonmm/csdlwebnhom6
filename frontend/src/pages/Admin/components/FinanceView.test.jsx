@@ -10,7 +10,8 @@ vi.mock('@/services/api', () => ({ api: vi.fn() }))
 const RESALE = { id: 5, amount: 80000, bankName: 'ACB', accountNo: '9876543210', accountName: 'NGUYEN VAN A', status: 'pending',
   note: null, createdAt: '2026-11-08T10:15:00+07:00', processedAt: null, userName: 'Khách Bán Lại', userId: 9, userAvailable: 120000 }
 const PENDING = { id: 3, amount: 100000, bankName: 'Vietcombank', accountNo: '0123456789', accountName: 'CONG TY', status: 'pending',
-  note: null, createdAt: '2026-11-08T10:15:00+07:00', processedAt: null, orgName: 'Công ty Fixture', organizerId: 7, orgAvailable: 370000 }
+  note: null, createdAt: '2026-11-08T10:15:00+07:00', processedAt: null, orgName: 'Công ty Fixture', organizerId: 7, orgAvailable: 370000, covered: true, code: 'RT-000003',
+  transfer: { memo: 'RT000003', qr: 'QR-RT000003' } }
 
 let decided
 beforeEach(() => {
@@ -38,14 +39,20 @@ test('lists pending requests with organizer balance', async () => {
   const list = await screen.findByRole('list', { name: 'Yêu cầu rút tiền' })
   expect(list).toHaveTextContent('Công ty Fixture')
   expect(list).toHaveTextContent('100.000 ₫')
-  expect(list).toHaveTextContent('Khả dụng hiện tại của BTC: 370.000 ₫')
+  expect(list).toHaveTextContent('Số dư còn lại của BTC sau yêu cầu này: 370.000 ₫')
 })
 
-test('mark paid → decide API, list reloads to empty', async () => {
+test('pay an organizer: QR + memo, needs the bank reference, then list reloads to empty', async () => {
   const onChanged = vi.fn()
   renderPage(<FinanceView onChanged={onChanged} />)
-  await userEvent.click(await screen.findByRole('button', { name: 'Đã chuyển' }))
-  expect(decided).toEqual([{ decision: 'paid' }])
+  await userEvent.click(await screen.findByRole('button', { name: 'Chuyển tiền' }))
+  expect(screen.getByRole('img', { name: 'Mã QR chuyển khoản RT-000003' })).toHaveAttribute('data-qr-value', 'QR-RT000003')
+  expect(screen.getByText('RT000003')).toBeInTheDocument()
+  const confirm = screen.getByRole('button', { name: 'Xác nhận đã chuyển' })
+  expect(confirm).toBeDisabled()
+  await userEvent.type(screen.getByLabelText(/Mã giao dịch ngân hàng/), 'FT26364001')
+  await userEvent.click(confirm)
+  expect(decided).toEqual([{ decision: 'paid', note: 'FT26364001' }])
   expect(await screen.findByText('Không có yêu cầu nào chờ xử lý.')).toBeInTheDocument()
   expect(onChanged).toHaveBeenCalled()
 })

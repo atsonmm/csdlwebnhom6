@@ -232,7 +232,7 @@ def validate_event_form(db: Session, body: OrgEventIn, *, organizer_id: int | No
             "description_paras": paras, "tiers": tiers,
             "poster_url": image_url(body.posterUrl), "banner_url": image_url(body.bannerUrl), "intro_images": intro_images,
             "is_online": is_online,
-            "terms": terms or None, "sale_end": sale_end, "payout": validated_payout(body.payout),
+            "terms": terms or None, "sale_end": sale_end,
             "location": location, "organizer": validated_organizer(body.organizer)}
 
 
@@ -322,7 +322,7 @@ def check_sale_end_future(sale_end: datetime | None) -> None:
 
 
 def validated_payout(raw: Any) -> dict | None:
-    """Thông tin nhận tiền của bước 4; None = không gửi (giữ thông tin đã lưu)"""
+    """Thông tin nhận tiền trong hồ sơ đăng ký Ban tổ chức (đổi về sau: payout_accounts.save)"""
     if raw is None:
         return None
     if not isinstance(raw, dict):
@@ -342,19 +342,10 @@ def validated_payout(raw: Any) -> dict | None:
     return {"bankName": bank, "accountNumber": number, "accountHolder": holder, "branch": branch or None}
 
 
-def apply_payout(db: Session, organizer_id: int, payout: dict | None) -> None:
-    if payout is None:
-        return
-    org = db.get(Organizer, organizer_id)
-    org.bank_name, org.bank_account_number = payout["bankName"], payout["accountNumber"]
-    org.bank_account_holder, org.bank_branch = payout["accountHolder"], payout["branch"]
-
-
 def payout_of(org: Organizer | None) -> dict | None:
     if org is None or org.bank_account_number is None:
         return None
-    return {"bankName": org.bank_name, "accountNumber": org.bank_account_number,
-            "accountHolder": org.bank_account_holder, "branch": org.bank_branch}
+    return {"bankName": org.bank_name, "last4": org.bank_account_number[-4:], "accountHolder": org.bank_account_holder}
 
 
 def apply_media(ev: Event, v: dict) -> None:
@@ -393,7 +384,6 @@ def create_org_event(db: Session, user: User, body: OrgEventIn) -> Event:
     apply_media(ev, v)
     apply_location(ev, v)
     db.add(ev)
-    apply_payout(db, user.id, v["payout"])
     apply_organizer(db, user.id, v["organizer"])
     db.flush()
     show_id = show_id_for(day, start_s)

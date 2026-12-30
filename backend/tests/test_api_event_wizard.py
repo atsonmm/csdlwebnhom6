@@ -8,7 +8,7 @@ from sqlalchemy import select, update
 from app.config.rules import TIER_MAX_PER_ORDER
 from app.models.catalog import Event, TicketTier
 from app.utils.timefmt import VN
-from tests.api_helpers import drop_event
+from tests.api_helpers import drop_event, save_account
 
 EVENTS = "/api/organizer/events"
 DAY = (datetime.now(VN) + timedelta(days=30)).date()
@@ -24,7 +24,7 @@ BASE = {
 }
 FULL = BASE | {"posterUrl": POSTER, "bannerUrl": BANNER, "introImages": [BANNER, POSTER], "isOnline": False, "terms": "Không hoàn vé.\n\nMang CCCD.",
                "saleStart": f"{(DAY - timedelta(days=10)).isoformat()}T09:00",
-               "saleEnd": f"{(DAY - timedelta(days=1)).isoformat()}T23:00", "payout": PAYOUT}
+               "saleEnd": f"{(DAY - timedelta(days=1)).isoformat()}T23:00"}
 
 
 @pytest.fixture(autouse=True)
@@ -53,7 +53,6 @@ def test_create_with_all_wizard_fields_roundtrip(c, logged_organizer):
     assert f["introImages"] == [BANNER, POSTER]
     assert f["terms"] == "Không hoàn vé.\n\nMang CCCD." and f["saleEnd"] == FULL["saleEnd"]
     assert [t["maxPerOrder"] for t in f["tiers"]] == [4, TIER_MAX_PER_ORDER]  # không gửi → mặc định của sàn
-    assert c.get("/api/organizer/me").json()["organizer"]["payout"] == PAYOUT
 
 
 def test_intro_images_validated(c, logged_organizer):
@@ -108,16 +107,16 @@ def test_max_per_order_range(c, logged_organizer, value):
     assert r.status_code == 400 and r.json() == {"error": "Loại vé “VIP”: tối đa mỗi đơn từ 1 đến 10"}
 
 
-@pytest.mark.parametrize("payout,msg", [
-    (PAYOUT | {"accountNumber": "12ab"}, "Số tài khoản chỉ gồm 6–20 chữ số"),
-    (PAYOUT | {"bankName": ""}, "Vui lòng nhập tên ngân hàng"),
-    (PAYOUT | {"accountHolder": "A"}, "Vui lòng nhập tên chủ tài khoản"),
-    (PAYOUT | {"branch": "x" * 61}, "Chi nhánh tối đa 60 ký tự"),
-    ("vcb", "Thông tin nhận tiền không hợp lệ"),
-])
-def test_payout_validation(c, logged_organizer, payout, msg):
-    r = create(c, payout=payout)
-    assert r.status_code == 400 and r.json() == {"error": msg}
+def test_event_form_cannot_change_the_payout_account(c, logged_organizer, api_db):
+    """Tài khoản nhận tiền chỉ đổi được ở PUT /organizer/payout (cần mật khẩu)"""
+    save_account(api_db, logged_organizer.id)
+    saved = c.get("/api/organizer/me").json()["organizer"]["payout"]
+    assert saved == {"bankName": "Vietcombank", "last4": "6789", "accountHolder": "CONG TY SU KIEN THU"}
+    r = create(c, payout=PAYOUT | {"accountNumber": "99999999"})
+    assert r.status_code == 201, r.text
+    eid = r.json()["event"]["id"]
+    assert c.patch(f"{EVENTS}/{eid}", json=_patch_body(c, eid, payout=PAYOUT | {"accountNumber": "99999999"})).status_code == 200
+    assert c.get("/api/organizer/me").json()["organizer"]["payout"] == saved
 
 
 def test_terms_too_long(c, logged_organizer):
@@ -167,16 +166,15 @@ def test_limited_cannot_toggle_online(c, logged_organizer, api_db):
     assert r.status_code == 409 and r.json() == {"error": "Sự kiện đã duyệt không thể đổi hình thức Online / Offline"}
 
 
-def test_full_edit_saves_wizard_fields_and_payout(c, logged_organizer):
+def test_full_edit_saves_wizard_fields(c, logged_organizer):
     eid = create(c).json()["event"]["id"]
     body = _patch_body(c, eid, bannerUrl=BANNER, isOnline=True, city="", venue="Google Meet",
-                       saleEnd=f"{(DAY - timedelta(days=1)).isoformat()}T12:00", payout=PAYOUT)
+                       saleEnd=f"{(DAY - timedelta(days=1)).isoformat()}T12:00")
     r = c.patch(f"{EVENTS}/{eid}", json=body)
     assert r.status_code == 200, r.text
     f = form_of(c, eid)
     assert f["bannerUrl"] == BANNER and f["isOnline"] is True and f["city"] == "Online"
     assert f["saleEnd"] == f"{(DAY - timedelta(days=1)).isoformat()}T12:00"
-    assert c.get("/api/organizer/me").json()["organizer"]["payout"] == PAYOUT
 
 
 def test_me_payout_null_when_never_set(c, logged_organizer):

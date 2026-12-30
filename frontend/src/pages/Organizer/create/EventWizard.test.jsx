@@ -58,6 +58,8 @@ async function fillStep1() {
   await next()
 }
 
+const PAYOUT = { bankName: 'BIDV', last4: '7890', accountHolder: 'CONG TY ABC' }
+
 async function fillStep2() {
   set('Ngày diễn', '2026-12-30')
   set('Giá (₫)', '300.000')
@@ -68,7 +70,7 @@ async function fillStep2() {
 
 test('create: walks the 4 steps and POSTs one body with every wizard field', async () => {
   const onDone = vi.fn()
-  renderPage(<EventWizard onDone={onDone} onCancel={() => {}} />)
+  renderPage(<EventWizard payout={PAYOUT} onDone={onDone} onCancel={() => {}} />)
   await userEvent.upload(screen.getByLabelText('Ảnh poster'), new File(['x'], 'p.png', { type: 'image/png' }))
   expect(upload).toHaveBeenCalledWith('/organizer/upload?kind=poster', expect.any(File))
   expect(await screen.findByRole('img', { name: 'Ảnh poster' })).toHaveAttribute('src', POSTER)
@@ -77,9 +79,6 @@ test('create: walks the 4 steps and POSTs one body with every wizard field', asy
   set('Đóng bán lúc', '2026-12-29T23:00')
   set('Điều khoản cho người mua vé', 'Không hoàn vé.')
   await next()
-  set('Chủ tài khoản', 'CONG TY')
-  set('Số tài khoản', '0123456789')
-  set('Tên ngân hàng', 'Vietcombank')
   await userEvent.click(screen.getByRole('button', { name: 'Gửi sàn duyệt' }))
   await waitFor(() => expect(onDone).toHaveBeenCalled())
   expect(posted).toHaveLength(1)
@@ -88,8 +87,8 @@ test('create: walks the 4 steps and POSTs one body with every wizard field', asy
     title: 'Đêm Nhạc Wizard', city: '', provinceCode: 1, wardCode: 70, street: '1 Tràng Tiền', venue: 'Nhà hát Lớn', date: '2026-12-30', layout: 'list',
     organizer: { orgName: 'Công ty Thử', description: '', logoUrl: null },
     posterUrl: POSTER, bannerUrl: null, isOnline: false, saleEnd: '2026-12-29T23:00', terms: 'Không hoàn vé.',
-    payout: { bankName: 'Vietcombank', accountNumber: '0123456789', accountHolder: 'CONG TY', branch: '' },
   })
+  expect(posted[0].body).not.toHaveProperty('payout')
   expect(posted[0].body.tiers).toEqual([{ name: 'Vé thường', price: 300000, quantity: 100, perks: '', maxPerOrder: 4 }])
   expect(api.mock.calls.some(([p]) => String(p).includes('/questions'))).toBe(false) // chưa đụng tới câu hỏi → không gọi gì
 })
@@ -116,7 +115,7 @@ test('keeps data when going back', async () => {
 
 test('online event hides the city box and sends an empty city', async () => {
   const onDone = vi.fn()
-  renderPage(<EventWizard onDone={onDone} onCancel={() => {}} />)
+  renderPage(<EventWizard payout={PAYOUT} onDone={onDone} onCancel={() => {}} />)
   await userEvent.click(screen.getByRole('radio', { name: /Sự kiện Online/ }))
   expect(screen.queryByLabelText('Tỉnh / Thành phố', { exact: false })).toBeNull()
   set('Tên sự kiện', 'Hội thảo trực tuyến')
@@ -126,9 +125,6 @@ test('online event hides the city box and sends an empty city', async () => {
   await next()
   await fillStep2()
   await next()
-  set('Chủ tài khoản', 'CONG TY')
-  set('Số tài khoản', '0123456789')
-  set('Tên ngân hàng', 'Vietcombank')
   await userEvent.click(screen.getByRole('button', { name: 'Gửi sàn duyệt' }))
   await waitFor(() => expect(onDone).toHaveBeenCalled())
   expect(posted[0].body).toMatchObject({ isOnline: true, city: '', venue: 'Zoom' })
@@ -169,7 +165,7 @@ test('edit (limited): locks title / online / date, saves from any step with PATC
   await waitFor(() => expect(onDone).toHaveBeenCalled())
   expect(posted[0].method).toBe('PATCH')
   expect(posted[0].body).toMatchObject({ title: 'Sự kiện đã duyệt', terms: 'Điều khoản mới' })
-  expect(posted[0].body).not.toHaveProperty('payout') // chưa nhập ngân hàng → không gửi, không chặn lưu
+  expect(posted[0].body).not.toHaveProperty('payout') // tài khoản nhận tiền chỉ đổi ở trang Rút tiền
   expect(posted[0].body.tiers).toEqual([{ id: 've-1', name: 'VIP', price: 500000, quantity: 20, perks: '', maxPerOrder: 4 }])
 })
 
@@ -216,10 +212,9 @@ test('description starts with the template; leaving [placeholders] blocks "Tiế
   expect(screen.getByLabelText('Đoạn chữ 1')).toHaveValue('Nội dung của tôi, đủ dài để lưu lại.')
 })
 
-test('approved organizer: saved profile and bank account are shown, not asked again, and still sent', async () => {
+test('approved organizer: saved profile and bank account are shown, not asked again', async () => {
   const onDone = vi.fn()
-  const payout = { bankName: 'BIDV', accountNumber: '1234567890', accountHolder: 'CONG TY ABC', branch: null }
-  renderPage(<EventWizard organizer={ORG} payout={payout} onDone={onDone} onCancel={() => {}} />)
+  renderPage(<EventWizard organizer={ORG} payout={PAYOUT} onDone={onDone} onCancel={() => {}} />)
   expect(screen.getByText('Công ty Fixture')).toBeInTheDocument()
   set('Tên sự kiện', 'Đêm Nhạc Wizard')
   set('Tên địa điểm', 'Nhà hát Lớn')
@@ -230,16 +225,32 @@ test('approved organizer: saved profile and bank account are shown, not asked ag
   await fillStep2()
   await next()
   expect(screen.queryByLabelText('Số tài khoản', { exact: false })).toBeNull()
-  expect(screen.getByText('1234567890')).toBeInTheDocument()
+  expect(screen.getByText('**** 7890')).toBeInTheDocument()
   await userEvent.click(screen.getByRole('button', { name: 'Gửi sàn duyệt' }))
   await waitFor(() => expect(onDone).toHaveBeenCalled())
   expect(posted[0].body.organizer.orgName).toBe('Công ty Fixture')
-  expect(posted[0].body.payout).toEqual({ ...payout, branch: '' })
+  expect(posted[0].body).not.toHaveProperty('payout')
+})
+
+test('no saved bank account: step 4 links to the withdrawals page and the event is not sent', async () => {
+  renderPage(<EventWizard organizer={ORG} onDone={() => {}} onCancel={() => {}} />)
+  set('Tên sự kiện', 'Đêm Nhạc Wizard')
+  set('Tên địa điểm', 'Nhà hát Lớn')
+  await pickPlace('1', null)
+  set('Số nhà, tên đường', '1 Tràng Tiền')
+  set('Đoạn chữ 1', 'Giới thiệu đủ dài cho sự kiện mới.')
+  await next()
+  await fillStep2()
+  await next()
+  expect(screen.getByRole('link', { name: 'Thêm tài khoản nhận tiền' })).toHaveAttribute('href', '/ban-to-chuc?muc=withdrawals')
+  await userEvent.click(screen.getByRole('button', { name: 'Gửi sàn duyệt' }))
+  expect(await screen.findByRole('alert')).toHaveTextContent('Cần có tài khoản nhận tiền trước khi gửi sàn duyệt')
+  expect(posted).toHaveLength(0)
 })
 
 test('organizer block: logo uploads with kind=logo and is sent with the event', async () => {
   const onDone = vi.fn()
-  renderPage(<EventWizard organizer={ORG} onDone={onDone} onCancel={() => {}} />)
+  renderPage(<EventWizard organizer={ORG} payout={PAYOUT} onDone={onDone} onCancel={() => {}} />)
   expect(screen.queryByLabelText('Tên ban tổ chức', { exact: false })).toBeNull() // đã có hồ sơ → không hỏi lại
   await userEvent.click(screen.getByRole('button', { name: 'Sửa thông tin ban tổ chức' }))
   expect(screen.getByLabelText('Tên ban tổ chức', { exact: false })).toHaveValue('Công ty Fixture')
@@ -254,9 +265,6 @@ test('organizer block: logo uploads with kind=logo and is sent with the event', 
   await next()
   await fillStep2()
   await next()
-  set('Chủ tài khoản', 'CONG TY')
-  set('Số tài khoản', '0123456789')
-  set('Tên ngân hàng', 'Vietcombank')
   await userEvent.click(screen.getByRole('button', { name: 'Gửi sàn duyệt' }))
   await waitFor(() => expect(onDone).toHaveBeenCalled())
   expect(posted[0].body.organizer).toEqual({ orgName: 'Công ty Fixture', description: 'Hoà nhạc', logoUrl: POSTER })
@@ -302,16 +310,13 @@ test('create: questions typed on the Settings step are saved with PUT after the 
     }
     return base(path, opts)
   })
-  renderPage(<EventWizard onDone={onDone} onCancel={() => {}} />)
+  renderPage(<EventWizard payout={PAYOUT} onDone={onDone} onCancel={() => {}} />)
   await fillStep1()
   await fillStep2()
   await userEvent.click(screen.getByRole('switch', { name: 'Mở bảng câu hỏi' }))
   await userEvent.click(screen.getByRole('button', { name: 'Thêm câu hỏi điền câu trả lời' }))
   await userEvent.type(screen.getByLabelText('Câu hỏi 2'), 'Nguồn biết tin?')
   await next()
-  set('Chủ tài khoản', 'CONG TY')
-  set('Số tài khoản', '0123456789')
-  set('Tên ngân hàng', 'Vietcombank')
   await userEvent.click(screen.getByRole('button', { name: 'Gửi sàn duyệt' }))
   await waitFor(() => expect(onDone).toHaveBeenCalled())
   expect(putBody.questions).toEqual([

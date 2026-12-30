@@ -10,10 +10,16 @@ class CancelIn(BaseModel):
     reason: Any = None
 
 class WithdrawalIn(BaseModel):
+    """Chỉ số tiền: tiền luôn về tài khoản đã lưu (PUT /organizer/payout)"""
     amount: Any = None
+
+
+class PayoutAccountIn(BaseModel):
     bankName: Any = None
-    accountNo: Any = None
-    accountName: Any = None
+    accountNumber: Any = None
+    accountHolder: Any = None
+    password: Any = None
+
 
 class ReasonIn(BaseModel):
     reason: Any = None
