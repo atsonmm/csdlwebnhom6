@@ -2,10 +2,10 @@
 -- PostgreSQL database dump
 --
 
-\restrict 
+\restrict 10hpthk5pLNHGMw79YwMUxRSGsHKKOBRoUvIpkEjQ2fRxgUxliAkupgrpMe119s
 
--- Dumped from database version 18.6
--- Dumped by pg_dump version 18.6
+-- Dumped from database version 18.7
+-- Dumped by pg_dump version 18.7
 
 SET statement_timeout = 0;
 SET lock_timeout = 0;
@@ -49,7 +49,7 @@ CREATE TABLE public.admin_audit_log (
     target_id character varying(40) NOT NULL,
     summary text NOT NULL,
     created_at timestamp with time zone DEFAULT now() NOT NULL,
-    CONSTRAINT ck_admin_audit_action CHECK (((action)::text = ANY ((ARRAY['event_approve'::character varying, 'event_reject'::character varying, 'event_cancel'::character varying, 'withdraw_paid'::character varying, 'withdraw_reject'::character varying, 'resale_withdraw_paid'::character varying, 'resale_withdraw_reject'::character varying, 'user_lock'::character varying, 'user_unlock'::character varying, 'listing_remove'::character varying])::text[])))
+    CONSTRAINT ck_admin_audit_action CHECK (((action)::text = ANY ((ARRAY['event_approve'::character varying, 'event_reject'::character varying, 'event_cancel'::character varying, 'withdraw_paid'::character varying, 'withdraw_reject'::character varying, 'resale_withdraw_paid'::character varying, 'resale_withdraw_reject'::character varying, 'user_lock'::character varying, 'user_unlock'::character varying, 'listing_remove'::character varying, 'money_refund'::character varying, 'money_ignore'::character varying, 'organizer_approve'::character varying, 'organizer_reject'::character varying])::text[])))
 );
 
 
@@ -102,7 +102,12 @@ CREATE TABLE public.bank_transactions (
     reference character varying(100),
     status character varying(10) NOT NULL,
     received_at timestamp with time zone DEFAULT now() NOT NULL,
+    resolution character varying(10),
+    resolved_at timestamp with time zone,
+    resolved_by integer,
+    resolution_note character varying(300),
     CONSTRAINT ck_bank_transactions_amount CHECK ((amount > 0)),
+    CONSTRAINT ck_bank_transactions_resolution CHECK (((((resolution)::text = ANY ((ARRAY['refunded'::character varying, 'ignored'::character varying])::text[])) AND ((status)::text <> 'matched'::text) AND (resolved_at IS NOT NULL)) OR ((resolution IS NULL) AND (resolved_at IS NULL)))),
     CONSTRAINT ck_bank_transactions_status CHECK (((status)::text = ANY ((ARRAY['matched'::character varying, 'short'::character varying, 'late'::character varying, 'duplicate'::character varying, 'unknown'::character varying])::text[])))
 );
 
@@ -417,6 +422,29 @@ COMMENT ON TABLE public.map_zones IS 'Khu vực trên sơ đồ khu (sức chứ
 
 
 --
+-- Name: money_codes; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.money_codes (
+    user_id integer NOT NULL,
+    purpose character varying(20) NOT NULL,
+    code_hash character varying(64) NOT NULL,
+    payload_hash character varying(64) NOT NULL,
+    attempts integer DEFAULT 0 NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    expires_at timestamp with time zone NOT NULL,
+    CONSTRAINT ck_money_codes_purpose CHECK (((purpose)::text = ANY ((ARRAY['withdraw'::character varying, 'payout'::character varying, 'resale_withdraw'::character varying])::text[])))
+);
+
+
+--
+-- Name: TABLE money_codes; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON TABLE public.money_codes IS 'Mã xác nhận gửi qua email cho thao tác tiền (rút tiền, đổi tài khoản nhận tiền); chỉ lưu bản băm, dùng xong thì xoá';
+
+
+--
 -- Name: order_answers; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -497,6 +525,89 @@ CREATE TABLE public.orders (
 --
 
 COMMENT ON TABLE public.orders IS 'Đơn hàng; total = subtotal − discount (Ban tổ chức chịu giảm giá)';
+
+
+--
+-- Name: organizer_applications; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.organizer_applications (
+    id integer NOT NULL,
+    user_id integer NOT NULL,
+    status character varying(10) DEFAULT 'pending'::character varying NOT NULL,
+    kind character varying(10) NOT NULL,
+    org_name text NOT NULL,
+    tax_code character varying(14),
+    category_id character varying(40) NOT NULL,
+    description text NOT NULL,
+    website text,
+    logo_url text,
+    contact_name text NOT NULL,
+    contact_title text,
+    phone character varying(20) NOT NULL,
+    email text NOT NULL,
+    province_code smallint NOT NULL,
+    address text NOT NULL,
+    bank_name text NOT NULL,
+    bank_account_number text NOT NULL,
+    bank_account_holder text NOT NULL,
+    bank_branch text,
+    reject_reason text,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    decided_at timestamp with time zone,
+    decided_by integer,
+    CONSTRAINT ck_org_applications_bank_account CHECK ((bank_account_number ~ '^[0-9]{6,20}$'::text)),
+    CONSTRAINT ck_org_applications_decided CHECK ((((status)::text = 'pending'::text) = (decided_at IS NULL))),
+    CONSTRAINT ck_org_applications_kind CHECK (((kind)::text = ANY ((ARRAY['individual'::character varying, 'company'::character varying])::text[]))),
+    CONSTRAINT ck_org_applications_reason CHECK ((((status)::text = 'rejected'::text) = (reject_reason IS NOT NULL))),
+    CONSTRAINT ck_org_applications_status CHECK (((status)::text = ANY ((ARRAY['pending'::character varying, 'approved'::character varying, 'rejected'::character varying])::text[]))),
+    CONSTRAINT ck_org_applications_tax_code CHECK ((((kind)::text = 'company'::text) = (tax_code IS NOT NULL)))
+);
+
+
+--
+-- Name: TABLE organizer_applications; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON TABLE public.organizer_applications IS 'Hồ sơ đăng ký Ban tổ chức: khách gửi, Admin duyệt (ghi vào organizers) hoặc trả lại kèm lý do';
+
+
+--
+-- Name: organizer_applications_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.organizer_applications_id_seq
+    AS integer
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: organizer_applications_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.organizer_applications_id_seq OWNED BY public.organizer_applications.id;
+
+
+--
+-- Name: organizer_follows; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.organizer_follows (
+    user_id integer NOT NULL,
+    organizer_id integer NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+
+--
+-- Name: TABLE organizer_follows; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON TABLE public.organizer_follows IS 'Ban tổ chức khách đang theo dõi';
 
 
 --
@@ -712,6 +823,43 @@ CREATE SEQUENCE public.resale_withdrawals_id_seq
 --
 
 ALTER SEQUENCE public.resale_withdrawals_id_seq OWNED BY public.resale_withdrawals.id;
+
+
+--
+-- Name: sale_reminders; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.sale_reminders (
+    user_id integer NOT NULL,
+    event_id integer NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    sent_at timestamp with time zone
+);
+
+
+--
+-- Name: TABLE sale_reminders; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON TABLE public.sale_reminders IS 'Lời nhắc mở bán: sent_at NULL là còn chờ, có giá trị là đã gửi email';
+
+
+--
+-- Name: saved_events; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.saved_events (
+    user_id integer NOT NULL,
+    event_id integer NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+
+--
+-- Name: TABLE saved_events; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON TABLE public.saved_events IS 'Sự kiện khách bấm Lưu để xem lại';
 
 
 --
@@ -1062,6 +1210,13 @@ ALTER TABLE ONLY public.events ALTER COLUMN id SET DEFAULT nextval('public.event
 
 
 --
+-- Name: organizer_applications id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.organizer_applications ALTER COLUMN id SET DEFAULT nextval('public.organizer_applications_id_seq'::regclass);
+
+
+--
 -- Name: resale_earnings id; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -1202,6 +1357,14 @@ ALTER TABLE ONLY public.map_zones
 
 
 --
+-- Name: money_codes money_codes_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.money_codes
+    ADD CONSTRAINT money_codes_pkey PRIMARY KEY (user_id, purpose);
+
+
+--
 -- Name: order_answers order_answers_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -1223,6 +1386,22 @@ ALTER TABLE ONLY public.order_items
 
 ALTER TABLE ONLY public.orders
     ADD CONSTRAINT orders_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: organizer_applications organizer_applications_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.organizer_applications
+    ADD CONSTRAINT organizer_applications_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: organizer_follows organizer_follows_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.organizer_follows
+    ADD CONSTRAINT organizer_follows_pkey PRIMARY KEY (user_id, organizer_id);
 
 
 --
@@ -1295,6 +1474,22 @@ ALTER TABLE ONLY public.resale_listings
 
 ALTER TABLE ONLY public.resale_withdrawals
     ADD CONSTRAINT resale_withdrawals_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: sale_reminders sale_reminders_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.sale_reminders
+    ADD CONSTRAINT sale_reminders_pkey PRIMARY KEY (user_id, event_id);
+
+
+--
+-- Name: saved_events saved_events_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.saved_events
+    ADD CONSTRAINT saved_events_pkey PRIMARY KEY (user_id, event_id);
 
 
 --
@@ -1503,6 +1698,27 @@ CREATE INDEX ix_orders_user_id ON public.orders USING btree (user_id);
 
 
 --
+-- Name: ix_org_applications_status_created; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_org_applications_status_created ON public.organizer_applications USING btree (status, created_at);
+
+
+--
+-- Name: ix_org_applications_user_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_org_applications_user_id ON public.organizer_applications USING btree (user_id);
+
+
+--
+-- Name: ix_organizer_follows_organizer_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_organizer_follows_organizer_id ON public.organizer_follows USING btree (organizer_id);
+
+
+--
 -- Name: ix_resale_earnings_event; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -1535,6 +1751,20 @@ CREATE INDEX ix_resale_listings_seller_id ON public.resale_listings USING btree 
 --
 
 CREATE INDEX ix_resale_withdrawals_user_created ON public.resale_withdrawals USING btree (user_id, created_at);
+
+
+--
+-- Name: ix_sale_reminders_waiting; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_sale_reminders_waiting ON public.sale_reminders USING btree (event_id) WHERE (sent_at IS NULL);
+
+
+--
+-- Name: ix_saved_events_event_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_saved_events_event_id ON public.saved_events USING btree (event_id);
 
 
 --
@@ -1580,6 +1810,13 @@ CREATE INDEX ix_withdrawals_organizer_created ON public.withdrawals USING btree 
 
 
 --
+-- Name: uq_org_applications_one_pending; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX uq_org_applications_one_pending ON public.organizer_applications USING btree (user_id) WHERE ((status)::text = 'pending'::text);
+
+
+--
 -- Name: uq_resale_ticket_listed; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -1600,6 +1837,14 @@ ALTER TABLE ONLY public.admin_audit_log
 
 ALTER TABLE ONLY public.bank_transactions
     ADD CONSTRAINT bank_transactions_order_id_fkey FOREIGN KEY (order_id) REFERENCES public.orders(id) ON DELETE SET NULL;
+
+
+--
+-- Name: bank_transactions bank_transactions_resolved_by_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.bank_transactions
+    ADD CONSTRAINT bank_transactions_resolved_by_fkey FOREIGN KEY (resolved_by) REFERENCES public.users(id) ON DELETE SET NULL;
 
 
 --
@@ -1779,6 +2024,14 @@ ALTER TABLE ONLY public.map_zones
 
 
 --
+-- Name: money_codes money_codes_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.money_codes
+    ADD CONSTRAINT money_codes_user_id_fkey FOREIGN KEY (user_id) REFERENCES public.users(id) ON DELETE CASCADE;
+
+
+--
 -- Name: order_items order_items_event_id_tier_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -1808,6 +2061,54 @@ ALTER TABLE ONLY public.orders
 
 ALTER TABLE ONLY public.orders
     ADD CONSTRAINT orders_user_id_fkey FOREIGN KEY (user_id) REFERENCES public.users(id) ON DELETE CASCADE;
+
+
+--
+-- Name: organizer_applications organizer_applications_category_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.organizer_applications
+    ADD CONSTRAINT organizer_applications_category_id_fkey FOREIGN KEY (category_id) REFERENCES public.categories(id);
+
+
+--
+-- Name: organizer_applications organizer_applications_decided_by_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.organizer_applications
+    ADD CONSTRAINT organizer_applications_decided_by_fkey FOREIGN KEY (decided_by) REFERENCES public.users(id) ON DELETE SET NULL;
+
+
+--
+-- Name: organizer_applications organizer_applications_province_code_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.organizer_applications
+    ADD CONSTRAINT organizer_applications_province_code_fkey FOREIGN KEY (province_code) REFERENCES public.provinces(code);
+
+
+--
+-- Name: organizer_applications organizer_applications_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.organizer_applications
+    ADD CONSTRAINT organizer_applications_user_id_fkey FOREIGN KEY (user_id) REFERENCES public.users(id) ON DELETE CASCADE;
+
+
+--
+-- Name: organizer_follows organizer_follows_organizer_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.organizer_follows
+    ADD CONSTRAINT organizer_follows_organizer_id_fkey FOREIGN KEY (organizer_id) REFERENCES public.organizers(user_id) ON DELETE CASCADE;
+
+
+--
+-- Name: organizer_follows organizer_follows_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.organizer_follows
+    ADD CONSTRAINT organizer_follows_user_id_fkey FOREIGN KEY (user_id) REFERENCES public.users(id) ON DELETE CASCADE;
 
 
 --
@@ -1923,6 +2224,38 @@ ALTER TABLE ONLY public.resale_withdrawals
 
 
 --
+-- Name: sale_reminders sale_reminders_event_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.sale_reminders
+    ADD CONSTRAINT sale_reminders_event_id_fkey FOREIGN KEY (event_id) REFERENCES public.events(id) ON DELETE CASCADE;
+
+
+--
+-- Name: sale_reminders sale_reminders_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.sale_reminders
+    ADD CONSTRAINT sale_reminders_user_id_fkey FOREIGN KEY (user_id) REFERENCES public.users(id) ON DELETE CASCADE;
+
+
+--
+-- Name: saved_events saved_events_event_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.saved_events
+    ADD CONSTRAINT saved_events_event_id_fkey FOREIGN KEY (event_id) REFERENCES public.events(id) ON DELETE CASCADE;
+
+
+--
+-- Name: saved_events saved_events_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.saved_events
+    ADD CONSTRAINT saved_events_user_id_fkey FOREIGN KEY (user_id) REFERENCES public.users(id) ON DELETE CASCADE;
+
+
+--
 -- Name: seat_holds seat_holds_event_id_show_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -2006,5 +2339,5 @@ ALTER TABLE ONLY public.withdrawals
 -- PostgreSQL database dump complete
 --
 
-\unrestrict 
+\unrestrict 10hpthk5pLNHGMw79YwMUxRSGsHKKOBRoUvIpkEjQ2fRxgUxliAkupgrpMe119s
 
