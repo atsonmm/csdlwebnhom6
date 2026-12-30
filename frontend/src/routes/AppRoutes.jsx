@@ -11,6 +11,7 @@ import OrganizerProfilePage from '@/pages/Profile/OrganizerProfilePage'
 import ProfilePage from '@/pages/Profile/ProfilePage'
 import BookingPage from '@/pages/Booking/BookingPage'
 import PaymentPage from '@/pages/Booking/PaymentPage'
+import QrPayPage from '@/pages/Booking/QrPayPage'
 import QuestionPage from '@/pages/Booking/QuestionPage'
 import EventPage from '@/pages/Event/EventPage'
 import HomePage from '@/pages/Home/HomePage'
@@ -99,6 +100,7 @@ export default function AppRoutes() {
       {/* Các bước đặt vé có đồng hồ giữ chỗ: khung tập trung, không Header/Footer */}
       <Route path="/dat-ve/:orderId/cau-hoi" element={<CheckoutLayout><QuestionPage /></CheckoutLayout>} />
       <Route path="/dat-ve/:orderId/thanh-toan" element={<CheckoutLayout><PaymentPage /></CheckoutLayout>} />
+      <Route path="/dat-ve/:orderId/thanh-toan/qr" element={<CheckoutLayout><QrPayPage /></CheckoutLayout>} />
       {DevPreview && (
         <Route
           path="/__dev/:name"

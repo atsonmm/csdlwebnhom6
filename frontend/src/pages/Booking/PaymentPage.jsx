@@ -1,12 +1,10 @@
 import { useEffect, useState } from 'react'
-import { ArrowLeft, CheckCircle2 } from 'lucide-react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { ArrowLeft } from 'lucide-react'
+import { useNavigate, useParams } from 'react-router-dom'
 import LoginGate from '@/components/auth/LoginGate'
-import { SpamHint } from '@/components/auth/MailNotice'
-import { Steps } from '@/components/booking/BookingParts'
 import CheckoutFrame from '@/components/booking/CheckoutFrame'
 import EventTermsDialog from '@/components/booking/EventTermsDialog'
-import ETicket from '@/components/booking/ETicket'
+import OrderDone from '@/components/booking/OrderDone'
 import PaymentStep from '@/components/booking/PaymentStep'
 import { CardPayment, QrPayment } from '@/components/booking/PaymentGateway'
 import Button from '@/components/common/Button'
@@ -18,7 +16,7 @@ import { POLICIES } from '@/constants/policies'
 import { useCheckout } from '@/hooks/useCheckout'
 import { useCoupon } from '@/hooks/useCoupon'
 import { api } from '@/services/api'
-import { confirmOrder, getPaymentStatus, getQuestions, startPayment } from '@/services/checkout'
+import { confirmOrder, getQuestions, startPayment } from '@/services/checkout'
 import { DEFAULT_TERMS } from '@/pages/Organizer/create/questions'
 import { TERMS_QUESTION } from './buyerFields'
 import { useTranslation } from 'react-i18next'
@@ -39,12 +37,11 @@ export default function PaymentPage() {
   const [eventTerms, setEventTerms] = useState(null) // { terms, question } điều khoản riêng của sự kiện (nếu có)
   const [reading, setReading] = useState(false) // đang mở bảng đọc điều khoản của sự kiện
   const [stage, setStage] = useState(null) // null = chọn phương thức; 'qr' | 'wallet' | 'card' = trang thanh toán của phương thức đó
-  const [transfer, setTransfer] = useState(null) // thông tin chuyển khoản thật máy chủ trả về; null = mô phỏng
   // paying: đang chờ máy chủ trả lời thanh toán → KHÔNG canh giờ / nhả đơn (đồng hồ máy khách luôn về 0 sớm hơn máy chủ một
   // khoảng bằng độ trễ mạng; nhả lúc này có thể làm mất đơn vừa trả hoặc báo "hết giờ" sai)
   const questionsPath = `/dat-ve/${orderId}/cau-hoi`
   const co = useCheckout(orderId, { done: paying || Boolean(order), backTo: questionsPath })
-  const cp = useCoupon(co.hold?.subtotal ?? 0)
+  const cp = useCoupon(co.hold?.subtotal ?? 0, co.hold?.coupon)
   // Vào thẳng URL này khi chưa qua bước Bảng câu hỏi (chưa có người nhận vé): về bước câu hỏi, trang này không có ô người mua
   const missingBuyer = co.status === 'ready' && co.hold && !co.hold.buyer && !order
   useEffect(() => {
@@ -73,25 +70,6 @@ export default function PaymentPage() {
     window.scrollTo({ top: 0, behavior: 'smooth' })
     toast(t('Thanh toán thành công! 🎉'))
   }
-  // Đang mở mã QR tự xác nhận: hỏi máy chủ mỗi 3 giây xem tiền đã về chưa (SePay báo cho máy chủ, không báo cho trình duyệt)
-  const waiting = Boolean(stage && transfer?.auto && !order)
-  useEffect(() => {
-    if (!waiting) return undefined
-    let alive = true
-    let timer
-    const ask = async () => {
-      const res = await getPaymentStatus(orderId).catch(() => null) // mất mạng: lượt sau hỏi lại
-      if (!alive) return
-      if (res?.order) finish(res.order)
-      else timer = setTimeout(ask, 3000)
-    }
-    timer = setTimeout(ask, 3000)
-    return () => {
-      alive = false
-      clearTimeout(timer)
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [waiting, orderId])
 
   if (!ready) return <Container className="py-20 text-center text-sm text-muted">{t('Đang tải…')}</Container>
   if (!user) return <Container className="py-10"><LoginGate title={t('Đăng nhập để thanh toán')} desc={t('Đơn giữ chỗ gắn với tài khoản của bạn.')} /></Container>
@@ -104,18 +82,20 @@ export default function PaymentPage() {
     if (err.status === 400 && /trả lời/i.test(err.message)) navigate(questionsPath) // vào thẳng URL, chưa trả lời
     else if (err.status === 409 || err.status === 410) navigate(co.pickPath, { replace: true }) // hết giờ / hết vé
   }
-  /** Nút "Thanh Toán": sang trang của phương thức; chỉ xác nhận đơn sau khi khách xác nhận đã trả / tiền về */
+  /** Nút "Thanh Toán": chuyển khoản thật → trang QR riêng, mô phỏng → khung của phương thức; chỉ xác nhận đơn sau khi khách xác nhận đã trả / tiền về */
   const next = async () => {
     if (co.hold.payment) {
       if (total === 0) return pay() // vé miễn phí / mã giảm hết tiền: không có gì để chuyển
       setPaying(true)
       try {
-        setTransfer(await startPayment(orderId, coupon))
+        await startPayment(orderId, coupon) // chốt mã giảm giá vào đơn; trang QR đọc lại từ đơn nên tải lại trang vẫn đúng tiền
+        navigate(`/dat-ve/${orderId}/thanh-toan/qr`)
       } catch (err) {
-        return failed(err)
+        failed(err)
       } finally {
         setPaying(false)
       }
+      return undefined
     }
     setStage(method)
     window.scrollTo({ top: 0, behavior: 'smooth' })
@@ -132,30 +112,7 @@ export default function PaymentPage() {
     }
   }
 
-  if (order) {
-    return (
-      <Container className="py-6 md:py-10">
-        <div className="mx-auto max-w-4xl space-y-6">
-          <div className="mx-auto max-w-xl">
-            <Steps step={4} />
-          </div>
-          <div className="text-center">
-            <CheckCircle2 className="mx-auto size-16 animate-pop text-ok" />
-            <h1 className="mt-3 font-display text-3xl font-medium tracking-tight sm:text-4xl">{t('Đặt vé thành công!')}</h1>
-            <p className="mt-2 text-sm text-muted">
-              {order.tickets.length} {t('vé, mỗi vé một mã check-in riêng, đã được gửi tới')} <b className="text-ink">{order.buyer.email}</b>{t('. Bạn cũng có thể xem lại trong “Vé của tôi”.')}
-            </p>
-            <SpamHint className="mt-1" />
-          </div>
-          <ETicket order={order} />
-          <div className="flex flex-col justify-center gap-3 sm:flex-row">
-            <Button as={Link} to="/ve-cua-toi" variant="accent" size="lg">{t('Xem vé của tôi')}</Button>
-            <Button as={Link} to="/" variant="light" size="lg">{t('Về trang chủ')}</Button>
-          </div>
-        </div>
-      </Container>
-    )
-  }
+  if (order) return <OrderDone order={order} />
 
   return (
     <>
@@ -191,7 +148,7 @@ export default function PaymentPage() {
           )}
           {stage ? (
             <p className="rounded-sm border border-dashed border-line bg-bg p-3 text-center text-xs text-muted">
-              {waiting ? t('Chuyển khoản xong, vé tự hiện sau vài giây.') : stage === 'card' ? t('Điền thông tin thẻ và xác nhận để nhận vé.') : t('Chuyển khoản xong, bấm “Tôi đã chuyển khoản” để nhận vé.')}
+              {stage === 'card' ? t('Điền thông tin thẻ và xác nhận để nhận vé.') : t('Chuyển khoản xong, bấm “Tôi đã chuyển khoản” để nhận vé.')}
             </p>
           ) : (
             <Button
@@ -215,7 +172,7 @@ export default function PaymentPage() {
       {stage === 'card' ? (
         <CardPayment amount={total} busy={paying} onConfirm={pay} onBack={() => setStage(null)} />
       ) : stage ? (
-        <QrPayment orderId={orderId} amount={total} transfer={transfer} wallet={stage === 'wallet'} busy={paying} onConfirm={pay} onBack={() => setStage(null)} />
+        <QrPayment orderId={orderId} amount={total} wallet={stage === 'wallet'} busy={paying} onConfirm={pay} onBack={() => setStage(null)} />
       ) : (
       <>
       <section className="mb-6 rounded-sm border border-line bg-surface p-5 sm:p-6">
