@@ -55,7 +55,7 @@ Kiểm tra nhanh sau khi dựng / deploy (chỉ đọc): `python scripts/smoke_r
 ## Máy chủ & dữ liệu
 
 - **API:** `backend/` (FastAPI). Mọi đường dẫn bắt đầu bằng `/api`; tài liệu tự sinh ở http://localhost:8000/docs.
-- **Cơ sở dữ liệu:** PostgreSQL — 31 bảng + 2 VIEW (migration 0029), có khoá ngoại / CHECK / chú thích tiếng Việt; lược đồ ở `database/schema.sql`, ERD xem bằng pgAdmin.
+- **Cơ sở dữ liệu:** PostgreSQL — 31 bảng + 2 VIEW (migration 0029), có khoá ngoại / CHECK / chú thích tiếng Việt; lược đồ ở `database/schema.sql`, ERD ở `database/docs/erd.png`.
   Toàn bộ danh mục sự kiện (sự kiện, suất diễn, hạng vé, sơ đồ khu/ghế, trang chủ, mã giảm giá) nằm trong CSDL.
 - **Tài khoản:** mật khẩu mã hoá bằng scrypt; phiên đăng nhập lưu bằng cookie `httpOnly` (30 ngày); sai mật khẩu 5 lần thì khoá 15 phút;
   quên mật khẩu, đăng ký và chatbot giới hạn số lần gọi theo IP (`app/middlewares/ratelimit.py`).
@@ -113,7 +113,7 @@ ticketnhip/
 │  │  ├─ middlewares/              # auth (phiên/quyền), errors, ratelimit, request_guard (JSON-only)
 │  │  ├─ utils/                    # băm mật khẩu, chuẩn hoá chữ, giờ VN, kiểm tra dữ liệu, phục vụ SPA
 │  │  └─ seed.py                   # nạp dữ liệu mẫu: python -m app.seed [--demo]
-│  ├─ alembic/                     # migration 0001…0006
+│  ├─ alembic/                     # migration 0001…0029
 │  ├─ tests/                       # pytest (API, CSDL, đồng thời, migration)
 │  ├─ seed/                        # catalog.json (nguồn dữ liệu mẫu) + script xuất
 │  ├─ postman/                     # bộ request Postman

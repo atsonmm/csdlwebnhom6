@@ -217,18 +217,27 @@ Khách quét QR, chuyển tiền thật vào tài khoản của nhóm; SePay bá
 4. Trên VM-BE, thêm vào `.env`:
 
    ```
-   BANK_CODE=MB
-   BANK_ACCOUNT=<số tài khoản>
+   BANK_CODE=<mã ngân hàng đã liên kết SePay, vd. BIDV>
+   BANK_ACCOUNT=<số tài khoản; BIDV: số VA của SePay>
    BANK_HOLDER=<TÊN CHỦ TÀI KHOẢN KHÔNG DẤU>
    PAY_AMOUNT=5000
    SEPAY_WEBHOOK_KEY=<khoá ở bước 2>
    ```
 5. Sao lưu CSDL (mục C, vì có migration 0029), rồi build lại backend và frontend.
-6. Đặt thử một vé và chuyển 5.000 ₫. Vé phải tự hiện trong vài giây.
+6. Kiểm tra backend đã nhận cấu hình, phải hiện `{'auto': True, 'maxAmount': 5000}`:
+
+   ```bash
+   docker compose exec backend python -c "from app.services import payments; print(payments.public_config())"
+   ```
+
+   Sửa `.env` sau này thì chạy `docker compose up -d --no-deps backend`; `docker compose restart` không đọc lại `.env`.
+
+   `None`: thiếu `BANK_ACCOUNT` hoặc sai `BANK_CODE`. `'auto': False`: thiếu `SEPAY_WEBHOOK_KEY`.
+7. Đặt thử một vé và chuyển 5.000 ₫. Vé phải tự hiện trong vài giây.
 
 | Cấu hình | Kết quả |
 |---|---|
-| Trống `BANK_ACCOUNT` | Thanh toán mô phỏng như trước |
+| Trống `BANK_ACCOUNT` hoặc sai `BANK_CODE` | Thanh toán mô phỏng: khách bấm là có vé, **không** thu tiền |
 | Có tài khoản, trống `SEPAY_WEBHOOK_KEY` | QR thật, nhưng khách tự bấm "Tôi đã chuyển khoản" là có vé (**không** kiểm tra tiền) |
 | Có đủ | Chỉ sinh vé khi tiền về; ẩn và chặn thẻ, ví |
 

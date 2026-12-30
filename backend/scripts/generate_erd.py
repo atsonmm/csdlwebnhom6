@@ -17,6 +17,7 @@ import sys
 from pathlib import Path
 
 from sqlalchemy import create_engine, inspect, text
+from sqlalchemy.dialects import postgresql
 
 BACKEND = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(BACKEND))
@@ -27,7 +28,8 @@ LAYOUT = [
     ("Tài khoản & Ban tổ chức", "#2f6f4f", ["users", "sessions", "password_resets", "organizers", "withdrawals"]),
     ("Danh mục sự kiện", "#8a4b12", ["categories", "events", "home_slots"]),
     ("Suất · hạng vé · sơ đồ", "#3b4f8f", ["shows", "ticket_tiers", "venue_maps", "map_groups", "map_zones", "map_seats"]),
-    ("Bán vé", "#8f2f3b", ["coupons", "orders", "order_items", "tickets", "tier_stock", "seat_holds", "bank_transactions"]),
+    ("Bán vé", "#8f2f3b", ["coupons", "orders", "order_items", "tickets", "tier_stock", "seat_holds", "event_queue",
+                           "bank_transactions"]),
     ("Bán lại · Câu hỏi · Quản trị", "#6b3f8f", ["resale_listings", "resale_listing_tickets", "resale_earnings",
                                                  "resale_withdrawals", "event_questions", "order_answers",
                                                  "admin_audit_log", "provinces", "wards"]),
@@ -36,7 +38,7 @@ COL_W, ROW_H, HEAD_H, GAP_Y, GAP_X, MARGIN, TITLE_H = 330, 17, 40, 34, 120, 40, 
 
 
 def short_type(t) -> str:
-    s = str(t).lower()
+    s = t.compile(dialect=postgresql.dialect()).lower()
     return (s.replace("character varying", "varchar").replace("timestamp with time zone", "timestamptz")
              .replace("time without time zone", "time").replace("double precision", "float8"))
 
@@ -84,12 +86,12 @@ def build_svg(data: dict) -> tuple[str, int, int]:
         heights.append(y)
     missing = sorted(set(tables) - placed)  # bảng mới chưa có trong LAYOUT → thêm vào cột cuối
     for n in missing:
-        x = MARGIN + 3 * (COL_W + GAP_X)
+        x = MARGIN + (len(LAYOUT) - 1) * (COL_W + GAP_X)
         y = heights[-1]
         h = HEAD_H + ROW_H * len(tables[n]["cols"]) + 8
         pos[n], colors[n] = (x, y, h), "#555"
         heights[-1] = y + h + GAP_Y
-    width = MARGIN * 2 + len(LAYOUT) * COL_W + (len(LAYOUT) - 1) * GAP_X
+    width = MARGIN * 2 + len(LAYOUT) * COL_W + (len(LAYOUT) - 1) * GAP_X + 30  # chừa chỗ cho đường nối vòng bên phải cột cuối
     height = max(heights) + 150
 
     def row_y(t: str, col: str) -> float:
