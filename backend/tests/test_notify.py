@@ -201,17 +201,26 @@ def test_payout_account_change_emails_organizer(c, logged_organizer, smtp):
     assert "0123456789" not in text_of(msg) + html_of(msg)
 
 
-def test_withdrawal_request_emails_organizer_once(c, logged_organizer, api_db, smtp):
+def test_withdrawal_request_emails_organizer_and_admins(c, logged_organizer, api_db, smtp):
     ev = make_org_event(api_db, slug="rut-mail-gui", organizer_id=logged_organizer.id, reviewed_at=datetime.now(timezone.utc) - timedelta(days=20),
                         starts_at=datetime.now(timezone.utc) - timedelta(days=3))
     try:
         insert_order(api_db, make_customer(api_db, "khach-rut-gui@x.vn"), ev.slug, ev._test_show_id, [("ve-1", 1)])
         save_account(api_db, logged_organizer.id)
+        boss, locked = make_customer(api_db, "sep@x.vn"), make_customer(api_db, "khoa@x.vn")
+        boss.role = locked.role = "admin"
+        locked.locked_at = datetime.now(timezone.utc)
+        api_db.commit()
         assert c.post("/api/organizer/withdrawals", json={"amount": 9_000_000}).status_code == 409
         assert smtp.sent == []  # bị từ chối thì không gửi
         r = c.post("/api/organizer/withdrawals", json={"amount": 60000})
         assert r.status_code == 201, r.text
-        msg, = smtp.sent
+        by_to = {m["To"]: m for m in smtp.sent}
+        assert len(smtp.sent) == 2 and "khoa@x.vn" not in by_to  # Quản trị bị khoá không nhận
+        review = by_to["sep@x.vn"]
+        assert "Cần chuyển 60.000 ₫" in review["Subject"] and "130.000 ₫" in text_of(review) and "Công ty Sự kiện Thử" in text_of(review)
+        assert "0123456789" not in text_of(review) + html_of(review)
+        msg = by_to["btc@x.vn"]
         text = text_of(msg)
         assert msg["To"] == "btc@x.vn" and r.json()["withdrawal"]["code"] in text and "60.000 ₫" in text and "6789" in text
         assert "0123456789" not in text + html_of(msg)

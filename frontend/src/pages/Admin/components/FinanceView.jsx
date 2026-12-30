@@ -16,40 +16,106 @@ const FILTERS = [
   { id: 'all', label: 'Tất cả' },
 ]
 
-/** Chuyển khoản cho Ban tổ chức: quét QR (điền sẵn tài khoản, số tiền, nội dung) rồi bấm một nút, không phải gõ gì */
-function Transfer({ w, busy, onPaid, onClose }) {
+/** Đối chiếu số dư: các dòng cộng trừ ra đúng số còn lại sau khi chuyển */
+function BalanceCheck({ w }) {
+  const b = w.orgBalance
+  const others = b.pending - w.amount
+  const left = b.settledNet - b.paid - b.pending
+  const rows = [
+    ['Đã quyết toán (đã trừ phí sàn)', b.settledNet],
+    ['Đã chuyển trước đó', -b.paid],
+    ...(others > 0 ? [['Yêu cầu khác đang chờ', -others]] : []),
+    ['Phiếu chi này', -w.amount],
+  ]
+  return (
+    <div>
+      <h4 className="font-semibold">Đối chiếu số dư</h4>
+      <dl className="mt-1 text-sm tabular-nums">
+        {rows.map(([k, v]) => (
+          <div key={k} className="flex justify-between gap-4 py-1.5">
+            <dt className="text-muted">{k}</dt>
+            <dd className="whitespace-nowrap">{v < 0 ? `−${formatVND(-v)}` : formatVND(v)}</dd>
+          </div>
+        ))}
+        <div className={`mt-1 flex justify-between gap-4 border-t border-ink pt-2.5 font-semibold ${left < 0 ? 'text-danger' : ''}`}>
+          <dt>Còn lại sau khi chuyển</dt>
+          <dd className="whitespace-nowrap">{left < 0 ? `−${formatVND(-left)}` : formatVND(left)}</dd>
+        </div>
+      </dl>
+    </div>
+  )
+}
+
+/** Phiếu chi cho Ban tổ chức: quét QR hoặc chép từng dòng để chuyển, rồi xác nhận hai bước (không phải gõ gì) */
+function PayoutVoucher({ w, who, busy, onPaid, onClose }) {
+  const [confirming, setConfirming] = useState(false)
   const { qr, memo } = w.transfer
   return (
-    <section aria-label={`Chuyển tiền ${w.code}`} className="grid gap-5 rounded-sm border border-line bg-bg p-4 sm:grid-cols-[auto_minmax(0,1fr)] sm:items-center sm:gap-7 sm:p-6">
-      {qr && <QrCode value={qr} size={220} label={`Mã QR chuyển khoản ${w.code}`} className="justify-self-center" />}
-      <div className={`min-w-0 space-y-4 ${qr ? '' : 'sm:col-span-2'}`}>
-        <div>
-          <p className="font-display text-3xl font-medium tabular-nums">{formatVND(w.amount)}</p>
-          <p className="mt-1 font-semibold">{w.accountName}</p>
-          <p className="text-sm tabular-nums text-muted">
-            {w.bankName} · {w.accountNo}
+    <section aria-label={`Phiếu chi ${w.code}`} className="rounded-sm border border-line bg-white">
+      <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2 border-b border-line px-4 py-5 sm:px-6">
+        <div className="min-w-0">
+          <h3 className="font-display text-2xl font-medium">Phiếu chi {w.code}</h3>
+          <p className="mt-0.5 text-sm text-muted">
+            Chi cho {who} · yêu cầu lúc {fmtTime(w.createdAt)}
           </p>
         </div>
-        <p className="text-sm">
-          {qr ? 'Quét mã bằng ứng dụng ngân hàng, mọi thông tin đã điền sẵn. Chuyển xong thì bấm nút bên dưới.' : `Chưa tạo được mã QR cho “${w.bankName}”. Hãy chuyển theo thông tin dưới đây, xong thì bấm nút.`}
-        </p>
-        <details open={!qr} className="text-sm">
-          <summary className="cursor-pointer py-1 font-semibold underline underline-offset-4">Không quét được? Sao chép thông tin</summary>
-          <dl className="mt-1">
-            <CopyRow label="Số tài khoản" value={w.accountNo} />
-            <CopyRow label="Số tiền" value={w.amount} />
-            <CopyRow label="Nội dung" value={memo} />
-          </dl>
-        </details>
-        <div className="flex flex-wrap gap-2">
-          <Button variant="accent" size="lg" disabled={busy} onClick={onPaid}>
-            {busy ? 'Đang lưu…' : `Tôi đã chuyển ${formatVND(w.amount)}`}
-          </Button>
-          <Button variant="light" size="lg" disabled={busy} onClick={onClose}>
-            Để sau
-          </Button>
+        <p className="font-display text-3xl font-medium tabular-nums">{formatVND(w.amount)}</p>
+      </header>
+
+      <div className="grid gap-x-10 gap-y-6 px-4 py-6 sm:px-6 lg:grid-cols-[auto_minmax(0,1fr)]">
+        <div className="justify-self-center text-center lg:justify-self-start">
+          {qr ? (
+            <>
+              <QrCode value={qr} size={232} label={`Mã QR chuyển khoản ${w.code}`} className="rounded-sm border border-line" />
+              <p className="mt-2 text-sm font-semibold">Quét bằng ứng dụng ngân hàng</p>
+              <p className="text-sm text-muted">Đã điền sẵn mọi thông tin</p>
+            </>
+          ) : (
+            <p className="max-w-[232px] text-left text-sm">Chưa tạo được mã QR cho “{w.bankName}”. Hãy chuyển khoản theo thông tin bên cạnh.</p>
+          )}
+        </div>
+        <div className="grid min-w-0 content-start gap-x-10 gap-y-6 xl:grid-cols-2">
+          <div className="min-w-0">
+            <h4 className="font-semibold">Thông tin chuyển khoản</h4>
+            <dl className="mt-1">
+              <CopyRow label="Ngân hàng" value={w.bankName} />
+              <CopyRow label="Số tài khoản" value={w.accountNo} />
+              <CopyRow label="Chủ tài khoản" value={w.accountName} />
+              <CopyRow label="Số tiền" value={formatVND(w.amount)} copy={w.amount} />
+              <CopyRow label="Nội dung" value={memo} />
+            </dl>
+          </div>
+          <BalanceCheck w={w} />
         </div>
       </div>
+
+      {confirming ? (
+        <footer role="alertdialog" aria-label="Xác nhận đã chuyển khoản" className="space-y-4 rounded-b-sm border-t border-line bg-bg px-4 py-5 sm:px-6">
+          <div>
+            <p className="font-semibold">
+              Ngân hàng đã báo chuyển thành công {formatVND(w.amount)} đến {w.accountName}?
+            </p>
+            <p className="mt-1 text-sm">Xác nhận rồi không hoàn tác được. {who} sẽ nhận email báo tiền đã chuyển.</p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Button variant="accent" disabled={busy} onClick={onPaid}>
+              {busy ? 'Đang lưu…' : 'Xác nhận đã chuyển'}
+            </Button>
+            <Button variant="light" disabled={busy} onClick={() => setConfirming(false)}>
+              Kiểm tra lại
+            </Button>
+          </div>
+        </footer>
+      ) : (
+        <footer className="flex flex-wrap items-center gap-2 border-t border-line px-4 py-5 sm:px-6">
+          <Button variant="accent" onClick={() => setConfirming(true)}>
+            Tôi đã chuyển khoản
+          </Button>
+          <Button variant="light" onClick={onClose}>
+            Đóng phiếu
+          </Button>
+        </footer>
+      )}
     </section>
   )
 }
@@ -87,11 +153,19 @@ function Row({ w, onDone, base, who }) {
             {who} · <span className="tabular-nums">{formatVND(w.amount)}</span>
             {w.code && <span className="ml-2 text-sm font-medium text-muted">{w.code}</span>}
           </p>
-          <p className="text-xs text-muted">
-            {w.bankName} · STK {w.accountNo} · {w.accountName} · gửi {fmtTime(w.createdAt)}
-            {w.processedAt && ` · xử lý ${fmtTime(w.processedAt)}`}
-          </p>
-          {w.status === 'pending' && <p className="text-xs text-muted">{w.orgAvailable !== undefined ? 'Số dư còn lại của BTC sau yêu cầu này' : 'Khả dụng hiện tại'}: {formatVND(w.orgAvailable ?? w.userAvailable)}</p>}
+          {!paying && (
+            <p className="text-xs text-muted">
+              {w.bankName} · STK {w.accountNo} · {w.accountName} · gửi {fmtTime(w.createdAt)}
+              {w.processedAt && ` · xử lý ${fmtTime(w.processedAt)}`}
+            </p>
+          )}
+          {w.status === 'pending' && !paying && <p className="text-xs text-muted">{w.orgAvailable !== undefined ? 'Số dư còn lại của BTC sau yêu cầu này' : 'Khả dụng hiện tại'}: {formatVND(w.orgAvailable ?? w.userAvailable)}</p>}
+          {w.code && w.status === 'paid' && (
+            <p className="text-xs text-muted">
+              Nội dung chuyển khoản {w.code.replace('-', '')}
+              {w.processedBy && ` · người chi: ${w.processedBy}`}
+            </p>
+          )}
           {w.code && w.status === 'paid' && w.note && <p className="text-xs">Mã giao dịch: <b className="break-all">{w.note}</b></p>}
           {w.status === 'pending' && w.covered === false && <p className="text-sm font-semibold text-danger">Không đủ số dư: có đơn đã hoàn tiền sau khi gửi yêu cầu. Kiểm tra trước khi chuyển.</p>}
           {w.status === 'rejected' && w.note && <p className="text-xs font-semibold text-danger">Lý do: {w.note}</p>}
@@ -108,7 +182,7 @@ function Row({ w, onDone, base, who }) {
           </div>
         )}
       </div>
-      {paying && <Transfer w={w} busy={busy} onPaid={() => decide('paid')} onClose={() => setPaying(false)} />}
+      {paying && <PayoutVoucher w={w} who={who} busy={busy} onPaid={() => decide('paid')} onClose={() => setPaying(false)} />}
       {rejecting && (
         <div className="flex flex-wrap gap-2">
           <input

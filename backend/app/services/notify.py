@@ -21,7 +21,7 @@ from app.models.catalog import Event, Show
 from app.models.payouts import ResaleWithdrawal, Withdrawal
 from app.models.resale import ResaleListing, ResaleListingTicket
 from app.models.sales import Order
-from app.models.users import User
+from app.models.users import Organizer, User
 from app.services import mail_layout, mailer
 from app.utils.timefmt import VN
 
@@ -187,12 +187,28 @@ def payout_account_changed(db: Session, email: str | None, account: dict) -> lis
                  note="Nếu không phải bạn thực hiện, hãy đổi mật khẩu ngay và liên hệ hỗ trợ.")
 
 
+def _withdrawal_rows(w: dict) -> list[tuple[str, str]]:
+    return [("Mã yêu cầu", w["code"]), ("Số tiền", _money(w["amount"])), ("Ngân hàng", w["bankName"]),
+            ("Tài khoản", f"•••• {w['accountNo'][-4:]}"), ("Chủ tài khoản", w["accountName"])]
+
+
+@_notice
+def withdrawal_to_review(db: Session, w: dict, available: int) -> list[EmailMessage]:
+    """Báo mọi Quản trị đang hoạt động: có yêu cầu rút mới cần chuyển khoản. available: số dư còn lại sau yêu cầu này"""
+    org = db.scalar(select(Organizer.org_name).join(Withdrawal, Withdrawal.organizer_id == Organizer.user_id).where(Withdrawal.id == w["id"]))
+    rows = [("Ban tổ chức", org or "")] + _withdrawal_rows(w) + [("Còn lại sau khi rút", _money(available)),
+                                                                 ("Gửi lúc", _when(datetime.fromisoformat(w["createdAt"])))]
+    admins = db.scalars(select(User.email).where(User.role == "admin", User.locked_at.is_(None)).order_by(User.id)).all()
+    return [m for to in admins for m in _mail(
+        to, f"Cần chuyển {_money(w['amount'])} cho {org}", "Ban tổ chức vừa gửi yêu cầu rút tiền. Mở phiếu chi để quét mã QR và chuyển khoản.",
+        rows, link=("Mở phiếu chi", "/quan-tri?muc=money&tab=withdrawals"), note="Số tài khoản đầy đủ chỉ hiện trong trang quản trị.")]
+
+
 @_notice
 def withdrawal_requested(db: Session, email: str | None, w: dict) -> list[EmailMessage]:
     """Ban tổ chức vừa gửi yêu cầu rút: biên nhận, cũng là cảnh báo nếu không phải chính chủ gửi"""
-    return _mail(email, "TicketNow đã nhận yêu cầu rút tiền", "Yêu cầu rút tiền của bạn đang chờ xử lý. TicketNow sẽ gửi email ngay khi chuyển khoản xong.",
-                 [("Mã yêu cầu", w["code"]), ("Số tiền", _money(w["amount"])), ("Ngân hàng", w["bankName"]),
-                  ("Tài khoản", f"•••• {w['accountNo'][-4:]}"), ("Chủ tài khoản", w["accountName"])],
+    return _mail(email, "TicketNow đã nhận yêu cầu rút tiền", "TicketNow đang kiểm tra và sẽ chuyển khoản về tài khoản đã lưu của bạn. Bạn sẽ nhận email ngay khi tiền được chuyển.",
+                 _withdrawal_rows(w) + [("Gửi lúc", _when(datetime.fromisoformat(w["createdAt"]))), ("Trạng thái", "Chờ xử lý")],
                  link=("Theo dõi yêu cầu", "/ban-to-chuc?muc=withdrawals"),
                  note="Nếu không phải bạn gửi yêu cầu này, hãy đổi mật khẩu ngay và liên hệ hỗ trợ.")
 
@@ -207,9 +223,15 @@ def withdrawal_decided(db: Session, w: dict, resale: bool) -> list[EmailMessage]
     if not resale:
         rows.insert(0, ("Mã yêu cầu", w["code"]))
         if paid:  # tìm đúng dòng này trong sao kê để đối chiếu
-            rows.append(("Nội dung chuyển khoản", w["code"].replace("-", "")))
+            rows += [("Chủ tài khoản", w["accountName"]), ("Nội dung chuyển khoản", w["code"].replace("-", "")),
+                     ("Chuyển lúc", _when(datetime.fromisoformat(w["processedAt"])))]
     if w["note"]:
         rows.append(("Lý do" if not paid else "Ghi chú" if resale else "Mã giao dịch", w["note"]))
-    return _mail(_email_of(db, db.scalar(owner)), "Yêu cầu rút tiền đã được chuyển" if paid else "Yêu cầu rút tiền bị từ chối",
-                 "TicketNow đã chuyển khoản cho yêu cầu rút tiền của bạn." if paid
-                 else "Yêu cầu rút tiền của bạn bị từ chối. Số tiền đã trở lại số dư khả dụng.", rows, link=("Xem số dư", "/ban-lai-ve" if resale else "/ban-to-chuc?muc=withdrawals"), alert=not paid)
+    if not paid:
+        subject, intro = "Yêu cầu rút tiền bị từ chối", "Yêu cầu rút tiền của bạn bị từ chối. Số tiền đã trở lại số dư khả dụng."
+    elif resale:
+        subject, intro = "Yêu cầu rút tiền đã được chuyển", "TicketNow đã chuyển khoản cho yêu cầu rút tiền của bạn."
+    else:
+        subject = f"TicketNow đã chuyển {_money(w['amount'])} cho bạn"
+        intro = f"TicketNow đã chuyển khoản về tài khoản đã lưu của bạn. Để đối chiếu, tìm nội dung {w['code'].replace('-', '')} trong sao kê ngân hàng."
+    return _mail(_email_of(db, db.scalar(owner)), subject, intro, rows, link=("Xem số dư", "/ban-lai-ve" if resale else "/ban-to-chuc?muc=withdrawals"), alert=not paid)
