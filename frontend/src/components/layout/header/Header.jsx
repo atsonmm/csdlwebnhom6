@@ -102,6 +102,7 @@ export default function Header({ lang, onLangChange, activeCategory, query, onCa
             <div className="animate-pop pb-3 md:hidden">
               <SearchBar
                 autoFocus
+                onPick={() => setMobileSearchOpen(false)}
                 value={query}
                 onSubmit={(q) => {
                   onSearch?.(q)

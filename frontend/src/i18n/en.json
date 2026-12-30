@@ -983,5 +983,6 @@
   "Không có sự kiện khớp bộ lọc. Thử nới bớt điều kiện nhé.": "No events match these filters. Try removing some.",
   "Sắp diễn ra trước": "Soonest first",
   "Diễn ra muộn nhất trước": "Latest first",
-  "Đang hiện {{shown}} / {{total}} sự kiện": "Showing {{shown}} of {{total}} events"
+  "Đang hiện {{shown}} / {{total}} sự kiện": "Showing {{shown}} of {{total}} events",
+  "Xem tất cả kết quả cho “{{query}}”": "See all results for “{{query}}”"
 }

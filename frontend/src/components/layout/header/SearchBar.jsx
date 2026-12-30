@@ -1,16 +1,21 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
+import { Link, useNavigate } from 'react-router-dom'
 import { Search, TrendingUp, X } from 'lucide-react'
 import { trendingSearches } from '@/constants/navigation'
 import { useClickOutside } from '@/hooks'
-import { cn, normalizeVi } from '@/utils/utils'
+import { useEventSuggestions } from '@/hooks/useEventSuggestions'
+import { toTicketCard } from '@/utils/cards'
+import { slugPath } from '@/utils/eventFormat'
+import { cn } from '@/utils/utils'
 
 /**
- * Ô tìm kiếm có popover gợi ý (lọc không dấu).
+ * Ô tìm kiếm có popover gợi ý: chưa gõ → từ khoá phổ biến; đang gõ → sự kiện thật khớp với chữ đã gõ.
  * value: từ khoá đang tìm (trên địa chỉ trang) — ô nhập đổi theo khi nó đổi, vd. bấm Back.
- * onSubmit(query) được gọi khi nhấn Enter hoặc chọn gợi ý.
+ * onSubmit(query) được gọi khi nhấn Enter hoặc chọn từ khoá.
+ * onPick() được gọi khi chọn thẳng một sự kiện (để nơi chứa đóng menu lại).
  */
-export default function SearchBar({ className, autoFocus = false, value = '', onSubmit }) {
+export default function SearchBar({ className, autoFocus = false, value = '', onSubmit, onPick }) {
   const { t } = useTranslation()
   const [query, setQuery] = useState(value)
   useEffect(() => setQuery(value), [value])
@@ -23,8 +28,19 @@ export default function SearchBar({ className, autoFocus = false, value = '', on
   const close = useCallback(() => setOpen(false), [])
   useClickOutside(wrapRef, close, open)
 
-  const q = normalizeVi(query)
-  const suggestions = q ? trendingSearches.filter((s) => normalizeVi(s).includes(q)) : trendingSearches
+  const navigate = useNavigate()
+  const term = query.trim()
+  const events = useEventSuggestions(query, open).map(toTicketCard)
+  // Dòng đang chọn bằng phím mũi tên: 0…n-1 là sự kiện, n là "Xem tất cả kết quả", -1 là chưa chọn
+  const [active, setActive] = useState(-1)
+  useEffect(() => setActive(-1), [query, open, events.length])
+  const optionId = (i) => `${panelId}-${i}`
+
+  const pick = () => {
+    setOpen(false)
+    inputRef.current?.blur()
+    onPick?.()
+  }
 
   const submit = (text) => {
     const v = text.trim()
@@ -41,7 +57,10 @@ export default function SearchBar({ className, autoFocus = false, value = '', on
         role="search"
         onSubmit={(e) => {
           e.preventDefault()
-          submit(query)
+          if (events[active]) {
+            navigate(slugPath(events[active].slug))
+            pick()
+          } else submit(query)
         }}
         className="relative"
       >
@@ -63,6 +82,7 @@ export default function SearchBar({ className, autoFocus = false, value = '', on
           placeholder={t('Hôm nay muốn nghe, xem, chạm vào gì?')}
           aria-expanded={open}
           aria-controls={panelId}
+          aria-activedescendant={active >= 0 ? optionId(active) : undefined}
           onChange={(e) => {
             setQuery(e.target.value)
             setOpen(true)
@@ -72,6 +92,10 @@ export default function SearchBar({ className, autoFocus = false, value = '', on
             if (e.key === 'Escape') {
               setOpen(false)
               inputRef.current?.blur()
+            } else if (events.length && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+              e.preventDefault()
+              const rows = events.length + 1
+              setActive((i) => (e.key === 'ArrowDown' ? (i + 1) % rows : i <= 0 ? rows - 1 : i - 1))
             }
           }}
           className={cn(
@@ -102,11 +126,11 @@ export default function SearchBar({ className, autoFocus = false, value = '', on
         >
           <p className="mb-3 flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-[0.1em] text-muted">
             <TrendingUp className="size-3.5" aria-hidden />
-            {q ? t('Gợi ý') : t('Tìm kiếm phổ biến')}
+            {term ? t('Gợi ý') : t('Tìm kiếm phổ biến')}
           </p>
-          {suggestions.length > 0 ? (
+          {!term ? (
             <ul className="flex flex-wrap gap-2">
-              {suggestions.map((s) => (
+              {trendingSearches.map((s) => (
                 <li key={s}>
                   <button
                     type="button"
@@ -118,6 +142,39 @@ export default function SearchBar({ className, autoFocus = false, value = '', on
                 </li>
               ))}
             </ul>
+          ) : events.length > 0 ? (
+            <div role="listbox" aria-label={t('Gợi ý')} className="-mx-2 -mb-2">
+              {events.map((e, i) => (
+                <Link
+                  key={e.slug}
+                  id={optionId(i)}
+                  role="option"
+                  aria-selected={active === i}
+                  to={slugPath(e.slug)}
+                  onClick={pick}
+                  className={cn('flex items-center gap-3 rounded-sm p-2 transition-colors hover:bg-line/60', active === i && 'bg-line/60')}
+                >
+                  {e.wide ? <img src={e.wide} alt="" className="h-11 w-16 shrink-0 rounded-sm object-cover" /> : <span className="h-11 w-16 shrink-0 rounded-sm bg-line" />}
+                  <span className="min-w-0">
+                    <span className="block truncate text-sm font-semibold">{e.title}</span>
+                    <span className="block truncate text-xs text-muted">
+                      {e.date} · {e.city}
+                      {e.state === 'ended' && ` · ${t('Đã diễn ra')}`}
+                    </span>
+                  </span>
+                </Link>
+              ))}
+              <button
+                type="button"
+                id={optionId(events.length)}
+                role="option"
+                aria-selected={active === events.length}
+                onClick={() => submit(query)}
+                className={cn('mt-1 block w-full truncate rounded-sm p-2 text-left text-sm font-semibold text-accent transition-colors hover:bg-line/60', active === events.length && 'bg-line/60')}
+              >
+                {t('Xem tất cả kết quả cho “{{query}}”', { query: term })}
+              </button>
+            </div>
           ) : (
             <p className="text-sm text-muted">
               <Trans
