@@ -1,8 +1,9 @@
 import { Link } from 'react-router-dom'
-import { Bell, BellRing, CalendarDays, ChevronRight, Heart, MapPin, Repeat, Share2 } from 'lucide-react'
+import { Bell, BellRing, CalendarDays, ChevronRight, Heart, MapPin, Navigation, Repeat, Share2 } from 'lucide-react'
 import { useCountdown } from '@/hooks/useCountdown'
 import { formatEventDate, formatShortDate, isOver, slugPath } from '@/utils/eventFormat'
 import { formatVND } from '@/utils/format'
+import { directionsUrl, mapQuery } from '@/utils/maps'
 import { cn } from '@/utils/utils'
 import Button from '@/components/common/Button'
 import ImagePlaceholder from '@/components/common/ImagePlaceholder'
@@ -31,6 +32,7 @@ export const allStarted = (event) =>
 export default function EventHero({ event, onBuy, onShowTickets, saleClosed = false, preview = false }) {
   const { t: tr } = useTranslation()
   const toast = useToast()
+  const place = mapQuery(event)
   const markId = preview ? null : event.slug
   const [saved, toggleSaved] = useMark('events', markId, { added: tr('Đã lưu sự kiện ♥'), removed: tr('Đã bỏ lưu sự kiện') })
   const [remind, toggleRemind] = useMark('reminders', markId, { added: tr('Bạn sẽ nhận email khi sự kiện mở bán'), removed: tr('Đã tắt nhắc nhở') })
@@ -92,6 +94,17 @@ export default function EventHero({ event, onBuy, onShowTickets, saleClosed = fa
             {event.isOnline && <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-accent">{tr('Sự kiện Online')}</p>}
             <p className="font-semibold text-ok">{event.venue}</p>
             <p className="text-muted">{event.address}</p>
+            {place && (
+              <a
+                href={directionsUrl(place)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={cn('inline-flex min-h-11 items-center gap-1 text-xs font-semibold text-ok underline-offset-4 hover:underline md:min-h-8', preview && 'pointer-events-none')}
+                tabIndex={preview ? -1 : undefined}
+              >
+                <Navigation className="size-3.5" aria-hidden /> {tr('Chỉ đường')}
+              </a>
+            )}
           </div>
         </div>
 

@@ -629,6 +629,8 @@
   "Hợp lệ": "Valid",
   "Ngày giờ": "Date & time",
   "Địa điểm": "Venue",
+  "Chỉ đường": "Directions",
+  "Bản đồ {{venue}}": "Map of {{venue}}",
   "Hạng vé": "Ticket type",
   "Đã thanh toán": "Paid",
   "THG": "MTH",
