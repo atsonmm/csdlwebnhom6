@@ -23,13 +23,17 @@ def test_home_has_all_sections_in_position_order(api):
     s = sections(api)
     assert set(s) == set(HOME_SECTIONS)
     for name, cards in s.items():
+        if name == "trending":
+            continue  # tự xếp hạng, xem test_hot_events.py
         expected = [x["slug"] for x in sorted(CAT["homeSlots"], key=lambda x: x["position"]) if x["section"] == name]
         assert [c["slug"] for c in cards] == expected, name
 
 
 def test_home_cards_carry_meta_and_card_fields(api):
-    first = sections(api)["trending"][0]
-    assert first["meta"] == {"rank": 1, "num": "text-mustard"}
+    trending = sections(api)["trending"]
+    assert 0 < len(trending) <= 10
+    assert [c["meta"] for c in trending] == [{"rank": i} for i in range(1, len(trending) + 1)]
+    first = trending[0]
     assert {"slug", "title", "start", "minPrice", "status", "categoryLabel"} <= set(first)
 
 

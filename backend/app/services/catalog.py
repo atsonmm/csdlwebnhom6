@@ -8,7 +8,8 @@ from sqlalchemy.orm import Session
 
 from app.models.catalog import Category as CategoryRow
 from app.models.catalog import HOME_SECTIONS, Event, HomeSlot, MapGroup, MapSeat, MapZone, Show, TicketTier, VenueMap
-from app.models.sales import Coupon, SeatHold
+from app.models.sales import Coupon, Order, OrderItem, SeatHold
+from app.models.saved import SavedEvent
 from app.models.users import Organizer
 from app.config.rules import MAX_PER_ORDER
 from app.services.stock import open_stock, show_stats, tier_stats
@@ -19,6 +20,9 @@ from app.utils.timefmt import hhmm, iso_vn
 DEFAULT_ORG_BIO = "Ban tổ chức trên TicketNow."
 RELATED_LIMIT = 4
 NEW_FOR = timedelta(days=7)  # "mới mở bán" trong 7 ngày đầu
+HOT_LIMIT = 10  # "Đang thịnh hành"
+HOT_WINDOW = timedelta(days=30)
+HOT_SAVE_WEIGHT = 0.5  # một lượt lưu bằng nửa vé bán được
 LOW_SHARE = 0.1  # "sắp hết vé" khi còn từ 10% số vé trở xuống
 
 
@@ -283,13 +287,44 @@ def list_events(db: Session, *, q: str | None = None, category: str | None = Non
 
 
 # ---------------------------------------------------------------- trang chủ
+def hot_events(db: Session, limit: int = HOT_LIMIT) -> list[EventCard]:
+    """Sự kiện chưa diễn, nóng nhất trước: vé bán (đơn mua từ BTC đã thanh toán) trong 30 ngày + nửa điểm mỗi lượt lưu.
+    Bằng điểm thì suất diễn gần nhất đứng trước."""
+    now = datetime.now(timezone.utc)
+    upcoming = (
+        select(Show.event_id, func.min(Show.starts_at).label("next_show"))
+        .where(Show.active, Show.starts_at > now)
+        .group_by(Show.event_id)
+        .subquery()
+    )
+    sold = (
+        select(Order.event_id, func.sum(OrderItem.qty).label("n"))
+        .join(OrderItem, OrderItem.order_id == Order.id)
+        .where(Order.status == "paid", Order.kind == "primary", Order.created_at >= now - HOT_WINDOW)
+        .group_by(Order.event_id)
+        .subquery()
+    )
+    saved = select(SavedEvent.event_id, func.count().label("n")).group_by(SavedEvent.event_id).subquery()
+    score = func.coalesce(sold.c.n, 0) + HOT_SAVE_WEIGHT * func.coalesce(saved.c.n, 0)
+    events = db.scalars(
+        public_events_query()
+        .join(upcoming, upcoming.c.event_id == Event.id)
+        .outerjoin(sold, sold.c.event_id == Event.id)
+        .outerjoin(saved, saved.c.event_id == Event.id)
+        .order_by(score.desc(), upcoming.c.next_show, Event.id)
+        .limit(limit)
+    ).all()
+    return _cards(db, list(events))
+
+
 def home_sections(db: Session) -> dict[str, list[HomeCard]]:
-    """Đủ 9 khu trang chủ, mỗi khu theo thứ tự position; bỏ slot có sự kiện không công khai"""
+    """Đủ 9 khu trang chủ, mỗi khu theo thứ tự position; bỏ slot có sự kiện không công khai.
+    Riêng "trending" không dùng slot: tự xếp hạng bằng hot_events"""
     public = public_events_query().subquery()
     rows = db.execute(
         select(HomeSlot, Event)
         .join(Event, Event.id == HomeSlot.event_id)
-        .where(HomeSlot.event_id.in_(select(public.c.id)))
+        .where(HomeSlot.event_id.in_(select(public.c.id)), HomeSlot.section != "trending")
         .order_by(HomeSlot.section, HomeSlot.position)
     ).all()
     events = {e.id: e for _, e in rows}
@@ -297,6 +332,7 @@ def home_sections(db: Session) -> dict[str, list[HomeCard]]:
     out: dict[str, list[HomeCard]] = {name: [] for name in HOME_SECTIONS}
     for slot, ev in rows:
         out[slot.section].append(HomeCard(**cards[ev.slug].model_dump(), meta=slot.meta or {}))
+    out["trending"] = [HomeCard(**c.model_dump(), meta={"rank": i}) for i, c in enumerate(hot_events(db), 1)]
     return out
 
 
