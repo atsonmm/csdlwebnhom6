@@ -15,6 +15,7 @@ import { api, upload } from '@/services/api'
 import { toAvatarFile } from '@/utils/avatarImage'
 import { formatVND } from '@/utils/format'
 import { orderStatus } from '@/utils/status'
+import { usePageTitle } from '@/hooks/usePageTitle'
 
 export const ROLE_LABEL = { customer: 'Khách hàng', organizer: 'Ban tổ chức', admin: 'Quản trị viên' }
 export const fmtDate = (iso) => (iso ? new Date(iso).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '—')
@@ -138,6 +139,7 @@ function AvatarPicker({ user, onChange }) {
 /** Trang cá nhân của người dùng: /tai-khoan — ảnh đại diện, thông tin, đổi mật khẩu, hoạt động, đơn gần đây, hồ sơ BTC (nếu có) */
 export default function ProfilePage() {
   const { t } = useTranslation()
+  usePageTitle(t('Trang cá nhân'))
   const toast = useToast()
   const { user, ready, updateUser } = useAuth()
   const [data, setData] = useState(null)
@@ -235,7 +237,7 @@ export default function ProfilePage() {
               <StatRow stats={data.stats} />
             </Box>
             {data.organizer && (
-              <Box title={t('Hồ sơ Ban tổ chức')} action={<Link to={`/ban-to-chuc/ho-so/${data.organizer.id}`} className="text-sm font-semibold text-accent hover:underline">{t('Xem trang công khai →')}</Link>}>
+              <Box title={t('Hồ sơ Ban tổ chức')} action={<Link to={`/ban-to-chuc/ho-so/${data.organizer.id}`} className="inline-flex min-h-11 items-center text-sm font-semibold text-accent hover:underline">{t('Xem trang công khai →')}</Link>}>
                 <div className="flex gap-4">
                   {data.organizer.logoUrl && <img src={data.organizer.logoUrl} alt="" className="size-16 shrink-0 rounded-sm border border-line object-cover" />}
                   <div className="min-w-0 text-sm">
@@ -246,7 +248,7 @@ export default function ProfilePage() {
                 </div>
               </Box>
             )}
-            <Box title={t('Đơn hàng gần đây')} action={<Link to="/ve-cua-toi" className="text-sm font-semibold text-accent hover:underline">{t('Tất cả →')}</Link>}>
+            <Box title={t('Đơn hàng gần đây')} action={<Link to="/ve-cua-toi" className="inline-flex min-h-11 items-center text-sm font-semibold text-accent hover:underline">{t('Tất cả →')}</Link>}>
               <OrderList orders={data.recentOrders} />
             </Box>
           </div>

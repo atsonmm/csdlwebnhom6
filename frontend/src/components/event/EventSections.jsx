@@ -113,7 +113,7 @@ export function EventAbout({ event }) {
 /* ---------- Lịch diễn & thông tin vé ---------- */
 const stockOf = (n) =>
   n === 0
-    ? { label: tx('Hết vé'), cls: 'border-line text-ink/40' }
+    ? { label: tx('Hết vé'), cls: 'border-line text-muted' }
     : n < 20
       ? { label: tx('Còn {{n}}', { n }), cls: 'border-accent text-accent' }
       : { label: tx('Còn vé'), cls: 'border-ok text-ok' }
@@ -135,13 +135,13 @@ function ShowTiers({ event, show }) {
             <li key={g.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-sm border border-line bg-white px-4 py-3">
               {g.color && <span className="h-4 w-6 shrink-0 rounded border border-line" style={{ background: g.color }} />}
               <div className="min-w-0 flex-1 basis-32">
-                <p className={cn('font-bold', g.remaining === 0 && 'text-ink/40')}>
+                <p className={cn('font-bold', g.remaining === 0 && 'text-muted')}>
                   {g.label}
                   {g.zones.length > 1 && <span className="ml-1.5 text-xs font-normal text-muted">{g.zones.length} khu</span>}
                 </p>
                 {g.perks && <p className="truncate text-xs text-muted">{g.perks}</p>}
               </div>
-              <span className={cn('text-lg font-semibold', g.remaining === 0 ? 'text-ink/40 line-through' : 'text-ok')}>{formatVND(g.price)}</span>
+              <span className={cn('text-lg font-semibold', g.remaining === 0 ? 'text-muted line-through' : 'text-ok')}>{formatVND(g.price)}</span>
               {loaded && <span className={cn('hidden w-20 rounded-sm border py-0.5 text-center tabular-nums text-[11px] font-semibold sm:block', stock.cls)}>{stock.label}</span>}
             </li>
           )

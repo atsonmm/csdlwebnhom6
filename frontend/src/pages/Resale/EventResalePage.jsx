@@ -11,6 +11,7 @@ import Container from '@/components/common/Container'
 import { useToast } from '@/components/common/Toast'
 import { formatEventDate, slugPath } from '@/utils/eventFormat'
 import { useTranslation } from 'react-i18next'
+import { usePageTitle } from '@/hooks/usePageTitle'
 
 // Sắp xếp: theo giá, A–Z (tên hạng vé), thời gian đăng. A–Z sắp ngay trên trình duyệt (máy chủ trả theo giá)
 const SORTS = [
@@ -19,7 +20,7 @@ const SORTS = [
   { id: 'name_asc', label: 'Tên A → Z' },
   { id: 'newest', label: 'Mới đăng' },
 ]
-const selectCls = 'h-9 rounded-full border border-bg/25 bg-[#17261e] px-3 text-sm font-semibold text-bg outline-none focus:border-bg'
+const selectCls = 'h-11 md:h-9 rounded-full border border-bg/25 bg-[#17261e] px-3 text-sm font-semibold text-bg outline-none focus:border-bg'
 
 /** Thẻ sự kiện đầu trang kiểu vé xé: thông tin bên trái, poster bên phải */
 function EventTicket({ event: e }) {
@@ -43,7 +44,7 @@ function EventTicket({ event: e }) {
             <span className="block text-xs text-bg/70">{e.address}</span>
           </span>
         </p>
-        <Link to={slugPath(e.slug)} className="mt-auto inline-flex w-fit items-center gap-1 text-sm font-semibold text-bg underline-offset-4 hover:underline">
+        <Link to={slugPath(e.slug)} className="mt-auto inline-flex min-h-11 w-fit items-center gap-1 text-sm font-semibold text-bg underline-offset-4 hover:underline">
           <ArrowLeft className="size-4" /> {tr('Trang sự kiện / mua vé thường')}
         </Link>
       </div>
@@ -92,6 +93,7 @@ export default function EventResalePage() {
     }
   }
 
+  usePageTitle(data && `${tr('Vé bán lại')}: ${data.event.title}`)
   if (!data && loading) return <Container className="py-20 text-center text-sm text-muted">{tr('Đang tải…')}</Container>
   if (!data && error) {
     return (
@@ -146,7 +148,7 @@ export default function EventResalePage() {
                 </option>
               ))}
             </select>
-            <label className="flex h-9 items-center gap-2 rounded-full border border-bg/25 px-3 text-sm font-semibold">
+            <label className="flex h-11 items-center gap-2 rounded-full md:h-9 border border-bg/25 px-3 text-sm font-semibold">
               <input type="checkbox" className="size-4 accent-ok" checked={filters.partial} onChange={set('partial')} aria-label={tr('Chỉ tin cho mua lẻ')} />
               {tr('Mua lẻ')}
             </label>

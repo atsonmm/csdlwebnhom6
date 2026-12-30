@@ -4,14 +4,15 @@ import { useTranslation } from 'react-i18next'
 import Container from '@/components/common/Container'
 import CREDITS from '@/constants/imageCredits.json'
 import { slugPath } from '@/utils/eventFormat'
+import { usePageTitle } from '@/hooks/usePageTitle'
 
 /** Nguồn ảnh minh hoạ: giấy phép CC BY / CC BY-SA bắt buộc ghi tác giả, giấy phép và việc đã chỉnh sửa */
 export default function ImageCreditsPage() {
   const { t } = useTranslation()
+  usePageTitle(t('Nguồn ảnh'))
   useEffect(() => {
     window.scrollTo(0, 0)
-    document.title = `${t('Nguồn ảnh')} · TicketNow`
-  }, [t])
+  }, [])
 
   return (
     <Container className="py-10 md:py-14">

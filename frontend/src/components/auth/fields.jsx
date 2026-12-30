@@ -56,7 +56,7 @@ export function TextField({ label, error, hint, type = 'text', className, ...pro
             type="button"
             onClick={() => setShow((s) => !s)}
             aria-label={show ? t('Ẩn mật khẩu') : t('Hiện mật khẩu')}
-            className="absolute right-2 top-1/2 grid size-8 -translate-y-1/2 place-items-center rounded-sm text-muted transition-colors hover:bg-ink/5 hover:text-ink"
+            className="absolute right-0 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-sm text-muted transition-colors hover:bg-ink/5 hover:text-ink"
           >
             {show ? <Eye className="size-5" /> : <EyeOff className="size-5" />}
           </button>

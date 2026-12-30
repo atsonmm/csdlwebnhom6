@@ -70,10 +70,10 @@ function useViewBox(view) {
   return [box, cur]
 }
 
-function fontFor(label, b, max = 22) {
+function fontFor(label, b, max = 22, charWidth = 0.6) {
   const w = b.x1 - b.x0
   const h = b.y1 - b.y0
-  return Math.max(8, Math.min(max, (w * 0.9) / Math.max(3, label.length * 0.6), h * 0.45))
+  return Math.max(8, Math.min(max, (w * 0.9) / Math.max(3, label.length * charWidth), h * 0.45))
 }
 
 /**
@@ -344,7 +344,7 @@ function VenueMap({ map, tiers = [], qty = {}, activeZone, onZone, selected = NO
             <g key={i} pointerEvents="none">
               <polygon points={d.shape.points} fill={d.kind === 'stage' ? VENUE_COLORS.stage : VENUE_COLORS.block} strokeLinejoin="round" />
               {d.text?.length > 0 && (
-                <text x={d.lx} y={d.ly} fontSize={fontFor(d.text[0], bbox(pts), d.kind === 'stage' ? 26 : 14)} textAnchor="middle" dominantBaseline="central" fill={d.kind === 'stage' ? '#17201b' : '#c9cdbf'} fontWeight="800" fontFamily="Inter, sans-serif">
+                <text x={d.lx} y={d.ly} fontSize={fontFor(d.text[0], bbox(pts), d.kind === 'stage' ? 26 : 14, 0.78)} textAnchor="middle" dominantBaseline="central" fill={d.kind === 'stage' ? '#17201b' : '#c9cdbf'} fontWeight="800" fontFamily="Inter, sans-serif">
                   {d.text[0]}
                 </text>
               )}

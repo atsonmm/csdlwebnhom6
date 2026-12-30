@@ -11,6 +11,7 @@ import AccountLayout from '@/components/layout/AccountLayout'
 import Tabs from '@/components/common/Tabs'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/utils/utils'
+import { usePageTitle } from '@/hooks/usePageTitle'
 
 const STATUSES = [
   { id: 'all', label: 'Tất cả' },
@@ -26,6 +27,7 @@ const EMPTY = { upcoming: 'Chưa có vé nào', past: 'Chưa có sự kiện đ�
 /** Trang /ve-cua-toi — vé điện tử của tài khoản đang đăng nhập (lấy từ máy chủ) */
 export default function MyTicketsPage() {
   const { t: tr } = useTranslation()
+  usePageTitle(tr('Vé của tôi'))
   const { user, ready } = useAuth()
   const { orders, loading, reload } = useOrders()
   const [status, setStatus] = useState('all')
