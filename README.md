@@ -113,7 +113,7 @@ ticketnhip/
 │  │  ├─ middlewares/              # auth (phiên/quyền), errors, ratelimit, request_guard (JSON-only)
 │  │  ├─ utils/                    # băm mật khẩu, chuẩn hoá chữ, giờ VN, kiểm tra dữ liệu, phục vụ SPA
 │  │  └─ seed.py                   # nạp dữ liệu mẫu: python -m app.seed [--demo]
-│  ├─ alembic/                     # migration 0001…0006
+│  ├─ alembic/                     # migration 0001…0029
 │  ├─ tests/                       # pytest (API, CSDL, đồng thời, migration)
 │  ├─ seed/                        # catalog.json (nguồn dữ liệu mẫu) + script xuất
 │  ├─ postman/                     # bộ request Postman
