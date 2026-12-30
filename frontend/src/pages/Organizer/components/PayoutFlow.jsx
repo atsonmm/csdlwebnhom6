@@ -25,7 +25,10 @@ export default function PayoutFlow({ account, hasPassword, pending, canWithdraw,
       step.reset()
       onSaved(r)
     },
-    onError: (err) => setErrors(/^Mật khẩu/.test(err.message) ? { password: err.message } : { form: err.message }),
+    onError: (err) => {
+      setErrors(/^Mật khẩu/.test(err.message) ? { password: err.message } : { form: err.message })
+      if (err.status === 409) step.reset() // vừa có yêu cầu rút chờ xử lý ở nơi khác
+    },
   })
   const step = useFlowStep(Object.keys(bankErrors(f)).length ? 0 : money.live ? 2 : 1)
   const exit = { onClick: onExit, label: 'Về trang Rút tiền' }

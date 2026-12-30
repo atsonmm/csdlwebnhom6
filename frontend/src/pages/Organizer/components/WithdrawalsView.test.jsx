@@ -210,3 +210,19 @@ test('Google accounts are not asked for a password', async () => {
   expect(screen.getByRole('button', { name: 'Gửi mã xác nhận' })).toBeEnabled()
   expect(screen.queryByLabelText(/Mật khẩu/)).toBeNull()
 })
+
+test('409 while saving the account returns to the first step with the reason', async () => {
+  on('/organizer/payout', (_p, { body }) => {
+    if (!body.code) return SENT
+    throw Object.assign(new Error('Đang có yêu cầu rút chờ xử lý'), { status: 409 })
+  })
+  show(payout({ hasPassword: false }))
+  await fillBank('123456', '123456', 'An')
+  await press('Tiếp tục')
+  await press('Gửi mã xác nhận')
+  await userEvent.type(await screen.findByLabelText('Mã xác nhận'), '123456')
+  await press('Lưu tài khoản')
+  expect(await screen.findByLabelText('Nhập lại số tài khoản')).toBeInTheDocument()
+  expect(screen.getByRole('alert')).toHaveTextContent('Đang có yêu cầu rút chờ xử lý')
+  expect(screen.getByRole('button', { name: 'Huỷ' })).toBeInTheDocument()
+})
