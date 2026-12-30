@@ -21,7 +21,7 @@ def sections(api) -> dict:
 
 def test_home_has_all_sections_in_position_order(api):
     s = sections(api)
-    assert set(s) == set(HOME_SECTIONS)
+    assert set(s) == set(HOME_SECTIONS) - {"posters"}  # posters: giao diện không hiển thị nên không trả về
     for name, cards in s.items():
         if name == "trending":
             continue  # tự xếp hạng, xem test_hot_events.py

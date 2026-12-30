@@ -317,19 +317,23 @@ def hot_events(db: Session, limit: int = HOT_LIMIT) -> list[EventCard]:
     return _cards(db, list(events))
 
 
+# Khu còn trong CSDL nhưng giao diện không hiển thị nữa: không trả về cho trang chủ
+HIDDEN_SECTIONS = ("posters",)
+
+
 def home_sections(db: Session) -> dict[str, list[HomeCard]]:
-    """Đủ 9 khu trang chủ, mỗi khu theo thứ tự position; bỏ slot có sự kiện không công khai.
+    """7 khu trang chủ (HOME_SECTIONS trừ HIDDEN_SECTIONS), mỗi khu theo thứ tự position; bỏ slot có sự kiện không công khai.
     Riêng "trending" không dùng slot: tự xếp hạng bằng hot_events"""
     public = public_events_query().subquery()
     rows = db.execute(
         select(HomeSlot, Event)
         .join(Event, Event.id == HomeSlot.event_id)
-        .where(HomeSlot.event_id.in_(select(public.c.id)), HomeSlot.section != "trending")
+        .where(HomeSlot.event_id.in_(select(public.c.id)), HomeSlot.section.not_in(("trending", *HIDDEN_SECTIONS)))
         .order_by(HomeSlot.section, HomeSlot.position)
     ).all()
     events = {e.id: e for _, e in rows}
     cards = {c.slug: c for c in _cards(db, list(events.values()))}
-    out: dict[str, list[HomeCard]] = {name: [] for name in HOME_SECTIONS}
+    out: dict[str, list[HomeCard]] = {name: [] for name in HOME_SECTIONS if name not in HIDDEN_SECTIONS}
     for slot, ev in rows:
         out[slot.section].append(HomeCard(**cards[ev.slug].model_dump(), meta=slot.meta or {}))
     out["trending"] = [HomeCard(**c.model_dump(), meta={"rank": i}) for i, c in enumerate(hot_events(db), 1)]
