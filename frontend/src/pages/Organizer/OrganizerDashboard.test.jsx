@@ -106,7 +106,6 @@ async function createThroughWizard({ saleStart } = {}) {
   set('Tỉnh / Thành phố', '1')
   set('Số nhà, tên đường', '1 Tràng Tiền')
   set('Đoạn chữ 1', 'Giới thiệu đủ dài cho sự kiện mới.')
-  set('Tên ban tổ chức', 'Công ty Fixture')
   await next()
   set('Ngày diễn', '2026-12-30')
   set('Giá (₫)', '300000')
