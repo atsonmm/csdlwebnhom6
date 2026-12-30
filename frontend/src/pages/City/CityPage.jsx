@@ -7,6 +7,7 @@ import { toTicketCard } from '@/utils/cards'
 import { cn } from '@/utils/utils'
 import TicketCard from '@/components/cards/TicketCard'
 import Container from '@/components/common/Container'
+import { skeletonCards } from '@/components/common/Skeleton'
 import NotFoundPage from '../NotFound/NotFoundPage'
 import { usePageTitle } from '@/hooks/usePageTitle'
 
@@ -49,7 +50,9 @@ export default function CityPage() {
         ))}
       </div>
 
-      {!loading && (list.length ? (
+      {loading ? (
+        <div className="mt-8 grid grid-cols-1 gap-5 min-[480px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">{skeletonCards('ticket', 8)}</div>
+      ) : list.length ? (
         <div className="mt-8 grid animate-pop grid-cols-1 gap-5 min-[480px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
           {list.map((e) => (
             <TicketCard key={e.slug} event={toTicketCard(e)} />
@@ -57,7 +60,7 @@ export default function CityPage() {
         </div>
       ) : (
         <div className="mt-8 border border-dashed border-line bg-surface p-8 text-center text-sm text-muted">{t('Chưa có sự kiện nào ở thành phố này.')}</div>
-      ))}
+      )}
     </Container>
   )
 }

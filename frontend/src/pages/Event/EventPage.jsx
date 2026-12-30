@@ -14,6 +14,7 @@ import EventHero, { allStarted, isEventEnded } from '@/components/event/EventHer
 import { EventAbout, EventTerms, OrganizerInfo, TicketInfo } from '@/components/event/EventSections'
 import Button from '@/components/common/Button'
 import Container from '@/components/common/Container'
+import EventSkeleton from '@/components/event/EventSkeleton'
 import LoadFailed from '@/components/common/LoadFailed'
 import ScrollRow from '@/components/common/ScrollRow'
 import Section from '@/components/common/Section'
@@ -185,7 +186,14 @@ export default function EventPage() {
   const { slug } = useParams()
   const { event, loading, error, reload } = useEvent(slug)
   usePageTitle(event?.title)
-  if (loading) return <Container className="py-20 text-center text-sm text-muted">{tr('Đang tải…')}</Container>
+  if (loading) {
+    return (
+      <Container className="pt-5 md:pt-8">
+        <div aria-hidden className="mb-4 h-11" /> {/* chỗ của đường dẫn đầu trang */}
+        <EventSkeleton />
+      </Container>
+    )
+  }
   if (error) return <LoadFailed title={tr('Chưa tải được sự kiện')} onRetry={reload} />
   if (!event) return <NotFoundPage />
   return <EventView key={slug} event={event} />
