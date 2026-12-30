@@ -168,6 +168,18 @@ def event_cancelled(db: Session, event_id: int) -> list[EmailMessage]:
     return out
 
 
+def sale_opened(db: Session, rows: list[tuple[int, int]]) -> list[EmailMessage]:
+    """[(user_id, event_id)] → email "đã mở bán". Vòng nền gọi (services/saved.py) nên không qua @_notice."""
+    out: list[EmailMessage] = []
+    for user_id, event_id in rows:
+        ev = db.get(Event, event_id)
+        first = db.scalar(select(func.min(Show.starts_at)).where(Show.event_id == event_id, Show.active, Show.starts_at > func.now()))
+        out += _mail(_email_of(db, user_id), f"Đã mở bán: {ev.title}", "Sự kiện bạn nhờ nhắc vừa mở bán vé.",
+                     [("Sự kiện", ev.title), ("Thời gian", _when(first)), ("Địa điểm", ev.venue)],
+                     link=("Mua vé ngay", f"/su-kien/{ev.slug}"), note="Bạn nhận thư này vì đã bấm Nhắc tôi khi mở bán trên TicketNow.")
+    return out
+
+
 # ---------------------------------------------------------------- Ban tổ chức, rút tiền
 @_notice
 def application_received(db: Session, application_id: int) -> list[EmailMessage]:

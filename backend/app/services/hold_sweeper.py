@@ -10,7 +10,7 @@ from typing import Callable
 from sqlalchemy.orm import Session
 
 from app.config.database import SessionLocal
-from app.services import booking, event_queue
+from app.services import booking, event_queue, saved
 
 log = logging.getLogger("ticketnhip.hold_sweeper")
 
@@ -25,13 +25,21 @@ def sweep_once(session_factory: Callable[[], Session] = SessionLocal) -> int:
         return len(released)
 
 
+def tick() -> None:
+    """Một lượt việc nền: nhả đơn hết hạn, rồi gửi lời nhắc mở bán (việc trước lỗi thì việc sau vẫn chạy)"""
+    try:
+        sweep_once()
+    finally:
+        saved.send_due()
+
+
 async def run_sweeper(interval_seconds: float = 60.0, sweep: Callable[[], object] | None = None) -> None:
     """Chạy mãi tới khi bị huỷ. Ngủ trước rồi mới dọn (khởi động / test ngắn không đụng CSDL); lỗi một lượt chỉ ghi log,
-    vòng lặp vẫn sống. `sweep` mặc định gọi sweep_once (tra theo tên lúc gọi để test thay thế được)."""
+    vòng lặp vẫn sống. `sweep` mặc định gọi tick (tra theo tên lúc gọi để test thay thế được)."""
     while True:
         await asyncio.sleep(interval_seconds)
         try:
-            await asyncio.to_thread(sweep or (lambda: sweep_once()))
+            await asyncio.to_thread(sweep or (lambda: tick()))
         except asyncio.CancelledError:
             raise
         except Exception:  # noqa: BLE001 — vòng nền không được chết vì một lượt lỗi

@@ -943,5 +943,16 @@
   "Số tiền nhận": "Amount you receive",
   "Rút tiền bán lại vé": "Withdraw resale earnings",
   "Đăng nhập để rút tiền": "Log in to withdraw",
-  "Tiền bán lại vé nằm trong tài khoản của bạn.": "Your resale earnings are kept in your account."
+  "Tiền bán lại vé nằm trong tài khoản của bạn.": "Your resale earnings are kept in your account.",
+  "Bạn sẽ nhận email khi sự kiện mở bán": "We will email you when tickets go on sale",
+  "Đăng nhập để xem mục đã lưu": "Sign in to see your saved items",
+  "Sự kiện bạn lưu và Ban tổ chức bạn theo dõi nằm trong tài khoản, mở máy nào cũng thấy.": "Saved events and organizers you follow are kept in your account, on any device.",
+  "Bạn chưa lưu gì.": "You have not saved anything yet.",
+  "Bấm Lưu ở trang sự kiện để xem lại sau, hoặc bật nhắc để nhận email khi mở bán.": "Press Save on an event page to come back to it later, or turn on a reminder to get an email when sales open.",
+  "Đang chờ mở bán": "Waiting for sales to open",
+  "Bạn sẽ nhận email tại {{email}} khi mở bán.": "We will email {{email}} when sales open.",
+  "Tắt nhắc": "Turn off reminder",
+  "Sự kiện đã lưu": "Saved events",
+  "Bỏ lưu": "Remove",
+  "Ban tổ chức đang theo dõi": "Organizers you follow"
 }
