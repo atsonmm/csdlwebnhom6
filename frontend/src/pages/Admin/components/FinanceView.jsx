@@ -16,49 +16,41 @@ const FILTERS = [
   { id: 'all', label: 'Tất cả' },
 ]
 
-/** Chuyển khoản cho Ban tổ chức: quét QR (điền sẵn tài khoản, số tiền, nội dung) rồi nhập mã giao dịch ngân hàng */
+/** Chuyển khoản cho Ban tổ chức: quét QR (điền sẵn tài khoản, số tiền, nội dung) rồi bấm một nút, không phải gõ gì */
 function Transfer({ w, busy, onPaid, onClose }) {
-  const [ref, setRef] = useState('')
+  const { qr, memo } = w.transfer
   return (
-    <form
-      aria-label={`Chuyển tiền ${w.code}`}
-      className="grid gap-5 rounded-sm border border-line bg-bg p-4 sm:grid-cols-[auto_minmax(0,1fr)] sm:p-5"
-      onSubmit={(e) => {
-        e.preventDefault()
-        onPaid(ref.trim())
-      }}
-    >
-      {w.transfer.qr ? (
-        <div className="justify-self-center text-center">
-          <QrCode value={w.transfer.qr} size={190} label={`Mã QR chuyển khoản ${w.code}`} />
-          <p className="mt-2 text-xs text-muted">Quét bằng ứng dụng ngân hàng</p>
+    <section aria-label={`Chuyển tiền ${w.code}`} className="grid gap-5 rounded-sm border border-line bg-bg p-4 sm:grid-cols-[auto_minmax(0,1fr)] sm:items-center sm:gap-7 sm:p-6">
+      {qr && <QrCode value={qr} size={220} label={`Mã QR chuyển khoản ${w.code}`} className="justify-self-center" />}
+      <div className={`min-w-0 space-y-4 ${qr ? '' : 'sm:col-span-2'}`}>
+        <div>
+          <p className="font-display text-3xl font-medium tabular-nums">{formatVND(w.amount)}</p>
+          <p className="mt-1 font-semibold">{w.accountName}</p>
+          <p className="text-sm tabular-nums text-muted">
+            {w.bankName} · {w.accountNo}
+          </p>
         </div>
-      ) : (
-        <p className="max-w-[190px] text-sm text-muted">Không tạo được mã QR cho “{w.bankName}”. Hãy chuyển khoản theo thông tin bên cạnh.</p>
-      )}
-      <div className="min-w-0 space-y-4">
-        <dl>
-          <CopyRow label="Ngân hàng" value={w.bankName} />
-          <CopyRow label="Số tài khoản" value={w.accountNo} />
-          <CopyRow label="Chủ tài khoản" value={w.accountName} />
-          <CopyRow label="Số tiền" value={w.amount} />
-          <CopyRow label="Nội dung" value={w.transfer.memo} />
-        </dl>
-        <label className="block">
-          <span className="mb-1.5 block text-sm font-bold">Mã giao dịch ngân hàng</span>
-          <input value={ref} onChange={(e) => setRef(e.target.value)} maxLength={40} autoComplete="off" placeholder="FT26364…" className="h-11 w-full rounded-sm border border-line bg-white px-3 text-sm uppercase outline-none focus:border-accent" />
-          <span className="mt-1 block text-xs text-muted">Có trong biên lai chuyển khoản. Ban tổ chức cũng thấy mã này để đối chiếu.</span>
-        </label>
-        <div className="flex flex-wrap justify-end gap-2">
-          <Button variant="light" disabled={busy} onClick={onClose}>
-            Đóng
+        <p className="text-sm">
+          {qr ? 'Quét mã bằng ứng dụng ngân hàng, mọi thông tin đã điền sẵn. Chuyển xong thì bấm nút bên dưới.' : `Chưa tạo được mã QR cho “${w.bankName}”. Hãy chuyển theo thông tin dưới đây, xong thì bấm nút.`}
+        </p>
+        <details open={!qr} className="text-sm">
+          <summary className="cursor-pointer py-1 font-semibold underline underline-offset-4">Không quét được? Sao chép thông tin</summary>
+          <dl className="mt-1">
+            <CopyRow label="Số tài khoản" value={w.accountNo} />
+            <CopyRow label="Số tiền" value={w.amount} />
+            <CopyRow label="Nội dung" value={memo} />
+          </dl>
+        </details>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="accent" size="lg" disabled={busy} onClick={onPaid}>
+            {busy ? 'Đang lưu…' : `Tôi đã chuyển ${formatVND(w.amount)}`}
           </Button>
-          <Button type="submit" variant="accent" disabled={busy || ref.trim().length < 4}>
-            {busy ? 'Đang lưu…' : 'Xác nhận đã chuyển'}
+          <Button variant="light" size="lg" disabled={busy} onClick={onClose}>
+            Để sau
           </Button>
         </div>
       </div>
-    </form>
+    </section>
   )
 }
 
@@ -71,11 +63,11 @@ function Row({ w, onDone, base, who }) {
   const [error, setError] = useState('')
   const st = withdrawStatus(w.status)
 
-  const decide = async (decision, ref) => {
+  const decide = async (decision) => {
     setBusy(true)
     setError('')
     try {
-      await api(`${base}/${w.id}/decide`, { method: 'POST', body: decision === 'paid' ? { decision, ...(ref ? { note: ref } : {}) } : { decision, note: note.trim() } })
+      await api(`${base}/${w.id}/decide`, { method: 'POST', body: decision === 'paid' ? { decision } : { decision, note: note.trim() } })
       toast(decision === 'paid' ? `Đã đánh dấu chuyển ${formatVND(w.amount)} cho ${who}` : `Đã từ chối yêu cầu của ${who}`)
       onDone()
     } catch (err) {
@@ -116,7 +108,7 @@ function Row({ w, onDone, base, who }) {
           </div>
         )}
       </div>
-      {paying && <Transfer w={w} busy={busy} onPaid={(ref) => decide('paid', ref)} onClose={() => setPaying(false)} />}
+      {paying && <Transfer w={w} busy={busy} onPaid={() => decide('paid')} onClose={() => setPaying(false)} />}
       {rejecting && (
         <div className="flex flex-wrap gap-2">
           <input

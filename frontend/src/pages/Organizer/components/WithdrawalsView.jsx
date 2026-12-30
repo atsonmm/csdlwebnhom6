@@ -182,7 +182,7 @@ function EventStatement({ events }) {
   )
 }
 
-/** Một yêu cầu rút: mã, nơi nhận, các mốc thời gian, mã giao dịch hoặc lý do từ chối */
+/** Một yêu cầu rút: mã, nơi nhận, các mốc thời gian, nội dung chuyển khoản để đối chiếu hoặc lý do từ chối */
 function Request({ w }) {
   const st = withdrawStatus(w.status)
   return (
@@ -198,6 +198,11 @@ function Request({ w }) {
           Đã gửi {fmtTime(w.createdAt)}
           {w.processedAt && ` → ${w.status === 'paid' ? 'Đã chuyển' : 'Bị từ chối'} ${fmtTime(w.processedAt)}`}
         </p>
+        {w.status === 'paid' && (
+          <p className="text-sm">
+            Nội dung chuyển khoản: <b className="tabular-nums">{w.code.replace('-', '')}</b>
+          </p>
+        )}
         {w.status === 'paid' && w.note && (
           <p className="text-sm">
             Mã giao dịch ngân hàng: <b className="break-all tabular-nums">{w.note}</b>

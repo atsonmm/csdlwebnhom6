@@ -156,12 +156,17 @@ def test_decide_rollback_on_midway_error(c, desk, engine, monkeypatch):
         assert row.status == "pending" and row.processed_at is None and row.processed_by is None
 
 
-@pytest.mark.parametrize("ref", [None, "", "abc", "x" * 41, "Mã 123", 12345])
-def test_paid_needs_a_bank_reference(c, desk, engine, ref):
+@pytest.mark.parametrize("ref", ["abc", "x" * 41, "Mã 123"])
+def test_bad_bank_reference_is_rejected(c, desk, engine, ref):
     r = decide(c, desk["w"].id, "paid", ref)
-    assert r.status_code == 400 and r.json() == {"error": "Vui lòng nhập mã giao dịch ngân hàng (4–40 chữ và số)"}
+    assert r.status_code == 400 and r.json() == {"error": "Mã giao dịch ngân hàng gồm 4–40 chữ và số"}
     with Session(engine) as s:
         assert s.get(Withdrawal, desk["w"].id).status == "pending"
+
+
+def test_paid_without_typing_a_reference(c, desk):
+    r = decide(c, desk["w"].id, "paid")
+    assert r.status_code == 200 and r.json()["withdrawal"]["status"] == "paid" and r.json()["withdrawal"]["note"] is None
 
 
 def test_bank_reference_is_cleaned_and_used_once(c, desk, api_db):

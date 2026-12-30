@@ -31,7 +31,7 @@ const ago = (iso) => {
  * Hàng đợi việc cần quyết định của Admin — gom từ 6 nguồn có sẵn (không có API riêng):
  * đăng ký Ban tổ chức, hồ sơ chờ duyệt, yêu cầu rút tiền BTC + bán lại, tin bán lại giá thấp, sự kiện ế đơn.
  * Việc cần nhập lý do (từ chối, gỡ tin) mở sang màn tương ứng; việc một chạm (Duyệt, Đã chuyển tiền bán lại) làm ngay tại dòng;
- * chuyển tiền cho BTC cần mã giao dịch nên mở sang mục Rút tiền.
+ * chuyển tiền cho BTC cần quét mã QR nên mở sang mục Rút tiền.
  */
 export function useDeskQueue({ pending, stale, refresh }) {
   const btc = useApiQuery('/admin/withdrawals', { status: 'pending', r: refresh })
