@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom'
 import { useCallback, useRef, useState } from 'react'
-import { ChevronDown, CreditCard, LayoutDashboard, LogOut, ShieldCheck, Ticket, User } from 'lucide-react'
+import { Heart, ChevronDown, CreditCard, LayoutDashboard, LogOut, ShieldCheck, Ticket, User } from 'lucide-react'
 import { useClickOutside, useEscapeKey } from '@/hooks'
 import { cn } from '@/utils/utils'
 import Button from '@/components/common/Button'
@@ -11,6 +11,7 @@ import { useTranslation } from 'react-i18next'
 
 const MENU = [
   { icon: Ticket, label: 'Vé của tôi', to: '/ve-cua-toi' },
+  { icon: Heart, label: 'Đã lưu', to: '/da-luu' },
   { icon: CreditCard, label: 'Thẻ thành viên' },
   { icon: User, label: 'Trang cá nhân', to: '/tai-khoan' },
 ]

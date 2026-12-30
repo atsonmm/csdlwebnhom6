@@ -1,4 +1,4 @@
-import { CalendarHeart, ChevronRight, Ticket, UserRound } from 'lucide-react'
+import { CalendarHeart, ChevronRight, Heart, Ticket, UserRound } from 'lucide-react'
 import { Link, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import Avatar from '@/components/auth/Avatar'
@@ -9,6 +9,7 @@ import { cn } from '@/utils/utils'
 const MENU = [
   { icon: UserRound, label: 'Cài đặt tài khoản', to: '/tai-khoan', page: 'Thông tin tài khoản' },
   { icon: Ticket, label: 'Đơn hàng của tôi', to: '/ve-cua-toi', page: 'Vé của tôi' },
+  { icon: Heart, label: 'Đã lưu', to: '/da-luu' },
   { icon: CalendarHeart, label: 'Sự kiện của tôi', to: '/ban-to-chuc?muc=events' },
 ]
 
@@ -37,7 +38,7 @@ export default function AccountLayout({ title, children }) {
               <p className="truncate font-bold">{user.name}</p>
             </div>
           </div>
-          <nav aria-label={t('Menu tài khoản')} className="mt-4 grid grid-cols-3 gap-1 border-b border-line pb-2 lg:block lg:space-y-1 lg:border-0 lg:pb-0">
+          <nav aria-label={t('Menu tài khoản')} className="mt-4 grid grid-cols-4 gap-1 border-b border-line pb-2 lg:block lg:space-y-1 lg:border-0 lg:pb-0">
             {MENU.map(({ icon: Icon, label, to, page }) => {
               const active = to === pathname
               return (

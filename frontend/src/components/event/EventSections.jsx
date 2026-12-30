@@ -9,8 +9,7 @@ import { paragraphImage } from '@/pages/Organizer/create/contentBlocks'
 import Button from '@/components/common/Button'
 import EventGallery from './EventGallery'
 import ImagePlaceholder from '@/components/common/ImagePlaceholder'
-import { useToast } from '@/components/common/Toast'
-import { useAuth } from '@/context/AuthProvider'
+import { useMark } from '@/hooks/useMark'
 import { useTranslation } from 'react-i18next'
 import { tx } from '@/i18n'
 
@@ -199,9 +198,7 @@ export function TicketInfo({ event, onBuy, onSale, saleClosed = false }) {
 /* ---------- Ban tổ chức ---------- */
 export function OrganizerInfo({ organizer, preview = false }) {
   const { t } = useTranslation()
-  const toast = useToast()
-  const { requireAuth } = useAuth()
-  const [follow, setFollow] = useState(false)
+  const [follow, toggleFollow] = useMark('organizers', preview ? null : organizer.id, { added: t('Đang theo dõi ban tổ chức'), removed: t('Đã bỏ theo dõi ban tổ chức') })
   return (
     <Panel id="ban-to-chuc" title={t('Ban tổ chức')}>
       <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center">
@@ -216,19 +213,11 @@ export function OrganizerInfo({ organizer, preview = false }) {
           )}
           <p className="mt-1 text-sm text-muted">{organizer.bio}</p>
         </div>
-        <Button
-          variant={follow ? 'light' : 'dark'}
-          size="sm"
-          disabled={preview}
-          onClick={() =>
-            requireAuth(() => {
-              setFollow((f) => !f)
-              toast(follow ? t('Đã bỏ theo dõi ban tổ chức') : t('Đang theo dõi ban tổ chức'))
-            })
-          }
-        >
-          {follow ? t('Đang theo dõi') : t('Theo dõi')}
-        </Button>
+        {organizer.id && (
+          <Button variant={follow ? 'light' : 'dark'} size="sm" disabled={preview} aria-pressed={follow} onClick={toggleFollow}>
+            {follow ? t('Đang theo dõi') : t('Theo dõi')}
+          </Button>
+        )}
       </div>
     </Panel>
   )

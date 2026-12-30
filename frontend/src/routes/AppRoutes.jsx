@@ -23,6 +23,7 @@ import ImageCreditsPage from '@/pages/Policy/ImageCreditsPage'
 import PolicyPage from '@/pages/Policy/PolicyPage'
 import EventResalePage from '@/pages/Resale/EventResalePage'
 import SellerResalePage from '@/pages/Resale/SellerResalePage'
+import SavedPage from '@/pages/Saved/SavedPage'
 
 /** Trang dành cho khách mua vé: có Header + Footer */
 function PublicSite() {
@@ -71,6 +72,7 @@ function PublicSite() {
         <Route path="/ve-cua-toi" element={<MyTicketsPage />} />
         <Route path="/ban-lai-ve" element={<SellerResalePage />} />
         <Route path="/tai-khoan" element={<ProfilePage />} />
+        <Route path="/da-luu" element={<SavedPage />} />
         <Route path="/ban-to-chuc/ho-so/:id" element={<OrganizerProfilePage />} />
         <Route path="/thanh-pho/:cityId" element={<CityPage />} />
         <Route path="/ban-tin" element={<BlogListPage />} />

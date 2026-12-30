@@ -6,8 +6,7 @@ import TicketCard from '@/components/cards/TicketCard'
 import Button from '@/components/common/Button'
 import Container from '@/components/common/Container'
 import ImagePlaceholder from '@/components/common/ImagePlaceholder'
-import { useToast } from '@/components/common/Toast'
-import { useAuth } from '@/context/AuthProvider'
+import { useMark } from '@/hooks/useMark'
 import { api } from '@/services/api'
 import { toTicketCard } from '@/utils/cards'
 import NotFoundPage from '../NotFound/NotFoundPage'
@@ -18,10 +17,8 @@ import { usePageTitle } from '@/hooks/usePageTitle'
 export default function OrganizerProfilePage() {
   const { t } = useTranslation()
   const { id } = useParams()
-  const toast = useToast()
-  const { requireAuth } = useAuth()
   const [state, setState] = useState({ id: null, data: null, error: null })
-  const [follow, setFollow] = useState(false)
+  const [follow, toggleFollow] = useMark('organizers', Number(id) || null, { added: t('Đang theo dõi ban tổ chức'), removed: t('Đã bỏ theo dõi ban tổ chức') })
 
   useEffect(() => {
     let alive = true
@@ -57,15 +54,7 @@ export default function OrganizerProfilePage() {
             {t('Tham gia TicketNow từ')} {fmtDate(org.createdAt)} · {events.length} {t('sự kiện đang bán')}
           </p>
         </div>
-        <Button
-          variant={follow ? 'light' : 'dark'}
-          onClick={() =>
-            requireAuth(() => {
-              setFollow((f) => !f)
-              toast(follow ? t('Đã bỏ theo dõi ban tổ chức') : t('Đang theo dõi ban tổ chức'))
-            })
-          }
-        >
+        <Button variant={follow ? 'light' : 'dark'} aria-pressed={follow} onClick={toggleFollow}>
           {follow ? t('Đang theo dõi') : t('Theo dõi')}
         </Button>
       </section>
