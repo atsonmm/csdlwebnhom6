@@ -43,6 +43,15 @@ def record_earning(db: Session, listing: ResaleListing, order: Order, qty: int) 
     return e
 
 
+def fee_total(db: Session, *where) -> int:
+    """Phí bán lại sàn thu được. Cùng luật với sổ người bán: đơn mua lại bị hoàn hoặc sự kiện bị huỷ thì không tính.
+    where: điều kiện thêm trên Order / Event (khoảng ngày, ban tổ chức, sự kiện)"""
+    return int(db.scalar(
+        select(func.coalesce(func.sum(ResaleEarning.fee), 0))
+        .join(Order, Order.id == ResaleEarning.order_id).join(Event, Event.id == ResaleEarning.event_id)
+        .where(Order.status == "paid", Event.status == "approved", *where)))
+
+
 def _zero() -> dict:
     return {"held": 0, "settled": 0, "pending": 0, "paid": 0, "available": 0}
 

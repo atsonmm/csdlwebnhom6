@@ -13,7 +13,7 @@ const order = (id, status) => ({ id, event: 'Sự kiện A', amount: 400000, sta
 const OVERVIEW = {
   pending: [],
   orders: [order('TN-PAID01', 'paid'), order('TN-REFD01', 'refunded')],
-  totals: { revenue: 30_000_000, orgRevenue: 20_000_000, platformRevenue: 10_000_000, fee: 1_234_000, orders: 1, tickets: 2,
+  totals: { revenue: 30_000_000, orgRevenue: 20_000_000, platformRevenue: 10_000_000, fee: 1_234_000, resaleFee: 2_500_000, orders: 1, tickets: 2,
             customers: 3, organizers: 1, approvedEvents: 1 },
 }
 
@@ -69,6 +69,7 @@ test('order ledger is the real /admin/orders (refunded shows "Đã hoàn"); no f
 test('platform fee comes from totals.fee; platform-owned revenue shown separately', async () => {
   renderPage(<AdminDashboard />)
   expect(await screen.findByText(/phí sàn 5%: 1,2 tr/)).toBeInTheDocument()
+  expect(screen.getByText(/phí bán lại: 2,5 tr/)).toBeInTheDocument()
   expect(screen.getByText(/sàn tự bán: 10 tr/)).toBeInTheDocument()
 })
 

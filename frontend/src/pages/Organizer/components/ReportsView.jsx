@@ -162,11 +162,17 @@ export default function ReportsView({ events = [], scope = 'organizer', extraFil
 
       {error && <p className="rounded-sm border border-danger bg-danger/10 px-4 py-3 text-sm font-semibold text-danger">{error}</p>}
 
-      <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+      <div className={cn('grid gap-5 sm:grid-cols-2', scope === 'admin' ? 'xl:grid-cols-3' : 'xl:grid-cols-4')}>
         <StatCard eyebrow="Doanh thu" value={formatVND(t?.revenue ?? 0)} note={t?.discount ? `đã trừ giảm giá ${formatVND(t.discount)}` : 'tiền khách trả'} />
         <StatCard tone="tomato" eyebrow="Phí sàn" value={formatVND(t?.fee ?? 0)} note="5% doanh thu, tính theo từng sự kiện" />
         <StatCard tone="forest" eyebrow="Thực nhận" value={formatVND(t?.net ?? 0)} note="doanh thu − phí sàn" />
         <StatCard tone="cobalt" eyebrow="Vé bán" value={(t?.tickets ?? 0).toLocaleString('vi-VN')} note={`trong ${(t?.orders ?? 0).toLocaleString('vi-VN')} đơn đã thanh toán`} />
+        {scope === 'admin' && (
+          <>
+            <StatCard eyebrow="Phí bán lại" value={formatVND(t?.resaleFee ?? 0)} note="5% giá vé bán lại, người bán lại trả" />
+            <StatCard tone="tomato" eyebrow="Tổng phí sàn thu" value={formatVND((t?.fee ?? 0) + (t?.resaleFee ?? 0))} note="phí sàn + phí bán lại" />
+          </>
+        )}
       </div>
       {t?.refundedOrders > 0 && (
         <p className="text-sm text-muted">

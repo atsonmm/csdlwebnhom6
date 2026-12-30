@@ -171,7 +171,7 @@ function AdminDesk() {
               <h2 className="text-xs font-semibold tracking-[0.1em] text-muted uppercase">Doanh thu toàn sàn</h2>
               <p className="mt-1 font-display text-4xl font-normal tracking-tight tabular-nums">{compact(t?.revenue ?? 0)}</p>
               <p className="text-xs text-muted">
-                {`phí sàn 5%: ${compact(t?.fee ?? 0)} · sàn tự bán: ${compact(t?.platformRevenue ?? 0)}`}
+                {`phí sàn 5%: ${compact(t?.fee ?? 0)} · phí bán lại: ${compact(t?.resaleFee ?? 0)} · sàn tự bán: ${compact(t?.platformRevenue ?? 0)}`}
               </p>
               <p className="mt-1 text-xs text-muted">
                 {money(t?.tickets ?? 0)} vé · {money(t?.orders ?? 0)} đơn · {money(t?.customers ?? 0)} khách · {t?.organizers ?? 0} ban tổ chức

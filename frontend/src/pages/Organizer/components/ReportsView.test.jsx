@@ -95,3 +95,16 @@ test('no revenue in range → empty message', async () => {
   renderPage(<ReportsView events={EVENTS} />)
   expect(await screen.findByText('Chưa có doanh thu trong khoảng này')).toBeInTheDocument()
 })
+
+test('admin sees the resale fee and the total fee; organizers do not', async () => {
+  const totals = { ...REPORT.totals, fee: 100_000, resaleFee: 125_000 }
+  api.mockImplementation(fakeApi({ '/auth/me': { user: null }, '/orders': { orders: [] }, '/admin/*': { ...REPORT, totals, customers: [] } }))
+  const { unmount } = renderPage(<ReportsView scope="admin" />)
+  expect((await screen.findByText('Phí bán lại')).parentElement).toHaveTextContent(/125\.000/)
+  await waitFor(() => expect(screen.getByText('Tổng phí sàn thu').parentElement).toHaveTextContent(/225\.000/))
+  unmount()
+  api.mockImplementation(fakeApi({ '/auth/me': { user: null }, '/orders': { orders: [] }, '/organizer/reports*': REPORT }))
+  renderPage(<ReportsView events={EVENTS} />)
+  await screen.findAllByText('Đêm Nhạc Đang Bán')
+  expect(screen.queryByText('Phí bán lại')).toBeNull()
+})

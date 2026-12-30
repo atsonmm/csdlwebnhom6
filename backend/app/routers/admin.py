@@ -36,7 +36,7 @@ def admin_organizer_events(organizer_id: str, _admin: User = Depends(ADMIN), db:
 @router.get("/admin/reports")
 def admin_reports(day_from: str = Query("", alias="from"), to: str = "", eventId: str = "", organizerId: str = "",
                   groupBy: str = "day", _admin: User = Depends(ADMIN), db: Session = Depends(get_db)) -> dict:
-    """Báo cáo toàn sàn: như /organizer/reports, thêm byOrganizer (sàn tự bán = organizerId null) và totals.platformRevenue"""
+    """Báo cáo toàn sàn: như /organizer/reports, thêm byOrganizer (sàn tự bán = organizerId null) và totals.platformRevenue, totals.resaleFee"""
     return ctrl.admin_reports(day_from, to, eventId, organizerId, groupBy, _admin, db)
 
 
