@@ -955,5 +955,9 @@
   "Bỏ lưu": "Remove",
   "Ban tổ chức đang theo dõi": "Organizers you follow",
   "Chưa tải được sự kiện": "Couldn't load this event",
-  "Kết nối mạng hoặc máy chủ đang gặp trục trặc. Bạn thử lại nhé.": "There is a problem with the network or our server. Please try again."
+  "Kết nối mạng hoặc máy chủ đang gặp trục trặc. Bạn thử lại nhé.": "There is a problem with the network or our server. Please try again.",
+  "Lỗi hiển thị": "Display error",
+  "Trang này đang gặp trục trặc": "Something went wrong on this page",
+  "Lỗi này từ phía TicketNow, không phải do bạn. Vé bạn đã mua không bị ảnh hưởng.": "This is a problem on our side, not yours. Tickets you have bought are not affected.",
+  "Tải lại trang": "Reload page"
 }
