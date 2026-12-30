@@ -183,8 +183,9 @@ def test_warning_when_individual_holder_differs(c, admin, logged_customer):
     assert admin.get(ADMIN).json()["applications"][0]["warnings"] == ["Tên chủ tài khoản khác tên người đại diện"]
 
 
-def test_individual_with_matching_holder_has_no_warning(c, admin, logged_customer):
-    send(c, PERSON)
+@pytest.mark.parametrize("contact", ["Nguyễn Văn An", "Văn An"])
+def test_individual_with_matching_holder_has_no_warning(c, admin, logged_customer, contact):
+    send(c, PERSON | {"contactName": contact})
     assert admin.get(ADMIN).json()["applications"][0]["warnings"] == []
 
 

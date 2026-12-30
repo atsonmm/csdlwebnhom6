@@ -39,9 +39,20 @@ test('open an application, see its warnings, approve it', async () => {
   await userEvent.click(await screen.findByRole('button', { name: /Công ty Một/ }))
   expect(screen.getByText('Tên chủ tài khoản khác tên người đại diện')).toBeInTheDocument()
   await userEvent.click(screen.getByRole('button', { name: 'Duyệt hồ sơ' }))
-  await waitFor(() => expect(screen.queryByRole('button', { name: /Công ty Một/ })).toBeNull())
+  await waitFor(() => expect(screen.queryByText('Công ty Một')).toBeNull())
   expect(decided).toEqual([['/admin/organizer-applications/1/decide', { decision: 'approve', reason: '' }]])
   expect(changed).toHaveBeenCalledOnce()
+})
+
+test('logo opens large and closes again', async () => {
+  rows = [row(3, 'Công ty Ba', { logoUrl: '/api/uploads/x.png' })]
+  await userEvent.click(screen.getByRole('tab', { name: 'Đã duyệt' }))
+  await userEvent.click(screen.getByRole('tab', { name: /Chờ duyệt/ }))
+  await userEvent.click(await screen.findByRole('button', { name: 'Phóng to ảnh logo' })) // một hồ sơ → tự mở sẵn
+  const viewer = screen.getByRole('dialog', { name: /Công ty Ba/ })
+  expect(viewer.querySelector('img')).toHaveAttribute('src', '/api/uploads/x.png')
+  await userEvent.keyboard('{Escape}')
+  expect(screen.queryByRole('dialog')).toBeNull()
 })
 
 test('returning an application needs a reason', async () => {
