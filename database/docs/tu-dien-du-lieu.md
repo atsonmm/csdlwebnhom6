@@ -321,7 +321,7 @@ Khu vực trên sơ đồ.
 
 | Cột | Kiểu | Bắt buộc | Khoá | Ý nghĩa |
 |---|---|---|---|---|
-| `map_id` | varchar(60) | có | PK; FK → `venue_maps`, `map_groups` | Sơ đồ. |
+| `map_id` | varchar(60) | có | PK; FK → `map_groups`, `venue_maps` | Sơ đồ. |
 | `id` | varchar(60) | có | PK | Mã khu. |
 | `label` | text | có |  | Tên khu. |
 | `group_id` | varchar(60) | có | FK → `map_groups` | Thuộc nhóm giá nào. |
@@ -341,7 +341,7 @@ Từng ghế trên sơ đồ.
 
 | Cột | Kiểu | Bắt buộc | Khoá | Ý nghĩa |
 |---|---|---|---|---|
-| `map_id` | varchar(60) | có | PK; FK → `venue_maps`, `map_groups` | Sơ đồ. |
+| `map_id` | varchar(60) | có | PK; FK → `map_groups`, `venue_maps` | Sơ đồ. |
 | `id` | varchar(30) | có | PK | Mã ghế. |
 | `section` | varchar(20) | có |  | Khu chứa ghế. |
 | `row_label` | varchar(10) | có |  | Tên hàng. |
@@ -471,3 +471,56 @@ Vé điện tử, mỗi vé một mã check-in.
 | `seat_id` | varchar(30) |  |  | Ghế, nếu bán theo ghế. |
 | `checked_in_at` | timestamptz |  |  | Lúc soát vé. Trống là chưa vào cổng. |
 | `transferred_at` | timestamptz |  |  | Lúc bán lại thành công, vé này hết hiệu lực. |
+
+## Giữ chỗ
+
+### `tier_stock`
+
+Kho vé theo từng suất và hạng.
+
+| Cột | Kiểu | Bắt buộc | Khoá | Ý nghĩa |
+|---|---|---|---|---|
+| `event_id` | integer | có | PK; FK → `shows`, `ticket_tiers` | Sự kiện. |
+| `show_id` | varchar(13) | có | PK; FK → `shows` | Suất. |
+| `tier_id` | varchar(60) | có | PK; FK → `ticket_tiers` | Hạng vé. |
+| `capacity` | integer | có |  | Tổng số vé. |
+| `presold` | integer | có |  | Đã bán trước khi có hệ thống. |
+| `sold` | integer | có |  | Đã bán qua hệ thống. |
+
+Quy tắc đáng chú ý:
+
+- `presold + sold` không vượt `capacity`, nhờ vậy không bán quá vé.
+
+### `seat_holds`
+
+Ghế đã bị giữ hoặc đã bán của một suất.
+
+| Cột | Kiểu | Bắt buộc | Khoá | Ý nghĩa |
+|---|---|---|---|---|
+| `event_id` | integer | có | PK; FK → `shows`, `orders` | Sự kiện. |
+| `show_id` | varchar(13) | có | PK; FK → `shows` | Suất. |
+| `seat_id` | varchar(30) | có | PK | Ghế. |
+| `order_id` | varchar(20) |  | FK → `orders` | Đơn đang giữ. Trống là ghế đã bán sẵn. |
+
+Quy tắc đáng chú ý:
+
+- Khoá chính gồm sự kiện, suất, ghế: hai đơn không thể lấy cùng một ghế.
+
+### `event_queue`
+
+Phòng chờ của sự kiện đông người mua.
+
+| Cột | Kiểu | Bắt buộc | Khoá | Ý nghĩa |
+|---|---|---|---|---|
+| `id` | bigint | có | PK | Số thứ tự xếp hàng. |
+| `event_id` | integer | có | FK → `events` | Sự kiện. |
+| `user_id` | integer | có | FK → `users` | Người chờ. |
+| `state` | varchar(7) | có |  | `waiting` đang xếp hàng, `active` đang mua. |
+| `last_seen_at` | timestamptz | có |  | Lần cuối trang còn mở. |
+| `ahead_at_join` | integer | có |  | Số người đứng trước lúc vào hàng. |
+| `pick_until` | timestamptz |  |  | Hạn chọn vé. |
+| `expires_at` | timestamptz |  |  | Lúc trả lại chỗ. |
+
+Quy tắc đáng chú ý:
+
+- Mỗi người chỉ có một chỗ cho mỗi sự kiện.
