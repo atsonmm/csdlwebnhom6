@@ -14,8 +14,9 @@ import { formatVND, seatCode } from '@/utils/format'
 import { useTranslation } from 'react-i18next'
 import { usePageTitle } from '@/hooks/usePageTitle'
 
-const inputCls = 'h-10 w-full rounded-sm border border-line bg-white px-3 text-sm outline-none transition focus:border-accent'
+const inputCls = 'h-11 md:h-10 w-full rounded-sm border border-line bg-white px-3 text-sm outline-none transition focus:border-accent'
 
+const MAX_PER_LISTING = 10 // máy chủ nhận tối đa 10 vé mỗi tin
 const LOW_PRICE_RATIO = 0.5 // giá dưới một nửa giá gốc → cảnh báo "kiểm tra lại" (tránh bấm nhầm / bán vội)
 
 /**
@@ -156,7 +157,7 @@ function GroupForm({ group: g, feePct = 0, cutoffHours = 2, onSubmit }) {
     setPicked((s) => {
       const next = new Set(s)
       if (next.has(code)) next.delete(code)
-      else if (next.size < 10) next.add(code)
+      else if (next.size < MAX_PER_LISTING) next.add(code)
       return next
     })
   const pickedTickets = g.tickets.filter((t) => picked.has(t.code))
@@ -192,20 +193,21 @@ function GroupForm({ group: g, feePct = 0, cutoffHours = 2, onSubmit }) {
       <ul className="mt-3 flex flex-wrap gap-2">
         {g.tickets.map((t, i) => (
           <li key={t.code}>
-            <label className="flex cursor-pointer items-center gap-2 rounded-sm border border-line bg-white px-3 py-1.5 text-sm has-[:checked]:border-accent has-[:checked]:bg-accent/10">
-              <input type="checkbox" className="size-4 accent-ink" checked={picked.has(t.code)} onChange={() => toggle(t.code)} aria-label={tr('Chọn vé {{v0}}', { v0: i + 1 })} />
+            <label className="flex min-h-11 cursor-pointer items-center gap-2 rounded-sm border border-line bg-white px-3 py-1.5 text-sm has-[:checked]:border-accent has-[:checked]:bg-accent/10">
+              <input type="checkbox" className="size-4 accent-ink" checked={picked.has(t.code)} disabled={n >= MAX_PER_LISTING && !picked.has(t.code)} onChange={() => toggle(t.code)} aria-label={tr('Chọn vé {{v0}}', { v0: i + 1 })} />
               {t.seat ? tr('Ghế {{v0}}', { v0: seatCode(t.seat) }) : tr('Vé {{v0}}', { v0: i + 1 })}
               <span className="tabular-nums text-xs text-muted">{t.code}</span>
             </label>
           </li>
         ))}
       </ul>
+      {g.tickets.length > MAX_PER_LISTING && <p className="mt-2 text-xs text-muted">{tr('Mỗi tin bán tối đa {{n}} vé.', { n: MAX_PER_LISTING })}</p>}
       <div className="mt-4 grid gap-3 sm:grid-cols-[minmax(0,220px)_auto_1fr] sm:items-end">
         <label className="block">
           <span className="mb-1 block text-xs font-bold">{tr('Giá bán mỗi vé')}</span>
           <input aria-label={tr('Giá bán mỗi vé')} inputMode="numeric" className={`${inputCls} text-right tabular-nums`} value={price} onChange={(e) => setPrice(e.target.value)} />
         </label>
-        <label className="flex h-10 items-center gap-2 text-sm font-semibold">
+        <label className="flex h-11 items-center md:h-10 gap-2 text-sm font-semibold">
           <input type="checkbox" className="size-4 accent-ink" checked={allowPartial} onChange={(e) => setAllowPartial(e.target.checked)} aria-label={tr('Cho mua lẻ')} />
           {tr('Cho mua lẻ')}
         </label>
@@ -317,10 +319,10 @@ export default function SellerResalePage() {
             {open.length === 0 ? (
               <p className="text-sm text-muted">{tr('Chưa có tin nào đang bán.')}</p>
             ) : (
-              <div className="grid gap-4 rounded-sm bg-[#0f1a14] p-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                 {open.map((l) => (
-                  <div key={l.id}>
-                    <p className="mb-1.5 truncate text-xs font-semibold text-bg/70">{l.title}</p>
+                  <div key={l.id} className="flex flex-col">
+                    <p className="mb-1.5 truncate text-sm font-semibold">{l.title}</p>
                     <ResaleListingCard
                       listing={l}
                       action={
@@ -328,7 +330,7 @@ export default function SellerResalePage() {
                           type="button"
                           aria-label={tr('Gỡ tin {{id}}', { id: l.id })}
                           onClick={() => setCancelling(l)}
-                          className="h-10 rounded-sm border border-danger font-bold text-danger transition hover:bg-danger hover:text-white"
+                          className="h-11 rounded-sm border border-danger font-bold text-danger transition hover:bg-danger hover:text-white"
                         >
                           {tr('Gỡ tin')}
                         </button>
@@ -345,10 +347,10 @@ export default function SellerResalePage() {
           {done.length > 0 && (
             <section className="space-y-3">
               <h2 className="font-display text-2xl font-medium">{tr('Đã bán / đã đóng')}</h2>
-              <div className="grid gap-4 rounded-sm bg-[#0f1a14] p-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                 {done.map((l) => (
-                  <div key={l.id}>
-                    <p className="mb-1.5 truncate text-xs font-semibold text-bg/70">{l.title}</p>
+                  <div key={l.id} className="flex flex-col">
+                    <p className="mb-1.5 truncate text-sm font-semibold">{l.title}</p>
                     <ResaleListingCard listing={l} />
                   </div>
                 ))}

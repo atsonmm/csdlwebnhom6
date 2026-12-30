@@ -908,5 +908,15 @@
   "Gửi mã xác nhận": "Send confirmation code",
   "Quay lại": "Back",
   "Mật khẩu hiện tại để đổi email": "Current password to change email",
-  "Vé và mã xác nhận rút tiền sẽ gửi tới email mới, nên cần chắc chắn là bạn đang đổi.": "Tickets and withdrawal codes will go to the new email, so we need to be sure it is you."
+  "Vé và mã xác nhận rút tiền sẽ gửi tới email mới, nên cần chắc chắn là bạn đang đổi.": "Tickets and withdrawal codes will go to the new email, so we need to be sure it is you.",
+  "Mua": "Buy",
+  "Mua cả {{qty}} vé": "Buy all {{qty}} tickets",
+  "Mua tin {{id}}": "Buy listing {{id}}",
+  "Tin {{id}}": "Listing {{id}}",
+  "{{n}} khu": "{{n}} zones",
+  "ĐANG DIỄN": "IN PROGRESS",
+  "Không sao chép được, hãy tự nhập mã NHIP50 khi thanh toán": "Could not copy. Please type the code NHIP50 at checkout.",
+  "Hiện chưa ai bán lại vé của sự kiện này.": "No one is reselling tickets for this event yet.",
+  "Bạn có thể mua vé thường nếu sự kiện còn mở bán.": "You can buy a regular ticket if the event is still on sale.",
+  "Mỗi tin bán tối đa {{n}} vé.": "Each listing can hold up to {{n}} tickets."
 }

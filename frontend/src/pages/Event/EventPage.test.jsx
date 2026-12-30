@@ -82,7 +82,7 @@ function twoShowEvent({ firstClosed = false, soldOut = false } = {}) {
     slug: 'hai-suat',
     maxPerOrder: 10,
     soldOut,
-    shows: [{ ...s1, closed: firstClosed }, { ...s1, id: 'suat-2', start: d2, closed: false }],
+    shows: [{ ...s1, start: firstClosed ? new Date(Date.now() - 864e5).toISOString() : s1.start, closed: firstClosed }, { ...s1, id: 'suat-2', start: d2, closed: false }],
   }
 }
 
@@ -170,4 +170,41 @@ test('"Mua vé ngay" goes straight to choosing tickets, with no terms dialog in 
   await userEvent.click((await screen.findAllByRole('button', { name: 'Mua vé ngay' }))[0])
   expect(await screen.findByText('TRANG CHON VE')).toBeInTheDocument()
   expect(screen.queryByRole('dialog')).toBeNull()
+})
+
+/* ---------- Soát giao diện 30/12 ---------- */
+const at = (h) => new Date(Date.now() + h * 3_600_000)
+const hm = (d) => new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Ho_Chi_Minh' }).format(d)
+const oneShow = (from, to) => ({ ...ORG, slug: 'mot-suat', soldOut: true, saleEndsAt: null, resaleCount: 2,
+  shows: [{ ...ORG.shows[0], start: at(from).toISOString(), startTime: hm(at(from)), endTime: hm(at(to)), closed: true }] })
+
+test('a show that has started but not finished is "in progress", not "past"', async () => {
+  serve(oneShow(-1, 2), 0)
+  renderPage(<EventPage />, { path: '/su-kien/:slug', route: '/su-kien/mot-suat' })
+  expect(await screen.findByText('ĐANG DIỄN')).toBeInTheDocument()
+  expect(screen.getAllByRole('button', { name: 'Đã đóng bán vé' }).length).toBeGreaterThan(0)
+  expect(screen.queryByText('Sự kiện đã diễn ra')).toBeNull()
+})
+
+test('once the show is over the page says it has taken place', async () => {
+  serve(oneShow(-5, -2), 0)
+  renderPage(<EventPage />, { path: '/su-kien/:slug', route: '/su-kien/mot-suat' })
+  expect(await screen.findByText('Sự kiện đã diễn ra')).toBeInTheDocument()
+  expect(screen.getByText('ĐÃ DIỄN')).toBeInTheDocument()
+})
+
+test('the resale count at the top links to the resale page', async () => {
+  serve(oneShow(24, 27), 5)
+  renderPage(<EventPage />, { path: '/su-kien/:slug', route: '/su-kien/mot-suat' })
+  expect(await screen.findByRole('link', { name: '2 vé bán lại' })).toHaveAttribute('href', '/su-kien/mot-suat/ban-lai')
+})
+
+test('when copying the discount code fails, the page does not claim it was copied', async () => {
+  serve(ORG, 5)
+  const user = userEvent.setup()
+  vi.spyOn(navigator.clipboard, 'writeText').mockRejectedValue(new Error('blocked'))
+  renderPage(<EventPage />, { path: '/su-kien/:slug', route: `/su-kien/${ORG.slug}` })
+  await user.click(await screen.findByRole('button', { name: /NHIP50/ }))
+  expect(await screen.findByText('Không sao chép được, hãy tự nhập mã NHIP50 khi thanh toán')).toBeInTheDocument()
+  expect(screen.queryByText('Đã chép ✓')).toBeNull()
 })

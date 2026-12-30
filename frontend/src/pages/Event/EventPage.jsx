@@ -9,7 +9,7 @@ import { formatVND } from '@/utils/format'
 import { cn } from '@/utils/utils'
 import { useAuth } from '@/context/AuthProvider'
 import TicketCard from '@/components/cards/TicketCard'
-import EventHero, { isEventEnded } from '@/components/event/EventHero'
+import EventHero, { allStarted, isEventEnded } from '@/components/event/EventHero'
 import { EventAbout, EventTerms, OrganizerInfo, TicketInfo } from '@/components/event/EventSections'
 import Button from '@/components/common/Button'
 import Container from '@/components/common/Container'
@@ -36,11 +36,11 @@ function Sidebar({ event }) {
   const copy = async () => {
     try {
       await navigator.clipboard.writeText('NHIP50')
+      setCopied(true)
+      toast(tr('Đã sao chép mã NHIP50'))
     } catch {
-      /* vẫn báo đã lưu */
+      toast(tr('Không sao chép được, hãy tự nhập mã NHIP50 khi thanh toán'))
     }
-    setCopied(true)
-    toast(tr('Đã sao chép mã NHIP50'))
   }
 
   return (
@@ -93,7 +93,7 @@ function EventView({ event: baseEvent }) {
   const cd = useCountdown(event.status === 'coming' ? event.saleOpensAt.getTime() : null)
   // Giờ đóng bán do BTC đặt: qua giờ (kể cả khi đang mở trang) → khoá mọi nút mua, khỏi bấm rồi mới nhận lỗi 409
   const saleEnd = useCountdown(event.saleEndsAt ? event.saleEndsAt.getTime() : null)
-  const saleClosed = Boolean(event.saleEndsAt) && saleEnd.done
+  const saleClosed = (Boolean(event.saleEndsAt) && saleEnd.done) || allStarted(event)
   const onSale = event.status !== 'coming' || cd.done
   const soldOut = event.soldOut ?? event.tiers.every((t) => t.remaining === 0) // máy chủ xét mọi suất còn mở
   const ended = isEventEnded(event) // mọi suất đã qua: hiện "Đã diễn ra" thay vì "Hết vé"

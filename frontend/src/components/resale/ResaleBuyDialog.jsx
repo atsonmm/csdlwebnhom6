@@ -41,9 +41,9 @@ export default function ResaleBuyDialog({ listing: l, onClose, onContinue }) {
 
   return (
     <div className="fixed inset-0 z-[65] grid place-items-center bg-ink/60 p-4 backdrop-blur-[2px]" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div role="dialog" aria-modal="true" aria-label={`Mua tin ${l.id}`} className="w-full max-w-md animate-pop overflow-hidden rounded-sm border border-line bg-surface text-ink">
+      <div role="dialog" aria-modal="true" aria-label={t('Mua tin {{id}}', { id: l.id })} className="max-h-[92vh] w-full max-w-md animate-pop overflow-y-auto rounded-sm border border-line bg-surface text-ink">
         <div className="relative border-b border-line px-5 pb-3 pt-4">
-          <button type="button" aria-label={t('Đóng')} onClick={onClose} className="absolute right-3 top-3 grid size-8 place-items-center rounded-full hover:bg-bg">
+          <button type="button" aria-label={t('Đóng')} onClick={onClose} className="absolute right-2 top-2 grid size-11 place-items-center rounded-full hover:bg-bg">
             <X className="size-4" />
           </button>
           <p className="text-[11px] font-semibold tracking-[0.1em] text-accent uppercase">{t('VÉ BÁN LẠI ·')} {l.id}</p>
@@ -73,7 +73,7 @@ export default function ResaleBuyDialog({ listing: l, onClose, onContinue }) {
               <ul className="flex flex-wrap gap-2">
                 {l.seats.map((s) => (
                   <li key={s.id}>
-                    <label className={cn('flex cursor-pointer items-center gap-2 rounded-sm border px-3 py-1.5 text-sm font-semibold', seatIds.has(s.id) ? 'border-accent bg-accent/10' : 'border-line bg-white')}>
+                    <label className={cn('flex min-h-11 cursor-pointer items-center gap-2 rounded-sm border px-3 py-1.5 text-sm font-semibold', seatIds.has(s.id) ? 'border-accent bg-accent/10' : 'border-line bg-white')}>
                       <input type="checkbox" className="size-4 accent-ink" checked={seatIds.has(s.id)} onChange={() => toggle(s.id)} aria-label={t('Ghế {{v0}}', { v0: seatCode(s) })} />
                       {seatCode(s)}
                     </label>
