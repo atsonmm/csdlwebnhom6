@@ -1,13 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
-import { AlertCircle, X } from 'lucide-react'
 import { api } from '@/services/api'
-import { tx } from '@/i18n'
 import { formatVND } from '@/utils/format'
 import { Panel, Stamp, StatCard } from '@/components/common/widgets'
 import Button from '@/components/common/Button'
-import { useToast } from '@/components/common/Toast'
-import { CodeStep, Steps, Summary, useMoneyCode } from '@/components/common/MoneyCode'
-import PayoutAccount, { masked, PayoutDialog } from './PayoutAccount'
+import PayoutAccount, { masked } from './PayoutAccount'
 
 export const MIN_WITHDRAW = 50000
 
@@ -35,121 +31,6 @@ export function useWithdrawals() {
   }, [reload])
   const setData = (fn) => setState((s) => ({ ...s, data: fn(s.data) }))
   return { ...state, reload, setData }
-}
-
-const inputCls = 'h-11 w-full rounded-sm border border-line bg-white px-3.5 text-sm outline-none transition focus:border-accent'
-
-/** Kiểm tra trên giao diện (máy chủ vẫn kiểm tra lại) → { field: câu lỗi } */
-function validate(f, available) {
-  const e = {}
-  const amount = Number(String(f.amount).replace(/\D/g, ''))
-  if (!amount || amount < MIN_WITHDRAW) e.amount = tx('Số tiền rút tối thiểu 50.000 ₫')
-  else if (amount > available) e.amount = tx('Số dư khả dụng không đủ')
-  if (f.bankName.trim().length < 2) e.bankName = tx('Vui lòng nhập tên ngân hàng')
-  if (!/^\d{6,20}$/.test(f.accountNo.trim())) e.accountNo = tx('Số tài khoản chỉ gồm 6–20 chữ số')
-  if (f.accountName.trim().length < 2) e.accountName = tx('Vui lòng nhập tên chủ tài khoản')
-  return e
-}
-
-/** Lỗi 400 của máy chủ → gắn vào ô tương ứng */
-function fieldOf(message) {
-  if (/tiền|Số dư/.test(message)) return 'amount'
-  if (/ngân hàng/.test(message)) return 'bankName'
-  if (/Số tài khoản/.test(message)) return 'accountNo'
-  if (/chủ tài khoản/.test(message)) return 'accountName'
-  return 'form'
-}
-
-/** Hộp rút tiền BÁN LẠI VÉ của khách (nhập tài khoản mỗi lần, xác nhận bằng mã gửi qua email). Ban tổ chức dùng OrgWithdrawDialog */
-export function WithdrawDialog({ available, onClose, onDone, endpoint }) {
-  const [f, setF] = useState({ amount: String(available), bankName: '', accountNo: '', accountName: '' })
-  const [errors, setErrors] = useState({})
-  const amount = Number(String(f.amount).replace(/\D/g, ''))
-  const money = useMoneyCode({
-    send: (extra) => api(endpoint, { method: 'POST', body: { amount, bankName: f.bankName.trim(), accountNo: f.accountNo.trim(), accountName: f.accountName.trim(), ...extra } }),
-    onDone,
-    onError: (err) => {
-      setErrors({ [err.status === 400 ? fieldOf(err.message) : 'form']: err.message })
-      if (err.status === 409) onDone(null) // số dư đã đổi → cha tải lại, hộp vẫn mở để báo lỗi
-    },
-  })
-  const { busy, sent } = money
-  const set = (k) => (e) => setF((x) => ({ ...x, [k]: e.target.value }))
-
-  useEffect(() => {
-    const onKey = (e) => e.key === 'Escape' && !busy && onClose()
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [busy, onClose])
-
-  const submit = (e) => {
-    e.preventDefault()
-    if (sent) return money.ready && money.confirm()
-    const errs = validate(f, available)
-    setErrors(errs)
-    if (Object.keys(errs).length) return
-    money.request()
-  }
-
-  const Err = ({ k }) => (errors[k] ? <span className="mt-1 block text-xs font-semibold text-danger">{errors[k]}</span> : null)
-
-  return (
-    <div className="fixed inset-0 z-50 grid place-items-center bg-ink/50 p-4" onMouseDown={(e) => e.target === e.currentTarget && !busy && onClose()}>
-      <form role="dialog" aria-modal="true" aria-label={tx('Rút tiền về ngân hàng')} onSubmit={submit} noValidate className="max-h-[92dvh] w-full max-w-md space-y-4 overflow-y-auto rounded-sm border border-line bg-surface p-6">
-        <div className="flex items-start justify-between gap-3">
-          <h2 className="font-display text-2xl font-medium">{sent ? tx('Nhập mã xác nhận') : tx('Rút về ngân hàng')}</h2>
-          <button type="button" aria-label="Đóng" onClick={onClose} disabled={busy} className="grid size-8 place-items-center rounded-full hover:bg-ink/10">
-            <X className="size-4" />
-          </button>
-        </div>
-        <Steps labels={[tx('Thông tin rút'), tx('Mã xác nhận')]} at={sent ? 1 : 0} />
-        {sent && (
-          <>
-            <Summary rows={[[tx('Số tiền'), formatVND(amount)], [tx('Ngân hàng'), f.bankName.trim()], [tx('Số tài khoản'), f.accountNo.trim()], [tx('Tên chủ tài khoản'), f.accountName.trim()]]} />
-            <CodeStep {...money.step} />
-          </>
-        )}
-        <div hidden={Boolean(sent)} className="space-y-4">
-        <p className="text-sm text-muted">
-          Khả dụng: <b className="text-ink">{formatVND(available)}</b> · tối thiểu {formatVND(MIN_WITHDRAW)}
-        </p>
-        {errors.form && (
-          <p role="alert" className="flex items-start gap-2 rounded-sm border border-danger bg-danger/10 px-3 py-2 text-sm font-semibold text-danger">
-            <AlertCircle className="mt-0.5 size-4 shrink-0" /> {errors.form}
-          </p>
-        )}
-        <label className="block">
-          <span className="mb-1.5 block text-sm font-bold">{tx('Số tiền (₫)')}</span>
-          <input className={inputCls} inputMode="numeric" value={f.amount} onChange={set('amount')} />
-          <Err k="amount" />
-        </label>
-        <label className="block">
-          <span className="mb-1.5 block text-sm font-bold">{tx('Ngân hàng')}</span>
-          <input className={inputCls} value={f.bankName} onChange={set('bankName')} placeholder="Vietcombank" maxLength={60} />
-          <Err k="bankName" />
-        </label>
-        <label className="block">
-          <span className="mb-1.5 block text-sm font-bold">{tx('Số tài khoản')}</span>
-          <input className={inputCls} inputMode="numeric" value={f.accountNo} onChange={set('accountNo')} placeholder="0123456789" maxLength={20} />
-          <Err k="accountNo" />
-        </label>
-        <label className="block">
-          <span className="mb-1.5 block text-sm font-bold">{tx('Tên chủ tài khoản')}</span>
-          <input className={inputCls} value={f.accountName} onChange={set('accountName')} placeholder="NGUYEN VAN A" maxLength={60} />
-          <Err k="accountName" />
-        </label>
-        </div>
-        <div className="flex justify-end gap-3">
-          <Button variant="light" onClick={sent ? money.back : onClose} disabled={busy}>
-            {sent ? tx('Quay lại') : tx('Huỷ')}
-          </Button>
-          <Button type="submit" variant="accent" disabled={busy || (Boolean(sent) && !money.ready)}>
-            {busy ? tx('Đang gửi…') : sent ? tx('Gửi yêu cầu') : tx('Gửi mã xác nhận')}
-          </Button>
-        </div>
-      </form>
-    </div>
-  )
 }
 
 const COLS = 'md:grid md:grid-cols-[minmax(0,1fr)_8rem_8rem_8rem_9rem] md:items-center md:gap-4'
@@ -228,9 +109,7 @@ function Request({ w }) {
 }
 
 /** Trang "Rút tiền" của Ban tổ chức: số dư, tài khoản nhận tiền, bảng kê theo sự kiện, lịch sử yêu cầu */
-export default function WithdrawalsView({ wd, onWithdraw, onAccountSaved }) {
-  const toast = useToast()
-  const [editing, setEditing] = useState(false)
+export default function WithdrawalsView({ wd, onWithdraw, onEditAccount }) {
   const { data, error, loading, reload } = wd
   const b = data?.balance
   const why = !b ? '' : !data.account ? 'Thêm tài khoản nhận tiền trước khi rút.' : b.available < MIN_WITHDRAW ? `Cần tối thiểu ${formatVND(MIN_WITHDRAW)} khả dụng để rút.` : ''
@@ -263,7 +142,7 @@ export default function WithdrawalsView({ wd, onWithdraw, onAccountSaved }) {
         {why && <p className="text-sm text-muted">{why}</p>}
       </div>
 
-      <PayoutAccount account={data.account} pending={b.pending > 0} onEdit={() => setEditing(true)} />
+      <PayoutAccount account={data.account} pending={b.pending > 0} onEdit={onEditAccount} />
       <EventStatement events={data.events || []} />
 
       <Panel title="Lịch sử rút tiền">
@@ -278,19 +157,6 @@ export default function WithdrawalsView({ wd, onWithdraw, onAccountSaved }) {
         )}
       </Panel>
 
-      {editing && (
-        <PayoutDialog
-          account={data.account}
-          hasPassword={data.hasPassword}
-          onClose={() => setEditing(false)}
-          onSaved={(r) => {
-            setEditing(false)
-            wd.setData((d) => ({ ...d, ...r }))
-            onAccountSaved?.()
-            toast('Đã lưu tài khoản nhận tiền')
-          }}
-        />
-      )}
     </div>
   )
 }

@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach, expect, test, vi } from 'vitest'
 import { api } from '@/services/api'
 import { fakeApi, renderPage } from '@/test/renderApp'
+import ResaleWithdrawPage from '@/pages/Resale/ResaleWithdrawPage'
 import ResaleEarnings from './ResaleEarnings'
 
 vi.mock('@/services/api', () => ({ api: vi.fn() }))
@@ -40,18 +41,34 @@ test('shows balance buckets, ledger and withdrawal history', async () => {
   expect(screen.getByRole('list', { name: 'Lịch sử rút tiền' })).toHaveTextContent('ACB')
 })
 
-test('withdraw posts to /resale/withdrawals and reloads', async () => {
-  renderPage(<ResaleEarnings />)
-  await userEvent.click(await screen.findByRole('button', { name: 'Rút về ngân hàng' }))
-  await userEvent.type(screen.getByLabelText('Ngân hàng'), 'Vietcombank')
-  await userEvent.type(screen.getByLabelText('Số tài khoản'), '0123456789')
-  await userEvent.type(screen.getByLabelText('Tên chủ tài khoản'), 'NGUYEN VAN A')
+test('withdraw opens its own page: details, review, code, result', async () => {
+  api.mockImplementation(fakeApi({
+    '/auth/me': { user: { id: 1, name: 'An', email: 'an@x.vn', role: 'customer' } },
+    '/orders': { orders: [] },
+    '/resale/earnings': EARN,
+    '/resale/withdrawals': (path, opts) => {
+      posted.push(opts.body)
+      return opts.body.code ? { withdrawal: { ...EARN.withdrawals[0], id: 2, amount: opts.body.amount }, balance: EARN.balance } : { codeSent: { email: 'an***@x.vn', expiresIn: 600, resendIn: 30 } }
+    },
+  }))
+  renderPage(<ResaleEarnings />, { path: '/ban-lai-ve', route: '/ban-lai-ve', also: [['/ban-lai-ve/rut-tien', <ResaleWithdrawPage key="r" />]] })
+  await userEvent.click(await screen.findByRole('link', { name: 'Rút về ngân hàng' }))
+  await userEvent.click(await screen.findByRole('button', { name: 'Tiếp tục' }))
+  expect(screen.getByText('Số tiền rút tối thiểu 50.000 ₫')).toBeInTheDocument()
+  expect(screen.getByText('Vui lòng chọn ngân hàng')).toBeInTheDocument()
+  await userEvent.click(screen.getByRole('button', { name: 'Rút tất cả' }))
+  await userEvent.selectOptions(screen.getByLabelText(/Ngân hàng/), 'Vietcombank')
+  await userEvent.type(screen.getByLabelText(/^Số tài khoản/), '0123456789')
+  await userEvent.type(screen.getByLabelText(/Nhập lại số tài khoản/), '0123456789')
+  await userEvent.type(screen.getByLabelText(/Chủ tài khoản/), 'Nguyễn Văn A')
+  await userEvent.click(screen.getByRole('button', { name: 'Tiếp tục' }))
+  expect(posted).toEqual([])
   await userEvent.click(screen.getByRole('button', { name: 'Gửi mã xác nhận' }))
   expect(posted).toEqual([{ amount: 250000, bankName: 'Vietcombank', accountNo: '0123456789', accountName: 'NGUYEN VAN A' }])
   await userEvent.type(await screen.findByLabelText('Mã xác nhận'), '654321')
-  await userEvent.click(screen.getByRole('button', { name: 'Gửi yêu cầu' }))
+  await userEvent.click(screen.getByRole('button', { name: 'Rút 250.000 ₫' }))
   expect(posted[1]).toEqual({ ...posted[0], code: '654321' })
-  expect(screen.queryByRole('dialog')).toBeNull()
+  expect(await screen.findByRole('region', { name: 'Đã gửi yêu cầu rút tiền' })).toHaveTextContent('0123 4567 89')
 })
 
 test('withdraw button disabled under the minimum', async () => {

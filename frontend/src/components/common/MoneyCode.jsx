@@ -3,7 +3,7 @@ import { Check, MailCheck } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/utils/utils'
 
-/** Thanh bước của hộp thoại tiền: labels = tên bước, at = bước đang làm (0, 1, 2) */
+/** Thanh bước của trang thao tác tiền: labels = tên bước, at = bước đang làm (0, 1, 2) */
 export function Steps({ labels, at }) {
   return (
     <ol className="flex items-center gap-2 border-b border-line pb-4 text-xs font-semibold">
@@ -39,13 +39,13 @@ const clock = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
 /** Bước nhập mã 6 số vừa gửi qua email. sent = codeSent của máy chủ { email, expiresIn, resendIn, devCode? } */
 export function CodeStep({ sent, code, onCode, error, busy, onResend }) {
   const { t } = useTranslation()
-  const [passed, setPassed] = useState(0)
+  const [now, setNow] = useState(Date.now)
   useEffect(() => {
-    const from = Date.now()
-    setPassed(0)
-    const timer = setInterval(() => setPassed(Math.floor((Date.now() - from) / 1000)), 1000)
+    setNow(Date.now())
+    const timer = setInterval(() => setNow(Date.now()), 1000)
     return () => clearInterval(timer)
   }, [sent])
+  const passed = Math.max(0, Math.floor((now - sent.at) / 1000)) // tính từ lúc gửi: lùi bước rồi quay lại vẫn đúng giờ
   const left = Math.max(0, sent.expiresIn - passed)
   const wait = Math.max(0, sent.resendIn - passed)
   return (
@@ -88,39 +88,39 @@ export function CodeStep({ sent, code, onCode, error, busy, onResend }) {
 
 /**
  * Thao tác tiền hai lần gọi: send() không mã → máy chủ kiểm điều kiện rồi gửi mã; send(mã) → làm thật.
- * send(extra) trả Promise của api(); onDone(kết quả) khi đã làm xong; onError(err) khi lỗi KHÔNG thuộc bước nhập mã.
+ * key = nội dung mã đang xác nhận (số tiền, tài khoản…): đổi nội dung thì mã cũ thôi dùng được (live = false).
+ * onSent() khi mã đầu tiên vừa gửi; onDone(kết quả) khi đã làm xong; onError(err) khi lỗi KHÔNG thuộc bước nhập mã.
  */
-export function useMoneyCode({ send, onDone, onError }) {
+export function useMoneyCode({ key, send, onSent, onDone, onError }) {
   const [sent, setSent] = useState(null)
   const [code, setCodeRaw] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
-  const run = async (extra) => {
+  const live = sent?.key === key
+  const run = async (extra, atCode) => {
     setBusy(true)
     setError('')
     try {
       const r = await send(extra)
-      if (r?.codeSent) {
-        setSent(r.codeSent)
-        setCodeRaw('')
-        setBusy(false)
-      } else onDone(r)
+      setBusy(false)
+      if (!r?.codeSent) return onDone(r)
+      setSent({ ...r.codeSent, key, at: Date.now() })
+      setCodeRaw('')
+      if (!atCode) onSent()
     } catch (err) {
       setBusy(false)
-      if (sent && err.status !== 409) setError(err.message)
-      else {
-        setSent(null)
-        onError(err)
-      }
+      if (atCode && err.status !== 409) return setError(err.message)
+      if (err.status === 409) setSent(null)
+      onError(err)
     }
   }
   return {
-    sent,
+    live,
     busy,
     ready: code.length === 6,
-    request: () => run({}),
-    confirm: () => run({ code }),
-    back: () => setSent(null),
-    step: { sent, code, error, busy, onCode: (v) => { setCodeRaw(v); setError('') }, onResend: () => run({}) },
+    // lùi lại xem rồi đi tiếp mà không đổi gì: dùng tiếp mã đã gửi, không gửi thêm thư
+    request: () => (live && Date.now() - sent.at < sent.expiresIn * 1000 ? onSent() : run({}, false)),
+    confirm: () => run({ code }, true),
+    step: { sent, code, error, busy, onCode: (v) => { setCodeRaw(v); setError('') }, onResend: () => run({}, true) },
   }
 }

@@ -1,10 +1,9 @@
-import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useResaleEarnings } from '@/hooks/useResale'
-import { WithdrawDialog, MIN_WITHDRAW, fmtTime, withdrawStatus } from '@/pages/Organizer/components/WithdrawalsView'
+import { MIN_WITHDRAW, fmtTime, withdrawStatus } from '@/pages/Organizer/components/WithdrawalsView'
 import { Stamp } from '@/components/common/widgets'
 import Button from '@/components/common/Button'
-import { useToast } from '@/components/common/Toast'
 import { formatVND } from '@/utils/format'
 
 const LEDGER = {
@@ -29,9 +28,7 @@ function Stat({ label, value, note, dark }) {
  */
 export default function ResaleEarnings() {
   const { t: tr } = useTranslation()
-  const toast = useToast()
   const { data, loading, error, reload } = useResaleEarnings()
-  const [open, setOpen] = useState(false)
   const b = data?.balance
 
   if (error && !data) {
@@ -59,9 +56,15 @@ export default function ResaleEarnings() {
         <Stat label={tr('Đã chuyển')} value={b?.paid ?? 0} note={tr('đã về ngân hàng của bạn')} />
       </div>
       <div>
-        <Button variant="accent" disabled={!b || b.available < MIN_WITHDRAW} onClick={() => setOpen(true)}>
-          {tr('Rút về ngân hàng')}
-        </Button>
+        {b?.available >= MIN_WITHDRAW ? (
+          <Button as={Link} to="/ban-lai-ve/rut-tien" variant="accent">
+            {tr('Rút về ngân hàng')}
+          </Button>
+        ) : (
+          <Button variant="accent" disabled>
+            {tr('Rút về ngân hàng')}
+          </Button>
+        )}
         {b && b.available < MIN_WITHDRAW && (
           <p className="mt-2 text-xs text-muted">{tr('Cần tối thiểu {{min}} có thể rút.', { min: formatVND(MIN_WITHDRAW) })}</p>
         )}
@@ -118,20 +121,6 @@ export default function ResaleEarnings() {
         </div>
       </div>
 
-      {open && (
-        <WithdrawDialog
-          available={b?.available ?? 0}
-          endpoint="/resale/withdrawals"
-          onClose={() => setOpen(false)}
-          onDone={(res) => {
-            reload()
-            if (res) {
-              setOpen(false)
-              toast(tr('Đã gửi yêu cầu rút tiền'))
-            }
-          }}
-        />
-      )}
     </section>
   )
 }

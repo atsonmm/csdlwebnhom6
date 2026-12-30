@@ -17,7 +17,8 @@ import ReportsView from '@/pages/Organizer/components/ReportsView'
 import OrganizerSignup from '@/pages/Organizer/signup/OrganizerSignup'
 import EventWizard from '@/pages/Organizer/create/EventWizard'
 import { removeDraft } from '@/hooks/useDraftState'
-import OrgWithdrawDialog from '@/pages/Organizer/components/OrgWithdrawDialog'
+import PayoutFlow from '@/pages/Organizer/components/PayoutFlow'
+import WithdrawFlow from '@/pages/Organizer/components/WithdrawFlow'
 import WithdrawalsView, { MIN_WITHDRAW, useWithdrawals } from '@/pages/Organizer/components/WithdrawalsView'
 import { BarChart, Panel, Progress, StatCard, Stamp, Toggle } from '@/components/common/widgets'
 import Button from '@/components/common/Button'
@@ -34,8 +35,10 @@ const NAV = [
 ]
 
 /** Mỗi mục trong menu là một trang riêng */
-const VIEWS = ['ledger', 'create', 'events', 'orders', 'reports', 'gate', 'withdrawals']
-const VIEW_TITLE = { create: 'Tạo sự kiện mới', events: 'Sự kiện của tôi', orders: 'Hoá đơn & đơn hàng', reports: 'Báo cáo doanh thu', gate: 'Soát vé tại cổng', edit: 'Sửa sự kiện', withdrawals: 'Rút tiền về ngân hàng' }
+const VIEWS = ['ledger', 'create', 'events', 'orders', 'reports', 'gate', 'withdrawals', 'withdraw', 'payout']
+const VIEW_TITLE = { create: 'Tạo sự kiện mới', events: 'Sự kiện của tôi', orders: 'Hoá đơn & đơn hàng', reports: 'Báo cáo doanh thu', gate: 'Soát vé tại cổng', edit: 'Sửa sự kiện', withdrawals: 'Rút tiền', withdraw: 'Rút tiền về ngân hàng', payout: 'Tài khoản nhận tiền' }
+/** Trang con: mục nào trong menu sáng lên */
+const NAV_OF = { edit: 'events', withdraw: 'withdrawals', payout: 'withdrawals' }
 
 const money = (n) => Math.round(n).toLocaleString('vi-VN')
 const compact = (n) => (n >= 1e9 ? `${(n / 1e9).toLocaleString('vi-VN', { maximumFractionDigits: 2 })} tỷ` : n >= 1e6 ? `${(n / 1e6).toLocaleString('vi-VN', { maximumFractionDigits: 1 })} tr` : `${money(n)} ₫`)
@@ -319,7 +322,6 @@ function OrganizerDesk() {
   const toast = useToast()
   const [mode, setMode] = useState('rev')
   const wd = useWithdrawals()
-  const [withdrawing, setWithdrawing] = useState(false)
   const [openId, setOpenId] = useState(null)
   const [editing, setEditing] = useState(null) // { ev, detail } đang sửa
   const [cancelling, setCancelling] = useState(null) // { ev, detail } đang mở hộp huỷ
@@ -385,9 +387,11 @@ function OrganizerDesk() {
           {bal ? `Đang tạm giữ: ${money(bal.held)} ₫ — rút được sau khi sự kiện diễn xong` : wd.error || `Đã trừ phí sàn ${FEE_RATE}%`}
         </p>
         {bal?.pending > 0 && <p className="mt-1 text-xs font-medium">Chờ duyệt: {money(bal.pending)} ₫</p>}
-        <Button variant="light" className="mt-4 w-full" disabled={!bal || bal.available < MIN_WITHDRAW} onClick={() => (wd.data.account ? setWithdrawing(true) : onNav('withdrawals'))}>
-          Rút về ngân hàng
-        </Button>
+        {view !== 'withdraw' && (
+          <Button variant="light" className="mt-4 w-full" disabled={!bal || bal.available < MIN_WITHDRAW} onClick={() => onNav('withdraw')}>
+            Rút về ngân hàng
+          </Button>
+        )}
       </div>
       <AccountRow />
     </>
@@ -397,7 +401,7 @@ function OrganizerDesk() {
     <DashboardShell
       role="Ban tổ chức"
       nav={nav}
-      active={view === 'edit' ? 'events' : view}
+      active={NAV_OF[view] ?? view}
       onNav={onNav}
       footer={footer}
       quickLink={{ to: '/ban-to-chuc/soat-ve', label: 'Soát vé' }}
@@ -413,8 +417,30 @@ function OrganizerDesk() {
     >
       {error && <ErrorBox message={error} />}
 
-      {view === 'withdrawals' ? (
-        <WithdrawalsView wd={wd} onWithdraw={() => setWithdrawing(true)} onAccountSaved={reload} />
+      {view === 'withdrawals' || (NAV_OF[view] === 'withdrawals' && !wd.data) ? (
+        <WithdrawalsView wd={wd} onWithdraw={() => onNav('withdraw')} onEditAccount={() => onNav('payout')} />
+      ) : view === 'withdraw' ? (
+        <WithdrawFlow
+          balance={bal}
+          account={wd.data.account}
+          onExit={() => onNav('withdrawals')}
+          onEditAccount={() => onNav('payout')}
+          onDone={(r) => wd.setData((d) => ({ ...d, balance: r.balance, withdrawals: [r.withdrawal, ...d.withdrawals] }))}
+          onStale={wd.reload}
+        />
+      ) : view === 'payout' ? (
+        <PayoutFlow
+          account={wd.data.account}
+          hasPassword={wd.data.hasPassword}
+          pending={bal.pending > 0}
+          canWithdraw={bal.available >= MIN_WITHDRAW}
+          onExit={() => onNav('withdrawals')}
+          onWithdraw={() => onNav('withdraw')}
+          onSaved={(r) => {
+            wd.setData((d) => ({ ...d, ...r }))
+            reload()
+          }}
+        />
       ) : view === 'orders' ? (
         <OrdersView events={events} />
       ) : view === 'reports' ? (
@@ -551,19 +577,6 @@ function OrganizerDesk() {
 
           {data && <WatchList events={events} onOpen={openEvent} onAll={() => onNav('events')} />}
         </>
-      )}
-      {withdrawing && bal && wd.data.account && (
-        <OrgWithdrawDialog
-          available={bal.available}
-          account={wd.data.account}
-          onClose={() => setWithdrawing(false)}
-          onDone={(r) => {
-            if (!r) return wd.reload() // 409: số dư đã đổi
-            setWithdrawing(false)
-            wd.setData((d) => ({ ...d, balance: r.balance, withdrawals: [r.withdrawal, ...(d?.withdrawals || [])] }))
-            toast(`Đã gửi yêu cầu ${r.withdrawal.code}: rút ${money(r.withdrawal.amount)} ₫`)
-          }}
-        />
       )}
       {cancelling && (
         <CancelEventDialog
