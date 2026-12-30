@@ -757,9 +757,11 @@ Menu admin còn 5 nhóm (`/quan-tri?muc=<nhóm>&tab=<tab con>`): **Bàn làm vi�
 | POST | `/api/admin/users/{id}/lock` | `{locked:true, reason(5–300)}` hoặc `{locked:false}` | `{user:{id,locked,lockedReason}}`; 400 thiếu lý do · 403 khoá admin · 404 · 409 đã ở trạng thái đó |
 | GET | `/api/admin/resale-listings?flag=low\|all&status=listed\|sold\|cancelled\|all` | — | `{listings:[{id,eventTitle,tierName,price,facePrice,qty,status,sellerName,createdAt,flags:["low_price"\|"new_seller"]}]}` (tối đa 100) |
 | POST | `/api/admin/resale-listings/{id}/remove` | `{reason(5–300)}` | `{listing:{id,status:"cancelled"}}`; 404 · 409 tin đã đóng |
+| GET | `/api/admin/bank-transactions?status=open\|done\|matched\|all&page=` | — | `{items:[{id,amount,content,reference,status,receivedAt,orderId,orderStatus,buyer,resolution,resolvedAt,resolvedBy,note}], total, page, pageSize:20, openCount, openAmount}` (migration 0030) |
+| POST | `/api/admin/bank-transactions/{id}/resolve` | `{resolution:"refunded"\|"ignored", note(3–300)}` | `{transaction}`; 400 · 404 · 409 đã ra vé / đã xử lý. Chỉ ghi nhận, không tự chuyển tiền |
 
 - **Khoá tài khoản** (`users.locked_at/locked_reason`): trong CÙNG transaction đặt cờ khoá, xoá mọi `sessions` của người đó và ghi nhật ký. Người bị khoá đăng nhập nhận **403** "Tài khoản của bạn đã bị khoá…" (sau khi mật khẩu đúng, không lộ tài khoản tồn tại); `current_user` lọc `locked_at IS NULL` nên cookie cũ vô hiệu.
-- **Nhật ký** `admin_audit_log` (10 loại action: `event_approve|reject|cancel`, `withdraw_paid|reject`, `resale_withdraw_paid|reject`, `user_lock|unlock`, `listing_remove`): mỗi thao tác của admin ghi MỘT dòng ngay trong transaction của thao tác — thao tác rollback thì dòng nhật ký cũng không còn.
+- **Nhật ký** `admin_audit_log` (12 loại action: `event_approve|reject|cancel`, `withdraw_paid|reject`, `resale_withdraw_paid|reject`, `user_lock|unlock`, `listing_remove`, `money_refund|ignore`): mỗi thao tác của admin ghi MỘT dòng ngay trong transaction của thao tác — thao tác rollback thì dòng nhật ký cũng không còn.
 - **Gỡ tin** dùng lại `resale.cancel_listing(as_admin=True)`: nhả người đang giữ chỗ, vé về trạng thái mở khoá.
 - Cờ `low_price` = giá tin < 50% giá gốc hạng vé; `new_seller` = người bán lập tài khoản trong 24 giờ.
 - UI: `pages/Admin/AdminDashboard.jsx` + `components/{DeskQueue,UsersView,ResaleListingsView,AuditView,PendingCard}.jsx`.

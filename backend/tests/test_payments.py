@@ -7,6 +7,8 @@ from app.config.settings import settings
 from app.models.payments import BankTransaction
 from app.models.sales import Order, Ticket
 from app.services import payments
+from app.models.audit import AdminAudit
+from app.models.users import User
 from tests.booking_helpers import login, make_customer
 from tests.resale_helpers import LIST_EVENT, future_show
 
@@ -29,6 +31,7 @@ def clean(api, api_db):
     api.cookies.clear()
     api_db.rollback()
     api_db.execute(text("DELETE FROM bank_transactions"))
+    api_db.execute(text("DELETE FROM admin_audit_log WHERE action LIKE 'money_%'"))
     api_db.execute(text("DELETE FROM orders WHERE user_id IN (SELECT id FROM users WHERE email LIKE '%@pay.test')"))
     api_db.execute(text("DELETE FROM users WHERE email LIKE '%@pay.test'"))
     api_db.execute(text("UPDATE tier_stock SET sold = 0"))
@@ -199,3 +202,53 @@ def test_money_arrival_frees_the_queue_slot(api, api_db):
     assert hook(api, f"CK {oid}").json() == {"success": True}
     assert tickets(api_db, oid) == 2
     assert api_db.scalar(mine) == 0
+
+
+# ---------------------------------------------------------------- Admin đối soát (0030)
+LEDGER = "/api/admin/bank-transactions"
+
+
+def as_admin(api, db):
+    make_customer(db, "admin@pay.test")
+    db.execute(update(User).where(User.email == "admin@pay.test").values(role="admin"))
+    db.commit()
+    login(api, "admin@pay.test")
+
+
+def test_ledger_lists_money_without_tickets_and_marks_it_refunded_once(api, api_db):
+    oid = held(api, api_db)
+    hook(api, oid, amount=2000, tx=1)  # thiếu tiền
+    hook(api, oid, tx=2)  # đủ tiền: ra vé
+    as_admin(api, api_db)
+    body = api.get(LEDGER).json()
+    assert (body["total"], body["openCount"], body["openAmount"]) == (1, 1, 2000)
+    row = body["items"][0]
+    assert (row["status"], row["orderId"], row["orderStatus"], row["buyer"]["email"]) == ("short", oid, "paid", "khach@pay.test")
+    url = f"{LEDGER}/{row['id']}/resolve"
+    assert api.post(url, json={"resolution": "refunded", "note": "  "}).status_code == 400
+    assert api.post(url, json={"resolution": "xoa", "note": "da hoan"}).status_code == 400
+    done = api.post(url, json={"resolution": "refunded", "note": "Đã chuyển lại qua BIDV"})
+    assert done.status_code == 200, done.text
+    assert done.json()["transaction"]["resolution"] == "refunded" and done.json()["transaction"]["resolvedBy"]
+    assert api.post(url, json={"resolution": "refunded", "note": "bấm lần hai"}).status_code == 409
+    assert api.get(LEDGER).json()["openCount"] == 0
+    assert api.get(LEDGER, params={"status": "done"}).json()["items"][0]["note"] == "Đã chuyển lại qua BIDV"
+    api_db.rollback()
+    assert api_db.scalars(select(AdminAudit.action).where(AdminAudit.action.like("money_%"))).all() == ["money_refund"]
+
+
+def test_money_that_made_tickets_cannot_be_marked_refunded(api, api_db):
+    oid = held(api, api_db)
+    hook(api, oid)
+    as_admin(api, api_db)
+    row = api.get(LEDGER, params={"status": "matched"}).json()["items"][0]
+    assert api.post(f"{LEDGER}/{row['id']}/resolve", json={"resolution": "refunded", "note": "thử"}).status_code == 409
+    assert api.post(f"{LEDGER}/999999999/resolve", json={"resolution": "ignored", "note": "thử"}).status_code == 404
+    assert api.get(LEDGER, params={"status": "la"}).status_code == 400
+
+
+def test_ledger_is_admin_only(api, api_db):
+    assert api.get(LEDGER).status_code == 401
+    held(api, api_db)
+    assert api.get(LEDGER).status_code == 403
+    assert api.post(f"{LEDGER}/1/resolve", json={"resolution": "ignored", "note": "thử"}).status_code == 403

@@ -1,4 +1,4 @@
-"""Sổ tiền chuyển khoản do SePay báo về (migration 0029)"""
+"""Sổ tiền chuyển khoản do SePay báo về (migration 0029; kết quả đối soát: 0030)"""
 from datetime import datetime
 
 from sqlalchemy import BigInteger, CheckConstraint, DateTime, ForeignKey, Integer, String, func
@@ -12,6 +12,8 @@ class BankTransaction(Base):
     __table_args__ = (
         CheckConstraint("amount > 0", name="ck_bank_transactions_amount"),
         CheckConstraint("status IN ('matched','short','late','duplicate','unknown')", name="ck_bank_transactions_status"),
+        CheckConstraint("resolution IN ('refunded','ignored') AND status <> 'matched' AND resolved_at IS NOT NULL "
+                        "OR resolution IS NULL AND resolved_at IS NULL", name="ck_bank_transactions_resolution"),
     )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
@@ -23,3 +25,8 @@ class BankTransaction(Base):
     # matched: đã sinh vé · short: thiếu tiền · late: đơn hết hạn · duplicate: đơn đã trả trước đó · unknown: không có mã đơn
     status: Mapped[str] = mapped_column(String(10))
     received_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    # Admin xử lý khoản không ra vé (services/bank_ledger.py): refunded = đã hoàn tay · ignored = không phải tiền vé
+    resolution: Mapped[str | None] = mapped_column(String(10))
+    resolved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    resolved_by: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    resolution_note: Mapped[str | None] = mapped_column(String(300))

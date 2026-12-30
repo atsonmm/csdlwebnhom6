@@ -241,10 +241,10 @@ Khách quét QR, chuyển tiền thật vào tài khoản của nhóm; SePay bá
 | Có tài khoản, trống `SEPAY_WEBHOOK_KEY` | QR thật, nhưng khách tự bấm "Tôi đã chuyển khoản" là có vé (**không** kiểm tra tiền) |
 | Có đủ | Chỉ sinh vé khi tiền về; ẩn và chặn thẻ, ví |
 
-Tiền về mà không ra vé (thiếu tiền, đơn hết 15 phút, chuyển hai lần, sai nội dung) vẫn được ghi lại để hoàn tay:
+Tiền về mà không ra vé (thiếu tiền, đơn hết 15 phút, chuyển hai lần, sai nội dung) vẫn được ghi lại. Xem và đánh dấu đã hoàn ở **Quản trị → Tiền → Đối soát** (migration 0030); web không tự chuyển tiền, phải hoàn tay bằng app ngân hàng trước. Xem bằng SQL:
 
 ```sql
-SELECT received_at, amount, order_id, status, content FROM bank_transactions WHERE status <> 'matched' ORDER BY id DESC;
+SELECT received_at, amount, order_id, status, content FROM bank_transactions WHERE status <> 'matched' AND resolution IS NULL ORDER BY id DESC;
 ```
 
 Tên miền phải trỏ tới IP công khai thì SePay mới gọi được webhook. Chạy 3 laptop qua hotspot (`192.168.137.x`) thì tiền về nhưng vé không tự hiện.

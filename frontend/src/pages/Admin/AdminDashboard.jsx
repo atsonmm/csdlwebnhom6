@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { ExternalLink, Search, X } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { api } from '@/services/api'
+import { useApiQuery } from '@/hooks/useOrgOrders'
 import { useOrgReport } from '@/hooks/useOrgReport'
 import { normalizeVi } from '@/utils/utils'
 import { useAuth } from '@/context/AuthProvider'
@@ -12,6 +13,7 @@ import OrganizersView from '@/pages/Admin/components/OrganizersView'
 import TicketLookup from '@/pages/Admin/components/TicketLookup'
 import EventPreview from '@/pages/Admin/components/EventPreview'
 import FinanceView from '@/pages/Admin/components/FinanceView'
+import BankLedgerView from '@/pages/Admin/components/BankLedgerView'
 import UsersView from '@/pages/Admin/components/UsersView'
 import ResaleListingsView from '@/pages/Admin/components/ResaleListingsView'
 import AuditView, { AuditFeed } from '@/pages/Admin/components/AuditView'
@@ -36,7 +38,7 @@ const SUBTABS = {
   events: ['pending', 'open', 'closed'],
   people: ['organizers', 'users'],
   orders: ['ledger', 'listings'],
-  money: ['reports', 'withdrawals'],
+  money: ['reports', 'withdrawals', 'bank'],
 }
 
 const isoDay = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
@@ -83,6 +85,7 @@ function AdminDesk() {
   const t = data?.totals
   const queue = useDeskQueue({ pending, stale: [], refresh })
   const moneyBadge = queue.items.filter((i) => i.kind === 'money').length
+  const bankBadge = useApiQuery('/admin/bank-transactions', { status: 'open', page: 1, r: refresh }).data?.openCount || 0 // tiền về mà không ra vé
   const abuseBadge = queue.items.filter((i) => i.kind === 'abuse').length
 
   const NAV = [
@@ -90,7 +93,7 @@ function AdminDesk() {
     { id: 'events', label: 'Sự kiện', badge: pending.length || null },
     { id: 'people', label: 'Ban tổ chức & người dùng' },
     { id: 'orders', label: 'Đơn & vé', badge: abuseBadge || null },
-    { id: 'money', label: 'Tiền', badge: moneyBadge || null },
+    { id: 'money', label: 'Tiền', badge: moneyBadge + bankBadge || null },
   ]
 
   /** Gửi quyết định lên máy chủ; trả về true nếu thành công */
@@ -140,6 +143,7 @@ function AdminDesk() {
     money: [
       { id: 'reports', label: 'Báo cáo doanh thu' },
       { id: 'withdrawals', label: `Rút tiền${moneyBadge ? ` (${moneyBadge})` : ''}` },
+      { id: 'bank', label: `Đối soát${bankBadge ? ` (${bankBadge})` : ''}` },
     ],
   }[group]
 
@@ -157,6 +161,11 @@ function AdminDesk() {
             <span>
               <b className="text-xl font-semibold tabular-nums text-ink">{moneyBadge}</b> yêu cầu rút tiền
             </span>
+            {bankBadge > 0 && (
+              <button type="button" onClick={() => go('money', 'bank')} className="text-danger underline underline-offset-2">
+                <b className="text-xl font-semibold tabular-nums">{bankBadge}</b> khoản tiền cần đối soát
+              </button>
+            )}
             <span className={abuseBadge ? 'text-danger' : ''}>
               <b className="text-xl font-semibold tabular-nums">{abuseBadge}</b> tin bán lại đáng ngờ
             </span>
@@ -244,7 +253,7 @@ function AdminDesk() {
           <AdminOrders key={orderQuery.n} initialQuery={orderQuery.q} />
         </section>
       ),
-    money: tab === 'withdrawals' ? <FinanceView onChanged={() => { load(); setRefresh((n) => n + 1) }} /> : <ReportsView scope="admin" />,
+    money: tab === 'withdrawals' ? <FinanceView onChanged={refreshAll} /> : tab === 'bank' ? <BankLedgerView onChanged={() => setRefresh((n) => n + 1)} /> : <ReportsView scope="admin" />,
     audit: <AuditView />,
   }[group]
 
