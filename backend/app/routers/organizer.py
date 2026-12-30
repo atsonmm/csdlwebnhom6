@@ -60,10 +60,10 @@ def organizer_withdrawals(user: User = Depends(require_role("organizer")), db: S
 
 
 @router.post("/organizer/withdrawals", status_code=201)
-def organizer_request_withdrawal(body: WithdrawalIn, user: User = Depends(require_role("organizer")),
+def organizer_request_withdrawal(body: WithdrawalIn, tasks: BackgroundTasks, user: User = Depends(require_role("organizer")),
                                  db: Session = Depends(get_db)) -> dict:
     """Gửi yêu cầu rút tiền về ngân hàng: tối thiểu 50.000 ₫, không quá số dư khả dụng"""
-    return ctrl.organizer_request_withdrawal(body, user, db)
+    return ctrl.organizer_request_withdrawal(body, user, db, tasks)
 
 
 @router.put("/organizer/payout")

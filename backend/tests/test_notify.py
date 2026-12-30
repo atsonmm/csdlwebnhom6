@@ -3,14 +3,14 @@ import smtplib
 from datetime import datetime, timedelta, timezone
 
 import pytest
-from sqlalchemy import select
+from sqlalchemy import delete, select
 
 from app.config.settings import settings
-from app.models.payouts import ResaleWithdrawal
+from app.models.payouts import ResaleWithdrawal, Withdrawal
 from app.models.sales import Order, Ticket
 from app.models.users import User
 from app.services import mailer, notify, withdrawals
-from tests.api_helpers import drop_org_event, make_org_event, save_account
+from tests.api_helpers import drop_event, drop_org_event, make_org_event, save_account
 from tests.booking_helpers import PASSWORD, insert_order, login, make_customer
 from tests.resale_helpers import BUYER, LIST_EVENT, buy, future_show
 from tests.test_api_hold import clean  # noqa: F401  (fixture tự chạy dọn dữ liệu)
@@ -199,3 +199,23 @@ def test_payout_account_change_emails_organizer(c, logged_organizer, smtp):
     msg, = smtp.sent
     assert msg["To"] == "btc@x.vn" and "ACB" in text_of(msg) and "6789" in text_of(msg)
     assert "0123456789" not in text_of(msg) + html_of(msg)
+
+
+def test_withdrawal_request_emails_organizer_once(c, logged_organizer, api_db, smtp):
+    ev = make_org_event(api_db, slug="rut-mail-gui", organizer_id=logged_organizer.id, reviewed_at=datetime.now(timezone.utc) - timedelta(days=20),
+                        starts_at=datetime.now(timezone.utc) - timedelta(days=3))
+    try:
+        insert_order(api_db, make_customer(api_db, "khach-rut-gui@x.vn"), ev.slug, ev._test_show_id, [("ve-1", 1)])
+        save_account(api_db, logged_organizer.id)
+        assert c.post("/api/organizer/withdrawals", json={"amount": 9_000_000}).status_code == 409
+        assert smtp.sent == []  # bị từ chối thì không gửi
+        r = c.post("/api/organizer/withdrawals", json={"amount": 60000})
+        assert r.status_code == 201, r.text
+        msg, = smtp.sent
+        text = text_of(msg)
+        assert msg["To"] == "btc@x.vn" and r.json()["withdrawal"]["code"] in text and "60.000 ₫" in text and "6789" in text
+        assert "0123456789" not in text + html_of(msg)
+    finally:
+        api_db.rollback()
+        api_db.execute(delete(Withdrawal).where(Withdrawal.organizer_id == logged_organizer.id))
+        drop_event(api_db, ev)
