@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, expect, test, vi } from 'vitest'
@@ -11,6 +11,7 @@ import FeaturedEvents from './FeaturedEvents'
 import HeroBanner from './HeroBanner'
 import MoreCategoryRows from './MoreCategoryRows'
 import TrendingEvents from './TrendingEvents'
+import HomePage from '@/pages/Home/HomePage'
 import WeekendSchedule from './WeekendSchedule'
 
 vi.mock('@/services/api', () => ({ api: vi.fn() }))
@@ -145,11 +146,52 @@ test('one /api/home request shared by all sections', async () => {
   expect(api).toHaveBeenCalledTimes(1)
 })
 
-test('API error: section shows a message instead of crashing', async () => {
+test('API error: one message at the banner, the sections that need the data are hidden', async () => {
   api.mockImplementation(async () => {
     throw new Error('Không kết nối được máy chủ.')
   })
-  show(<TrendingEvents />)
-  const region = await screen.findByText(/Không kết nối được máy chủ/)
-  expect(within(region.closest('section')).queryAllByRole('link')).toHaveLength(0)
+  show(<HomePage />)
+  await waitFor(() => expect(document.querySelector('[data-skeleton]')).toBeNull())
+  expect(screen.getAllByText(/Không kết nối được máy chủ/)).toHaveLength(1)
+  expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(['Bản tin TicketNow'])
+})
+
+/** Trang chủ trả về các khu đã sửa, kho sự kiện trả về `events` */
+const answer = (sections, events = async () => ({ events: [] })) => {
+  resetHomeCache()
+  api.mockImplementation(async (path) => (path === '/home' ? { sections: { ...S, ...sections } } : events()))
+}
+
+test('empty category row and empty schedule are hidden', async () => {
+  answer({ catalog: [], 'schedule-weekend': [], 'schedule-month': [] })
+  show(<><CategoryRow id="nhac-song" title="Nhạc sống" category="nhac-song" /><WeekendSchedule /></>)
+  await waitFor(() => expect(screen.queryByRole('heading')).toBeNull())
+})
+
+test('an empty tab says so and the other tab still works', async () => {
+  answer({ 'featured-upcoming': [], 'schedule-weekend': [] })
+  show(<><FeaturedEvents /><WeekendSchedule /></>)
+  expect(await screen.findByText('Chưa có sự kiện nào trong mục này.')).toBeInTheDocument()
+  expect(screen.getByText('Chưa có lịch diễn nào trong thời gian này.')).toBeInTheDocument()
+  await userEvent.click(screen.getByRole('tab', { name: 'Tháng này' }))
+  expect(screen.queryByText('Chưa có lịch diễn nào trong thời gian này.')).toBeNull()
+  expect(screen.getByText(S['schedule-month'][0].title)).toBeInTheDocument()
+})
+
+test('CityExplorer: empty city says so; unpicked events of a city still show; failed count shows no number', async () => {
+  answer({ catalog: [] })
+  const { unmount } = show(<CityExplorer />)
+  expect(await screen.findByText('Chưa có sự kiện nào ở thành phố này.')).toBeInTheDocument()
+  unmount()
+
+  answer({ catalog: [] }, async () => ({ events: [{ ...S.catalog[0], title: 'Trong kho', city: 'TP.HCM' }] }))
+  const second = show(<CityExplorer />)
+  expect(await screen.findByText('Trong kho')).toBeInTheDocument()
+  second.unmount()
+
+  answer({}, async () => { throw new Error('Mất mạng') })
+  show(<CityExplorer />)
+  await waitFor(() => expect(document.querySelector('[data-skeleton]')).toBeNull())
+  expect(screen.queryByText(/SỰ KIỆN/)).toBeNull()
+  expect(screen.queryByText('Chưa có sự kiện nào ở thành phố này.')).toBeNull()
 })

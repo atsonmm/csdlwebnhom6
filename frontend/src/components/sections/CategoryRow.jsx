@@ -10,6 +10,7 @@ import Section from '@/components/common/Section'
 export default function CategoryRow({ id, title, category, limit = 4 }) {
   const { sections, loading } = useHome()
   const events = homeCards(sections, 'catalog').map(toCatalogCard).filter((e) => e.category === category).slice(0, limit)
+  if (!loading && events.length === 0) return null // danh mục chưa có sự kiện, hoặc tải lỗi (banner đầu trang đã báo)
   return (
     <Section id={id} title={title} href={eventListPath({ category })}>
       <ScrollRow cols={4} className="pb-4">
