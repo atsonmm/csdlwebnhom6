@@ -237,7 +237,7 @@ Khách quét QR, chuyển tiền thật vào tài khoản của nhóm; SePay bá
 
 | Cấu hình | Kết quả |
 |---|---|
-| Trống `BANK_ACCOUNT` | Thanh toán mô phỏng như trước |
+| Trống `BANK_ACCOUNT` hoặc sai `BANK_CODE` | Thanh toán mô phỏng: khách bấm là có vé, **không** thu tiền |
 | Có tài khoản, trống `SEPAY_WEBHOOK_KEY` | QR thật, nhưng khách tự bấm "Tôi đã chuyển khoản" là có vé (**không** kiểm tra tiền) |
 | Có đủ | Chỉ sinh vé khi tiền về; ẩn và chặn thẻ, ví |
 
