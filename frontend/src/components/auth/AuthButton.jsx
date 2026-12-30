@@ -4,14 +4,10 @@ import { ChevronDown, CreditCard, LayoutDashboard, LogOut, ShieldCheck, Ticket, 
 import { useClickOutside, useEscapeKey } from '@/hooks'
 import { cn } from '@/utils/utils'
 import Button from '@/components/common/Button'
+import Avatar from './Avatar'
 import { useToast } from '@/components/common/Toast'
 import { useAuth } from '../../context/AuthProvider'
 import { useTranslation } from 'react-i18next'
-
-const initials = (name) => {
-  const w = name.trim().split(/\s+/)
-  return ((w[0]?.[0] || '') + (w.length > 1 ? w[w.length - 1][0] : '')).toUpperCase()
-}
 
 const MENU = [
   { icon: Ticket, label: 'Vé của tôi', to: '/ve-cua-toi' },
@@ -63,11 +59,7 @@ export default function AuthButton({ variant = 'inline', className, onAction }) 
     ...MENU,
   ]
 
-  const avatar = (
-    <span className="grid size-8 shrink-0 place-items-center rounded-full border border-line bg-accent text-xs text-white font-semibold">
-      {initials(user.name)}
-    </span>
-  )
+  const avatar = <Avatar user={user} className="size-8 text-xs" />
 
   if (variant === 'block') {
     return (

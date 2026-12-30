@@ -1,6 +1,6 @@
 """API Ban tổ chức & Quản trị sàn — giống server/manage.js của bản Node
 Router chỉ khai báo đường dẫn + quyền; xử lý nằm ở app/controllers/manage_controller.py"""
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, BackgroundTasks, Depends, Query
 from sqlalchemy.orm import Session
 from app.middlewares.auth import require_role, require_user
 from app.config.database import get_db
@@ -45,10 +45,10 @@ def admin_overview(_admin: User = Depends(require_role("admin")), db: Session = 
 
 
 @router.post("/admin/events/{event_id}/review")
-def admin_review(event_id: str, body: ReviewIn, _admin: User = Depends(require_role("admin")),
+def admin_review(event_id: str, body: ReviewIn, tasks: BackgroundTasks, _admin: User = Depends(require_role("admin")),
                  db: Session = Depends(get_db)) -> dict:
     """Duyệt (approve) hoặc trả lại (reject, kèm lý do) sự kiện của Ban tổ chức"""
-    return ctrl.admin_review(event_id, body, _admin, db)
+    return ctrl.admin_review(event_id, body, _admin, db, tasks)
 
 
 @router.get("/organizer/stats")

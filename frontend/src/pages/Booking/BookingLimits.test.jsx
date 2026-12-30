@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach, expect, test, vi } from 'vitest'
 import { api } from '@/services/api'
 import { fixture } from '@/test/fixtures'
-import { fakeApi, renderPage } from '@/test/renderApp'
+import { fakeBookingApi, renderPage } from '@/test/renderApp'
 import BookingPage from './BookingPage'
 import { resetMapCache } from '@/hooks/useMap'
 
@@ -19,7 +19,7 @@ const HOLD = { id: 'TNHOLD0001', status: 'pending', expiresAt: '2099-01-01T00:15
 
 function setup(ev, availability, extra = {}) {
   posted = null
-  api.mockImplementation(fakeApi({
+  api.mockImplementation(fakeBookingApi({
     '/auth/me': { user: USER },
     '/orders': { orders: [] },
     '/orders/hold': (path, opts) => {

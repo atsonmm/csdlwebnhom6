@@ -40,7 +40,7 @@ Ví dụ IP: VM-DB `192.168.56.11`, VM-BE `192.168.56.12`, VM-FE `192.168.56.13`
   - nếu đặt thêm proxy HTTPS **trước** nginx này, khai báo `set_real_ip_from <IP proxy>;` và `real_ip_header X-Forwarded-For;`, nếu không mọi người dùng bị tính chung một IP.
 - Mật khẩu CSDL dùng trong `DATABASE_URL`: nếu có ký tự đặc biệt (`@ : / ?`), phải mã hoá URL (vd. `@` → `%40`).
 - Đặt `PUBLIC_URL` trên VM-BE đúng địa chỉ người dùng gõ, ví dụ `http://<IP máy frontend>:8080`. Để trống thì liên kết đặt lại mật khẩu lấy theo header `Host`, kẻ tấn công đổi được.
-- Muốn "Quên mật khẩu" hoạt động thì đặt `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` trên VM-BE, cùng với `PUBLIC_URL`. Dùng Gmail thì phải bật xác minh 2 bước rồi tạo "mật khẩu ứng dụng".
+- Muốn "Quên mật khẩu" hoạt động thì đặt `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` trên VM-BE, cùng với `PUBLIC_URL`. Dùng Gmail thì phải bật xác minh 2 bước rồi tạo "mật khẩu ứng dụng". Các bước: mục H.
 - Có HTTPS thì đặt `COOKIE_SECURE=true`. Chạy `http://IP` thì để `false`; nếu không, trình duyệt bỏ cookie phiên và mọi trang cần đăng nhập đều lỗi.
 
 ## C. Sao lưu / khôi phục trong Docker
@@ -158,3 +158,86 @@ docker compose up -d --build --no-deps backend    # VM-BE: sửa API; tự chạ
 ```
 
 Sao lưu CSDL (mục C) trước khi cập nhật bản có migration. Web gián đoạn vài giây lúc container khởi động lại.
+
+## H. Gửi email bằng Gmail
+
+1. Tài khoản Gmail dùng để gửi (nên lập riêng cho nhóm): bật **Xác minh 2 bước**, rồi vào https://myaccount.google.com/apppasswords tạo **mật khẩu ứng dụng**. Google chỉ hiện 16 ký tự này một lần.
+2. Trên VM-BE, sửa `.env` (KHÔNG commit, KHÔNG gửi qua chat):
+   ```
+   PUBLIC_URL=https://ten.duckdns.org
+   SMTP_HOST=smtp.gmail.com
+   SMTP_PORT=587
+   SMTP_USER=<địa chỉ Gmail>
+   SMTP_PASSWORD=<16 ký tự, viết liền>
+   ```
+3. Nạp cấu hình mới rồi gửi email thử:
+   ```bash
+   docker compose up -d --build --no-deps backend
+   docker compose exec backend python -m app.check_mail --to <email của bạn>
+   ```
+   Lệnh báo rõ biến nào còn thiếu hoặc vì sao gửi lỗi.
+4. Trên web: **Đăng nhập → Quên mật khẩu?**, nhập email đã đăng ký, mở liên kết trong thư (hiệu lực 15 phút, dùng một lần).
+
+Tài khoản chỉ có số điện thoại chưa nhận được liên kết (chưa có SMS).
+
+Khi đã cấu hình SMTP, hệ thống còn tự gửi các email sau (`backend/app/services/notify.py`):
+
+| Khi nào | Gửi cho ai |
+|---|---|
+| Đăng ký tài khoản, đổi / đặt lại mật khẩu | Chủ tài khoản |
+| Thanh toán xong: vé kèm mã QR | Email nhận vé của đơn |
+| Vé bán lại có người mua | Người bán |
+| Huỷ sự kiện: lý do, số tiền hoàn | Từng đơn đã mua; Ban tổ chức nếu Quản trị gỡ |
+| Duyệt / trả lại sự kiện | Ban tổ chức |
+| Chuyển / từ chối yêu cầu rút tiền | Ban tổ chức hoặc người bán lại |
+
+Email gửi nền sau khi giao dịch đã lưu; gửi lỗi chỉ ghi log, không ảnh hưởng đơn hàng và không tự gửi lại. Gmail giới hạn số thư mỗi ngày (khoảng 500).
+
+## I. Đăng nhập bằng Google
+
+1. Vào https://console.cloud.google.com, tạo một project (vd. `TicketNow`).
+2. Mở **Google Auth Platform** (OAuth consent screen): nhập tên ứng dụng và email hỗ trợ, chọn đối tượng **External**. Bấm **Publish app** để mọi tài khoản Google đều đăng nhập được; để ở chế độ Testing thì chỉ các email trong danh sách thử dùng được.
+3. **Clients → Create client → Web application**. Ở **Authorized JavaScript origins**, thêm đúng địa chỉ web (không có `/` ở cuối):
+   - `https://ten.duckdns.org`
+   - `http://localhost` và `http://localhost:<cổng>` nếu muốn thử trên máy cá nhân
+
+   Không cần điền *Authorized redirect URIs*.
+4. Chép **Client ID** vào `.env` trên VM-BE: `GOOGLE_CLIENT_ID=....apps.googleusercontent.com`. Client ID là thông tin công khai; **không dùng** client secret.
+5. Sao lưu CSDL (mục C, vì có migration 0026), rồi `docker compose up -d --build --no-deps backend` và `docker compose up -d --build --no-deps frontend`. VM-BE phải ra được Internet để tải khoá công khai của Google.
+
+Email Google trùng với tài khoản đã đăng ký bằng mật khẩu: web hỏi mật khẩu **một lần** để liên kết. Google báo `origin_mismatch` nghĩa là địa chỉ ở bước 3 chưa khớp (đổi xong có thể mất vài phút).
+
+## J. Thanh toán chuyển khoản VietQR (tự xác nhận bằng SePay)
+
+Khách quét QR, chuyển tiền thật vào tài khoản của nhóm; SePay báo về máy chủ và web tự sinh vé. Bản demo chỉ thu tối đa `PAY_AMOUNT` (mặc định 5.000 ₫) mỗi đơn dù giá vé cao hơn; sổ đơn và báo cáo doanh thu vẫn ghi theo giá vé.
+
+1. Đăng ký https://my.sepay.vn và liên kết tài khoản ngân hàng nhận tiền. Có ngân hàng SePay chỉ nhận qua tài khoản ảo (VA), ví dụ **BIDV**: khi đó `BANK_ACCOUNT` phải là số VA. Điền số tài khoản chính thì tiền vẫn về nhưng SePay không báo, khách trả rồi mà không có vé.
+2. Tạo một khoá ngẫu nhiên: `openssl rand -hex 24`.
+3. Trên SePay, tạo webhook: sự kiện **tiền vào**, URL `https://ten.duckdns.org/api/payments/sepay`, chứng thực **API Key** = khoá ở bước 2, kiểu nội dung **application/json**.
+4. Trên VM-BE, thêm vào `.env`:
+
+   ```
+   BANK_CODE=MB
+   BANK_ACCOUNT=<số tài khoản>
+   BANK_HOLDER=<TÊN CHỦ TÀI KHOẢN KHÔNG DẤU>
+   PAY_AMOUNT=5000
+   SEPAY_WEBHOOK_KEY=<khoá ở bước 2>
+   ```
+5. Sao lưu CSDL (mục C, vì có migration 0029), rồi build lại backend và frontend.
+6. Đặt thử một vé và chuyển 5.000 ₫. Vé phải tự hiện trong vài giây.
+
+| Cấu hình | Kết quả |
+|---|---|
+| Trống `BANK_ACCOUNT` | Thanh toán mô phỏng như trước |
+| Có tài khoản, trống `SEPAY_WEBHOOK_KEY` | QR thật, nhưng khách tự bấm "Tôi đã chuyển khoản" là có vé (**không** kiểm tra tiền) |
+| Có đủ | Chỉ sinh vé khi tiền về; ẩn và chặn thẻ, ví |
+
+Tiền về mà không ra vé (thiếu tiền, đơn hết 15 phút, chuyển hai lần, sai nội dung) vẫn được ghi lại để hoàn tay:
+
+```sql
+SELECT received_at, amount, order_id, status, content FROM bank_transactions WHERE status <> 'matched' ORDER BY id DESC;
+```
+
+Tên miền phải trỏ tới IP công khai thì SePay mới gọi được webhook. Chạy 3 laptop qua hotspot (`192.168.137.x`) thì tiền về nhưng vé không tự hiện.
+
+Huỷ sự kiện chỉ đổi trạng thái trong hệ thống, không tự chuyển tiền lại cho khách.

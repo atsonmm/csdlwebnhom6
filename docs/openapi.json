@@ -183,6 +183,17 @@
       "EventCard": {
         "description": "Thẻ sự kiện (danh sách, trang chủ, sự kiện liên quan)",
         "properties": {
+          "bannerUrl": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bannerurl"
+          },
           "category": {
             "title": "Category",
             "type": "string"
@@ -225,6 +236,10 @@
             ],
             "title": "Saleopensat"
           },
+          "saleState": {
+            "title": "Salestate",
+            "type": "string"
+          },
           "slug": {
             "title": "Slug",
             "type": "string"
@@ -261,6 +276,7 @@
           "startTime",
           "minPrice",
           "status",
+          "saleState",
           "saleOpensAt",
           "resaleCount"
         ],
@@ -401,6 +417,10 @@
             ],
             "title": "Saleopensat"
           },
+          "saleState": {
+            "title": "Salestate",
+            "type": "string"
+          },
           "shows": {
             "items": {
               "$ref": "#/components/schemas/ShowOut"
@@ -466,6 +486,7 @@
           "startTime",
           "minPrice",
           "status",
+          "saleState",
           "saleOpensAt",
           "resaleCount",
           "marker",
@@ -511,6 +532,20 @@
         "title": "ForgotIn",
         "type": "object"
       },
+      "GoogleIn": {
+        "properties": {
+          "credential": {
+            "default": "",
+            "title": "Credential"
+          },
+          "password": {
+            "default": "",
+            "title": "Password"
+          }
+        },
+        "title": "GoogleIn",
+        "type": "object"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -538,6 +573,17 @@
       },
       "HomeCard": {
         "properties": {
+          "bannerUrl": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bannerurl"
+          },
           "category": {
             "title": "Category",
             "type": "string"
@@ -585,6 +631,10 @@
             ],
             "title": "Saleopensat"
           },
+          "saleState": {
+            "title": "Salestate",
+            "type": "string"
+          },
           "slug": {
             "title": "Slug",
             "type": "string"
@@ -621,6 +671,7 @@
           "startTime",
           "minPrice",
           "status",
+          "saleState",
           "saleOpensAt",
           "resaleCount",
           "meta"
@@ -910,11 +961,27 @@
         "title": "PasswordIn",
         "type": "object"
       },
+      "PaymentStartIn": {
+        "properties": {
+          "coupon": {
+            "default": "",
+            "title": "Coupon"
+          }
+        },
+        "title": "PaymentStartIn",
+        "type": "object"
+      },
       "ProfileIn": {
         "properties": {
+          "birthDate": {
+            "title": "Birthdate"
+          },
           "email": {
             "default": "",
             "title": "Email"
+          },
+          "gender": {
+            "title": "Gender"
           },
           "name": {
             "default": "",
@@ -935,6 +1002,15 @@
           }
         },
         "title": "QuestionsIn",
+        "type": "object"
+      },
+      "QueueLimitIn": {
+        "properties": {
+          "limit": {
+            "title": "Limit"
+          }
+        },
+        "title": "QueueLimitIn",
         "type": "object"
       },
       "ReasonIn": {
@@ -1009,6 +1085,58 @@
           }
         },
         "title": "ReviewIn",
+        "type": "object"
+      },
+      "SepayIn": {
+        "description": "Các trường SePay gửi mà mình dùng (các trường khác bị bỏ qua)",
+        "properties": {
+          "content": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": "",
+            "title": "Content"
+          },
+          "id": {
+            "maximum": 9.223372036854776e+18,
+            "minimum": 1.0,
+            "title": "Id",
+            "type": "integer"
+          },
+          "referenceCode": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Referencecode"
+          },
+          "transferAmount": {
+            "maximum": 9.223372036854776e+18,
+            "minimum": 0.0,
+            "title": "Transferamount",
+            "type": "integer"
+          },
+          "transferType": {
+            "title": "Transfertype",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "transferType",
+          "transferAmount"
+        ],
+        "title": "SepayIn",
         "type": "object"
       },
       "ShowOut": {
@@ -2435,6 +2563,54 @@
         ]
       }
     },
+    "/api/auth/avatar": {
+      "post": {
+        "description": "Đổi ảnh đại diện: multipart, trường `file`, ≤ 2 MB, JPG / PNG / WebP",
+        "operationId": "post_avatar_api_auth_avatar_post",
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Post Avatar Api Auth Avatar Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Post Avatar",
+        "tags": [
+          "Trang cá nhân"
+        ]
+      }
+    },
+    "/api/auth/config": {
+      "get": {
+        "description": "Cấu hình công khai cho hộp đăng nhập: googleClientId = null → không hiện nút Google",
+        "operationId": "config_api_auth_config_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Config Api Auth Config Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Config",
+        "tags": [
+          "Tài khoản"
+        ]
+      }
+    },
     "/api/auth/forgot": {
       "post": {
         "operationId": "forgot_api_auth_forgot_post",
@@ -2473,6 +2649,50 @@
           }
         },
         "summary": "Forgot",
+        "tags": [
+          "Tài khoản"
+        ]
+      }
+    },
+    "/api/auth/google": {
+      "post": {
+        "description": "Đăng nhập / đăng ký bằng Google. 409 = email đã có tài khoản mật khẩu: gửi lại kèm `password` để liên kết",
+        "operationId": "google_api_auth_google_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GoogleIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Google Api Auth Google Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Google",
         "tags": [
           "Tài khoản"
         ]
@@ -3135,6 +3355,128 @@
         ]
       }
     },
+    "/api/events/{slug}/queue": {
+      "delete": {
+        "description": "Rời hàng chờ hoặc thôi chọn vé: trả chỗ ngay (đang giữ vé thì chỗ còn tới khi hủy đơn hoặc hết giờ)",
+        "operationId": "leave_api_events__slug__queue_delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Leave",
+        "tags": [
+          "Phòng chờ"
+        ]
+      },
+      "get": {
+        "description": "Trang chờ hỏi định kỳ (sau pollAfter giây): số người đứng trước, đã tới lượt chưa. none = không ở trong hàng.",
+        "operationId": "status_api_events__slug__queue_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Status Api Events  Slug  Queue Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Status",
+        "tags": [
+          "Phòng chờ"
+        ]
+      },
+      "post": {
+        "description": "Vào hàng, hoặc trả lại chỗ đang có. Còn chỗ thì state = active ngay, kèm pickUntil (hạn chọn vé).",
+        "operationId": "join_api_events__slug__queue_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Join Api Events  Slug  Queue Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Join",
+        "tags": [
+          "Phòng chờ"
+        ]
+      }
+    },
     "/api/events/{slug}/resale": {
       "get": {
         "description": "Vé bán lại của một sự kiện (chợ sang tay, migration 0016): lọc suất / hạng / chỉ tin cho mua lẻ, sắp theo giá",
@@ -3738,6 +4080,104 @@
         ]
       }
     },
+    "/api/orders/{order_id}/payment": {
+      "get": {
+        "description": "Giao diện hỏi định kỳ: tiền đã về chưa. {\"status\": \"pending\" | \"paid\" | \"expired\"…, \"order\": đơn kèm vé nếu đã trả}",
+        "operationId": "payment_status_api_orders__order_id__payment_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "order_id",
+            "required": true,
+            "schema": {
+              "title": "Order Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Payment Status Api Orders  Order Id  Payment Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Payment Status",
+        "tags": [
+          "Đặt vé"
+        ]
+      },
+      "post": {
+        "description": "Chốt mã giảm giá và lấy mã VietQR để chuyển khoản cho đơn đang giữ. 409 nếu hết hạn.",
+        "operationId": "start_payment_api_orders__order_id__payment_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "order_id",
+            "required": true,
+            "schema": {
+              "title": "Order Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PaymentStartIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Start Payment Api Orders  Order Id  Payment Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Start Payment",
+        "tags": [
+          "Đặt vé"
+        ]
+      }
+    },
     "/api/organizer/checkin": {
       "post": {
         "description": "Soát một mã vé (QR hoặc gõ tay): checked-in lần đầu, already nếu đã soát (kèm giờ soát đầu)",
@@ -4125,6 +4565,104 @@
         "summary": "Organizer Replace Questions",
         "tags": [
           "Bảng câu hỏi khi đặt vé"
+        ]
+      }
+    },
+    "/api/organizer/events/{event_id}/queue": {
+      "get": {
+        "description": "Mức số người mua cùng lúc, số đang mua, số đang chờ",
+        "operationId": "organizer_queue_api_organizer_events__event_id__queue_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "event_id",
+            "required": true,
+            "schema": {
+              "title": "Event Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Organizer Queue Api Organizer Events  Event Id  Queue Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Organizer Queue",
+        "tags": [
+          "Phòng chờ"
+        ]
+      },
+      "put": {
+        "description": "Đổi mức số người mua cùng lúc (1–1000); không phải duyệt lại sự kiện",
+        "operationId": "organizer_set_limit_api_organizer_events__event_id__queue_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "event_id",
+            "required": true,
+            "schema": {
+              "title": "Event Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QueueLimitIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Organizer Set Limit Api Organizer Events  Event Id  Queue Put",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Organizer Set Limit",
+        "tags": [
+          "Phòng chờ"
         ]
       }
     },
@@ -4888,6 +5426,68 @@
         "summary": "Get Organizer",
         "tags": [
           "Trang cá nhân"
+        ]
+      }
+    },
+    "/api/payments/sepay": {
+      "post": {
+        "description": "SePay gọi khi tài khoản có biến động, kèm \"Authorization: Apikey <khoá>\". Gửi lại cùng giao dịch không xử lý hai lần.",
+        "operationId": "sepay_api_payments_sepay_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SepayIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Sepay Api Payments Sepay Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Sepay",
+        "tags": [
+          "Thanh toán"
         ]
       }
     },

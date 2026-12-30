@@ -4,8 +4,8 @@ from fastapi.responses import JSONResponse
 
 SAFE_METHODS = {"GET", "HEAD", "OPTIONS"}
 MAX_BODY_BYTES = 20 * 1024  # như express.json({ limit: '20kb' }) của bản Node
-# Ngoại lệ DUY NHẤT: upload ảnh sự kiện (multipart). Cookie phiên SameSite=Lax nên form của trang khác không kèm phiên.
-UPLOAD_PATH = "/api/organizer/upload"
+# Ngoại lệ DUY NHẤT: tải ảnh lên (ảnh sự kiện, ảnh đại diện; multipart). Cookie phiên SameSite=Lax nên form của trang khác không kèm phiên.
+UPLOAD_PATHS = {"/api/organizer/upload", "/api/auth/avatar"}
 MAX_UPLOAD_BODY = 2 * 1024 * 1024 + 64 * 1024  # ảnh 2 MB + phần đầu multipart
 # Lưu sơ đồ vector (0014): spec có toạ độ từng khu + danh sách ghế bỏ / ghế xe lăn → lớn hơn 20 KB (vẫn là JSON)
 MAP_SAVE_PREFIX = "/api/organizer/venue-maps"
@@ -20,7 +20,7 @@ async def json_only(request: Request, call_next):
     """Request ghi dữ liệu vào /api:
     - phải là JSON — cùng cookie SameSite=Lax giúp chống CSRF (form HTML của trang khác không gửi được JSON);
     - tối đa 20 KB và phải có Content-Length — chặn gửi thân dữ liệu khổng lồ làm cạn bộ nhớ / CPU."""
-    if request.url.path == UPLOAD_PATH and request.method == "POST":
+    if request.url.path in UPLOAD_PATHS and request.method == "POST":
         if not request.headers.get("content-type", "").lower().startswith("multipart/form-data"):
             return _api_error(415, "Ảnh phải gửi dạng multipart/form-data")
         length = request.headers.get("content-length")

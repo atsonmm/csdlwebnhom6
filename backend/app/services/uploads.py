@@ -49,6 +49,13 @@ def save_image(data: bytes) -> str:
     return f"/api/uploads/{name}"
 
 
+def delete_image(url: str | None) -> None:
+    """Xoá ảnh do save_image sinh ra; URL lạ hoặc file không còn thì bỏ qua"""
+    p = path_for((url or "").rsplit("/", 1)[-1])
+    if p is not None:
+        p.unlink(missing_ok=True)
+
+
 def path_for(name: str) -> Path | None:
     """File đã upload theo tên (chỉ tên do save_image sinh ra), hoặc None"""
     if not NAME_RE.match(name):

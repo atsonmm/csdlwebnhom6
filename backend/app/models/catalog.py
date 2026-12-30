@@ -131,6 +131,7 @@ class Event(Base):
                         "AND cancel_reason IS NOT NULL)", name="ck_events_cancel_fields"),
         CheckConstraint("ticket_sale_end_at IS NULL OR sale_start IS NULL OR ticket_sale_end_at > sale_start",
                         name="ck_events_sale_window"),
+        CheckConstraint("queue_limit BETWEEN 1 AND 1000", name="ck_events_queue_limit"),
         # Địa chỉ chi tiết (migration 0010): phường phải thuộc đúng tỉnh — khoá ngoại GHÉP sang wards
         ForeignKeyConstraint(["province_code", "ward_code"], ["wards.province_code", "wards.code"], name="fk_events_ward"),
         CheckConstraint("ward_code IS NULL OR province_code IS NOT NULL", name="ck_events_ward_needs_province"),
@@ -154,6 +155,8 @@ class Event(Base):
     status: Mapped[str] = mapped_column(String(10), default="approved", server_default="approved")
     reject_reason: Mapped[str | None] = mapped_column(Text)
     sale_start: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Phòng chờ (migration 0028): số người được chọn vé / thanh toán cùng lúc, tính chung mọi suất
+    queue_limit: Mapped[int] = mapped_column(Integer, server_default="50")  # không đặt default Python: dữ liệu mẫu còn nạp vào lược đồ cũ
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     # Huỷ sự kiện (migration 0006): lý do hiện cho khách, thời điểm, ai huỷ (Ban tổ chức / sàn gỡ)

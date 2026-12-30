@@ -36,7 +36,7 @@ test('FilterResults (category) asks the API with category', async () => {
 test('FilterResults: no results → empty message', async () => {
   api.mockResolvedValue({ events: [] })
   show(<FilterResults query="khong co gi" onClear={() => {}} />)
-  expect(await screen.findByText('Chưa thấy nhịp nào…')).toBeInTheDocument()
+  expect(await screen.findByText('Chưa có sự kiện nào…')).toBeInTheDocument()
 })
 
 test('CommunityEvents lists approved organizer events newest first', async () => {

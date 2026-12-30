@@ -3,6 +3,7 @@ import { ArrowLeft, Clock } from 'lucide-react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { MAX_PER_ORDER } from '@/constants/rules'
 import { useEvent } from '@/hooks/useEvent'
+import { useEventQueue } from '@/hooks/useEventQueue'
 import { useEventStock } from '@/hooks/useEventStock'
 import { LAYOUT_LABEL, slugPath } from '@/utils/eventFormat'
 import { useMap } from '@/hooks/useMap'
@@ -10,6 +11,8 @@ import { holdOrder, rememberPick } from '@/services/checkout'
 import { useAuth } from '@/context/AuthProvider'
 import LoginGate from '@/components/auth/LoginGate'
 import ActiveHoldGate from '@/components/booking/ActiveHoldGate'
+import PickTimer from '@/components/booking/PickTimer'
+import WaitingRoom from '@/components/booking/WaitingRoom'
 import { ShowPicker, Steps, Summary } from '@/components/booking/BookingParts'
 import FullscreenPicker from '@/components/booking/FullscreenPicker'
 import { ListPicker, PriceLegend, SeatMapArea, SeatSelection, ZoneMapArea, ZoneSelection } from '@/components/booking/TicketPickers'
@@ -23,7 +26,7 @@ import { useTranslation } from 'react-i18next'
 
 
 /* ==================== Luồng đặt vé cho một suất diễn ==================== */
-function Booking({ event: baseEvent, map, show, onShowChange }) {
+function Booking({ event: baseEvent, map, show, onShowChange, timer, onBack, onTurnLost }) {
   const { t: tr } = useTranslation()
   const { user } = useAuth()
   const navigate = useNavigate()
@@ -151,7 +154,10 @@ function Booking({ event: baseEvent, map, show, onShowChange }) {
       navigate(`/dat-ve/${hold.id}/cau-hoi`)
     } catch (err) {
       toast(err.message)
-      if (err.status === 409) refresh() // vé / ghế vừa bị người khác lấy → cập nhật sơ đồ để chọn lại
+      if (err.status === 409) {
+        refresh() // vé / ghế vừa bị người khác lấy → cập nhật sơ đồ để chọn lại
+        onTurnLost() // hoặc hết lượt chọn vé: hỏi lại phòng chờ (còn lượt thì không đổi gì)
+      }
     } finally {
       setHolding(false)
     }
@@ -201,6 +207,8 @@ function Booking({ event: baseEvent, map, show, onShowChange }) {
           event={event}
           show={show}
           backTo={slugPath(event.slug)}
+          onBack={onBack}
+          timer={timer}
           title={onlySeats ? tr('Chọn ghế') : tr('Chọn khu vực')}
           hint={onlySeats ? tr('Bấm vào khu để phóng tới, rồi bấm ghế để chọn') : tr('Bấm vào khu vực để chọn vé')}
           shows={event.shows}
@@ -308,6 +316,10 @@ export default function BookingPage() {
   const { event, loading } = useEvent(slug)
   const { map, loading: mapLoading, error: mapError } = useMap(event?.map)
   const [epoch, setEpoch] = useState(0) // tăng sau khi hủy đơn cũ: dựng lại Booking để tải lại tồn kho / ghế
+  const navigate = useNavigate()
+  const toast = useToast()
+  const notOnSale = event?.status === 'coming' && Date.now() < event.saleOpensAt.getTime()
+  const queue = useEventQueue(event?.slug, user && !notOnSale ? user.id : null) // phòng chờ: chưa tới lượt thì chưa hiện vé
   if (loading || mapLoading) return <Container className="py-20 text-center text-sm text-muted">{tr('Đang tải…')}</Container>
   if (!event) return <NotFoundPage />
   if (mapError) return <Container className="py-20 text-center text-sm text-muted">{tr('Không tải được sơ đồ:')} {mapError}</Container>
@@ -316,17 +328,29 @@ export default function BookingPage() {
   // Suất trên URL đã bắt đầu (đóng bán) → chuyển sang suất còn mở đầu tiên
   const show =
     event.shows.find((s) => s.id === params.get('suat') && !s.closed) || event.shows.find((s) => !s.closed) || event.shows[0]
-  const notOnSale = event.status === 'coming' && Date.now() < event.saleOpensAt.getTime()
+  const pickOver = async () => {
+    const q = await queue.join() // không ai chờ → được thêm 5 phút, vé đang chọn giữ nguyên
+    if (q?.state === 'waiting') toast(tr('Đã hết thời gian chọn vé'))
+  }
+  const picking = queue.status === 'active'
+  const timer = picking && <PickTimer pickUntil={queue.queue.pickUntil} deadline={queue.queue.deadline} onDone={pickOver} />
+  const onMap = ['zones', 'seats', 'mixed'].includes(event.layout) // sơ đồ toàn màn hình tự có nút trở về + đồng hồ
 
   return (
     <>
-    <ActiveHoldGate slug={event.slug} enabled={!!user && !notOnSale} onReleased={() => setEpoch((n) => n + 1)} />
+    <ActiveHoldGate slug={event.slug} enabled={!!user && !notOnSale} onReleased={() => {
+      setEpoch((n) => n + 1)
+      queue.join() // hủy đơn cũ là trả chỗ: xin lượt lại
+    }} />
     <Container className="py-6 md:py-10">
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <Link to={slugPath(event.slug)} className="inline-flex items-center gap-1.5 text-sm font-semibold text-muted hover:text-ink">
+        <Link to={slugPath(event.slug)} onClick={picking ? queue.leave : undefined} className="inline-flex items-center gap-1.5 text-sm font-semibold text-muted hover:text-ink">
           <ArrowLeft className="size-4" /> {tr('Quay lại sự kiện')}
         </Link>
-        <span className="rounded-sm border border-line bg-surface px-2 py-0.5 text-[11px] font-semibold tracking-[0.1em] uppercase">{tr(LAYOUT_LABEL[event.layout]).toUpperCase()}</span>
+        <div className="flex items-center gap-3">
+          {!onMap && timer}
+          <span className="rounded-sm border border-line bg-surface px-2 py-0.5 text-[11px] font-semibold tracking-[0.1em] uppercase">{tr(LAYOUT_LABEL[event.layout]).toUpperCase()}</span>
+        </div>
       </div>
 
       {!user ? (
@@ -337,8 +361,17 @@ export default function BookingPage() {
           <h1 className="mt-3 font-display text-2xl font-medium">{tr('Sự kiện chưa mở bán')}</h1>
           <p className="mt-2 text-sm text-muted">{tr('Quay lại trang sự kiện để bật nhắc nhở khi mở bán nhé.')}</p>
         </div>
+      ) : queue.status === 'joining' ? (
+        <p role="status" className="py-14 text-center text-sm text-muted">{queue.error || tr('Đang tải…')}</p>
+      ) : !picking ? (
+        <WaitingRoom event={event} show={show} status={queue.status} queue={queue.queue} error={queue.error} gone={queue.gone} onJoin={queue.join} onEnter={queue.enter}
+          onLeave={() => {
+            queue.leave()
+            navigate(slugPath(event.slug))
+          }} />
       ) : (
-        <Booking key={`${user.id}|${show.id}|${epoch}`} event={event} map={map} show={show} onShowChange={(id) => setParams({ suat: id }, { replace: true })} />
+        <Booking key={`${user.id}|${show.id}|${epoch}`} event={event} map={map} show={show} timer={timer} onBack={queue.leave} onTurnLost={queue.join}
+          onShowChange={(id) => setParams({ suat: id }, { replace: true })} />
       )}
     </Container>
     </>

@@ -54,7 +54,7 @@ export default function QuestionsEditor({ eventId = null, value, onChange }) {
             <li key={t.kind}>{t.label}</li>
           ))}
         </ol>
-        <p className="text-xs text-muted">Người mua luôn phải đồng ý Điều khoản và điều kiện của chương trình (câu này có sẵn, không xoá được).</p>
+        <p className="text-xs text-muted">Người mua luôn phải đồng ý Điều khoản và điều kiện của chương trình ở bước Thanh toán (câu này có sẵn, không xoá được).</p>
       </div>
 
       <label className="flex cursor-pointer items-center gap-3 text-sm font-semibold">

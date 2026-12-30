@@ -6,6 +6,7 @@ import { formatVND } from '@/utils/format'
 import { cn } from '@/utils/utils'
 import Button from '@/components/common/Button'
 import ImagePlaceholder from '@/components/common/ImagePlaceholder'
+import EventBadge from '@/components/cards/EventBadge'
 import { useToast } from '@/components/common/Toast'
 import { useAuth } from '@/context/AuthProvider'
 import { useTranslation } from 'react-i18next'
@@ -35,6 +36,9 @@ export default function EventHero({ event, onBuy, onShowTickets, saleClosed = fa
   const onSale = event.status !== 'coming' || cd.done
   const ended = isEventEnded(event)
   const soldOut = event.soldOut ?? event.tiers.every((t) => t.remaining === 0)
+  // Tính lại tại chỗ vì đồng hồ mở bán / đóng bán chạy ngay trên trang; "sắp hết", "mới mở" lấy từ máy chủ
+  const badge = ended ? 'ended' : !onSale ? 'coming' : soldOut ? 'sold-out' : saleClosed ? 'closed'
+    : ['low', 'new'].includes(event.saleState) ? event.saleState : 'on-sale'
 
   const share = async () => {
     try {
@@ -68,19 +72,7 @@ export default function EventHero({ event, onBuy, onShowTickets, saleClosed = fa
       {/* Thông tin */}
       <div className="order-2 flex flex-col p-5 sm:p-7 lg:order-1">
         <div className="flex flex-wrap items-center gap-2">
-          {ended ? (
-            <span className="rounded-sm border border-line bg-line px-2 py-0.5 text-[11px] font-semibold tracking-[0.1em] text-ink uppercase">
-              {tr('ĐÃ DIỄN RA')}
-            </span>
-          ) : onSale ? (
-            <span className="rounded-sm border border-line bg-ok px-2 py-0.5 text-[11px] font-semibold tracking-[0.1em] text-bg uppercase">
-              {saleClosed ? tr('ĐÃ ĐÓNG BÁN') : soldOut ? tr('ĐÃ BÁN HẾT') : tr('ĐANG MỞ BÁN')}
-            </span>
-          ) : (
-            <span className="rounded-sm border border-accent px-2 py-0.5 text-[11px] font-semibold tracking-[0.1em] text-accent uppercase">
-              {tr('SẮP MỞ BÁN')}
-            </span>
-          )}
+          <EventBadge state={badge} size="sm" />
           <span className="flex items-center gap-1.5 rounded-sm border border-line bg-bg px-2 py-0.5 text-xs font-semibold">
             {event.categoryLabel}
           </span>

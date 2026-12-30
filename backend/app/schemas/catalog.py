@@ -36,9 +36,12 @@ class EventCard(CamelModel):
     start_time: str
     min_price: int
     status: str  # "coming" (chưa tới giờ mở bán) hoặc "on-sale"
+    # nhãn trên thẻ: coming | new | on-sale | low | sold-out | closed | ended (services/catalog.sale_state)
+    sale_state: str
     sale_opens_at: str | None
     resale_count: int
     poster_url: str | None = None  # ảnh poster 720×958 do BTC upload (migration 0009); None → thẻ dùng ảnh giữ chỗ
+    banner_url: str | None = None  # ảnh ngang 1280×720: banner đầu trang và các thẻ ngang
 
 
 class ShowOut(CamelModel):
@@ -86,8 +89,7 @@ class EventDetail(EventCard):
     max_per_order: int
     sold_out: bool  # mọi suất còn mở đều hết vé (hoặc không còn suất mở)
     related: list[EventCard]
-    # Wizard tạo sự kiện (migration 0009) — poster_url có sẵn từ EventCard
-    banner_url: str | None = None
+    # Wizard tạo sự kiện (migration 0009) — poster_url, banner_url có sẵn từ EventCard
     intro_images: list[str] = []
     is_online: bool = False
     terms: str | None = None

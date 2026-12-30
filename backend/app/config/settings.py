@@ -2,7 +2,7 @@
 from pathlib import Path
 from typing import Literal
 
-from pydantic import SecretStr
+from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BACKEND_DIR = Path(__file__).resolve().parents[2]  # backend/
@@ -29,12 +29,25 @@ class Settings(BaseSettings):
     smtp_user: str = ""
     smtp_password: SecretStr = SecretStr("")
     smtp_from: str = ""  # để trống = SMTP_USER
+    # Đăng nhập bằng Google: OAuth Client ID (công khai, không phải khoá bí mật). Để trống → không hiện nút Google.
+    google_client_id: str = ""
+    # Chuyển khoản VietQR (services/payments.py). Để trống BANK_ACCOUNT → thanh toán mô phỏng.
+    bank_code: str = ""  # MB, VCB, TCB… xem payments.BANKS
+    bank_account: str = ""
+    bank_holder: str = ""
+    pay_amount: int = Field(default=5000, ge=0)  # bản demo chỉ thu tối đa chừng này mỗi đơn; 0 = thu đúng giá vé
+    # Khoá webhook SePay: có khoá → chỉ sinh vé khi tiền về. Để trống → khách tự bấm "Tôi đã chuyển khoản"
+    sepay_webhook_key: SecretStr = SecretStr("")
     admin_email: str = "admin@ticketnow.vn"
     admin_password: str | None = None
     # Ảnh sự kiện do BTC upload (migration 0009) — ngoài mã nguồn; Docker đặt UPLOAD_DIR=/data/uploads (volume)
     # Giữ vé khi đặt (migration 0018): số phút một đơn 'pending' được giữ chỗ; vòng dọn nền chạy mỗi sweeper_seconds giây (0 = tắt)
     hold_minutes: int = 15
     hold_sweeper_seconds: float = 60.0
+    # Phòng chờ theo sự kiện (services/event_queue.py): số phút chọn vé mỗi lượt; đang chờ mà trang ngừng hỏi quá số giây này → mất chỗ.
+    # Trình duyệt chỉ cho tab ẩn chạy khoảng mỗi phút một lần nên đừng đặt dưới 90.
+    queue_pick_minutes: int = 5
+    queue_absent_seconds: int = 120
     # Chống treo khi đông khách (middlewares/overload.py), tính cho MỖI tiến trình uvicorn: số request xử lý cùng lúc và số giây xếp hàng tối đa.
     # Số kết nối CSDL mỗi tiến trình = max_active_requests + 5; tổng mọi tiến trình phải dưới max_connections của PostgreSQL (100).
     max_active_requests: int = 15

@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach, expect, test, vi } from 'vitest'
 import { api } from '@/services/api'
 import { fixture } from '@/test/fixtures'
-import { fakeApi, renderPage } from '@/test/renderApp'
+import { fakeBookingApi, renderPage } from '@/test/renderApp'
 import BookingPage from './BookingPage'
 import { resetMapCache } from '@/hooks/useMap'
 
@@ -22,7 +22,7 @@ const CAU_HOI = ['/dat-ve/:orderId/cau-hoi', <div>TRANG CAU HOI</div>]
 beforeEach(() => {
   posted = null
   api.mockReset()
-  api.mockImplementation(fakeApi({
+  api.mockImplementation(fakeBookingApi({
     '/auth/me': { user: USER },
     '/orders': { orders: [] },
     '/orders/hold': (path, opts) => {
@@ -64,7 +64,7 @@ test('zone event: zone map from API shows every zone', async () => {
 /* ---------- Trạng thái bán chung (giai đoạn 2 · S2) ---------- */
 function listVariant(over) {
   const ev = { ...LIST, slug: 'bien-the', ...over }
-  api.mockImplementation(fakeApi({
+  api.mockImplementation(fakeBookingApi({
     '/auth/me': { user: USER },
     '/orders': { orders: [] },
     [`/events/${ev.slug}`]: ev,
@@ -115,7 +115,7 @@ function seatedImageMap() {
 
 function openWith(ev, availability, map) {
   resetMapCache() // cùng mã sơ đồ với các test vẽ tay ở trên → bỏ bản đã cache
-  api.mockImplementation(fakeApi({
+  api.mockImplementation(fakeBookingApi({
     '/auth/me': { user: USER },
     '/orders': { orders: [] },
     [`/events/${ev.slug}`]: ev,
@@ -310,7 +310,7 @@ const OLD_HOLD = { ...HOLD, banner: '/uploads/banner.jpg', items: [{ tierId: 'vi
 
 function withActiveHold(hold) {
   let cancelled = false
-  api.mockImplementation(fakeApi({
+  api.mockImplementation(fakeBookingApi({
     '/auth/me': { user: USER },
     '/orders': { orders: [] },
     '/orders/hold/active*': () => ({ hold: cancelled ? null : hold }),
@@ -348,12 +348,12 @@ test('old hold: "Hủy đơn, Mua vé mới" releases the hold, closes the dialo
   await userEvent.click(await screen.findByRole('button', { name: 'Hủy đơn, Mua vé mới' }))
   await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Đơn hàng chưa hoàn thành' })).toBeNull())
   expect(api).toHaveBeenCalledWith(`/orders/${OLD_HOLD.id}/hold`, expect.objectContaining({ method: 'DELETE' }))
-  expect(screen.queryByRole('timer')).toBeNull()
+  expect(screen.queryByRole('timer', { name: 'Thời gian còn lại' })).toBeNull()
   expect(before()).toBeGreaterThanOrEqual(2) // Booking dựng lại → gọi lại availability
 })
 
 test('no old hold: no dialog and no countdown strip', async () => {
-  api.mockImplementation(fakeApi({
+  api.mockImplementation(fakeBookingApi({
     '/auth/me': { user: USER },
     '/orders/hold/active*': { hold: null },
     [`/events/${LIST.slug}`]: LIST,
@@ -362,7 +362,7 @@ test('no old hold: no dialog and no countdown strip', async () => {
   open(LIST)
   await screen.findByRole('button', { name: /Vui lòng chọn vé|Tiếp tục/ })
   expect(screen.queryByRole('dialog', { name: 'Đơn hàng chưa hoàn thành' })).toBeNull()
-  expect(screen.queryByRole('timer')).toBeNull()
+  expect(screen.queryByRole('timer', { name: 'Thời gian còn lại' })).toBeNull()
 })
 
 /* ---------- Sơ đồ khu kiểu cũ (không phải vector) cũng dùng hộp thoại như sơ đồ mới ---------- */

@@ -18,6 +18,8 @@
   --color-accent-hover: #163a2b;
   --color-ok: #1f6b45;          /* thành công, hợp lệ */
   --color-danger: #a8321f;      /* lỗi, cảnh báo, huỷ */
+  --color-sold: #c8102e;        /* nhãn HẾT VÉ */
+  --color-low: #b45309;         /* nhãn SẮP HẾT VÉ */
   --color-dark: #13251c;        /* khối tối (bán lại vé) */
   --color-dark-2: #0d1a13;      /* footer */
 

@@ -1,10 +1,11 @@
 """Controller — xử lý request/response cho routers/admin.py: API Quản trị sàn (giai đoạn 2): sổ đơn toàn sàn, Ban tổ chức, báo cáo, tra mã vé, xem trước / gỡ sự kiện, rút tiền."""
+from fastapi import BackgroundTasks
 from sqlalchemy.orm import Session
 from app.models.users import User
 from app.middlewares.errors import not_found
 from sqlalchemy import select
 from app.models.catalog import Event
-from app.services import admin_tools, checkin, manage, org_events, org_orders, org_reports, resale_payouts, withdrawals
+from app.services import admin_tools, checkin, manage, notify, org_events, org_orders, org_reports, resale_payouts, withdrawals
 from app.controllers.organizer_controller import parse_event_id
 from app.schemas.organizer import CancelIn, DecideWithdrawalIn, LockIn, ReasonIn
 from app.services.org_orders import ID_RE
@@ -40,7 +41,7 @@ def admin_ticket(code: str, _admin: User, db: Session) -> dict:
     return checkin.lookup(db, code)
 
 
-def admin_cancel_event(event_id: str, body: CancelIn | None, _admin: User, db: Session) -> dict:
+def admin_cancel_event(event_id: str, body: CancelIn | None, _admin: User, db: Session, tasks: BackgroundTasks) -> dict:
     # POST /admin/events/{event_id}/cancel — dùng chung org_events.cancel_event với BTC (organizer_id=None = mọi BTC)
     eid = parse_event_id(event_id, manage.EVENT_NOT_FOUND)
     try:
@@ -51,6 +52,7 @@ def admin_cancel_event(event_id: str, body: CancelIn | None, _admin: User, db: S
     except Exception:
         db.rollback()
         raise
+    notify.event_cancelled(tasks, db, eid)
     return result
 
 
@@ -59,7 +61,7 @@ def admin_withdrawals(status: str, _admin: User, db: Session) -> dict:
     return {"withdrawals": withdrawals.admin_list(db, status)}
 
 
-def admin_decide_withdrawal(withdrawal_id: str, body: DecideWithdrawalIn, admin: User, db: Session) -> dict:
+def admin_decide_withdrawal(withdrawal_id: str, body: DecideWithdrawalIn, admin: User, db: Session, tasks: BackgroundTasks) -> dict:
     # POST /admin/withdrawals/{withdrawal_id}/decide — UPDATE có điều kiện trong MỘT transaction
     wid = withdrawals.parse_id(withdrawal_id)
     try:
@@ -72,6 +74,7 @@ def admin_decide_withdrawal(withdrawal_id: str, body: DecideWithdrawalIn, admin:
     except Exception:
         db.rollback()
         raise
+    notify.withdrawal_decided(tasks, db, w, False)
     return result
 
 
@@ -90,7 +93,7 @@ def admin_resale_withdrawals(status: str, _admin: User, db: Session) -> dict:
     return {"withdrawals": resale_payouts.admin_list(db, status)}
 
 
-def admin_decide_resale_withdrawal(withdrawal_id: str, body: DecideWithdrawalIn, admin: User, db: Session) -> dict:
+def admin_decide_resale_withdrawal(withdrawal_id: str, body: DecideWithdrawalIn, admin: User, db: Session, tasks: BackgroundTasks) -> dict:
     # POST /admin/resale-withdrawals/{id}/decide — UPDATE có điều kiện trong MỘT transaction
     wid = withdrawals.parse_id(withdrawal_id)
     try:
@@ -103,6 +106,7 @@ def admin_decide_resale_withdrawal(withdrawal_id: str, body: DecideWithdrawalIn,
     except Exception:
         db.rollback()
         raise
+    notify.withdrawal_decided(tasks, db, w, True)
     return result
 
 

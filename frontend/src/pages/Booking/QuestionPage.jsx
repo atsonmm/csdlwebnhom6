@@ -9,8 +9,9 @@ import { useToast } from '@/components/common/Toast'
 import { useAuth } from '@/context/AuthProvider'
 import { useCheckout } from '@/hooks/useCheckout'
 import { getQuestions, saveAnswers } from '@/services/checkout'
-import { buyerErrors, missingAnswers } from './buyerFields'
+import { TERMS_QUESTION, buyerErrors, missingAnswers } from './buyerFields'
 import { useTranslation } from 'react-i18next'
+import { cn } from '@/utils/utils'
 
 const mark = (q) => (q.required ? <span className="text-danger"> *</span> : null)
 
@@ -116,8 +117,9 @@ export default function QuestionPage() {
   if (!user) return <Container className="py-10"><LoginGate title={t('Đăng nhập để tiếp tục đặt vé')} desc={t('Đơn giữ chỗ gắn với tài khoản của bạn.')} /></Container>
 
   const loaded = questions && buyer && answers
+  const asked = (questions || []).filter((q) => q.id !== TERMS_QUESTION)
   const errors = loaded ? buyerErrors(buyer) : {}
-  const missing = loaded ? missingAnswers(questions, answers) : []
+  const missing = loaded ? missingAnswers(asked, answers) : []
   const blocked = !loaded || saving || missing.length > 0 || Object.values(errors).some(Boolean)
 
   const setField = (k) => (e) => {
@@ -131,7 +133,8 @@ export default function QuestionPage() {
       const filled = Object.fromEntries(Object.entries(answers).filter(([, v]) => (Array.isArray(v) ? v.length > 0 : v.trim())))
       const next = await saveAnswers(orderId, {
         buyer: { name: buyer.name.trim(), email: buyer.email.trim(), phone: buyer.phone.trim() },
-        answers: filled,
+        // Máy chủ cần câu điều khoản mới nhận bảng câu hỏi; ô tích bắt buộc ở bước Thanh toán mới là lúc khách đồng ý
+        answers: questions.length > asked.length ? { ...filled, [TERMS_QUESTION]: 'true' } : filled,
       })
       co.setHold(next)
       navigate(`/dat-ve/${orderId}/thanh-toan`)
@@ -154,16 +157,16 @@ export default function QuestionPage() {
       }
     >
       <section className="rounded-sm border border-line bg-surface p-5 sm:p-6">
-        <h2 className="font-display text-xl font-medium">{isResale ? t('Thông tin người nhận vé') : t('Bảng câu hỏi')}</h2>
+        <h2 className="font-display text-xl font-medium">{isResale || (loaded && !asked.length) ? t('Thông tin người nhận vé') : t('Bảng câu hỏi')}</h2>
         {!loaded ? (
           <p className="mt-4 text-sm text-muted">{t('Đang tải câu hỏi…')}</p>
         ) : (
           <div className="mt-5 space-y-6">
-            {questions.map((q) => (
+            {asked.map((q) => (
               <Question key={q.id} q={q} value={answers[q.id] ?? ''} onChange={(v) => setAnswers((a) => ({ ...a, [q.id]: v }))} />
             ))}
-            <div className="grid gap-4 border-t-2 border-dashed border-line pt-6 sm:grid-cols-2">
-              <h3 className="font-display text-lg font-medium sm:col-span-2">{t('Thông tin nhận vé')}</h3>
+            <div className={cn('grid gap-4 sm:grid-cols-2', asked.length > 0 && 'border-t-2 border-dashed border-line pt-6')}>
+              {asked.length > 0 && <h3 className="font-display text-lg font-medium sm:col-span-2">{t('Thông tin nhận vé')}</h3>}
               <TextField className="sm:col-span-2" label={t('Họ và tên')} autoComplete="name" value={buyer.name} onChange={setField('name')} error={dirty.name && errors.name} />
               <TextField label={t('Email nhận vé')} type="email" autoComplete="email" value={buyer.email} onChange={setField('email')} error={dirty.email && errors.email} />
               <TextField label={t('Số điện thoại')} type="tel" autoComplete="tel" value={buyer.phone} onChange={setField('phone')} error={dirty.phone && errors.phone} />

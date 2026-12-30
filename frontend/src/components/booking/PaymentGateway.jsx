@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowLeft, CreditCard, Copy, Lock, ShieldCheck } from 'lucide-react'
+import { ArrowLeft, CreditCard, Copy, Loader2, Lock, ShieldCheck } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { formatVND } from '@/utils/format'
 import { cn } from '@/utils/utils'
@@ -11,11 +11,12 @@ import QrCode from './QrCode'
    Trang thanh toán theo phương thức đã chọn (sau bước "Thanh toán"):
    - QrPayment: mã QR chuyển khoản ngân hàng (+ ví điện tử dùng chung khung)
    - CardPayment: điền thẻ Visa / Mastercard
-   Chưa nối cổng thanh toán thật: KHÔNG gửi số thẻ đi đâu cả, chỉ kiểm tra trên trình duyệt.
+   transfer (máy chủ trả về khi đã cấu hình tài khoản nhận tiền): QR chuyển khoản thật; transfer.auto = vé tự hiện khi tiền về.
+   Không có transfer = mô phỏng. Thẻ luôn là mô phỏng: KHÔNG gửi số thẻ đi đâu cả, chỉ kiểm tra trên trình duyệt.
    Bấm xác nhận → onConfirm() (gọi máy chủ xác nhận đơn) → nhận vé.
    ========================================================================== */
 
-/** Tài khoản nhận tiền hiển thị trên trang QR (thay bằng tài khoản thật của doanh nghiệp) */
+/** Tài khoản hiển thị ở chế độ mô phỏng. Tài khoản thật cấu hình ở máy chủ (BANK_CODE, BANK_ACCOUNT…), không ghi vào đây */
 export const BANK = { name: '[TÊN NGÂN HÀNG]', bin: '970000', account: '[SỐ TÀI KHOẢN]', holder: 'CONG TY TICKETNOW' }
 
 function DemoNote() {
@@ -24,6 +25,18 @@ function DemoNote() {
     <p className="flex items-start gap-2 rounded-sm border border-dashed border-line bg-bg p-3 text-xs text-muted">
       <ShieldCheck className="mt-0.5 size-4 shrink-0 text-ok" />
       {t('Môi trường thử nghiệm: chưa kết nối cổng thanh toán thật, không trừ tiền và không lưu thông tin thanh toán.')}
+    </p>
+  )
+}
+
+/** Bản demo thu ít hơn giá vé: nói rõ số tiền thật phải chuyển */
+function SmallAmountNote({ amount, total }) {
+  const { t } = useTranslation()
+  if (amount >= total) return null
+  return (
+    <p className="flex items-start gap-2 rounded-sm border border-dashed border-line bg-bg p-3 text-xs text-muted">
+      <ShieldCheck className="mt-0.5 size-4 shrink-0 text-ok" />
+      {t('Web đồ án: đơn {{total}} nhưng bạn chỉ cần chuyển {{amount}}. Đây là tiền thật, sự kiện là dữ liệu mẫu.', { total: formatVND(total), amount: formatVND(amount) })}
     </p>
   )
 }
@@ -53,12 +66,14 @@ function CopyRow({ label, value }) {
 }
 
 /** Trang 1 · Mã QR chuyển khoản ngân hàng (ví điện tử dùng chung khung, chỉ khác tiêu đề) */
-export function QrPayment({ orderId, amount, wallet = false, busy, onConfirm, onBack }) {
+export function QrPayment({ orderId, amount: total, transfer, wallet = false, busy, onConfirm, onBack }) {
   const { t } = useTranslation()
+  const amount = transfer ? transfer.amount : total
+  const receiver = transfer ? { name: transfer.bank, account: transfer.account, holder: transfer.holder } : BANK
   const code = String(orderId).replace(/[^0-9A-Za-z]/g, '').toUpperCase()
   const memo = code.startsWith('TN') ? code : `TN${code}` // nội dung chuyển khoản = mã đơn (đã có tiền tố TN)
   // Nội dung mã: thông tin chuyển khoản dạng chữ (đủ để app đọc được tài khoản, số tiền, nội dung)
-  const payload = `${BANK.bin}|${BANK.account}|${BANK.holder}|${amount}|${memo}`
+  const payload = transfer ? transfer.qr : `${BANK.bin}|${BANK.account}|${BANK.holder}|${amount}|${memo}`
 
   return (
     <section className="animate-pop space-y-5 rounded-sm border border-line bg-surface p-5 sm:p-6">
@@ -78,18 +93,26 @@ export function QrPayment({ orderId, amount, wallet = false, busy, onConfirm, on
           <p className="mt-2 text-center text-xs font-semibold tracking-[0.1em] text-ink">{wallet ? t('QUÉT BẰNG VÍ') : 'VIETQR · NAPAS 247'}</p>
         </div>
         <dl className="rounded-sm border border-line bg-bg px-4">
-          <CopyRow label={t('Ngân hàng')} value={BANK.name} />
-          <CopyRow label={t('Số tài khoản')} value={BANK.account} />
-          <CopyRow label={t('Chủ tài khoản')} value={BANK.holder} />
+          <CopyRow label={t('Ngân hàng')} value={receiver.name} />
+          <CopyRow label={t('Số tài khoản')} value={receiver.account} />
+          <CopyRow label={t('Chủ tài khoản')} value={receiver.holder} />
           <CopyRow label={t('Số tiền')} value={formatVND(amount)} />
           <CopyRow label={t('Nội dung')} value={memo} />
         </dl>
       </div>
 
-      <DemoNote />
-      <Button variant="accent" size="lg" className="w-full" disabled={busy} onClick={onConfirm}>
-        {busy ? t('Đang kiểm tra giao dịch…') : t('Tôi đã chuyển khoản {{v0}}', { v0: formatVND(amount) })}
-      </Button>
+      {transfer ? <SmallAmountNote amount={amount} total={total} /> : <DemoNote />}
+      {transfer && <p className="text-xs text-muted">{t('Đang dùng điện thoại? Chụp màn hình mã QR rồi chọn ảnh đó trong mục quét QR của ứng dụng ngân hàng.')}</p>}
+      {transfer?.auto ? (
+        <p role="status" className="flex items-center justify-center gap-2 rounded-sm border border-line bg-bg p-4 text-sm font-semibold">
+          <Loader2 className="size-5 animate-spin" aria-hidden="true" />
+          {t('Đang chờ tiền về… Vé sẽ tự hiện ở đây, đừng đóng trang.')}
+        </p>
+      ) : (
+        <Button variant="accent" size="lg" className="w-full" disabled={busy} onClick={onConfirm}>
+          {busy ? t('Đang kiểm tra giao dịch…') : t('Tôi đã chuyển khoản {{v0}}', { v0: formatVND(amount) })}
+        </Button>
+      )}
     </section>
   )
 }

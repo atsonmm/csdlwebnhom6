@@ -26,6 +26,13 @@ export const saveAnswers = (id, { buyer, answers }) =>
 export const confirmOrder = (id, { method, coupon }) =>
   api(`/orders/${id}/confirm`, { method: 'POST', body: { method, coupon: coupon || '' } }).then((d) => d.order)
 
+/** Lấy mã VietQR cho đơn đang giữ (chốt luôn mã giảm giá) → { bank, account, holder, amount, total, memo, qr, auto } */
+export const startPayment = (id, coupon) =>
+  api(`/orders/${id}/payment`, { method: 'POST', body: { coupon: coupon || '' } }).then((d) => d.payment)
+
+/** Tiền đã về chưa → { status, order } (order có vé khi status = 'paid') */
+export const getPaymentStatus = (id) => api(`/orders/${id}/payment`)
+
 /** "Chọn lại vé" / "Hủy đơn": nhả kho và ghế ngay */
 export const cancelHold = (id) => api(`/orders/${id}/hold`, { method: 'DELETE' })
 

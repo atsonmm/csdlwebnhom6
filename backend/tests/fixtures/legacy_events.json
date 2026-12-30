@@ -6,8 +6,8 @@
     "categoryLabel": "Nhạc sống",
     "marker": "bg-tomato",
     "city": "Hà Nội",
-    "venue": "Trung tâm Triển lãm [ĐỊA ĐIỂM]",
-    "address": "[ĐỊA CHỈ], Hà Nội",
+    "venue": "Trung tâm Triển lãm Thiên Hà",
+    "address": "Phường Từ Liêm, Hà Nội",
     "layout": "zones",
     "map": "arena",
     "status": "on-sale",
@@ -17,7 +17,7 @@
     "endTime": "23:00",
     "minPrice": 800000,
     "organizer": {
-      "name": "[BAN TỔ CHỨC]",
+      "name": "Tinh Hà Live",
       "bio": "Đơn vị tổ chức các chương trình âm nhạc quy mô lớn, mang tới những đêm diễn được dàn dựng công phu về âm thanh, ánh sáng và sân khấu."
     },
     "description": [
@@ -220,8 +220,8 @@
     "categoryLabel": "Nhạc sống",
     "marker": "bg-tomato",
     "city": "Hà Nội",
-    "venue": "Sân vận động [ĐỊA ĐIỂM]",
-    "address": "[ĐỊA CHỈ], Hà Nội",
+    "venue": "Sân vận động Bắc Thành",
+    "address": "Phường Từ Liêm, Hà Nội",
     "layout": "zones",
     "map": "arena",
     "status": "on-sale",
@@ -231,7 +231,7 @@
     "endTime": "23:30",
     "minPrice": 1000000,
     "organizer": {
-      "name": "[BAN TỔ CHỨC]",
+      "name": "Vượt Núi Concert",
       "bio": "Đơn vị tổ chức sự kiện đối tác chính thức của TicketNow."
     },
     "description": [
@@ -433,8 +433,8 @@
     "categoryLabel": "Nhạc sống",
     "marker": "bg-tomato",
     "city": "TP.HCM",
-    "venue": "Nhà hát [ĐỊA ĐIỂM]",
-    "address": "[ĐỊA CHỈ], TP.HCM",
+    "venue": "Nhà hát Hoa Mộc",
+    "address": "Phường Sài Gòn, TP.HCM",
     "layout": "zones",
     "map": "theatre-tiers",
     "status": "on-sale",
@@ -444,7 +444,7 @@
     "endTime": "22:00",
     "minPrice": 799000,
     "organizer": {
-      "name": "[BAN TỔ CHỨC]",
+      "name": "Mái Nhà Entertainment",
       "bio": "Đơn vị tổ chức sự kiện đối tác chính thức của TicketNow."
     },
     "description": [
@@ -616,8 +616,8 @@
     "categoryLabel": "Nhạc sống",
     "marker": "bg-tomato",
     "city": "TP.HCM",
-    "venue": "Nhà thi đấu [ĐỊA ĐIỂM]",
-    "address": "[ĐỊA CHỈ], TP.HCM",
+    "venue": "Nhà thi đấu Nam Phong",
+    "address": "Phường Tân Hưng, TP.HCM",
     "layout": "zones",
     "map": "hall-grid",
     "status": "on-sale",
@@ -627,11 +627,11 @@
     "endTime": "22:30",
     "minPrice": 1200000,
     "organizer": {
-      "name": "[BAN TỔ CHỨC]",
+      "name": "Mười Lăm Production",
       "bio": "Đơn vị tổ chức sự kiện đối tác chính thức của TicketNow."
     },
     "description": [
-      "Live Concert XV — 15 năm là một trong những sự kiện được mong chờ nhất mùa này tại TP.HCM. Chương trình được đầu tư kỹ lưỡng từ nội dung, âm thanh đến không gian tại Nhà thi đấu [ĐỊA ĐIỂM].",
+      "Live Concert XV — 15 năm là một trong những sự kiện được mong chờ nhất mùa này tại TP.HCM. Chương trình được đầu tư kỹ lưỡng từ nội dung, âm thanh đến không gian tại Nhà thi đấu Nam Phong.",
       "Khán giả sẽ được trải nghiệm trọn vẹn không khí của buổi diễn trực tiếp, cùng nhiều hoạt động bên lề và quà tặng dành cho những người đến sớm.",
       "Số lượng vé có hạn và được phân phối chính thức qua TicketNow. Vé điện tử kèm mã QR sẽ được gửi ngay sau khi thanh toán thành công."
     ],
@@ -860,8 +860,8 @@
     "categoryLabel": "Nhạc sống",
     "marker": "bg-tomato",
     "city": "Hà Nội",
-    "venue": "Phòng trà [ĐỊA ĐIỂM]",
-    "address": "[ĐỊA CHỈ], Hà Nội",
+    "venue": "Phòng trà Khói Lam",
+    "address": "Phường Hoàn Kiếm, Hà Nội",
     "layout": "zones",
     "map": "hall-grid",
     "status": "on-sale",
@@ -871,11 +871,11 @@
     "endTime": "22:30",
     "minPrice": 850000,
     "organizer": {
-      "name": "[BAN TỔ CHỨC]",
+      "name": "Phòng trà Khói Lam",
       "bio": "Đơn vị tổ chức sự kiện đối tác chính thức của TicketNow."
     },
     "description": [
-      "Birthday Show: Bạch Khanh là một trong những sự kiện được mong chờ nhất mùa này tại Hà Nội. Chương trình được đầu tư kỹ lưỡng từ nội dung, âm thanh đến không gian tại Phòng trà [ĐỊA ĐIỂM].",
+      "Birthday Show: Bạch Khanh là một trong những sự kiện được mong chờ nhất mùa này tại Hà Nội. Chương trình được đầu tư kỹ lưỡng từ nội dung, âm thanh đến không gian tại Phòng trà Khói Lam.",
       "Khán giả sẽ được trải nghiệm trọn vẹn không khí của buổi diễn trực tiếp, cùng nhiều hoạt động bên lề và quà tặng dành cho những người đến sớm.",
       "Số lượng vé có hạn và được phân phối chính thức qua TicketNow. Vé điện tử kèm mã QR sẽ được gửi ngay sau khi thanh toán thành công."
     ],
@@ -1104,8 +1104,8 @@
     "categoryLabel": "Nhạc sống",
     "marker": "bg-tomato",
     "city": "Đà Lạt",
-    "venue": "Sân khấu [ĐỊA ĐIỂM]",
-    "address": "[ĐỊA CHỈ], Đà Lạt",
+    "venue": "Sân khấu Đồi Sao Rơi",
+    "address": "Phường Lâm Viên - Đà Lạt, Lâm Đồng",
     "layout": "zones",
     "map": "hall-grid",
     "status": "on-sale",
@@ -1115,11 +1115,11 @@
     "endTime": "23:00",
     "minPrice": 990000,
     "organizer": {
-      "name": "[BAN TỔ CHỨC]",
+      "name": "Dạ Quang Live",
       "bio": "Đơn vị tổ chức sự kiện đối tác chính thức của TicketNow."
     },
     "description": [
-      "Dạ Quang — Live Show là một trong những sự kiện được mong chờ nhất mùa này tại Đà Lạt. Chương trình được đầu tư kỹ lưỡng từ nội dung, âm thanh đến không gian tại Sân khấu [ĐỊA ĐIỂM].",
+      "Dạ Quang — Live Show là một trong những sự kiện được mong chờ nhất mùa này tại Đà Lạt. Chương trình được đầu tư kỹ lưỡng từ nội dung, âm thanh đến không gian tại Sân khấu Đồi Sao Rơi.",
       "Khán giả sẽ được trải nghiệm trọn vẹn không khí của buổi diễn trực tiếp, cùng nhiều hoạt động bên lề và quà tặng dành cho những người đến sớm.",
       "Số lượng vé có hạn và được phân phối chính thức qua TicketNow. Vé điện tử kèm mã QR sẽ được gửi ngay sau khi thanh toán thành công."
     ],
@@ -1348,8 +1348,8 @@
     "categoryLabel": "Sân khấu & Nghệ thuật",
     "marker": "bg-cobalt",
     "city": "TP.HCM",
-    "venue": "Nhà hát [ĐỊA ĐIỂM]",
-    "address": "[ĐỊA CHỈ], TP.HCM",
+    "venue": "Nhà hát Vân Vũ",
+    "address": "Phường Bến Thành, TP.HCM",
     "layout": "seats",
     "map": "nha-hat-lon",
     "status": "on-sale",
@@ -1359,11 +1359,11 @@
     "endTime": "21:30",
     "minPrice": 1600000,
     "organizer": {
-      "name": "[BAN TỔ CHỨC]",
+      "name": "Đoàn múa Vân Vũ",
       "bio": "Đơn vị tổ chức sự kiện đối tác chính thức của TicketNow."
     },
     "description": [
-      "Khi Di sản hoá Vũ điệu là một trong những sự kiện được mong chờ nhất mùa này tại TP.HCM. Chương trình được đầu tư kỹ lưỡng từ nội dung, âm thanh đến không gian tại Nhà hát [ĐỊA ĐIỂM].",
+      "Khi Di sản hoá Vũ điệu là một trong những sự kiện được mong chờ nhất mùa này tại TP.HCM. Chương trình được đầu tư kỹ lưỡng từ nội dung, âm thanh đến không gian tại Nhà hát Vân Vũ.",
       "Khán giả sẽ được trải nghiệm trọn vẹn không khí của buổi diễn trực tiếp, cùng nhiều hoạt động bên lề và quà tặng dành cho những người đến sớm.",
       "Số lượng vé có hạn và được phân phối chính thức qua TicketNow. Vé điện tử kèm mã QR sẽ được gửi ngay sau khi thanh toán thành công."
     ],
@@ -1438,8 +1438,8 @@
     "categoryLabel": "Nhạc sống",
     "marker": "bg-tomato",
     "city": "Hà Nội",
-    "venue": "Nhà hát [ĐỊA ĐIỂM]",
-    "address": "[ĐỊA CHỈ], Hà Nội",
+    "venue": "Nhà hát Trăng Khuyết",
+    "address": "Phường Cửa Nam, Hà Nội",
     "layout": "seats",
     "map": "nha-hat-lon",
     "status": "on-sale",
@@ -1449,11 +1449,11 @@
     "endTime": "22:30",
     "minPrice": 1200000,
     "organizer": {
-      "name": "[BAN TỔ CHỨC]",
+      "name": "Ánh Kim Production",
       "bio": "Đơn vị tổ chức sự kiện đối tác chính thức của TicketNow."
     },
     "description": [
-      "Ánh Kim — Reunion là một trong những sự kiện được mong chờ nhất mùa này tại Hà Nội. Chương trình được đầu tư kỹ lưỡng từ nội dung, âm thanh đến không gian tại Nhà hát [ĐỊA ĐIỂM].",
+      "Ánh Kim — Reunion là một trong những sự kiện được mong chờ nhất mùa này tại Hà Nội. Chương trình được đầu tư kỹ lưỡng từ nội dung, âm thanh đến không gian tại Nhà hát Trăng Khuyết.",
       "Khán giả sẽ được trải nghiệm trọn vẹn không khí của buổi diễn trực tiếp, cùng nhiều hoạt động bên lề và quà tặng dành cho những người đến sớm.",
       "Số lượng vé có hạn và được phân phối chính thức qua TicketNow. Vé điện tử kèm mã QR sẽ được gửi ngay sau khi thanh toán thành công."
     ],
@@ -1522,8 +1522,8 @@
     "categoryLabel": "Sân khấu & Nghệ thuật",
     "marker": "bg-cobalt",
     "city": "Hà Nội",
-    "venue": "Nhà hát [ĐỊA ĐIỂM]",
-    "address": "[ĐỊA CHỈ], Hà Nội",
+    "venue": "Nhà hát Đèn Lồng",
+    "address": "Phường Hoàn Kiếm, Hà Nội",
     "layout": "seats",
     "map": "nha-hat-lon",
     "status": "coming",
@@ -1533,11 +1533,11 @@
     "endTime": "22:00",
     "minPrice": 750000,
     "organizer": {
-      "name": "[BAN TỔ CHỨC]",
+      "name": "Đoàn nhạc kịch Đèn Lồng",
       "bio": "Đơn vị tổ chức sự kiện đối tác chính thức của TicketNow."
     },
     "description": [
-      "Nhạc kịch “Phố Đèn Lồng” là một trong những sự kiện được mong chờ nhất mùa này tại Hà Nội. Chương trình được đầu tư kỹ lưỡng từ nội dung, âm thanh đến không gian tại Nhà hát [ĐỊA ĐIỂM].",
+      "Nhạc kịch “Phố Đèn Lồng” là một trong những sự kiện được mong chờ nhất mùa này tại Hà Nội. Chương trình được đầu tư kỹ lưỡng từ nội dung, âm thanh đến không gian tại Nhà hát Đèn Lồng.",
       "Khán giả sẽ được trải nghiệm trọn vẹn không khí của buổi diễn trực tiếp, cùng nhiều hoạt động bên lề và quà tặng dành cho những người đến sớm.",
       "Số lượng vé có hạn và được phân phối chính thức qua TicketNow. Vé điện tử kèm mã QR sẽ được gửi ngay sau khi thanh toán thành công."
     ],
@@ -1606,8 +1606,8 @@
     "categoryLabel": "Sân khấu & Nghệ thuật",
     "marker": "bg-cobalt",
     "city": "Đà Lạt",
-    "venue": "Sân khấu [ĐỊA ĐIỂM]",
-    "address": "[ĐỊA CHỈ], Đà Lạt",
+    "venue": "Sân khấu Dốc Thông",
+    "address": "Phường Xuân Hương - Đà Lạt, Lâm Đồng",
     "layout": "seats",
     "map": "san-khau-nho",
     "status": "on-sale",
@@ -1617,11 +1617,11 @@
     "endTime": "17:00",
     "minPrice": 250000,
     "organizer": {
-      "name": "[BAN TỔ CHỨC]",
+      "name": "Kịch Dốc Thông",
       "bio": "Đơn vị tổ chức sự kiện đối tác chính thức của TicketNow."
     },
     "description": [
-      "Vở diễn: Xóm Trọ Lắm Trò là một trong những sự kiện được mong chờ nhất mùa này tại Đà Lạt. Chương trình được đầu tư kỹ lưỡng từ nội dung, âm thanh đến không gian tại Sân khấu [ĐỊA ĐIỂM].",
+      "Vở diễn: Xóm Trọ Lắm Trò là một trong những sự kiện được mong chờ nhất mùa này tại Đà Lạt. Chương trình được đầu tư kỹ lưỡng từ nội dung, âm thanh đến không gian tại Sân khấu Dốc Thông.",
       "Khán giả sẽ được trải nghiệm trọn vẹn không khí của buổi diễn trực tiếp, cùng nhiều hoạt động bên lề và quà tặng dành cho những người đến sớm.",
       "Số lượng vé có hạn và được phân phối chính thức qua TicketNow. Vé điện tử kèm mã QR sẽ được gửi ngay sau khi thanh toán thành công."
     ],
@@ -1682,8 +1682,8 @@
     "categoryLabel": "Sân khấu & Nghệ thuật",
     "marker": "bg-cobalt",
     "city": "TP.HCM",
-    "venue": "[ĐỊA ĐIỂM] TP.HCM",
-    "address": "[ĐỊA CHỈ], TP.HCM",
+    "venue": "Sân khấu Cười Giòn",
+    "address": "Phường Xuân Hòa, TP.HCM",
     "layout": "seats",
     "map": "san-khau-nho",
     "status": "on-sale",
@@ -1693,11 +1693,11 @@
     "endTime": "23:00",
     "minPrice": 220000,
     "organizer": {
-      "name": "[BAN TỔ CHỨC]",
+      "name": "Kịch Cười Giòn",
       "bio": "Đơn vị tổ chức sự kiện đối tác chính thức của TicketNow."
     },
     "description": [
-      "Kịch: Tấm Cám Đại Chiến là một trong những sự kiện được mong chờ nhất mùa này tại TP.HCM. Chương trình được đầu tư kỹ lưỡng từ nội dung, âm thanh đến không gian tại [ĐỊA ĐIỂM] TP.HCM.",
+      "Kịch: Tấm Cám Đại Chiến là một trong những sự kiện được mong chờ nhất mùa này tại TP.HCM. Chương trình được đầu tư kỹ lưỡng từ nội dung, âm thanh đến không gian tại Sân khấu Cười Giòn.",
       "Khán giả sẽ được trải nghiệm trọn vẹn không khí của buổi diễn trực tiếp, cùng nhiều hoạt động bên lề và quà tặng dành cho những người đến sớm.",
       "Số lượng vé có hạn và được phân phối chính thức qua TicketNow. Vé điện tử kèm mã QR sẽ được gửi ngay sau khi thanh toán thành công."
     ],
@@ -1746,8 +1746,8 @@
     "categoryLabel": "Sân khấu & Nghệ thuật",
     "marker": "bg-cobalt",
     "city": "TP.HCM",
-    "venue": "Sân khấu kịch [ĐỊA ĐIỂM]",
-    "address": "[ĐỊA CHỈ], TP.HCM",
+    "venue": "Sân khấu kịch Bến Đợi",
+    "address": "Phường Bình Thạnh, TP.HCM",
     "layout": "list",
     "map": null,
     "status": "on-sale",
@@ -1757,12 +1757,12 @@
     "endTime": "19:00",
     "minPrice": 330000,
     "organizer": {
-      "name": "[BAN TỔ CHỨC]",
+      "name": "Kịch Bến Đợi",
       "bio": "Đơn vị tổ chức sự kiện đối tác chính thức của TicketNow."
     },
     "description": [
       "Vở kịch tâm lý xã hội xoay quanh một bến sông miền Tây, nơi những con người tưởng chừng xa lạ có chung một lời hẹn chưa thành.",
-      "Tác giả & đạo diễn: [TÊN]. Với sự tham gia của các nghệ sĩ: [DANH SÁCH NGHỆ SĨ]."
+      "Tác giả & đạo diễn: Lâm Hoài Thu. Với sự tham gia của các nghệ sĩ: Trúc Miên, Đăng Khoa Nguyên, Bảo Hạ Vy."
     ],
     "notes": [
       "Vé đã mua không hỗ trợ đổi, trả hoặc hoàn tiền (trừ trường hợp sự kiện bị huỷ).",
@@ -1825,8 +1825,8 @@
     "categoryLabel": "Nhạc sống",
     "marker": "bg-tomato",
     "city": "TP.HCM",
-    "venue": "[ĐỊA ĐIỂM] TP.HCM",
-    "address": "[ĐỊA CHỈ], TP.HCM",
+    "venue": "Sân ngoài trời Kho Gạch Đỏ",
+    "address": "Phường Thủ Đức, TP.HCM",
     "layout": "list",
     "map": null,
     "status": "on-sale",
@@ -1836,11 +1836,11 @@
     "endTime": "23:00",
     "minPrice": 1299000,
     "organizer": {
-      "name": "[BAN TỔ CHỨC]",
+      "name": "Hội Bia Thủ Công Gạch Đỏ",
       "bio": "Đơn vị tổ chức sự kiện đối tác chính thức của TicketNow."
     },
     "description": [
-      "Lễ hội Bia Thủ Công là một trong những sự kiện được mong chờ nhất mùa này tại TP.HCM. Chương trình được đầu tư kỹ lưỡng từ nội dung, âm thanh đến không gian tại [ĐỊA ĐIỂM] TP.HCM.",
+      "Lễ hội Bia Thủ Công là một trong những sự kiện được mong chờ nhất mùa này tại TP.HCM. Chương trình được đầu tư kỹ lưỡng từ nội dung, âm thanh đến không gian tại Sân ngoài trời Kho Gạch Đỏ.",
       "Khán giả sẽ được trải nghiệm trọn vẹn không khí của buổi diễn trực tiếp, cùng nhiều hoạt động bên lề và quà tặng dành cho những người đến sớm.",
       "Số lượng vé có hạn và được phân phối chính thức qua TicketNow. Vé điện tử kèm mã QR sẽ được gửi ngay sau khi thanh toán thành công."
     ],
@@ -1899,8 +1899,8 @@
     "categoryLabel": "Nhạc sống",
     "marker": "bg-tomato",
     "city": "Lâm Đồng",
-    "venue": "[ĐỊA ĐIỂM] Lâm Đồng",
-    "address": "[ĐỊA CHỈ], Lâm Đồng",
+    "venue": "Nhà văn hóa Đồi Trà",
+    "address": "Phường 1 Bảo Lộc, Lâm Đồng",
     "layout": "list",
     "map": null,
     "status": "on-sale",
@@ -1910,11 +1910,11 @@
     "endTime": "22:00",
     "minPrice": 800000,
     "organizer": {
-      "name": "[BAN TỔ CHỨC]",
+      "name": "Đồi Trà Production",
       "bio": "Đơn vị tổ chức sự kiện đối tác chính thức của TicketNow."
     },
     "description": [
-      "Live Show: Ba Giọng Ca là một trong những sự kiện được mong chờ nhất mùa này tại Lâm Đồng. Chương trình được đầu tư kỹ lưỡng từ nội dung, âm thanh đến không gian tại [ĐỊA ĐIỂM] Lâm Đồng.",
+      "Live Show: Ba Giọng Ca là một trong những sự kiện được mong chờ nhất mùa này tại Lâm Đồng. Chương trình được đầu tư kỹ lưỡng từ nội dung, âm thanh đến không gian tại Nhà văn hóa Đồi Trà.",
       "Khán giả sẽ được trải nghiệm trọn vẹn không khí của buổi diễn trực tiếp, cùng nhiều hoạt động bên lề và quà tặng dành cho những người đến sớm.",
       "Số lượng vé có hạn và được phân phối chính thức qua TicketNow. Vé điện tử kèm mã QR sẽ được gửi ngay sau khi thanh toán thành công."
     ],
@@ -1973,8 +1973,8 @@
     "categoryLabel": "Sân khấu & Nghệ thuật",
     "marker": "bg-cobalt",
     "city": "Hà Nội",
-    "venue": "Khu du lịch [ĐỊA ĐIỂM]",
-    "address": "[ĐỊA CHỈ], Hà Nội",
+    "venue": "Khu du lịch Thung Cờ Lau",
+    "address": "Xã Ba Vì, Hà Nội",
     "layout": "list",
     "map": null,
     "status": "on-sale",
@@ -1984,11 +1984,11 @@
     "endTime": "23:00",
     "minPrice": 175000,
     "organizer": {
-      "name": "[BAN TỔ CHỨC]",
+      "name": "Thung Cờ Lau",
       "bio": "Đơn vị tổ chức sự kiện đối tác chính thức của TicketNow."
     },
     "description": [
-      "Show thực cảnh: Cờ Lau là một trong những sự kiện được mong chờ nhất mùa này tại Hà Nội. Chương trình được đầu tư kỹ lưỡng từ nội dung, âm thanh đến không gian tại Khu du lịch [ĐỊA ĐIỂM].",
+      "Show thực cảnh: Cờ Lau là một trong những sự kiện được mong chờ nhất mùa này tại Hà Nội. Chương trình được đầu tư kỹ lưỡng từ nội dung, âm thanh đến không gian tại Khu du lịch Thung Cờ Lau.",
       "Khán giả sẽ được trải nghiệm trọn vẹn không khí của buổi diễn trực tiếp, cùng nhiều hoạt động bên lề và quà tặng dành cho những người đến sớm.",
       "Số lượng vé có hạn và được phân phối chính thức qua TicketNow. Vé điện tử kèm mã QR sẽ được gửi ngay sau khi thanh toán thành công."
     ],
@@ -2047,8 +2047,8 @@
     "categoryLabel": "Sân khấu & Nghệ thuật",
     "marker": "bg-cobalt",
     "city": "TP.HCM",
-    "venue": "[ĐỊA ĐIỂM] TP.HCM",
-    "address": "[ĐỊA CHỈ], TP.HCM",
+    "venue": "Xưởng bánh Mây Kem",
+    "address": "Phường Tân Hưng, TP.HCM",
     "layout": "list",
     "map": null,
     "status": "on-sale",
@@ -2058,11 +2058,11 @@
     "endTime": "22:30",
     "minPrice": 480000,
     "organizer": {
-      "name": "[BAN TỔ CHỨC]",
+      "name": "Xưởng bánh Mây Kem",
       "bio": "Đơn vị tổ chức sự kiện đối tác chính thức của TicketNow."
     },
     "description": [
-      "Art workshop: Bánh Mousse là một trong những sự kiện được mong chờ nhất mùa này tại TP.HCM. Chương trình được đầu tư kỹ lưỡng từ nội dung, âm thanh đến không gian tại [ĐỊA ĐIỂM] TP.HCM.",
+      "Art workshop: Bánh Mousse là một trong những sự kiện được mong chờ nhất mùa này tại TP.HCM. Chương trình được đầu tư kỹ lưỡng từ nội dung, âm thanh đến không gian tại Xưởng bánh Mây Kem.",
       "Khán giả sẽ được trải nghiệm trọn vẹn không khí của buổi diễn trực tiếp, cùng nhiều hoạt động bên lề và quà tặng dành cho những người đến sớm.",
       "Số lượng vé có hạn và được phân phối chính thức qua TicketNow. Vé điện tử kèm mã QR sẽ được gửi ngay sau khi thanh toán thành công."
     ],
@@ -2121,8 +2121,8 @@
     "categoryLabel": "Sân khấu & Nghệ thuật",
     "marker": "bg-cobalt",
     "city": "TP.HCM",
-    "venue": "[ĐỊA ĐIỂM] TP.HCM",
-    "address": "[ĐỊA CHỈ], TP.HCM",
+    "venue": "Xưởng bánh Mây Kem",
+    "address": "Phường Tân Hưng, TP.HCM",
     "layout": "list",
     "map": null,
     "status": "on-sale",
@@ -2132,11 +2132,11 @@
     "endTime": "22:30",
     "minPrice": 390000,
     "organizer": {
-      "name": "[BAN TỔ CHỨC]",
+      "name": "Xưởng bánh Mây Kem",
       "bio": "Đơn vị tổ chức sự kiện đối tác chính thức của TicketNow."
     },
     "description": [
-      "Art workshop: Tart Chanh là một trong những sự kiện được mong chờ nhất mùa này tại TP.HCM. Chương trình được đầu tư kỹ lưỡng từ nội dung, âm thanh đến không gian tại [ĐỊA ĐIỂM] TP.HCM.",
+      "Art workshop: Tart Chanh là một trong những sự kiện được mong chờ nhất mùa này tại TP.HCM. Chương trình được đầu tư kỹ lưỡng từ nội dung, âm thanh đến không gian tại Xưởng bánh Mây Kem.",
       "Khán giả sẽ được trải nghiệm trọn vẹn không khí của buổi diễn trực tiếp, cùng nhiều hoạt động bên lề và quà tặng dành cho những người đến sớm.",
       "Số lượng vé có hạn và được phân phối chính thức qua TicketNow. Vé điện tử kèm mã QR sẽ được gửi ngay sau khi thanh toán thành công."
     ],
@@ -2195,8 +2195,8 @@
     "categoryLabel": "Thể thao",
     "marker": "bg-forest",
     "city": "Hà Nội",
-    "venue": "[ĐỊA ĐIỂM] Hà Nội",
-    "address": "[ĐỊA CHỈ], Hà Nội",
+    "venue": "Đường ven Hồ Tây",
+    "address": "Phường Tây Hồ, Hà Nội",
     "layout": "list",
     "map": null,
     "status": "on-sale",
@@ -2206,11 +2206,11 @@
     "endTime": "22:30",
     "minPrice": 450000,
     "organizer": {
-      "name": "[BAN TỔ CHỨC]",
+      "name": "CLB Chạy Đêm Ven Hồ",
       "bio": "Đơn vị tổ chức sự kiện đối tác chính thức của TicketNow."
     },
     "description": [
-      "Giải chạy Đêm Hồ Tây là một trong những sự kiện được mong chờ nhất mùa này tại Hà Nội. Chương trình được đầu tư kỹ lưỡng từ nội dung, âm thanh đến không gian tại [ĐỊA ĐIỂM] Hà Nội.",
+      "Giải chạy Đêm Hồ Tây là một trong những sự kiện được mong chờ nhất mùa này tại Hà Nội. Chương trình được đầu tư kỹ lưỡng từ nội dung, âm thanh đến không gian tại Đường ven Hồ Tây.",
       "Khán giả sẽ được trải nghiệm trọn vẹn không khí của buổi diễn trực tiếp, cùng nhiều hoạt động bên lề và quà tặng dành cho những người đến sớm.",
       "Số lượng vé có hạn và được phân phối chính thức qua TicketNow. Vé điện tử kèm mã QR sẽ được gửi ngay sau khi thanh toán thành công."
     ],
@@ -2269,8 +2269,8 @@
     "categoryLabel": "Thể thao",
     "marker": "bg-forest",
     "city": "TP.HCM",
-    "venue": "[ĐỊA ĐIỂM] TP.HCM",
-    "address": "[ĐỊA CHỈ], TP.HCM",
+    "venue": "Nhà thi đấu Bóng Lăn",
+    "address": "Phường Thủ Đức, TP.HCM",
     "layout": "list",
     "map": null,
     "status": "on-sale",
@@ -2280,11 +2280,11 @@
     "endTime": "22:30",
     "minPrice": 120000,
     "organizer": {
-      "name": "[BAN TỔ CHỨC]",
+      "name": "Liên đoàn Futsal Bóng Lăn",
       "bio": "Đơn vị tổ chức sự kiện đối tác chính thức của TicketNow."
     },
     "description": [
-      "Futsal Cup Sài Gòn là một trong những sự kiện được mong chờ nhất mùa này tại TP.HCM. Chương trình được đầu tư kỹ lưỡng từ nội dung, âm thanh đến không gian tại [ĐỊA ĐIỂM] TP.HCM.",
+      "Futsal Cup Sài Gòn là một trong những sự kiện được mong chờ nhất mùa này tại TP.HCM. Chương trình được đầu tư kỹ lưỡng từ nội dung, âm thanh đến không gian tại Nhà thi đấu Bóng Lăn.",
       "Khán giả sẽ được trải nghiệm trọn vẹn không khí của buổi diễn trực tiếp, cùng nhiều hoạt động bên lề và quà tặng dành cho những người đến sớm.",
       "Số lượng vé có hạn và được phân phối chính thức qua TicketNow. Vé điện tử kèm mã QR sẽ được gửi ngay sau khi thanh toán thành công."
     ],
@@ -2343,8 +2343,8 @@
     "categoryLabel": "Hội thảo & Workshop",
     "marker": "bg-mustard",
     "city": "TP.HCM",
-    "venue": "[ĐỊA ĐIỂM] TP.HCM",
-    "address": "[ĐỊA CHỈ], TP.HCM",
+    "venue": "Trung tâm Hội nghị Thanh Âm",
+    "address": "Phường Sài Gòn, TP.HCM",
     "layout": "list",
     "map": null,
     "status": "on-sale",
@@ -2354,11 +2354,11 @@
     "endTime": "22:00",
     "minPrice": 250000,
     "organizer": {
-      "name": "[BAN TỔ CHỨC]",
+      "name": "Viện Thanh Âm",
       "bio": "Đơn vị tổ chức sự kiện đối tác chính thức của TicketNow."
     },
     "description": [
-      "Hội thảo Âm thanh Sân khấu là một trong những sự kiện được mong chờ nhất mùa này tại TP.HCM. Chương trình được đầu tư kỹ lưỡng từ nội dung, âm thanh đến không gian tại [ĐỊA ĐIỂM] TP.HCM.",
+      "Hội thảo Âm thanh Sân khấu là một trong những sự kiện được mong chờ nhất mùa này tại TP.HCM. Chương trình được đầu tư kỹ lưỡng từ nội dung, âm thanh đến không gian tại Trung tâm Hội nghị Thanh Âm.",
       "Khán giả sẽ được trải nghiệm trọn vẹn không khí của buổi diễn trực tiếp, cùng nhiều hoạt động bên lề và quà tặng dành cho những người đến sớm.",
       "Số lượng vé có hạn và được phân phối chính thức qua TicketNow. Vé điện tử kèm mã QR sẽ được gửi ngay sau khi thanh toán thành công."
     ],
@@ -2417,8 +2417,8 @@
     "categoryLabel": "Hội thảo & Workshop",
     "marker": "bg-mustard",
     "city": "Đà Lạt",
-    "venue": "[ĐỊA ĐIỂM] Đà Lạt",
-    "address": "[ĐỊA CHỈ], Đà Lạt",
+    "venue": "Xưởng nến Sáp Ong",
+    "address": "Phường Cam Ly - Đà Lạt, Lâm Đồng",
     "layout": "list",
     "map": null,
     "status": "on-sale",
@@ -2428,11 +2428,11 @@
     "endTime": "22:30",
     "minPrice": 290000,
     "organizer": {
-      "name": "[BAN TỔ CHỨC]",
+      "name": "Xưởng nến Sáp Ong",
       "bio": "Đơn vị tổ chức sự kiện đối tác chính thức của TicketNow."
     },
     "description": [
-      "Workshop Làm Nến Thơm là một trong những sự kiện được mong chờ nhất mùa này tại Đà Lạt. Chương trình được đầu tư kỹ lưỡng từ nội dung, âm thanh đến không gian tại [ĐỊA ĐIỂM] Đà Lạt.",
+      "Workshop Làm Nến Thơm là một trong những sự kiện được mong chờ nhất mùa này tại Đà Lạt. Chương trình được đầu tư kỹ lưỡng từ nội dung, âm thanh đến không gian tại Xưởng nến Sáp Ong.",
       "Khán giả sẽ được trải nghiệm trọn vẹn không khí của buổi diễn trực tiếp, cùng nhiều hoạt động bên lề và quà tặng dành cho những người đến sớm.",
       "Số lượng vé có hạn và được phân phối chính thức qua TicketNow. Vé điện tử kèm mã QR sẽ được gửi ngay sau khi thanh toán thành công."
     ],
@@ -2491,8 +2491,8 @@
     "categoryLabel": "Tham quan & Trải nghiệm",
     "marker": "bg-tomato",
     "city": "Hà Nội",
-    "venue": "[ĐỊA ĐIỂM] Hà Nội",
-    "address": "[ĐỊA CHỈ], Hà Nội",
+    "venue": "Điểm hẹn Ngõ Đèn Dầu",
+    "address": "Phường Hoàn Kiếm, Hà Nội",
     "layout": "list",
     "map": null,
     "status": "on-sale",
@@ -2502,11 +2502,11 @@
     "endTime": "22:30",
     "minPrice": 199000,
     "organizer": {
-      "name": "[BAN TỔ CHỨC]",
+      "name": "Tour đêm Đèn Dầu",
       "bio": "Đơn vị tổ chức sự kiện đối tác chính thức của TicketNow."
     },
     "description": [
-      "Tour Đêm Phố Cổ là một trong những sự kiện được mong chờ nhất mùa này tại Hà Nội. Chương trình được đầu tư kỹ lưỡng từ nội dung, âm thanh đến không gian tại [ĐỊA ĐIỂM] Hà Nội.",
+      "Tour Đêm Phố Cổ là một trong những sự kiện được mong chờ nhất mùa này tại Hà Nội. Chương trình được đầu tư kỹ lưỡng từ nội dung, âm thanh đến không gian tại Điểm hẹn Ngõ Đèn Dầu.",
       "Khán giả sẽ được trải nghiệm trọn vẹn không khí của buổi diễn trực tiếp, cùng nhiều hoạt động bên lề và quà tặng dành cho những người đến sớm.",
       "Số lượng vé có hạn và được phân phối chính thức qua TicketNow. Vé điện tử kèm mã QR sẽ được gửi ngay sau khi thanh toán thành công."
     ],
@@ -2565,8 +2565,8 @@
     "categoryLabel": "Tham quan & Trải nghiệm",
     "marker": "bg-tomato",
     "city": "Đà Lạt",
-    "venue": "[ĐỊA ĐIỂM] Đà Lạt",
-    "address": "[ĐỊA CHỈ], Đà Lạt",
+    "venue": "Đồi chè Cầu Đất",
+    "address": "Phường Xuân Trường - Đà Lạt, Lâm Đồng",
     "layout": "list",
     "map": null,
     "status": "on-sale",
@@ -2576,11 +2576,11 @@
     "endTime": "22:00",
     "minPrice": 350000,
     "organizer": {
-      "name": "[BAN TỔ CHỨC]",
+      "name": "Săn Mây Sớm",
       "bio": "Đơn vị tổ chức sự kiện đối tác chính thức của TicketNow."
     },
     "description": [
-      "Săn Mây Cầu Đất là một trong những sự kiện được mong chờ nhất mùa này tại Đà Lạt. Chương trình được đầu tư kỹ lưỡng từ nội dung, âm thanh đến không gian tại [ĐỊA ĐIỂM] Đà Lạt.",
+      "Săn Mây Cầu Đất là một trong những sự kiện được mong chờ nhất mùa này tại Đà Lạt. Chương trình được đầu tư kỹ lưỡng từ nội dung, âm thanh đến không gian tại Đồi chè Cầu Đất.",
       "Khán giả sẽ được trải nghiệm trọn vẹn không khí của buổi diễn trực tiếp, cùng nhiều hoạt động bên lề và quà tặng dành cho những người đến sớm.",
       "Số lượng vé có hạn và được phân phối chính thức qua TicketNow. Vé điện tử kèm mã QR sẽ được gửi ngay sau khi thanh toán thành công."
     ],
@@ -2639,8 +2639,8 @@
     "categoryLabel": "Sân khấu & Nghệ thuật",
     "marker": "bg-cobalt",
     "city": "Đà Lạt",
-    "venue": "[ĐỊA ĐIỂM] Đà Lạt",
-    "address": "[ĐỊA CHỈ], Đà Lạt",
+    "venue": "Sân khấu Dốc Thông",
+    "address": "Phường Xuân Hương - Đà Lạt, Lâm Đồng",
     "layout": "list",
     "map": null,
     "status": "on-sale",
@@ -2650,11 +2650,11 @@
     "endTime": "23:00",
     "minPrice": 280000,
     "organizer": {
-      "name": "[BAN TỔ CHỨC]",
+      "name": "Kịch Dốc Thông",
       "bio": "Đơn vị tổ chức sự kiện đối tác chính thức của TicketNow."
     },
     "description": [
-      "Kịch: Ngôi Nhà Trên Đồi là một trong những sự kiện được mong chờ nhất mùa này tại Đà Lạt. Chương trình được đầu tư kỹ lưỡng từ nội dung, âm thanh đến không gian tại [ĐỊA ĐIỂM] Đà Lạt.",
+      "Kịch: Ngôi Nhà Trên Đồi là một trong những sự kiện được mong chờ nhất mùa này tại Đà Lạt. Chương trình được đầu tư kỹ lưỡng từ nội dung, âm thanh đến không gian tại Sân khấu Dốc Thông.",
       "Khán giả sẽ được trải nghiệm trọn vẹn không khí của buổi diễn trực tiếp, cùng nhiều hoạt động bên lề và quà tặng dành cho những người đến sớm.",
       "Số lượng vé có hạn và được phân phối chính thức qua TicketNow. Vé điện tử kèm mã QR sẽ được gửi ngay sau khi thanh toán thành công."
     ],
@@ -2713,8 +2713,8 @@
     "categoryLabel": "Khác",
     "marker": "bg-transparent",
     "city": "Huế",
-    "venue": "[ĐỊA ĐIỂM] Huế",
-    "address": "[ĐỊA CHỈ], Huế",
+    "venue": "Sân chợ Phiên Xưa",
+    "address": "Phường Thuận Hóa, Huế",
     "layout": "list",
     "map": null,
     "status": "on-sale",
@@ -2724,11 +2724,11 @@
     "endTime": "23:00",
     "minPrice": 50000,
     "organizer": {
-      "name": "[BAN TỔ CHỨC]",
+      "name": "Chợ Phiên Xưa",
       "bio": "Đơn vị tổ chức sự kiện đối tác chính thức của TicketNow."
     },
     "description": [
-      "Hội chợ Đồ Cũ Cuối Tuần là một trong những sự kiện được mong chờ nhất mùa này tại Huế. Chương trình được đầu tư kỹ lưỡng từ nội dung, âm thanh đến không gian tại [ĐỊA ĐIỂM] Huế.",
+      "Hội chợ Đồ Cũ Cuối Tuần là một trong những sự kiện được mong chờ nhất mùa này tại Huế. Chương trình được đầu tư kỹ lưỡng từ nội dung, âm thanh đến không gian tại Sân chợ Phiên Xưa.",
       "Khán giả sẽ được trải nghiệm trọn vẹn không khí của buổi diễn trực tiếp, cùng nhiều hoạt động bên lề và quà tặng dành cho những người đến sớm.",
       "Số lượng vé có hạn và được phân phối chính thức qua TicketNow. Vé điện tử kèm mã QR sẽ được gửi ngay sau khi thanh toán thành công."
     ],
@@ -2787,8 +2787,8 @@
     "categoryLabel": "Nhạc sống",
     "marker": "bg-tomato",
     "city": "Đà Nẵng",
-    "venue": "[ĐỊA ĐIỂM] Đà Nẵng",
-    "address": "[ĐỊA CHỈ], Đà Nẵng",
+    "venue": "Sân khấu Sóng Đêm",
+    "address": "Phường Sơn Trà, Đà Nẵng",
     "layout": "list",
     "map": null,
     "status": "on-sale",
@@ -2798,11 +2798,11 @@
     "endTime": "22:30",
     "minPrice": 700000,
     "organizer": {
-      "name": "[BAN TỔ CHỨC]",
+      "name": "Sóng Đêm Live",
       "bio": "Đơn vị tổ chức sự kiện đối tác chính thức của TicketNow."
     },
     "description": [
-      "Liveshow Phố Biển là một trong những sự kiện được mong chờ nhất mùa này tại Đà Nẵng. Chương trình được đầu tư kỹ lưỡng từ nội dung, âm thanh đến không gian tại [ĐỊA ĐIỂM] Đà Nẵng.",
+      "Liveshow Phố Biển là một trong những sự kiện được mong chờ nhất mùa này tại Đà Nẵng. Chương trình được đầu tư kỹ lưỡng từ nội dung, âm thanh đến không gian tại Sân khấu Sóng Đêm.",
       "Khán giả sẽ được trải nghiệm trọn vẹn không khí của buổi diễn trực tiếp, cùng nhiều hoạt động bên lề và quà tặng dành cho những người đến sớm.",
       "Số lượng vé có hạn và được phân phối chính thức qua TicketNow. Vé điện tử kèm mã QR sẽ được gửi ngay sau khi thanh toán thành công."
     ],
@@ -2861,8 +2861,8 @@
     "categoryLabel": "Sân khấu & Nghệ thuật",
     "marker": "bg-cobalt",
     "city": "Cần Thơ",
-    "venue": "[ĐỊA ĐIỂM] Cần Thơ",
-    "address": "[ĐỊA CHỈ], Cần Thơ",
+    "venue": "Nhà cổ Vườn Cau",
+    "address": "Phường Ninh Kiều, Cần Thơ",
     "layout": "list",
     "map": null,
     "status": "on-sale",
@@ -2872,11 +2872,11 @@
     "endTime": "22:30",
     "minPrice": 150000,
     "organizer": {
-      "name": "[BAN TỔ CHỨC]",
+      "name": "CLB Đờn ca Vườn Cau",
       "bio": "Đơn vị tổ chức sự kiện đối tác chính thức của TicketNow."
     },
     "description": [
-      "Đêm Đờn Ca Tài Tử là một trong những sự kiện được mong chờ nhất mùa này tại Cần Thơ. Chương trình được đầu tư kỹ lưỡng từ nội dung, âm thanh đến không gian tại [ĐỊA ĐIỂM] Cần Thơ.",
+      "Đêm Đờn Ca Tài Tử là một trong những sự kiện được mong chờ nhất mùa này tại Cần Thơ. Chương trình được đầu tư kỹ lưỡng từ nội dung, âm thanh đến không gian tại Nhà cổ Vườn Cau.",
       "Khán giả sẽ được trải nghiệm trọn vẹn không khí của buổi diễn trực tiếp, cùng nhiều hoạt động bên lề và quà tặng dành cho những người đến sớm.",
       "Số lượng vé có hạn và được phân phối chính thức qua TicketNow. Vé điện tử kèm mã QR sẽ được gửi ngay sau khi thanh toán thành công."
     ],
@@ -2935,8 +2935,8 @@
     "categoryLabel": "Nhạc sống",
     "marker": "bg-tomato",
     "city": "TP.HCM",
-    "venue": "Công viên [ĐỊA ĐIỂM]",
-    "address": "[ĐỊA CHỈ], TP.HCM",
+    "venue": "Công viên Nắng Mới",
+    "address": "Phường Thủ Đức, TP.HCM",
     "layout": "list",
     "map": null,
     "status": "coming",
@@ -2946,11 +2946,11 @@
     "endTime": "20:00",
     "minPrice": 650000,
     "organizer": {
-      "name": "[BAN TỔ CHỨC]",
+      "name": "Nắng Mới Festival",
       "bio": "Đơn vị tổ chức sự kiện đối tác chính thức của TicketNow."
     },
     "description": [
-      "Lễ hội Âm nhạc Thành Phố là một trong những sự kiện được mong chờ nhất mùa này tại TP.HCM. Chương trình được đầu tư kỹ lưỡng từ nội dung, âm thanh đến không gian tại Công viên [ĐỊA ĐIỂM].",
+      "Lễ hội Âm nhạc Thành Phố là một trong những sự kiện được mong chờ nhất mùa này tại TP.HCM. Chương trình được đầu tư kỹ lưỡng từ nội dung, âm thanh đến không gian tại Công viên Nắng Mới.",
       "Khán giả sẽ được trải nghiệm trọn vẹn không khí của buổi diễn trực tiếp, cùng nhiều hoạt động bên lề và quà tặng dành cho những người đến sớm.",
       "Số lượng vé có hạn và được phân phối chính thức qua TicketNow. Vé điện tử kèm mã QR sẽ được gửi ngay sau khi thanh toán thành công."
     ],
@@ -3009,8 +3009,8 @@
     "categoryLabel": "Nhạc sống",
     "marker": "bg-tomato",
     "city": "TP.HCM",
-    "venue": "Nhà hát [ĐỊA ĐIỂM]",
-    "address": "[ĐỊA CHỈ], TP.HCM",
+    "venue": "Nhà hát Hoa Mộc",
+    "address": "Phường Sài Gòn, TP.HCM",
     "layout": "list",
     "map": null,
     "status": "coming",
@@ -3020,11 +3020,11 @@
     "endTime": "22:30",
     "minPrice": 450000,
     "organizer": {
-      "name": "[BAN TỔ CHỨC]",
+      "name": "Mười Năm Production",
       "bio": "Đơn vị tổ chức sự kiện đối tác chính thức của TicketNow."
     },
     "description": [
-      "Đêm nhạc “Mười Năm Nhìn Lại” là một trong những sự kiện được mong chờ nhất mùa này tại TP.HCM. Chương trình được đầu tư kỹ lưỡng từ nội dung, âm thanh đến không gian tại Nhà hát [ĐỊA ĐIỂM].",
+      "Đêm nhạc “Mười Năm Nhìn Lại” là một trong những sự kiện được mong chờ nhất mùa này tại TP.HCM. Chương trình được đầu tư kỹ lưỡng từ nội dung, âm thanh đến không gian tại Nhà hát Hoa Mộc.",
       "Khán giả sẽ được trải nghiệm trọn vẹn không khí của buổi diễn trực tiếp, cùng nhiều hoạt động bên lề và quà tặng dành cho những người đến sớm.",
       "Số lượng vé có hạn và được phân phối chính thức qua TicketNow. Vé điện tử kèm mã QR sẽ được gửi ngay sau khi thanh toán thành công."
     ],
@@ -3083,8 +3083,8 @@
     "categoryLabel": "Nhạc sống",
     "marker": "bg-tomato",
     "city": "Đà Lạt",
-    "venue": "Sân khấu [ĐỊA ĐIỂM]",
-    "address": "[ĐỊA CHỈ], Đà Lạt",
+    "venue": "Sân khấu Đồi Sao Rơi",
+    "address": "Phường Lâm Viên - Đà Lạt, Lâm Đồng",
     "layout": "list",
     "map": null,
     "status": "coming",
@@ -3094,11 +3094,11 @@
     "endTime": "23:00",
     "minPrice": 450000,
     "organizer": {
-      "name": "[BAN TỔ CHỨC]",
+      "name": "Song Phụng Live",
       "bio": "Đơn vị tổ chức sự kiện đối tác chính thức của TicketNow."
     },
     "description": [
-      "Song Phụng — Live in Saigon là một trong những sự kiện được mong chờ nhất mùa này tại Đà Lạt. Chương trình được đầu tư kỹ lưỡng từ nội dung, âm thanh đến không gian tại Sân khấu [ĐỊA ĐIỂM].",
+      "Song Phụng — Live in Saigon là một trong những sự kiện được mong chờ nhất mùa này tại Đà Lạt. Chương trình được đầu tư kỹ lưỡng từ nội dung, âm thanh đến không gian tại Sân khấu Đồi Sao Rơi.",
       "Khán giả sẽ được trải nghiệm trọn vẹn không khí của buổi diễn trực tiếp, cùng nhiều hoạt động bên lề và quà tặng dành cho những người đến sớm.",
       "Số lượng vé có hạn và được phân phối chính thức qua TicketNow. Vé điện tử kèm mã QR sẽ được gửi ngay sau khi thanh toán thành công."
     ],
@@ -3157,8 +3157,8 @@
     "categoryLabel": "Nhạc sống",
     "marker": "bg-tomato",
     "city": "Hà Nội",
-    "venue": "Quảng trường [ĐỊA ĐIỂM]",
-    "address": "[ĐỊA CHỈ], Hà Nội",
+    "venue": "Quảng trường Bờ Sông",
+    "address": "Phường Hồng Hà, Hà Nội",
     "layout": "list",
     "map": null,
     "status": "coming",
@@ -3168,11 +3168,11 @@
     "endTime": "23:00",
     "minPrice": 350000,
     "organizer": {
-      "name": "[BAN TỔ CHỨC]",
+      "name": "Đón Năm Mới Bờ Sông",
       "bio": "Đơn vị tổ chức sự kiện đối tác chính thức của TicketNow."
     },
     "description": [
-      "Countdown Bờ Sông 2027 là một trong những sự kiện được mong chờ nhất mùa này tại Hà Nội. Chương trình được đầu tư kỹ lưỡng từ nội dung, âm thanh đến không gian tại Quảng trường [ĐỊA ĐIỂM].",
+      "Countdown Bờ Sông 2027 là một trong những sự kiện được mong chờ nhất mùa này tại Hà Nội. Chương trình được đầu tư kỹ lưỡng từ nội dung, âm thanh đến không gian tại Quảng trường Bờ Sông.",
       "Khán giả sẽ được trải nghiệm trọn vẹn không khí của buổi diễn trực tiếp, cùng nhiều hoạt động bên lề và quà tặng dành cho những người đến sớm.",
       "Số lượng vé có hạn và được phân phối chính thức qua TicketNow. Vé điện tử kèm mã QR sẽ được gửi ngay sau khi thanh toán thành công."
     ],
@@ -3231,8 +3231,8 @@
     "categoryLabel": "Tham quan & Trải nghiệm",
     "marker": "bg-tomato",
     "city": "Đà Lạt",
-    "venue": "Bảo tàng [ĐỊA ĐIỂM]",
-    "address": "[ĐỊA CHỈ], Đà Lạt",
+    "venue": "Bảo tàng Mây Ngàn",
+    "address": "Phường Lâm Viên - Đà Lạt, Lâm Đồng",
     "layout": "list",
     "map": null,
     "status": "on-sale",
@@ -3242,11 +3242,11 @@
     "endTime": "12:00",
     "minPrice": 150000,
     "organizer": {
-      "name": "[BAN TỔ CHỨC]",
+      "name": "Bảo tàng Mây Ngàn",
       "bio": "Đơn vị tổ chức sự kiện đối tác chính thức của TicketNow."
     },
     "description": [
-      "Triển lãm Di sản Phật giáo là một trong những sự kiện được mong chờ nhất mùa này tại Đà Lạt. Chương trình được đầu tư kỹ lưỡng từ nội dung, âm thanh đến không gian tại Bảo tàng [ĐỊA ĐIỂM].",
+      "Triển lãm Di sản Phật giáo là một trong những sự kiện được mong chờ nhất mùa này tại Đà Lạt. Chương trình được đầu tư kỹ lưỡng từ nội dung, âm thanh đến không gian tại Bảo tàng Mây Ngàn.",
       "Khán giả sẽ được trải nghiệm trọn vẹn không khí của buổi diễn trực tiếp, cùng nhiều hoạt động bên lề và quà tặng dành cho những người đến sớm.",
       "Số lượng vé có hạn và được phân phối chính thức qua TicketNow. Vé điện tử kèm mã QR sẽ được gửi ngay sau khi thanh toán thành công."
     ],
@@ -3305,8 +3305,8 @@
     "categoryLabel": "Sân khấu & Nghệ thuật",
     "marker": "bg-cobalt",
     "city": "Hà Nội",
-    "venue": "[ĐỊA ĐIỂM] Hà Nội",
-    "address": "[ĐỊA CHỈ], Hà Nội",
+    "venue": "Rạp Gương Soi",
+    "address": "Phường Ba Đình, Hà Nội",
     "layout": "list",
     "map": null,
     "status": "on-sale",
@@ -3316,11 +3316,11 @@
     "endTime": "22:30",
     "minPrice": 990000,
     "organizer": {
-      "name": "[BAN TỔ CHỨC]",
+      "name": "Kịch Gương Soi",
       "bio": "Đơn vị tổ chức sự kiện đối tác chính thức của TicketNow."
     },
     "description": [
-      "Ai Chồng Ai là một trong những sự kiện được mong chờ nhất mùa này tại Hà Nội. Chương trình được đầu tư kỹ lưỡng từ nội dung, âm thanh đến không gian tại [ĐỊA ĐIỂM] Hà Nội.",
+      "Ai Chồng Ai là một trong những sự kiện được mong chờ nhất mùa này tại Hà Nội. Chương trình được đầu tư kỹ lưỡng từ nội dung, âm thanh đến không gian tại Rạp Gương Soi.",
       "Khán giả sẽ được trải nghiệm trọn vẹn không khí của buổi diễn trực tiếp, cùng nhiều hoạt động bên lề và quà tặng dành cho những người đến sớm.",
       "Số lượng vé có hạn và được phân phối chính thức qua TicketNow. Vé điện tử kèm mã QR sẽ được gửi ngay sau khi thanh toán thành công."
     ],
@@ -3379,8 +3379,8 @@
     "categoryLabel": "Nhạc sống",
     "marker": "bg-tomato",
     "city": "Hà Nội",
-    "venue": "[ĐỊA ĐIỂM] Hà Nội",
-    "address": "[ĐỊA CHỈ], Hà Nội",
+    "venue": "Nhà hát Trăng Khuyết",
+    "address": "Phường Cửa Nam, Hà Nội",
     "layout": "list",
     "map": null,
     "status": "on-sale",
@@ -3390,11 +3390,11 @@
     "endTime": "22:30",
     "minPrice": 800000,
     "organizer": {
-      "name": "[BAN TỔ CHỨC]",
+      "name": "Hừng Đông Live",
       "bio": "Đơn vị tổ chức sự kiện đối tác chính thức của TicketNow."
     },
     "description": [
-      "Hừng Đông là một trong những sự kiện được mong chờ nhất mùa này tại Hà Nội. Chương trình được đầu tư kỹ lưỡng từ nội dung, âm thanh đến không gian tại [ĐỊA ĐIỂM] Hà Nội.",
+      "Hừng Đông là một trong những sự kiện được mong chờ nhất mùa này tại Hà Nội. Chương trình được đầu tư kỹ lưỡng từ nội dung, âm thanh đến không gian tại Nhà hát Trăng Khuyết.",
       "Khán giả sẽ được trải nghiệm trọn vẹn không khí của buổi diễn trực tiếp, cùng nhiều hoạt động bên lề và quà tặng dành cho những người đến sớm.",
       "Số lượng vé có hạn và được phân phối chính thức qua TicketNow. Vé điện tử kèm mã QR sẽ được gửi ngay sau khi thanh toán thành công."
     ],
@@ -3453,8 +3453,8 @@
     "categoryLabel": "Nhạc sống",
     "marker": "bg-tomato",
     "city": "Đà Lạt",
-    "venue": "[ĐỊA ĐIỂM] Đà Lạt",
-    "address": "[ĐỊA CHỈ], Đà Lạt",
+    "venue": "Sân khấu Đồi Sao Rơi",
+    "address": "Phường Lâm Viên - Đà Lạt, Lâm Đồng",
     "layout": "list",
     "map": null,
     "status": "on-sale",
@@ -3464,11 +3464,11 @@
     "endTime": "23:00",
     "minPrice": 600000,
     "organizer": {
-      "name": "[BAN TỔ CHỨC]",
+      "name": "Dạ Quang Live",
       "bio": "Đơn vị tổ chức sự kiện đối tác chính thức của TicketNow."
     },
     "description": [
-      "Dạ Quang là một trong những sự kiện được mong chờ nhất mùa này tại Đà Lạt. Chương trình được đầu tư kỹ lưỡng từ nội dung, âm thanh đến không gian tại [ĐỊA ĐIỂM] Đà Lạt.",
+      "Dạ Quang là một trong những sự kiện được mong chờ nhất mùa này tại Đà Lạt. Chương trình được đầu tư kỹ lưỡng từ nội dung, âm thanh đến không gian tại Sân khấu Đồi Sao Rơi.",
       "Khán giả sẽ được trải nghiệm trọn vẹn không khí của buổi diễn trực tiếp, cùng nhiều hoạt động bên lề và quà tặng dành cho những người đến sớm.",
       "Số lượng vé có hạn và được phân phối chính thức qua TicketNow. Vé điện tử kèm mã QR sẽ được gửi ngay sau khi thanh toán thành công."
     ],
@@ -3527,8 +3527,8 @@
     "categoryLabel": "Nhạc sống",
     "marker": "bg-tomato",
     "city": "Đà Lạt",
-    "venue": "[ĐỊA ĐIỂM] Đà Lạt",
-    "address": "[ĐỊA CHỈ], Đà Lạt",
+    "venue": "Sân khấu Đồi Sao Rơi",
+    "address": "Phường Lâm Viên - Đà Lạt, Lâm Đồng",
     "layout": "list",
     "map": null,
     "status": "on-sale",
@@ -3538,11 +3538,11 @@
     "endTime": "23:00",
     "minPrice": 350000,
     "organizer": {
-      "name": "[BAN TỔ CHỨC]",
+      "name": "Mở Màng Live",
       "bio": "Đơn vị tổ chức sự kiện đối tác chính thức của TicketNow."
     },
     "description": [
-      "Thành Phố Mở Màng là một trong những sự kiện được mong chờ nhất mùa này tại Đà Lạt. Chương trình được đầu tư kỹ lưỡng từ nội dung, âm thanh đến không gian tại [ĐỊA ĐIỂM] Đà Lạt.",
+      "Thành Phố Mở Màng là một trong những sự kiện được mong chờ nhất mùa này tại Đà Lạt. Chương trình được đầu tư kỹ lưỡng từ nội dung, âm thanh đến không gian tại Sân khấu Đồi Sao Rơi.",
       "Khán giả sẽ được trải nghiệm trọn vẹn không khí của buổi diễn trực tiếp, cùng nhiều hoạt động bên lề và quà tặng dành cho những người đến sớm.",
       "Số lượng vé có hạn và được phân phối chính thức qua TicketNow. Vé điện tử kèm mã QR sẽ được gửi ngay sau khi thanh toán thành công."
     ],
@@ -3601,8 +3601,8 @@
     "categoryLabel": "Nhạc sống",
     "marker": "bg-tomato",
     "city": "TP.HCM",
-    "venue": "[ĐỊA ĐIỂM] TP.HCM",
-    "address": "[ĐỊA CHỈ], TP.HCM",
+    "venue": "Nhà hát Vân Vũ",
+    "address": "Phường Bến Thành, TP.HCM",
     "layout": "list",
     "map": null,
     "status": "on-sale",
@@ -3612,11 +3612,11 @@
     "endTime": "22:00",
     "minPrice": 600000,
     "organizer": {
-      "name": "[BAN TỔ CHỨC]",
+      "name": "Ánh Kim Production",
       "bio": "Đơn vị tổ chức sự kiện đối tác chính thức của TicketNow."
     },
     "description": [
-      "Ánh Kim là một trong những sự kiện được mong chờ nhất mùa này tại TP.HCM. Chương trình được đầu tư kỹ lưỡng từ nội dung, âm thanh đến không gian tại [ĐỊA ĐIỂM] TP.HCM.",
+      "Ánh Kim là một trong những sự kiện được mong chờ nhất mùa này tại TP.HCM. Chương trình được đầu tư kỹ lưỡng từ nội dung, âm thanh đến không gian tại Nhà hát Vân Vũ.",
       "Khán giả sẽ được trải nghiệm trọn vẹn không khí của buổi diễn trực tiếp, cùng nhiều hoạt động bên lề và quà tặng dành cho những người đến sớm.",
       "Số lượng vé có hạn và được phân phối chính thức qua TicketNow. Vé điện tử kèm mã QR sẽ được gửi ngay sau khi thanh toán thành công."
     ],
@@ -3675,8 +3675,8 @@
     "categoryLabel": "Sân khấu & Nghệ thuật",
     "marker": "bg-cobalt",
     "city": "TP.HCM",
-    "venue": "[ĐỊA ĐIỂM] TP.HCM",
-    "address": "[ĐỊA CHỈ], TP.HCM",
+    "venue": "Rạp Gánh Rong",
+    "address": "Phường Bình Thạnh, TP.HCM",
     "layout": "list",
     "map": null,
     "status": "on-sale",
@@ -3686,11 +3686,11 @@
     "endTime": "22:00",
     "minPrice": 990000,
     "organizer": {
-      "name": "[BAN TỔ CHỨC]",
+      "name": "Đoàn Gánh Rong",
       "bio": "Đơn vị tổ chức sự kiện đối tác chính thức của TicketNow."
     },
     "description": [
-      "Gánh Hát Rong là một trong những sự kiện được mong chờ nhất mùa này tại TP.HCM. Chương trình được đầu tư kỹ lưỡng từ nội dung, âm thanh đến không gian tại [ĐỊA ĐIỂM] TP.HCM.",
+      "Gánh Hát Rong là một trong những sự kiện được mong chờ nhất mùa này tại TP.HCM. Chương trình được đầu tư kỹ lưỡng từ nội dung, âm thanh đến không gian tại Rạp Gánh Rong.",
       "Khán giả sẽ được trải nghiệm trọn vẹn không khí của buổi diễn trực tiếp, cùng nhiều hoạt động bên lề và quà tặng dành cho những người đến sớm.",
       "Số lượng vé có hạn và được phân phối chính thức qua TicketNow. Vé điện tử kèm mã QR sẽ được gửi ngay sau khi thanh toán thành công."
     ],
@@ -3749,8 +3749,8 @@
     "categoryLabel": "Nhạc sống",
     "marker": "bg-tomato",
     "city": "TP.HCM",
-    "venue": "[ĐỊA ĐIỂM] TP.HCM",
-    "address": "[ĐỊA CHỈ], TP.HCM",
+    "venue": "Phòng trà Mái Hiên",
+    "address": "Phường Xuân Hòa, TP.HCM",
     "layout": "list",
     "map": null,
     "status": "on-sale",
@@ -3760,11 +3760,11 @@
     "endTime": "22:00",
     "minPrice": 450000,
     "organizer": {
-      "name": "[BAN TỔ CHỨC]",
+      "name": "Phòng trà Mái Hiên",
       "bio": "Đơn vị tổ chức sự kiện đối tác chính thức của TicketNow."
     },
     "description": [
-      "Mưa Tháng Sáu là một trong những sự kiện được mong chờ nhất mùa này tại TP.HCM. Chương trình được đầu tư kỹ lưỡng từ nội dung, âm thanh đến không gian tại [ĐỊA ĐIỂM] TP.HCM.",
+      "Mưa Tháng Sáu là một trong những sự kiện được mong chờ nhất mùa này tại TP.HCM. Chương trình được đầu tư kỹ lưỡng từ nội dung, âm thanh đến không gian tại Phòng trà Mái Hiên.",
       "Khán giả sẽ được trải nghiệm trọn vẹn không khí của buổi diễn trực tiếp, cùng nhiều hoạt động bên lề và quà tặng dành cho những người đến sớm.",
       "Số lượng vé có hạn và được phân phối chính thức qua TicketNow. Vé điện tử kèm mã QR sẽ được gửi ngay sau khi thanh toán thành công."
     ],
@@ -3823,8 +3823,8 @@
     "categoryLabel": "Nhạc sống",
     "marker": "bg-tomato",
     "city": "Hà Nội",
-    "venue": "[ĐỊA ĐIỂM] Hà Nội",
-    "address": "[ĐỊA CHỈ], Hà Nội",
+    "venue": "Sân vận động Bắc Thành",
+    "address": "Phường Từ Liêm, Hà Nội",
     "layout": "list",
     "map": null,
     "status": "on-sale",
@@ -3834,11 +3834,11 @@
     "endTime": "22:00",
     "minPrice": 450000,
     "organizer": {
-      "name": "[BAN TỔ CHỨC]",
+      "name": "Vũ Trụ Đỏ Concert",
       "bio": "Đơn vị tổ chức sự kiện đối tác chính thức của TicketNow."
     },
     "description": [
-      "Live Concert “Vũ Trụ Đỏ” 2026 là một trong những sự kiện được mong chờ nhất mùa này tại Hà Nội. Chương trình được đầu tư kỹ lưỡng từ nội dung, âm thanh đến không gian tại [ĐỊA ĐIỂM] Hà Nội.",
+      "Live Concert “Vũ Trụ Đỏ” 2026 là một trong những sự kiện được mong chờ nhất mùa này tại Hà Nội. Chương trình được đầu tư kỹ lưỡng từ nội dung, âm thanh đến không gian tại Sân vận động Bắc Thành.",
       "Khán giả sẽ được trải nghiệm trọn vẹn không khí của buổi diễn trực tiếp, cùng nhiều hoạt động bên lề và quà tặng dành cho những người đến sớm.",
       "Số lượng vé có hạn và được phân phối chính thức qua TicketNow. Vé điện tử kèm mã QR sẽ được gửi ngay sau khi thanh toán thành công."
     ],
@@ -3897,8 +3897,8 @@
     "categoryLabel": "Sân khấu & Nghệ thuật",
     "marker": "bg-cobalt",
     "city": "TP.HCM",
-    "venue": "[ĐỊA ĐIỂM] TP.HCM",
-    "address": "[ĐỊA CHỈ], TP.HCM",
+    "venue": "Sân khấu Cười Giòn",
+    "address": "Phường Xuân Hòa, TP.HCM",
     "layout": "list",
     "map": null,
     "status": "on-sale",
@@ -3908,11 +3908,11 @@
     "endTime": "22:00",
     "minPrice": 450000,
     "organizer": {
-      "name": "[BAN TỔ CHỨC]",
+      "name": "Kịch Cười Giòn",
       "bio": "Đơn vị tổ chức sự kiện đối tác chính thức của TicketNow."
     },
     "description": [
-      "Kịch: Một Ngày Làm Vua là một trong những sự kiện được mong chờ nhất mùa này tại TP.HCM. Chương trình được đầu tư kỹ lưỡng từ nội dung, âm thanh đến không gian tại [ĐỊA ĐIỂM] TP.HCM.",
+      "Kịch: Một Ngày Làm Vua là một trong những sự kiện được mong chờ nhất mùa này tại TP.HCM. Chương trình được đầu tư kỹ lưỡng từ nội dung, âm thanh đến không gian tại Sân khấu Cười Giòn.",
       "Khán giả sẽ được trải nghiệm trọn vẹn không khí của buổi diễn trực tiếp, cùng nhiều hoạt động bên lề và quà tặng dành cho những người đến sớm.",
       "Số lượng vé có hạn và được phân phối chính thức qua TicketNow. Vé điện tử kèm mã QR sẽ được gửi ngay sau khi thanh toán thành công."
     ],

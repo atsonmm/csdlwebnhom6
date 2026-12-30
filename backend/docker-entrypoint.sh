@@ -18,6 +18,8 @@ done
 
 if [ "${SEED_CATALOG:-1}" = "1" ]; then
   python -m app.seed
+  # gắn ảnh mẫu cho sự kiện chưa có ảnh (không thay ảnh BTC đã tải lên); lỗi ảnh không được chặn máy chủ
+  python -m app.seed_images --apply || echo "[entrypoint] Không gắn được ảnh mẫu, bỏ qua" >&2
 fi
 
 exec uvicorn app.main:app --host 0.0.0.0 --port 8000 --proxy-headers --forwarded-allow-ips="*" --workers "${UVICORN_WORKERS:-2}"

@@ -1,5 +1,6 @@
 """Trang cá nhân: hồ sơ người dùng (tự xem / sửa), trang công khai của Ban tổ chức, hồ sơ đầy đủ cho Quản trị.
-Chỉ dùng các cột sẵn có — không cần migration."""
+Ảnh đại diện, ngày sinh, giới tính: migration 0027."""
+from datetime import date, datetime
 from typing import Any
 
 from fastapi import HTTPException
@@ -11,12 +12,14 @@ from app.middlewares.auth import public_user
 from app.models.catalog import Event
 from app.models.sales import Order, Ticket
 from app.models.users import Organizer, User
+from app.services import uploads
 from app.services.catalog import _cards, public_events_query
-from app.utils.security import hash_password, verify_password
-from app.utils.timefmt import iso_vn
+from app.utils.security import NO_PASSWORD, hash_password, verify_password
+from app.utils.timefmt import VN, iso_vn
 from app.utils.validators import EMAIL_RE, PHONE_RE, as_str, check_password, normalize_phone
 
 BAD_NAME = "Vui lòng nhập họ và tên (2–80 ký tự)"
+GENDERS = ("male", "female", "other")
 
 
 def _stats(db: Session, user_id: int) -> dict:
@@ -54,20 +57,44 @@ def _org_events(db: Session, user_id: int) -> list[dict]:
 
 def my_profile(db: Session, user: User) -> dict:
     """GET /auth/profile — hồ sơ của chính mình"""
-    return {"user": public_user(user) | {"createdAt": iso_vn(user.created_at)},
+    return {"user": public_user(user) | {"createdAt": iso_vn(user.created_at), "hasPassword": user.password_hash != NO_PASSWORD,
+                                         "emailLocked": user.google_sub is not None, "gender": user.gender,
+                                         "birthDate": user.birth_date.isoformat() if user.birth_date else None},
             "stats": _stats(db, user.id),
             "organizer": _organizer(db, user.id, private=True),
             "recentOrders": _recent_orders(db, user.id, 5)}
 
 
+def _birth_date(raw: Any) -> date | None:
+    if raw in ("", None):
+        return None
+    try:
+        day = date.fromisoformat(as_str(raw))
+    except ValueError:
+        raise HTTPException(400, "Ngày sinh không hợp lệ") from None
+    if not date(1900, 1, 1) <= day <= datetime.now(VN).date():
+        raise HTTPException(400, "Ngày sinh không hợp lệ")
+    return day
+
+
+def _gender(raw: Any) -> str | None:
+    if raw in ("", None):
+        return None
+    if raw not in GENDERS:
+        raise HTTPException(400, "Giới tính không hợp lệ")
+    return raw
+
+
 def update_profile(db: Session, user: User, body: Any) -> dict:
-    """PATCH /auth/profile — đổi họ tên, email, số điện thoại (phải còn ít nhất một cách liên lạc)"""
+    """PATCH /auth/profile — đổi họ tên, email, số điện thoại (phải còn ít nhất một cách liên lạc), ngày sinh, giới tính (không gửi = giữ nguyên)"""
     name = " ".join(as_str(body.name).split())
     if not 2 <= len(name) <= 80:
         raise HTTPException(400, BAD_NAME)
     email = as_str(body.email).strip().lower() or None
     if email and not EMAIL_RE.match(email):
         raise HTTPException(400, "Email không hợp lệ")
+    if user.google_sub is not None and email != user.email:  # email đã được Google xác minh
+        raise HTTPException(400, "Email của tài khoản liên kết Google không đổi được")
     phone = normalize_phone(body.phone) if as_str(body.phone).strip() else None
     if phone and not PHONE_RE.match(phone):
         raise HTTPException(400, "Số điện thoại không hợp lệ")
@@ -76,12 +103,23 @@ def update_profile(db: Session, user: User, body: Any) -> dict:
     for field, value, msg in (("email", email, "Email này đã được đăng ký"), ("phone", phone, "Số điện thoại này đã được đăng ký")):
         if value and db.scalar(select(User.id).where(getattr(User, field) == value, User.id != user.id)):
             raise HTTPException(409, msg)
-    user.name, user.email, user.phone = name, email, phone
+    birth_date = _birth_date(body.birthDate) if "birthDate" in body.model_fields_set else user.birth_date
+    gender = _gender(body.gender) if "gender" in body.model_fields_set else user.gender
+    user.name, user.email, user.phone, user.birth_date, user.gender = name, email, phone, birth_date, gender
     try:
         db.flush()
     except IntegrityError as e:
         raise HTTPException(409, "Email hoặc số điện thoại đã được đăng ký") from e
     return my_profile(db, user)
+
+
+def change_avatar(db: Session, user: User, data: bytes) -> dict:
+    """POST /auth/avatar — lưu ảnh mới rồi mới xoá ảnh cũ"""
+    old, user.avatar_url = user.avatar_url, uploads.save_image(data)
+    url = user.avatar_url
+    db.commit()
+    uploads.delete_image(old)
+    return {"avatarUrl": url}
 
 
 def change_password(db: Session, user: User, body: Any) -> dict:

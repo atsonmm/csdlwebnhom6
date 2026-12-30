@@ -45,12 +45,13 @@ const refunded = () => customerOrder({
   eventStatus: 'cancelled', cancelReason: 'Ca sĩ ốm nặng', cancelledBy: 'organizer', total: 900000,
 })
 
-test('refunded order lives in the "Đã huỷ" tab with reason, no QR, no event link', async () => {
+test('refunded order shows under the "Đã huỷ" status with reason, no QR, no event link', async () => {
   orders = [customerOrder(), refunded()]
   renderPage(<MyTicketsPage />)
   await screen.findByText('Đêm Nhạc Đang Bán')
-  expect(screen.queryByText('Đêm Nhạc Bị Huỷ')).toBeNull() // tab "Sắp diễn ra" chỉ có đơn đã trả
-  await userEvent.click(screen.getByRole('tab', { name: 'Đã huỷ' }))
+  await userEvent.click(screen.getByRole('button', { name: 'Thành công' }))
+  expect(screen.queryByText('Đêm Nhạc Bị Huỷ')).toBeNull() // chỉ còn đơn đã trả
+  await userEvent.click(screen.getByRole('button', { name: 'Đã huỷ' }))
   const card = (await screen.findByText('Đêm Nhạc Bị Huỷ')).closest('article')
   expect(card).toHaveTextContent('Sự kiện đã huỷ · Đã hoàn 900.000 ₫')
   expect(card).toHaveTextContent('Ca sĩ ốm nặng')
@@ -94,12 +95,15 @@ test('order bought on the resale market is tagged "Mua lại"', async () => {
 test('tabs show their counts and the card has a date block with a QR stub per ticket', async () => {
   orders = [customerOrder(), refunded()]
   renderPage(<MyTicketsPage />)
-  const card = (await screen.findByText('Đêm Nhạc Đang Bán')).closest('article')
+  await screen.findByText('Đêm Nhạc Đang Bán')
   const tabs = screen.getAllByRole('tab')
-  expect(tabs[0]).toHaveTextContent('1') // Sắp diễn ra
-  expect(tabs[2]).toHaveTextContent('1') // Đã huỷ
-  expect(within(card).getAllByRole('img', { name: /Mã QR/ }).length).toBe(customerOrder().tickets.length)
-  expect(within(card).getByText('Hợp lệ')).toBeInTheDocument()
+  expect(tabs[0]).toHaveTextContent('2') // Sắp diễn ra, mọi trạng thái
+  await userEvent.click(screen.getByRole('button', { name: 'Đã huỷ' }))
+  expect(tabs[0]).toHaveTextContent('1')
+  await userEvent.click(screen.getByRole('button', { name: 'Tất cả' }))
+  const again = screen.getByText('Đêm Nhạc Đang Bán').closest('article')
+  expect(within(again).getAllByRole('img', { name: /Mã QR/ }).length).toBe(customerOrder().tickets.length)
+  expect(within(again).getByText('Hợp lệ')).toBeInTheDocument()
 })
 
 /* ---------- mẫu C, phương án A: mỗi vé một thẻ riêng ---------- */

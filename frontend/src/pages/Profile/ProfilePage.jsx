@@ -1,15 +1,18 @@
-import { useCallback, useEffect, useState } from 'react'
-import { LayoutDashboard, ShieldCheck, Ticket } from 'lucide-react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { Camera, CircleCheck, Loader2 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import Avatar from '@/components/auth/Avatar'
 import LoginGate from '@/components/auth/LoginGate'
 import { TextField } from '@/components/auth/fields'
 import Button from '@/components/common/Button'
 import Container from '@/components/common/Container'
 import { useToast } from '@/components/common/Toast'
 import { Stamp } from '@/components/common/widgets'
+import AccountLayout from '@/components/layout/AccountLayout'
 import { useAuth } from '@/context/AuthProvider'
-import { api } from '@/services/api'
+import { api, upload } from '@/services/api'
+import { toAvatarFile } from '@/utils/avatarImage'
 import { formatVND } from '@/utils/format'
 import { orderStatus } from '@/utils/status'
 
@@ -71,14 +74,75 @@ export function OrderList({ orders }) {
   )
 }
 
-/** Trang cá nhân của người dùng: /tai-khoan — thông tin, sửa hồ sơ, đổi mật khẩu, đơn gần đây, hồ sơ BTC (nếu có) */
+const GENDERS = [['male', 'Nam'], ['female', 'Nữ'], ['other', 'Khác']]
+const formOf = (u) => ({ name: u.name || '', email: u.email || '', phone: u.phone || '', birthDate: u.birthDate || '', gender: u.gender || '' })
+const today = () => new Date().toLocaleDateString('sv-SE') // YYYY-MM-DD theo giờ máy
+
+/** Ô nhập có nhãn phía trên */
+function Field({ label, locked, ...props }) {
+  const { t } = useTranslation()
+  return (
+    <div>
+      <p aria-hidden className="mb-1.5 text-sm font-semibold">{t(label)}</p>
+      <div className="relative">
+        <TextField label={label} placeholder="" disabled={locked} {...props} />
+        {locked && <CircleCheck className="absolute right-3 top-3.5 size-5 text-ok" aria-hidden />}
+      </div>
+      {locked && <p className="mt-1.5 text-xs text-muted">{t('Email đã được Google xác minh nên không đổi được.')}</p>}
+    </div>
+  )
+}
+
+/** Ảnh đại diện + nút đổi ảnh (lưu ngay khi chọn) */
+function AvatarPicker({ user, onChange }) {
+  const { t } = useTranslation()
+  const toast = useToast()
+  const input = useRef(null)
+  const [busy, setBusy] = useState(false)
+
+  const pick = async (e) => {
+    const file = e.target.files?.[0]
+    e.target.value = '' // chọn lại đúng ảnh cũ vẫn chạy
+    if (!file) return
+    setBusy(true)
+    try {
+      const small = await toAvatarFile(file).catch(() => null)
+      if (!small) return toast(t('Không đọc được ảnh này. Hãy chọn ảnh JPG, PNG hoặc WebP.'))
+      const { avatarUrl } = await upload('/auth/avatar', small)
+      onChange(avatarUrl)
+      toast(t('Đã đổi ảnh đại diện'))
+    } catch (err) {
+      toast(err.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <div className="relative mx-auto w-fit">
+      <Avatar user={user} className="size-28 font-display text-4xl font-medium" />
+      <button
+        type="button"
+        disabled={busy}
+        onClick={() => input.current.click()}
+        aria-label={t('Đổi ảnh đại diện')}
+        className="press absolute -bottom-1 -right-1 grid size-10 place-items-center rounded-full border border-bg bg-accent text-white"
+      >
+        {busy ? <Loader2 className="size-4 animate-spin" /> : <Camera className="size-4" />}
+      </button>
+      <input ref={input} type="file" accept="image/jpeg,image/png,image/webp" onChange={pick} className="hidden" data-testid="avatar-input" />
+    </div>
+  )
+}
+
+/** Trang cá nhân của người dùng: /tai-khoan — ảnh đại diện, thông tin, đổi mật khẩu, hoạt động, đơn gần đây, hồ sơ BTC (nếu có) */
 export default function ProfilePage() {
   const { t } = useTranslation()
   const toast = useToast()
   const { user, ready, updateUser } = useAuth()
   const [data, setData] = useState(null)
   const [error, setError] = useState('')
-  const [form, setForm] = useState({ name: '', email: '', phone: '' })
+  const [form, setForm] = useState(formOf({}))
   const [pw, setPw] = useState({ current: '', password: '', confirm: '' })
   const [busy, setBusy] = useState('')
 
@@ -86,7 +150,7 @@ export default function ProfilePage() {
     api('/auth/profile')
       .then((d) => {
         setData(d)
-        setForm({ name: d.user.name || '', email: d.user.email || '', phone: d.user.phone || '' })
+        setForm(formOf(d.user))
       })
       .catch((e) => setError(e.message))
   }, [])
@@ -97,12 +161,14 @@ export default function ProfilePage() {
   if (!ready) return <Container className="py-20 text-center text-sm text-muted">{t('Đang tải…')}</Container>
   if (!user) return <Container className="py-10"><LoginGate title={t('Đăng nhập để xem trang cá nhân')} desc={t('Quản lý thông tin tài khoản và đơn hàng của bạn.')} /></Container>
 
+  const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }))
   const save = async (e) => {
     e.preventDefault()
     setBusy('profile')
     try {
       const d = await api('/auth/profile', { method: 'PATCH', body: form })
       setData(d)
+      setForm(formOf(d.user))
       updateUser({ ...user, name: d.user.name, email: d.user.email, phone: d.user.phone })
       toast(t('Đã lưu thông tin cá nhân'))
     } catch (err) {
@@ -126,73 +192,66 @@ export default function ProfilePage() {
     }
   }
 
-  const initials = user.name.trim().split(/\s+/).map((w) => w[0]).filter(Boolean)
   return (
-    <Container className="py-6 md:py-10">
-      <div className="flex flex-wrap items-center gap-4">
-        <span className="grid size-16 shrink-0 place-items-center rounded-full border border-line bg-accent font-display text-2xl text-white">
-          {((initials[0] || '') + (initials.length > 1 ? initials[initials.length - 1] : '')).toUpperCase()}
-        </span>
-        <div className="min-w-0 flex-1">
-          <h1 className="font-display text-3xl font-medium tracking-tight md:text-4xl">{user.name}</h1>
-          <p className="mt-1 text-sm text-muted">
-            {t(ROLE_LABEL[user.role] || user.role)} · {t('Tham gia từ')} {fmtDate(data?.user.createdAt)}
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Button as={Link} to="/ve-cua-toi" variant="accent" size="sm"><Ticket className="size-4" /> {t('Vé của tôi')}</Button>
-          {user.role === 'organizer' && <Button as={Link} to="/ban-to-chuc" variant="outline" size="sm"><LayoutDashboard className="size-4" /> {t('Kênh Ban tổ chức')}</Button>}
-          {user.role === 'admin' && <Button as={Link} to="/quan-tri" variant="outline" size="sm"><ShieldCheck className="size-4" /> {t('Quản trị sàn')}</Button>}
-        </div>
-      </div>
+    <AccountLayout title={t('Thông tin tài khoản')}>
+      {error && <p className="mb-6 rounded-sm border border-danger bg-danger/10 px-4 py-3 text-sm font-semibold text-danger">{error}</p>}
+      {!data && !error && <Loader2 className="mx-auto my-16 size-8 animate-spin text-muted" />}
+      {data && (
+        <>
+          <form onSubmit={save} className="mx-auto max-w-sm space-y-5">
+            <AvatarPicker user={user} onChange={(avatarUrl) => updateUser({ ...user, avatarUrl })} />
+            <p className="text-center text-sm text-muted">{t('Thông tin chính xác giúp bạn mua vé nhanh hơn và xác thực vé khi cần.')}</p>
+            <Field label="Họ và tên" autoComplete="name" value={form.name} onChange={set('name')} />
+            <Field label="Số điện thoại" type="tel" autoComplete="tel" value={form.phone} onChange={set('phone')} />
+            <Field label="Email" type="email" autoComplete="email" locked={data.user.emailLocked} value={form.email} onChange={set('email')} />
+            <Field label="Ngày sinh" type="date" autoComplete="bday" min="1900-01-01" max={today()} value={form.birthDate} onChange={set('birthDate')} />
+            <fieldset>
+              <legend className="mb-1.5 text-sm font-semibold">{t('Giới tính')}</legend>
+              <div className="flex gap-6">
+                {GENDERS.map(([id, label]) => (
+                  <label key={id} className="flex min-h-11 cursor-pointer items-center gap-2 text-sm">
+                    <input type="radio" name="gender" value={id} checked={form.gender === id} onChange={set('gender')} className="size-4 accent-accent" />
+                    {t(label)}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+            <Button type="submit" variant="accent" className="w-full" disabled={busy === 'profile'}>{busy === 'profile' ? t('Đang lưu…') : t('Lưu thay đổi')}</Button>
+          </form>
 
-      {error && <p className="mt-6 rounded-sm border border-danger bg-danger/10 px-4 py-3 text-sm font-semibold text-danger">{error}</p>}
-
-      <div className="mt-8 grid items-start gap-6 lg:grid-cols-[1fr_1fr]">
-        <div className="space-y-6">
-          <Box title={t('Thông tin cá nhân')}>
-            <form onSubmit={save} className="space-y-4">
-              <TextField label="Họ và tên" autoComplete="name" value={form.name} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} />
-              <TextField label="Email" type="email" autoComplete="email" value={form.email} onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))} />
-              <TextField label="Số điện thoại" type="tel" autoComplete="tel" value={form.phone} onChange={(e) => setForm((f) => ({ ...f, phone: e.target.value }))} />
-              <Button type="submit" variant="dark" disabled={busy === 'profile'}>{busy === 'profile' ? t('Đang lưu…') : t('Lưu thay đổi')}</Button>
-            </form>
-          </Box>
-          <Box title={t('Đổi mật khẩu')}>
-            <form onSubmit={changePw} className="space-y-4">
-              <TextField label="Mật khẩu hiện tại" type="password" autoComplete="current-password" value={pw.current} onChange={(e) => setPw((p) => ({ ...p, current: e.target.value }))} />
-              <TextField label="Mật khẩu mới" type="password" autoComplete="new-password" hint="Tối thiểu 8 ký tự" value={pw.password} onChange={(e) => setPw((p) => ({ ...p, password: e.target.value }))} />
-              <TextField label="Nhập lại mật khẩu mới" type="password" autoComplete="new-password" value={pw.confirm} onChange={(e) => setPw((p) => ({ ...p, confirm: e.target.value }))} />
-              <Button type="submit" variant="dark" disabled={busy === 'pw' || !pw.current || !pw.password}>{busy === 'pw' ? t('Đang đổi…') : t('Đổi mật khẩu')}</Button>
-            </form>
-          </Box>
-        </div>
-
-        <div className="space-y-6">
-          {data && (
+          <div className="mt-12 space-y-6">
+            {/* Tài khoản tạo bằng Google không có mật khẩu → không hiện phần đổi mật khẩu */}
+            {data.user.hasPassword && (
+              <Box title={t('Đổi mật khẩu')}>
+                <form onSubmit={changePw} className="max-w-sm space-y-4">
+                  <TextField label="Mật khẩu hiện tại" type="password" autoComplete="current-password" value={pw.current} onChange={(e) => setPw((p) => ({ ...p, current: e.target.value }))} />
+                  <TextField label="Mật khẩu mới" type="password" autoComplete="new-password" hint="Tối thiểu 8 ký tự" value={pw.password} onChange={(e) => setPw((p) => ({ ...p, password: e.target.value }))} />
+                  <TextField label="Nhập lại mật khẩu mới" type="password" autoComplete="new-password" value={pw.confirm} onChange={(e) => setPw((p) => ({ ...p, confirm: e.target.value }))} />
+                  <Button type="submit" variant="dark" disabled={busy === 'pw' || !pw.current || !pw.password}>{busy === 'pw' ? t('Đang đổi…') : t('Đổi mật khẩu')}</Button>
+                </form>
+              </Box>
+            )}
             <Box title={t('Hoạt động')}>
               <StatRow stats={data.stats} />
             </Box>
-          )}
-          {data?.organizer && (
-            <Box title={t('Hồ sơ Ban tổ chức')} action={<Link to={`/ban-to-chuc/ho-so/${data.organizer.id}`} className="text-sm font-semibold text-accent hover:underline">{t('Xem trang công khai →')}</Link>}>
-              <div className="flex gap-4">
-                {data.organizer.logoUrl && <img src={data.organizer.logoUrl} alt="" className="size-16 shrink-0 rounded-sm border border-line object-cover" />}
-                <div className="min-w-0 text-sm">
-                  <p className="font-display text-xl font-medium">{data.organizer.orgName}</p>
-                  <p className="mt-1 text-muted">{data.organizer.description || t('Chưa có giới thiệu.')}</p>
-                  <p className="mt-2 text-xs text-muted">{t('Điện thoại')}: {data.organizer.phone || '—'}</p>
+            {data.organizer && (
+              <Box title={t('Hồ sơ Ban tổ chức')} action={<Link to={`/ban-to-chuc/ho-so/${data.organizer.id}`} className="text-sm font-semibold text-accent hover:underline">{t('Xem trang công khai →')}</Link>}>
+                <div className="flex gap-4">
+                  {data.organizer.logoUrl && <img src={data.organizer.logoUrl} alt="" className="size-16 shrink-0 rounded-sm border border-line object-cover" />}
+                  <div className="min-w-0 text-sm">
+                    <p className="font-display text-xl font-medium">{data.organizer.orgName}</p>
+                    <p className="mt-1 text-muted">{data.organizer.description || t('Chưa có giới thiệu.')}</p>
+                    <p className="mt-2 text-xs text-muted">{t('Điện thoại')}: {data.organizer.phone || '—'}</p>
+                  </div>
                 </div>
-              </div>
-            </Box>
-          )}
-          {data && (
+              </Box>
+            )}
             <Box title={t('Đơn hàng gần đây')} action={<Link to="/ve-cua-toi" className="text-sm font-semibold text-accent hover:underline">{t('Tất cả →')}</Link>}>
               <OrderList orders={data.recentOrders} />
             </Box>
-          )}
-        </div>
-      </div>
-    </Container>
+          </div>
+        </>
+      )}
+    </AccountLayout>
   )
 }

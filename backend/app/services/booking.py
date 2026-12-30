@@ -16,6 +16,7 @@ from app.models.users import User
 from app.schemas.booking import OrderIn  # noqa: F401  (body request, dùng lại tên booking.OrderIn)
 from app.config.rules import MAX_PER_ORDER
 from app.config.settings import settings
+from app.services import event_queue
 from app.services.catalog import public_events_query
 from app.utils.timefmt import hhmm, iso_vn
 from app.utils.validators import as_str, is_email, is_phone, normalize_phone
@@ -370,11 +371,13 @@ def _lock_stock(db: Session, event_id: int, show_id: str, tier_ids: set[str]) ->
 
 def cancel_hold(db: Session, user: User, order_id: str) -> None:
     """"Chọn lại vé" / "Hủy đơn": chủ đơn nhả giữ chỗ ngay. Đơn không phải 'pending' của user → 404."""
-    ids = list(db.scalars(update(Order).where(Order.id == order_id, Order.user_id == user.id, Order.status == "pending")
-                          .values(status="expired").returning(Order.id)))
-    if not ids:
+    row = db.execute(update(Order).where(Order.id == order_id, Order.user_id == user.id, Order.status == "pending")
+                     .values(status="expired").returning(Order.event_id, Order.kind)).one_or_none()
+    if row is None:
         raise HTTPException(404, "Không tìm thấy đơn giữ chỗ")
-    release_orders(db, ids)
+    release_orders(db, [order_id])
+    if row.kind == "primary":
+        event_queue.release(db, user.id, row.event_id)
 
 
 def hold_order(db: Session, user: User, body: OrderIn) -> Order:
@@ -383,15 +386,25 @@ def hold_order(db: Session, user: User, body: OrderIn) -> Order:
     return _hold(db, user, body, check_buyer=False)
 
 
-def _hold(db: Session, user: User, body: OrderIn, *, check_buyer: bool) -> Order:
-    ev = db.scalar(public_events_query().where(Event.slug == as_str(body.slug)))
+EVENT_NOT_FOUND = "Sự kiện không tồn tại"
+
+
+def sellable_event(db: Session, slug: Any) -> Event:
+    """Sự kiện công khai đang trong giờ bán, hoặc báo lỗi (dùng chung cho giữ vé và phòng chờ)"""
+    ev = db.scalar(public_events_query().where(Event.slug == as_str(slug)))
     if ev is None:
-        raise HTTPException(404, "Sự kiện không tồn tại")
+        raise HTTPException(404, EVENT_NOT_FOUND)
     now = datetime.now(timezone.utc)
     if ev.sale_start is not None and ev.sale_start > now:
         raise HTTPException(400, "Sự kiện chưa mở bán")
     if ev.ticket_sale_end_at is not None and ev.ticket_sale_end_at <= now:  # giờ đóng bán (wizard, migration 0009)
         raise HTTPException(409, "Đã hết thời gian bán vé")
+    return ev
+
+
+def _hold(db: Session, user: User, body: OrderIn, *, check_buyer: bool) -> Order:
+    ev = sellable_event(db, body.slug)
+    now = datetime.now(timezone.utc)
     shows = db.scalars(select(Show).where(Show.event_id == ev.id, Show.active).order_by(Show.starts_at, Show.id)).all()
     sid = as_str(body.showId)
     show = next((s for s in shows if s.id == sid), None) if sid else (shows[0] if shows else None)
@@ -477,13 +490,9 @@ def confirm_order(db: Session, user: User, order_id: str, *, buyer: Any, method:
     if not buyer and order.buyer_email:  # người mua đã lưu ở bước Bảng câu hỏi
         buyer = {"name": order.buyer_name, "email": order.buyer_email, "phone": order.buyer_phone}
     name, email, phone, pay_method = validate_buyer(buyer, method)
-    if order.kind == "resale":
-        if isinstance(coupon, str) and coupon.strip():
-            raise HTTPException(400, "Mã giảm giá không áp dụng cho vé bán lại")
-        coupon = None  # vé bán lại: không mã giảm giá, không câu hỏi của BTC
-    elif require_answers:
+    if require_answers and order.kind != "resale":
         _require_answers(db, order)
-    discount, coupon_code = _discount(db, coupon, order.subtotal)
+    discount, coupon_code = order_discount(db, order, coupon)
     won = db.scalar(update(Order).where(Order.id == order_id, Order.user_id == user.id, Order.status == "pending",
                                         Order.expires_at > func.now())
                     .values(status="paid", buyer_name=name, buyer_email=email, buyer_phone=phone, method=pay_method,
@@ -493,6 +502,7 @@ def confirm_order(db: Session, user: User, order_id: str, *, buyer: Any, method:
         raise HTTPException(409, HOLD_GONE)
     _after_lock()  # móc cho test tranh chấp (xác nhận ↔ hết hạn): đang giữ khoá dòng đơn
     db.refresh(order)
+    order.just_paid = True  # không phải cột: chỉ lần xác nhận thật mới gửi email vé, gọi lại đơn đã trả thì không
     if order.kind == "resale":  # chuyển nhượng vé của tin thay vì sinh vé từ kho BTC
         from app.services import resale  # import muộn: resale import booking
 
@@ -515,7 +525,24 @@ def confirm_order(db: Session, user: User, order_id: str, *, buyer: Any, method:
             db.add(Ticket(code=next(codes), order_id=order.id, event_id=order.event_id, tier_id=it.tier_id,
                           price=it.price, seat_id=seat_id))
     db.flush()
+    event_queue.release(db, user.id, order.event_id)  # trả chỗ phòng chờ, khoá sau cùng
     return order
+
+
+def order_discount(db: Session, order: Order, coupon: Any) -> tuple[int, str | None]:
+    """(số tiền giảm, mã) của một đơn đang giữ; vé bán lại không dùng mã giảm giá"""
+    if order.kind == "resale":
+        if isinstance(coupon, str) and coupon.strip():
+            raise HTTPException(400, "Mã giảm giá không áp dụng cho vé bán lại")
+        return 0, None
+    return _discount(db, coupon, order.subtotal)
+
+
+def check_ready(db: Session, order: Order) -> None:
+    """Đơn đang giữ đã đủ người nhận vé + câu trả lời bắt buộc (kiểm trước khi khách chuyển tiền)"""
+    validate_buyer_info({"name": order.buyer_name, "email": order.buyer_email, "phone": order.buyer_phone})
+    if order.kind != "resale":  # BTC không hỏi người mua lại
+        _require_answers(db, order)
 
 
 def _require_answers(db: Session, order: Order) -> None:
@@ -650,6 +677,7 @@ def hold_json(db: Session, order: Order) -> dict:
     from app.models.questions import OrderAnswer  # import muộn: tránh vòng import khi nạp services
 
     from app.models.questions import EventQuestion
+    from app.services import payments  # import muộn: payments import booking
 
     answers = {qid: (json.loads(value) if kind == "multi" else value)  # nhiều lựa chọn: trả về danh sách
                for qid, value, kind in db.execute(
@@ -664,4 +692,5 @@ def hold_json(db: Session, order: Order) -> dict:
         "startTime": hhmm(show.starts_at), "endTime": hhmm(show.end_time), "venue": ev.venue, "address": ev.address, "banner": ev.banner_url or (ev.intro_images[0] if ev.intro_images else None) or ev.poster_url,
         "items": items, "seats": seats, "subtotal": order.subtotal, "discount": order.discount,
         "coupon": order.coupon_code, "total": order.total, "buyer": buyer, "answers": answers,
+        "payment": payments.public_config(),
     }

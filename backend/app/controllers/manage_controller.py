@@ -1,12 +1,13 @@
 """Controller — xử lý request/response cho routers/manage.py: API Ban tổ chức & Quản trị sàn — giống server/manage.js của bản Node"""
 import re
+from fastapi import BackgroundTasks
 from sqlalchemy.orm import Session
 from app.middlewares.auth import public_user
 from app.models.users import User
 from app.middlewares.errors import not_found
 from sqlalchemy import select
 from app.models.catalog import Event
-from app.services import admin_tools, manage
+from app.services import admin_tools, manage, notify
 from app.schemas.manage import OrganizerIn, OrganizerProfileIn, ReviewIn
 
 
@@ -47,7 +48,7 @@ def admin_overview(_admin: User, db: Session) -> dict:
     return manage.overview(db)
 
 
-def admin_review(event_id: str, body: ReviewIn, _admin: User, db: Session) -> dict:
+def admin_review(event_id: str, body: ReviewIn, _admin: User, db: Session, tasks: BackgroundTasks) -> dict:
     # POST /admin/events/{event_id}/review
     if not re.fullmatch(r"[0-9]{1,10}", event_id) or int(event_id) > 2_147_483_647:
         raise not_found(manage.REVIEW_NOT_FOUND)
@@ -62,6 +63,7 @@ def admin_review(event_id: str, body: ReviewIn, _admin: User, db: Session) -> di
     except Exception:
         db.rollback()
         raise
+    notify.event_reviewed(tasks, db, int(event_id))
     return result
 
 

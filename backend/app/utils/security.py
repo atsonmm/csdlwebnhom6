@@ -6,6 +6,7 @@ import hmac
 import os
 
 _N, _R, _P, _DKLEN = 16384, 8, 1, 64
+NO_PASSWORD = ""  # users.password_hash của tài khoản tạo bằng Google, chưa đặt mật khẩu: verify_password luôn trả False
 
 
 def _scrypt(password: str, salt: bytes) -> bytes:

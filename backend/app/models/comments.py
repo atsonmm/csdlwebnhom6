@@ -22,6 +22,7 @@ TABLE_COMMENTS = {
     "orders": "Đơn hàng; total = subtotal − discount (Ban tổ chức chịu giảm giá)",
     "order_items": "Dòng đơn hàng: hạng vé × số lượng, price là giá tại thời điểm mua",
     "tickets": "Vé điện tử; mỗi vé một mã check-in riêng",
+    "event_queue": "Phòng chờ theo sự kiện: người đang mua (active) và người đang xếp hàng (waiting); id tăng dần là thứ tự",
     "event_questions": "Câu hỏi khi đặt vé do ban tổ chức dựng cho từng sự kiện (đồng ý điều khoản, nhập chữ, chọn một)",
     "order_answers": "Câu trả lời của người mua cho một đơn; label_snapshot chụp lại nhãn câu hỏi lúc trả lời",
     "resale_listings": "Tin bán lại vé của khách: các vé cùng suất, cùng hạng; giá mỗi vé không cao hơn giá gốc",
@@ -29,5 +30,6 @@ TABLE_COMMENTS = {
     "admin_audit_log": "Nhật ký thao tác của Admin: duyệt / huỷ sự kiện, chuyển tiền, khoá tài khoản, gỡ tin bán lại — ghi cùng transaction với thao tác",
     "resale_earnings": "Sổ tiền bán lại (escrow): mỗi đơn mua lại đã trả một dòng gross / phí / net cho người bán; sàn giữ tới khi sự kiện diễn xong",
     "resale_withdrawals": "Yêu cầu rút tiền bán lại của người bán (khách thường): chờ xử lý → Admin đánh dấu đã chuyển hoặc từ chối",
+    "bank_transactions": "Tiền chuyển khoản SePay báo về: khớp đơn nào, hay cần đối soát (thiếu tiền, trễ hạn, trùng, không rõ)",
     "withdrawals": "Yêu cầu rút tiền của Ban tổ chức: chờ xử lý → Admin đánh dấu đã chuyển hoặc từ chối (kèm lý do)",
 }

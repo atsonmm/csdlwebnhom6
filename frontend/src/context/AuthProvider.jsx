@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { api } from '@/services/api'
 import AuthModal from '../components/auth/AuthModal'
+import MailNotice from '../components/auth/MailNotice'
 
 export const AuthContext = createContext(null)
 
@@ -19,6 +20,7 @@ export function AuthProvider({ children }) {
   const [ready, setReady] = useState(false)
   const [resetToken] = useState(readResetToken)
   const [view, setView] = useState(() => (resetToken ? 'reset' : null))
+  const [mailedTo, setMailedTo] = useState(null) // email của tài khoản vừa tạo, đã được gửi thư đầu tiên
   const pending = useRef(null)
 
   // Xoá ?reset= khỏi thanh địa chỉ để token không nằm lại trong lịch sử trình duyệt
@@ -40,9 +42,10 @@ export function AuthProvider({ children }) {
     }
   }, [])
 
-  /** Gọi sau khi API đăng nhập / đăng ký thành công */
-  const login = useCallback((u) => {
+  /** Gọi sau khi API đăng nhập / đăng ký thành công. mailed: máy chủ vừa gửi thư chào mừng (chỉ với tài khoản mới) */
+  const login = useCallback((u, mailed) => {
     setUser(u)
+    setMailedTo(mailed ? u.email : null)
     setView(null)
     const next = pending.current
     pending.current = null
@@ -54,6 +57,7 @@ export function AuthProvider({ children }) {
       await api('/auth/logout', { method: 'POST' })
     } finally {
       setUser(null)
+      setMailedTo(null)
     }
   }, [])
 
@@ -83,6 +87,7 @@ export function AuthProvider({ children }) {
     <AuthContext.Provider value={value}>
       {children}
       <AuthModal view={view} resetToken={resetToken} onViewChange={setView} onClose={closeAuth} onSuccess={login} />
+      <MailNotice email={mailedTo} onClose={() => setMailedTo(null)} />
     </AuthContext.Provider>
   )
 }

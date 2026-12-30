@@ -29,8 +29,8 @@ def test_detail_matches_legacy_event(api, legacy):
     r = api.get(f"/api/events/{legacy['slug']}")
     assert r.status_code == 200
     body = r.json()
-    assert body["organizer"].pop("id") is None  # sự kiện của sàn: không có trang Ban tổ chức
     assert body["organizer"].pop("logoUrl") is None  # migration 0010 chỉ THÊM khoá logoUrl (sự kiện của sàn: không có logo)
+    assert body["organizer"].pop("id") is None  # chỉ sự kiện của Ban tổ chức thật mới có id → trang hồ sơ công khai
     assert {k: body[k] for k in FIELDS} == {k: legacy[k] for k in FIELDS}
     assert body["status"] == expected_status(legacy)
     assert body["resaleCount"] == 0  # chưa có tin bán lại nào

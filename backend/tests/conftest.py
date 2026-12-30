@@ -35,6 +35,16 @@ def no_real_email(monkeypatch):
     """Test không bao giờ gửi email thật, kể cả khi backend/.env đã cấu hình SMTP"""
     monkeypatch.setattr(settings, "smtp_host", "")
     monkeypatch.setattr(settings, "public_url", "")
+    monkeypatch.setattr(settings, "google_client_id", "")
+
+
+@pytest.fixture(autouse=True)
+def no_real_bank(monkeypatch):
+    """Test chạy ở chế độ thanh toán mô phỏng, trừ test tự bật tài khoản nhận tiền"""
+    from pydantic import SecretStr
+
+    monkeypatch.setattr(settings, "bank_account", "")
+    monkeypatch.setattr(settings, "sepay_webhook_key", SecretStr(""))
 
 
 @pytest.fixture(scope="session")

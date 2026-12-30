@@ -1,6 +1,6 @@
 """Truy vấn danh mục từ PostgreSQL. Chỉ trả dữ liệu công khai:
 sự kiện đã duyệt và active, suất và hạng vé active."""
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Literal
 
 from sqlalchemy import Select, exists, func, select
@@ -11,13 +11,15 @@ from app.models.catalog import HOME_SECTIONS, Event, HomeSlot, MapGroup, MapSeat
 from app.models.sales import Coupon, SeatHold
 from app.models.users import Organizer
 from app.config.rules import MAX_PER_ORDER
-from app.services.stock import show_stats, tier_stats
+from app.services.stock import open_stock, show_stats, tier_stats
 from app.schemas.catalog import Availability, Category, CouponOut, EventCard, HomeCard, EventDetail, OrganizerOut, ShowOut, TierOut, TierRemaining
 from app.utils.textnorm import normalize_vi
 from app.utils.timefmt import hhmm, iso_vn
 
 DEFAULT_ORG_BIO = "Ban tổ chức trên TicketNow."
 RELATED_LIMIT = 4
+NEW_FOR = timedelta(days=7)  # "mới mở bán" trong 7 ngày đầu
+LOW_SHARE = 0.1  # "sắp hết vé" khi còn từ 10% số vé trở xuống
 
 
 # ---------------------------------------------------------------- danh mục, mã giảm giá
@@ -50,8 +52,26 @@ def _sale_status(ev: Event, now: datetime) -> str:
     return "coming" if ev.sale_start is not None and ev.sale_start > now else "on-sale"
 
 
+def sale_state(*, now: datetime, last_show: datetime, sale_start: datetime | None, sale_end: datetime | None,
+               remaining: int, capacity: int) -> str:
+    """Tình trạng bán để hiện nhãn trên thẻ. remaining / capacity chỉ tính các suất chưa diễn."""
+    if last_show <= now:
+        return "ended"
+    if sale_start is not None and sale_start > now:
+        return "coming"
+    if remaining <= 0:
+        return "sold-out"
+    if sale_end is not None and sale_end <= now:
+        return "closed"
+    if remaining <= capacity * LOW_SHARE:
+        return "low"
+    if sale_start is not None and now - sale_start <= NEW_FOR:
+        return "new"
+    return "on-sale"
+
+
 def _cards(db: Session, events: list[Event]) -> list[EventCard]:
-    """Dựng thẻ cho nhiều sự kiện bằng 3 truy vấn (không truy vấn lặp theo từng sự kiện)"""
+    """Dựng thẻ cho nhiều sự kiện bằng vài truy vấn gộp (không truy vấn lặp theo từng sự kiện)"""
     if not events:
         return []
     ids = [e.id for e in events]
@@ -68,9 +88,11 @@ def _cards(db: Session, events: list[Event]) -> list[EventCard]:
 
     resale = resale_counts(db, ids)
     now = datetime.now(timezone.utc)
+    stock = open_stock(db, events, now)
     cards = []
     for e in events:
         first = shows[e.id][0]
+        remaining, capacity = stock.get(e.id, (0, 0))
         cards.append(
             EventCard(
                 slug=e.slug,
@@ -83,8 +105,11 @@ def _cards(db: Session, events: list[Event]) -> list[EventCard]:
                 start_time=hhmm(first.starts_at),
                 min_price=min_price.get(e.id, 0),
                 status=_sale_status(e, now),
+                sale_state=sale_state(now=now, last_show=shows[e.id][-1].starts_at, sale_start=e.sale_start,
+                                      sale_end=e.ticket_sale_end_at, remaining=remaining, capacity=capacity),
                 sale_opens_at=iso_vn(e.sale_start),
                 poster_url=e.poster_url,
+                banner_url=e.banner_url,
                 resale_count=resale.get(e.id, 0),  # 0016: vé đang bán lại thật (tin còn mở)
             )
         )
@@ -110,11 +135,10 @@ def _organizer(db: Session, ev: Event) -> OrganizerOut:
 
 
 def _related(db: Session, ev: Event, limit: int = RELATED_LIMIT) -> list[EventCard]:
-    others = db.scalars(public_events_query().where(Event.id != ev.id)).all()
-    cards = _cards(db, list(others))
-    score = {c.slug: 2 * (c.category == ev.category_id) + (c.city == ev.city) for c in cards}
-    cards.sort(key=lambda c: (-score[c.slug], c.start))
-    return cards[:limit]
+    others = list(db.scalars(public_events_query().where(Event.id != ev.id)))
+    shows = _active_shows(db, [e.id for e in others])
+    others.sort(key=lambda e: (-2 * (e.category_id == ev.category_id) - (e.city == ev.city), shows[e.id][0].starts_at))
+    return _cards(db, others[:limit])  # chọn trước, chỉ dựng thẻ cho các sự kiện được hiện
 
 
 def get_event_detail(db: Session, slug: str) -> EventDetail | None:
@@ -122,6 +146,13 @@ def get_event_detail(db: Session, slug: str) -> EventDetail | None:
     if ev is None:
         return None
     return build_event_detail(db, ev)
+
+
+def is_sold_out(db: Session, ev: Event) -> bool:
+    """Mọi suất chưa diễn đều hết vé (tính cả vé đang được giữ)"""
+    now = datetime.now(timezone.utc)
+    open_ids = {s.id for s in _active_shows(db, [ev.id])[ev.id] if s.starts_at > now}
+    return not any(st.remaining > 0 for (_e, sid, _t), st in show_stats(db, [ev]).items() if sid in open_ids)
 
 
 def build_event_detail(db: Session, ev: Event, *, with_related: bool = True) -> EventDetail:
@@ -179,7 +210,6 @@ def build_event_detail(db: Session, ev: Event, *, with_related: bool = True) -> 
         max_per_order=MAX_PER_ORDER,
         sold_out=sold_out,
         related=_related(db, ev) if with_related else [],
-        banner_url=ev.banner_url,
         intro_images=list(ev.intro_images or []),
         is_online=bool(ev.is_online),
         terms=ev.terms_and_conditions,

@@ -9,10 +9,8 @@ import { useTranslation } from 'react-i18next'
 export default function Logo({ variant = 'ticket', href = '/', asStatic = false, className }) {
   const { t } = useTranslation()
   const { pathname } = useLocation()
-  // Đang ở đúng trang đích thì đường dẫn không đổi nên trang không tự cuộn: phải tự đưa về đầu trang
-  const toTop = () => {
-    if (pathname === href) window.scrollTo({ top: 0, behavior: 'smooth' })
-  }
+  // Đang ở đúng trang đó thì đường dẫn không đổi, App không tự cuộn → logo tự đưa về đầu trang
+  const toTop = () => pathname === href && window.scrollTo({ top: 0, behavior: 'smooth' })
   if (asStatic) {
     // Không bấm được (khung thanh toán tập trung): tránh rời đơn đang giữ chỗ nhầm
     return (

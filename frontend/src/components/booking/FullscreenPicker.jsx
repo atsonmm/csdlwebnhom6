@@ -11,11 +11,11 @@ const SOLD_COLOR = '#4b5a50'
 /**
  * Bước chọn vé TOÀN MÀN HÌNH (kiểu Ticketbox): trái = sơ đồ lấp kín, phải = thông tin suất diễn, bảng giá,
  * vé đã chọn và nút tiếp tục. Chỉ lo bố cục — mọi trạng thái nằm ở BookingPage (dễ thay giao diện sau này).
- * children = sơ đồ; panels = khung chọn khu / ghế của sơ đồ kiểu cũ (không phải vector), hiện trong cột phải.
+ * timer = đồng hồ chọn vé (phòng chờ); onBack = trả chỗ khi bấm Trở về. children = sơ đồ; panels = khung chọn khu / ghế của sơ đồ kiểu cũ (không phải vector), hiện trong cột phải.
  */
 export default function FullscreenPicker({
   event, show, backTo, title, hint, shows, onShowChange, tiers, highlight, onHover, onPick,
-  lines, count, total, buttonLabel, onContinue, onRemoveLine, panels, children,
+  lines, count, total, buttonLabel, onContinue, onRemoveLine, panels, timer, onBack, children,
 }) {
   const { t } = useTranslation()
   // khoá cuộn trang phía sau trong lúc mở
@@ -35,14 +35,14 @@ export default function FullscreenPicker({
       {/* ---------- Sơ đồ ---------- */}
       <div className="relative flex h-[58dvh] min-h-0 flex-col lg:h-auto lg:flex-1">
         <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-start justify-between gap-3 bg-gradient-to-b from-[#0f1a14] via-[#0f1a14]/80 to-transparent px-4 pb-6 pt-3">
-          <Link to={backTo} className="pointer-events-auto inline-flex items-center gap-1.5 text-sm font-bold text-bg hover:text-white">
+          <Link to={backTo} onClick={onBack} className="pointer-events-auto inline-flex items-center gap-1.5 text-sm font-bold text-bg hover:text-white">
             <ArrowLeft className="size-5" /> {t('Trở về')}
           </Link>
           <div className="text-center">
             <p className="text-base text-bg sm:text-lg font-semibold">{title}</p>
             <p className="text-xs text-bg/80 sm:text-sm">{hint}</p>
           </div>
-          <span className="w-16" />
+          <span className="flex min-w-16 justify-end">{timer}</span>
         </div>
         <div className="min-h-0 flex-1">{children}</div>
       </div>

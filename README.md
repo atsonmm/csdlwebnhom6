@@ -46,6 +46,8 @@ cd backend
 ```
 
 Gắn ảnh minh hoạ cho sự kiện mẫu chưa có ảnh (không đụng ảnh Ban tổ chức tải lên): `cd backend && .venv/Scripts/python.exe -m app.seed_images --apply`.
+
+CSDL cũ còn hiện `[ĐỊA ĐIỂM]`, `[BAN TỔ CHỨC]`: `cd backend && .venv/Scripts/python.exe -m app.fill_venues --apply` (không đụng ngày diễn, vé, đơn). Địa điểm và ban tổ chức mẫu là hư cấu.
 Ảnh ở `backend/seed/images/`, giấy phép mở; tác giả và giấy phép hiện ở trang `/nguon-anh`. Thêm ảnh thì thêm dòng vào `frontend/src/constants/imageCredits.json`.
 
 Kiểm tra nhanh sau khi dựng / deploy (chỉ đọc): `python scripts/smoke_release.py --base-url http://localhost:5173`
@@ -53,7 +55,7 @@ Kiểm tra nhanh sau khi dựng / deploy (chỉ đọc): `python scripts/smoke_r
 ## Máy chủ & dữ liệu
 
 - **API:** `backend/` (FastAPI). Mọi đường dẫn bắt đầu bằng `/api`; tài liệu tự sinh ở http://localhost:8000/docs.
-- **Cơ sở dữ liệu:** PostgreSQL — 29 bảng + 2 VIEW (migration 0025), có khoá ngoại / CHECK / chú thích tiếng Việt; lược đồ ở `database/schema.sql`, ERD xem bằng pgAdmin.
+- **Cơ sở dữ liệu:** PostgreSQL — 31 bảng + 2 VIEW (migration 0029), có khoá ngoại / CHECK / chú thích tiếng Việt; lược đồ ở `database/schema.sql`, ERD xem bằng pgAdmin.
   Toàn bộ danh mục sự kiện (sự kiện, suất diễn, hạng vé, sơ đồ khu/ghế, trang chủ, mã giảm giá) nằm trong CSDL.
 - **Tài khoản:** mật khẩu mã hoá bằng scrypt; phiên đăng nhập lưu bằng cookie `httpOnly` (30 ngày); sai mật khẩu 5 lần thì khoá 15 phút;
   quên mật khẩu, đăng ký và chatbot giới hạn số lần gọi theo IP (`app/middlewares/ratelimit.py`).
@@ -63,7 +65,9 @@ Kiểm tra nhanh sau khi dựng / deploy (chỉ đọc): `python scripts/smoke_r
 
 Danh sách API đầy đủ: `backend/README.md` (mục 8–11) hoặc collection Postman `backend/postman/ticketnow.postman_collection.json`.
 
-**Chưa làm (cần tài khoản dịch vụ bên ngoài):** cổng thanh toán thật (VNPay/MoMo…), gửi email/SMS.
+**Thanh toán:** chuyển khoản VietQR, tự sinh vé khi SePay báo tiền về; bản demo chỉ thu tối đa 5.000 ₫ mỗi đơn. Cách bật: `docs/TRIEN_KHAI_DOCKER.md` mục J. Chưa cấu hình thì thanh toán là mô phỏng.
+
+**Chưa làm:** thanh toán thẻ / ví điện tử thật (VNPay, MoMo…), gửi SMS.
 
 ## 3 giao diện & phân quyền
 

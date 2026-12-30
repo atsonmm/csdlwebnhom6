@@ -6,6 +6,7 @@
 Chỉ tính hạng vé và suất diễn đang active."""
 from collections import defaultdict
 from dataclasses import dataclass
+from datetime import datetime
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -81,6 +82,32 @@ def show_stats(db: Session, events: list[Event], show_id: str | None = None) -> 
             for sid in shows.get(eid, []):
                 presold, sold = held.get((eid, sid, g), (0, 0))
                 out[(eid, sid, tid)] = _stat(cap, presold, sold)
+    return out
+
+
+def open_stock(db: Session, events: list[Event], now: datetime) -> dict[int, tuple[int, int]]:
+    """event_id → (còn lại, sức chứa) cộng mọi suất CHƯA diễn; dùng cho nhãn trên thẻ sự kiện.
+    Cùng quy tắc với show_stats, nhưng sự kiện không có ghế được cộng ngay trong CSDL vì trang chủ gọi rất nhiều."""
+    ids = [e.id for e in events]
+    if not ids:
+        return {}
+    cap = func.coalesce(TierStock.capacity, TicketTier.capacity)
+    used = func.coalesce(TierStock.presold + TierStock.sold, 0)
+    rows = db.execute(
+        select(TicketTier.event_id, func.sum(func.greatest(0, cap - used)), func.sum(cap), func.bool_or(TicketTier.seated))
+        .join(Show, (Show.event_id == TicketTier.event_id) & Show.active & (Show.starts_at > now))
+        .outerjoin(TierStock, (TierStock.event_id == TicketTier.event_id) & (TierStock.show_id == Show.id)
+                   & (TierStock.tier_id == TicketTier.id))
+        .where(TicketTier.event_id.in_(ids), TicketTier.active).group_by(TicketTier.event_id)).all()
+    out = {eid: (int(left), int(total)) for eid, left, total, seated in rows if not seated}
+    seated = [e for e in events if e.id in {r[0] for r in rows if r[3]}]
+    if seated:
+        open_shows = set(db.execute(select(Show.event_id, Show.id).where(
+            Show.event_id.in_([e.id for e in seated]), Show.active, Show.starts_at > now)))
+        for (eid, sid, _t), st in show_stats(db, seated).items():
+            if (eid, sid) in open_shows:
+                left, total = out.get(eid, (0, 0))
+                out[eid] = (left + st.remaining, total + st.capacity)
     return out
 
 

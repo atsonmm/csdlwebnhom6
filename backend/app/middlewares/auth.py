@@ -33,7 +33,8 @@ def new_token() -> str:
 def public_user(u: User | None) -> dict | None:
     if u is None:
         return None
-    return {"id": u.id, "name": u.name, "email": u.email, "phone": u.phone, "role": u.role or "customer"}
+    return {"id": u.id, "name": u.name, "email": u.email, "phone": u.phone, "role": u.role or "customer",
+            "avatarUrl": u.avatar_url}
 
 
 def _cookie_kwargs() -> dict:

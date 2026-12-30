@@ -6,6 +6,8 @@ import { useEscapeKey, useLockBodyScroll } from '@/hooks'
 import { cn } from '@/utils/utils'
 import { useToast } from '@/components/common/Toast'
 import { PasswordStrength, SubmitButton, TextField, validateIdentifier, validatePassword } from './fields'
+import GoogleSignIn from './GoogleSignIn'
+import { SpamHint } from './MailNotice'
 import { useTranslation } from 'react-i18next'
 
 const TITLES = {
@@ -63,6 +65,58 @@ function useSubmit() {
     }
   }
   return { loading, error, setError, run }
+}
+
+/* ==================== Google ==================== */
+/** Form thường, bên dưới là nút Google; email đã có tài khoản mật khẩu (409) → hỏi mật khẩu một lần để liên kết. children: form thường, ẩn khi đang liên kết */
+function WithGoogle({ onViewChange, onSuccess, children }) {
+  const { t: tr } = useTranslation()
+  const toast = useToast()
+  const [credential, setCredential] = useState(null) // khác null: đang chờ mật khẩu để liên kết
+  const [password, setPassword] = useState('')
+  const { loading, error, setError, run } = useSubmit()
+
+  const signIn = (token, pass) =>
+    run(async () => {
+      try {
+        const { user, mailed } = await api('/auth/google', { method: 'POST', body: { credential: token, password: pass } })
+        onSuccess(user, mailed)
+        toast(tr('Xin chào, {{name}}! 🎉', { name: user.name }))
+      } catch (err) {
+        if (err.status !== 409) throw err
+        setCredential(token)
+      }
+    })
+
+  if (credential) {
+    return (
+      <form
+        noValidate
+        className="space-y-4"
+        onSubmit={(e) => {
+          e.preventDefault()
+          if (password) signIn(credential, password)
+        }}
+      >
+        <p className="text-sm text-muted">{tr('Email này đã có tài khoản. Nhập mật khẩu của tài khoản để liên kết với Google.')}</p>
+        <FormError message={error} />
+        <TextField label={tr('Nhập mật khẩu')} type="password" autoComplete="current-password" autoFocus value={password} onChange={(e) => { setPassword(e.target.value); setError('') }} />
+        <SubmitButton disabled={!password} loading={loading}>
+          {loading ? tr('Đang đăng nhập…') : tr('Liên kết và đăng nhập')}
+        </SubmitButton>
+        <button type="button" onClick={() => onViewChange('forgot')} className="mx-auto block text-sm font-semibold text-muted hover:text-ink">
+          {tr('Quên mật khẩu?')}
+        </button>
+      </form>
+    )
+  }
+  return (
+    <>
+      {children}
+      <GoogleSignIn onCredential={(token) => signIn(token, '')} />
+      {error && <div className="mt-4"><FormError message={error} /></div>}
+    </>
+  )
 }
 
 /* ==================== Đăng nhập ==================== */
@@ -150,11 +204,11 @@ function RegisterForm({ onViewChange, onSuccess, onPolicy }) {
     setTouched({ name: true, id: true, password: true, confirm: true })
     if (Object.values(errors).some(Boolean)) return
     run(async () => {
-      const { user } = await api('/auth/register', {
+      const { user, mailed } = await api('/auth/register', {
         method: 'POST',
         body: { name: form.name.trim(), identifier: form.id, password: form.password },
       })
-      onSuccess(user)
+      onSuccess(user, mailed)
       toast(tr('Tạo tài khoản thành công! Chào mừng bạn đến với TicketNow 🎟️'))
     })
   }
@@ -224,6 +278,7 @@ function ForgotForm({ onViewChange }) {
         <p className="text-sm text-muted">
           {tr('Nếu')} <b className="text-ink">{id.trim()}</b> {tr('đã đăng ký, liên kết đặt lại mật khẩu (hiệu lực 15 phút) đã được gửi tới đó.')}
         </p>
+        <SpamHint />
         {sent.devResetUrl && (
           <div className="rounded-sm border border-dashed border-line bg-bg p-3 text-left text-xs">
             <p className="tabular-nums font-semibold text-danger">{tr('CHẾ ĐỘ PHÁT TRIỂN')}</p>
@@ -349,7 +404,13 @@ export default function AuthModal({ view, resetToken, onViewChange, onClose, onS
         </div>
 
         <div className="overflow-y-auto px-6 py-6">
-          <Form key={view} token={resetToken} onViewChange={onViewChange} onSuccess={onSuccess} onPolicy={setPolicy} />
+          {view === 'login' || view === 'register' ? (
+            <WithGoogle key={view} onViewChange={onViewChange} onSuccess={onSuccess}>
+              <Form onViewChange={onViewChange} onSuccess={onSuccess} onPolicy={setPolicy} />
+            </WithGoogle>
+          ) : (
+            <Form key={view} token={resetToken} onViewChange={onViewChange} onSuccess={onSuccess} onPolicy={setPolicy} />
+          )}
           <p className="mt-6 text-xs leading-relaxed text-muted">
             {tr('Bằng việc tiếp tục, bạn đã đọc và đồng ý với')}{' '}
             <button type="button" onClick={() => setPolicy('terms')} className="font-semibold text-ok underline-offset-2 hover:underline">{tr('Điều khoản sử dụng')}</button> {tr('và')}{' '}

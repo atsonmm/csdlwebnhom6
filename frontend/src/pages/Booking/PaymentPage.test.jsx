@@ -4,6 +4,7 @@ import { beforeEach, expect, test, vi } from 'vitest'
 import { api } from '@/services/api'
 import { fixture } from '@/test/fixtures'
 import { fakeApi, renderPage } from '@/test/renderApp'
+import { DEFAULT_TERMS } from '@/pages/Organizer/create/questions'
 import { USER, makeHold } from './checkoutFixtures'
 import PaymentPage from './PaymentPage'
 
@@ -19,7 +20,7 @@ const PAID = {
   tickets: [{ code: 'AAAA-BBBB', name: 'Vé thường', price: 360000, seat: null }],
 }
 
-function serve({ confirm, hold = makeHold({ buyer: BUYER, answers: { terms: 'true' } }) } = {}) {
+function serve({ confirm, eventTerms = null, termsQuestion = DEFAULT_TERMS, hold = makeHold({ buyer: BUYER, answers: { terms: 'true' } }) } = {}) {
   api.mockImplementation(fakeApi({
     '/auth/me': { user: USER },
     '/orders': { orders: [] },
@@ -34,6 +35,8 @@ function serve({ confirm, hold = makeHold({ buyer: BUYER, answers: { terms: 'tru
       confirmed = opts.body
       return confirm ? confirm() : { order: PAID }
     },
+    '/events/ev-1': { terms: eventTerms },
+    '/events/ev-1/questions': { questions: [termsQuestion] },
     '/coupons/NHIP50': fixture('coupon-NHIP50'),
   }))
 }
@@ -257,4 +260,84 @@ test('resale order: needs the extra resale acknowledgement, has no coupon box an
   await userEvent.click(pay)
   await confirmTransfer()
   await waitFor(() => expect(confirmed).toEqual({ method: 'qr', coupon: '' }))
+})
+
+/* ---------- Đã nối tài khoản ngân hàng thật (máy chủ trả hold.payment) ---------- */
+const TRANSFER = { bank: 'MB Bank', account: '0123456789', holder: 'NGUYEN VAN A', amount: 5000, total: 720000, memo: 'TNHOLD0001', qr: '000201QRTHAT', auto: true }
+
+/** Máy chủ có tài khoản thật: paid() quyết định tiền đã về chưa */
+function serveBank({ transfer = TRANSFER, hold, paid = () => false } = {}) {
+  serve({ hold: makeHold({ buyer: BUYER, answers: { terms: 'true' }, payment: { auto: transfer.auto, maxAmount: 5000 }, ...hold }) })
+  const base = api.getMockImplementation()
+  api.mockImplementation((path, opts = {}) => {
+    if (path !== '/orders/TNHOLD0001/payment') return base(path, opts)
+    if (opts.method === 'POST') return Promise.resolve({ payment: transfer })
+    return Promise.resolve(paid() ? { status: 'paid', order: PAID } : { status: 'pending', order: null })
+  })
+}
+async function openQr() {
+  await userEvent.click(await screen.findByRole('checkbox', { name: CONSENT }))
+  await userEvent.click(screen.getByRole('button', { name: /^Tiếp tục thanh toán/ }))
+}
+
+test('real bank account: shows the server QR for the small amount, no "Tôi đã chuyển khoản"; tickets appear once the money arrives', async () => {
+  let arrived = false
+  serveBank({ paid: () => arrived })
+  open()
+  expect(await screen.findByRole('radio', { name: /QR ngân hàng/ })).toBeInTheDocument()
+  expect(screen.queryByRole('radio', { name: /Visa/ })).toBeNull()
+  expect(screen.queryByRole('radio', { name: /Ví điện tử/ })).toBeNull()
+  await openQr()
+  expect(await screen.findByText('0123456789')).toBeInTheDocument()
+  expect(document.querySelector('[data-qr-value="000201QRTHAT"]')).not.toBeNull()
+  expect(screen.getByText(/chỉ cần chuyển 5\.000/)).toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: /^Tôi đã chuyển khoản/ })).toBeNull()
+  await new Promise((r) => setTimeout(r, 3300)) // một lượt hỏi khi tiền chưa về
+  expect(screen.queryByRole('heading', { name: 'Đặt vé thành công!' })).toBeNull()
+  arrived = true
+  expect(await screen.findByRole('heading', { name: 'Đặt vé thành công!' }, { timeout: 4000 })).toBeInTheDocument()
+  expect(confirmed).toBeNull() // trình duyệt không tự xác nhận đơn
+}, 15000)
+
+test('bank account without auto-confirm: real QR, the buyer still confirms by hand', async () => {
+  serveBank({ transfer: { ...TRANSFER, auto: false } })
+  open()
+  await openQr()
+  await userEvent.click(await screen.findByRole('button', { name: /^Tôi đã chuyển khoản 5\.000/ }))
+  await waitFor(() => expect(confirmed).toEqual({ method: 'qr', coupon: '' }))
+})
+
+test('free order: nothing to transfer, confirmed straight away', async () => {
+  serveBank({ hold: { subtotal: 0, total: 0 } })
+  open()
+  await openQr()
+  await waitFor(() => expect(confirmed).toEqual({ method: 'qr', coupon: '' }))
+  expect(api.mock.calls.some(([path]) => path === '/orders/TNHOLD0001/payment')).toBe(false)
+})
+
+test('the event terms open for reading right at the payment step without ticking the box', async () => {
+  serve({ eventTerms: 'Không hoàn vé.\n\nMang CCCD.' })
+  open()
+  await userEvent.click(await screen.findByRole('button', { name: 'Điều khoản của sự kiện' }))
+  const dialog = screen.getByRole('dialog', { name: 'Điều khoản của sự kiện' })
+  expect(dialog).toHaveTextContent('Không hoàn vé.')
+  expect(dialog).toHaveTextContent('Mang CCCD.')
+  expect(dialog).not.toHaveTextContent(DEFAULT_TERMS.label)
+  await userEvent.keyboard('{Escape}')
+  expect(screen.queryByRole('dialog')).toBeNull()
+  expect(screen.getByRole('checkbox', { name: CONSENT })).not.toBeChecked()
+})
+
+test('terms the organizer wrote into the built-in question are shown at payment', async () => {
+  serve({ termsQuestion: { ...DEFAULT_TERMS, label: 'Tôi đủ 18 tuổi và đồng ý nội quy', help: 'Mang giấy tờ' } })
+  open()
+  await userEvent.click(await screen.findByRole('button', { name: 'Điều khoản của sự kiện' }))
+  expect(screen.getByRole('dialog')).toHaveTextContent('Tôi đủ 18 tuổi và đồng ý nội quyMang giấy tờ')
+})
+
+test('no event terms link when the event has none', async () => {
+  serve()
+  open()
+  await screen.findByRole('checkbox', { name: CONSENT })
+  expect(screen.queryByRole('button', { name: 'Điều khoản của sự kiện' })).toBeNull()
 })

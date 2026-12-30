@@ -10,6 +10,9 @@ export const buyerErrors = (buyer) => ({
   phone: PHONE_RE.test(buyer.phone.replace(/\s/g, '')) ? '' : tx('Số điện thoại không hợp lệ'),
 })
 
+/** Câu "Điều khoản và điều kiện" có sẵn ở mọi sự kiện: không hỏi ở Bảng câu hỏi, khách tích đồng ý một lần ở bước Thanh toán */
+export const TERMS_QUESTION = 'terms'
+
 /** Các câu hỏi bắt buộc chưa có câu trả lời (câu trả lời rỗng / chỉ khoảng trắng = chưa trả lời) */
 export const missingAnswers = (questions, answers) =>
   questions.filter((q) => {

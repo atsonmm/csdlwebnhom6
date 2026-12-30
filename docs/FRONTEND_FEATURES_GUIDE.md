@@ -769,6 +769,26 @@ Menu admin còn 5 nhóm (`/quan-tri?muc=<nhóm>&tab=<tab con>`): **Bàn làm vi�
 Response thêm `review` (camelCase như mọi API): `checklist:[{key,label,status:"pass"|"warn"|"fail",note}]` (8 mục: `media`, `description`, `schedule`, `pricing`, `capacity`, `bank`, `terms`, `duplicate`), `organizerStats:{events,approved,rejections,ticketsSold,joinedAt,locked,lockedReason}|null`, `duplicateEvents:[{id,title,status}]`, `previousRejection:{reason,at}|null`, `detail:{posterUrl,bannerUrl,isOnline,layout,venue,address,city,category,description[],notes[],terms,saleStart,saleEnd,shows[],tiers[],map,questions[]}`.
 Luật: mô tả (bỏ thẻ HTML) ≥300 pass / 100–299 warn / <100 fail · suất diễn: không suất tương lai hoặc đóng bán còn ≤2 giờ = fail, <24 giờ = warn · giá: lẫn hạng 0 ₫ = fail, toàn 0 ₫ = warn · có sơ đồ thì tổng chỗ (chỗ đứng + ghế) phải bằng tổng vé phát hành, không sơ đồ thì chỉ cần sức chứa > 0 · trùng = cùng tên (không phân biệt hoa thường) + địa điểm + giờ bắt đầu của một suất, với sự kiện đang chờ duyệt / đã duyệt khác. `previousRejection` lấy từ nhật ký `event_reject` (lý do nằm sau " — " trong `summary`; nên vẫn có khi BTC đã gửi lại và `reject_reason` bị xoá), không có thì dùng lý do đang lưu. `rejections` = số dòng nhật ký trả lại + hồ sơ `rejected` cũ chưa có nhật ký. UI: `Admin/components/EventPreview.jsx` + `ReviewParts.jsx` (2 cột: tab Hồ sơ chi tiết | Xem như khán giả, cột phải cố định; BTC bị khoá → khoá nút Duyệt; còn mục ✗ → hộp xác nhận; Trả lại có lý do nhanh, mục ✗ tick sẵn, tối đa 300 ký tự). Lý do trả lại giờ được ghi vào nhật ký thao tác.
 
+### 2.15 Phòng chờ theo từng sự kiện — ĐÃ XONG (2026-12-29, full-stack, migration 0028)
+
+Mỗi sự kiện cho tối đa `events.queue_limit` người (mặc định 50, từ 1 đến 1000) chọn vé / thanh toán cùng lúc. Còn chỗ thì vào thẳng; hết chỗ thì khách xếp hàng và tự được vào khi tới lượt: 5 phút chọn vé, rồi 15 phút thanh toán.
+
+| Method | Path | Body | Trả về / lỗi |
+|---|---|---|---|
+| POST | `/api/events/{slug}/queue` | — | Vào hàng hoặc lấy lại chỗ → `Queue`; 400 chưa mở bán · 401 · 404 · 409 đã đóng bán · 410 sự kiện đã bị huỷ |
+| GET | `/api/events/{slug}/queue` | — | Hỏi định kỳ sau `pollAfter` giây → `Queue`; cùng mã lỗi |
+| DELETE | `/api/events/{slug}/queue` | — | 204, trả chỗ ngay (đang giữ vé thì chỗ còn tới khi hủy đơn / hết giờ) |
+| GET | `/api/organizer/events/{id}/queue` | — | `{limit, active, waiting}`; 404 không phải sự kiện của mình |
+| PUT | `/api/organizer/events/{id}/queue` | `{limit}` | như GET, không phải duyệt lại; 400 ngoài 1–1000 |
+
+`Queue = {state:"waiting"|"active"|"none", code:"HC-000482"|null, ahead, aheadAtJoin, pickUntil, serverNow, soldOut, pollAfter:3|10}`. Đồng hồ đếm theo `pickUntil - serverNow`, không dùng giờ máy khách.
+
+- `POST /orders/hold` và `POST /orders` trả **409** "Chưa tới lượt bạn" hoặc "Đã hết thời gian chọn vé". Người gọi chưa vào hàng được xử lý như vừa vào. Vé bán lại không qua phòng chờ.
+- Đang chờ mà ngừng hỏi quá 120 giây (đóng trang, tắt màn hình) → `state: "none"`, xếp lại từ cuối. Hết 5 phút chọn vé: không ai chờ thì được thêm 5 phút, có người chờ thì về cuối hàng.
+- Chỗ được trả khi thanh toán, hủy đơn, hết hạn, chuyển sang mua vé bán lại, hoặc sự kiện bị hủy.
+- Khoá: `pg_advisory_xact_lock(28, event_id)` lấy trước mọi khoá khác, chỉ lúc vào hàng / cho người đầu hàng vào; dòng `event_queue` khoá sau cùng trong transaction đặt vé. Kiểm thử 2 kết nối thật: `backend/tests/test_event_queue_concurrency.py`.
+- UI: `components/booking/WaitingRoom.jsx` (phủ toàn trang), `PickTimer.jsx`, `hooks/useEventQueue.js`, `services/queue.js`; ô của Ban tổ chức: `pages/Organizer/components/QueueLimit.jsx`.
+
 ## 3. Gợi ý khi tự custom giao diện
 
 1. **Giữ hợp đồng, đổi trình bày.** Tên prop, đường dẫn API, các giá trị `status` / `phase` và nhãn trong `frontend/src/utils/status.js` là chung cho cả 3 giao diện. Muốn đổi chữ trên con dấu thì sửa một chỗ đó.

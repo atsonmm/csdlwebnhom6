@@ -4,3 +4,5 @@ psycopg[binary]>=3.2
 alembic>=1.14
 pydantic-settings>=2.6
 anthropic>=2.0
+segno>=1.6
+pyjwt[crypto]>=2.10
