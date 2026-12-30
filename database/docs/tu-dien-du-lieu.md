@@ -321,7 +321,7 @@ Khu vực trên sơ đồ.
 
 | Cột | Kiểu | Bắt buộc | Khoá | Ý nghĩa |
 |---|---|---|---|---|
-| `map_id` | varchar(60) | có | PK; FK → `map_groups`, `venue_maps` | Sơ đồ. |
+| `map_id` | varchar(60) | có | PK; FK → `venue_maps`, `map_groups` | Sơ đồ. |
 | `id` | varchar(60) | có | PK | Mã khu. |
 | `label` | text | có |  | Tên khu. |
 | `group_id` | varchar(60) | có | FK → `map_groups` | Thuộc nhóm giá nào. |
@@ -341,7 +341,7 @@ Từng ghế trên sơ đồ.
 
 | Cột | Kiểu | Bắt buộc | Khoá | Ý nghĩa |
 |---|---|---|---|---|
-| `map_id` | varchar(60) | có | PK; FK → `map_groups`, `venue_maps` | Sơ đồ. |
+| `map_id` | varchar(60) | có | PK; FK → `venue_maps`, `map_groups` | Sơ đồ. |
 | `id` | varchar(30) | có | PK | Mã ghế. |
 | `section` | varchar(20) | có |  | Khu chứa ghế. |
 | `row_label` | varchar(10) | có |  | Tên hàng. |
@@ -524,3 +524,29 @@ Phòng chờ của sự kiện đông người mua.
 Quy tắc đáng chú ý:
 
 - Mỗi người chỉ có một chỗ cho mỗi sự kiện.
+
+## Thanh toán chuyển khoản
+
+### `bank_transactions`
+
+Mỗi khoản tiền vào do SePay báo về.
+
+| Cột | Kiểu | Bắt buộc | Khoá | Ý nghĩa |
+|---|---|---|---|---|
+| `id` | integer | có | PK | Mã dòng. |
+| `provider_id` | bigint | có | UNIQUE | Mã giao dịch phía SePay. |
+| `order_id` | varchar(20) |  | FK → `orders` | Đơn khớp được, nếu có. |
+| `amount` | bigint | có |  | Số tiền nhận. |
+| `content` | varchar(500) | có |  | Nội dung chuyển khoản. |
+| `reference` | varchar(100) |  |  | Mã tham chiếu ngân hàng. |
+| `status` | varchar(10) | có |  | `matched` đã ra vé, `short` thiếu tiền, `late` quá hạn, `duplicate` trả trùng, `unknown` không rõ đơn. |
+| `received_at` | timestamptz | có |  | Lúc nhận báo. |
+| `resolution` | varchar(10) |  |  | `refunded` đã hoàn tay, `ignored` không phải tiền vé. |
+| `resolved_at` | timestamptz |  |  | Lúc Admin xử lý. |
+| `resolved_by` | integer |  | FK → `users` | Admin xử lý. |
+| `resolution_note` | varchar(300) |  |  | Ghi chú. |
+
+Quy tắc đáng chú ý:
+
+- `provider_id` là duy nhất nên SePay gửi lại cũng không sinh vé hai lần.
+- Khoản đã ra vé thì không được đánh dấu hoàn tiền hay bỏ qua.
