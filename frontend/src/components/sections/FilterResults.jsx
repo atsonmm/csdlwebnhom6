@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { categories } from '@/constants/navigation'
 import { useEvents } from '@/hooks/useEvent'
 import { toTicketCard } from '@/utils/cards'
-import { countFilters, filterEvents, readEventFilter } from '@/utils/eventFilter'
+import { SORTS, countFilters, filterEvents, readEventFilter, sortEvents } from '@/utils/eventFilter'
 import TicketCard from '@/components/cards/TicketCard'
 import Button from '@/components/common/Button'
 import Section from '@/components/common/Section'
@@ -15,6 +15,7 @@ const NO_FILTER = readEventFilter(new URLSearchParams())
 /**
  * Danh sách sự kiện của trang /su-kien: theo danh mục, theo từ khoá, hoặc tất cả khi không lọc gì.
  * filter / onFilter: các ô lọc ngày, giá, thành phố, trạng thái — lọc ngay trên danh sách đã tải.
+ * Ô sắp xếp luôn hiện, kể cả trên điện thoại; "Xoá bộ lọc" đưa về thứ tự mặc định.
  * Tự cuộn tới khi danh mục hoặc từ khoá thay đổi.
  */
 export default function FilterResults({ category, query, filter = NO_FILTER, onFilter = () => {}, onClear }) {
@@ -23,7 +24,7 @@ export default function FilterResults({ category, query, filter = NO_FILTER, onF
   const cat = categories.find((c) => c.id === category)
   const { events, loading, error } = useEvents(category ? { category, limit: 200 } : { q: query || '', limit: 200 })
 
-  const results = filterEvents(events, filter)
+  const results = sortEvents(filterEvents(events, filter), filter.sort)
   const filtering = Boolean(category || query || countFilters(filter))
   // Thành phố có sự kiện trong danh sách, nhiều sự kiện đứng trước; thành phố trên địa chỉ luôn có mặt để ô chọn hiện đúng
   const cities = useMemo(() => {
@@ -49,7 +50,23 @@ export default function FilterResults({ category, query, filter = NO_FILTER, onF
         )}
       >
         <EventFilters value={filter} cities={cities} onChange={onFilter} />
-        <p className="-mt-2 mb-5 text-sm text-muted">{loading ? t('Đang tìm…') : error ? t('Không tìm được: {{error}}', { error }) : t('Tìm thấy {{count}} sự kiện', { count: results.length })}</p>
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+          <p className="text-sm text-muted">{loading ? t('Đang tìm…') : error ? t('Không tìm được: {{error}}', { error }) : t('Tìm thấy {{count}} sự kiện', { count: results.length })}</p>
+          <label className="flex items-center gap-2 text-sm text-muted">
+            <span className="shrink-0">{t('Sắp xếp')}</span>
+            <select
+              value={filter.sort}
+              onChange={(e) => onFilter({ sort: e.target.value })}
+              className="h-11 min-w-0 rounded-sm border border-line bg-surface px-3 text-sm text-ink outline-none focus:border-accent"
+            >
+              {SORTS.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {t(s.label)}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
         {loading ? null : results.length ? (
           <div key={category || query} className="grid animate-pop grid-cols-1 gap-5 min-[480px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
             {results.map((e) => (

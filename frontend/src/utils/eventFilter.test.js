@@ -1,12 +1,12 @@
 import { describe, expect, test } from 'vitest'
-import { countFilters, eventListPath, filterEvents, readEventFilter } from './eventFilter'
+import { countFilters, eventListPath, filterEvents, readEventFilter, sortEvents } from './eventFilter'
 
 const ev = (slug, over = {}) => ({ slug, start: '2026-12-30T19:30:00+07:00', minPrice: 300_000, city: 'Hà Nội', saleState: 'on-sale', ...over })
 const slugs = (list, filter, now) => filterEvents(list, filter, now).map((e) => e.slug)
 
 describe('địa chỉ ↔ bộ lọc', () => {
   test('đi và về giữ nguyên', () => {
-    const f = { category: 'nhac-song', query: '', day: 'tu-chon', from: '2026-12-01', to: '2026-12-31', price: '200-500', city: 'Hà Nội', status: 'dang-ban' }
+    const f = { category: 'nhac-song', query: '', day: 'tu-chon', from: '2026-12-01', to: '2026-12-31', price: '200-500', city: 'Hà Nội', status: 'dang-ban', sort: 'gia-tang' }
     expect(readEventFilter(new URLSearchParams(eventListPath(f).split('?')[1]))).toEqual(f)
     expect(countFilters(f)).toBe(4)
   })
@@ -17,7 +17,7 @@ describe('địa chỉ ↔ bộ lọc', () => {
   })
 
   test('giá trị lạ coi như không chọn', () => {
-    const f = readEventFilter(new URLSearchParams('danh-muc=x&ngay=x&gia=x&trang-thai=x&tu=2026-12-01'))
+    const f = readEventFilter(new URLSearchParams('danh-muc=x&ngay=x&gia=x&trang-thai=x&sap-xep=x&tu=2026-12-01'))
     expect(eventListPath(f)).toBe('/su-kien')
   })
 })
@@ -50,5 +50,19 @@ describe('filterEvents', () => {
   test('kết hợp thành phố và trạng thái', () => {
     const list = [ev('a'), ev('b', { city: 'Huế' }), ev('c', { saleState: 'low' }), ev('d', { saleState: 'ended' })]
     expect(slugs(list, { city: 'Hà Nội', status: 'dang-ban' })).toEqual(['a', 'c'])
+  })
+})
+
+describe('sortEvents', () => {
+  const on = (slug, d, minPrice, saleState = 'on-sale') => ev(slug, { start: `${d}T19:30:00+07:00`, minPrice, saleState })
+  const list = [on('cu', '2026-11-01', 100, 'ended'), on('vua-dien', '2026-12-01', 900, 'ended'), on('gan', '2027-01-05', 500), on('xa', '2027-02-01', 200)]
+  const order = (sort) => sortEvents(list, sort).map((e) => e.slug)
+
+  test('sự kiện đã diễn ra luôn nằm cuối, danh sách gốc giữ nguyên', () => {
+    expect(order()).toEqual(['gan', 'xa', 'vua-dien', 'cu'])
+    expect(order('muon-nhat')).toEqual(['xa', 'gan', 'vua-dien', 'cu'])
+    expect(order('gia-tang')).toEqual(['xa', 'gan', 'cu', 'vua-dien'])
+    expect(order('gia-giam')).toEqual(['gan', 'xa', 'vua-dien', 'cu'])
+    expect(list[0].slug).toBe('cu')
   })
 })

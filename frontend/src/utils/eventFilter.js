@@ -23,7 +23,15 @@ export const STATUSES = [
   { id: 'da-dien', label: 'Đã diễn ra', states: ['ended'] },
 ]
 
-const PARAM = { category: 'danh-muc', query: 'q', day: 'ngay', from: 'tu', to: 'den', price: 'gia', city: 'thanh-pho', status: 'trang-thai' }
+/** id '' = mặc định, không ghi lên địa chỉ */
+export const SORTS = [
+  { id: '', label: 'Sắp diễn ra trước' },
+  { id: 'muon-nhat', label: 'Diễn ra muộn nhất trước' },
+  { id: 'gia-tang', label: 'Giá thấp → cao' },
+  { id: 'gia-giam', label: 'Giá cao → thấp' },
+]
+
+const PARAM = { category: 'danh-muc', query: 'q', day: 'ngay', from: 'tu', to: 'den', price: 'gia', city: 'thanh-pho', status: 'trang-thai', sort: 'sap-xep' }
 
 /** Bộ lọc → địa chỉ trang danh sách; không lọc gì → /su-kien (tất cả sự kiện). Có danh mục thì bỏ từ khoá; ngày từ–đến chỉ đi với "Tự chọn ngày" */
 export function eventListPath(filter = {}) {
@@ -53,6 +61,7 @@ export function readEventFilter(params) {
     price: known(PRICES, get('price')),
     city: (get('city') || '').trim(),
     status: known(STATUSES, get('status')),
+    sort: known(SORTS, get('sort')),
   }
 }
 
@@ -91,5 +100,18 @@ export function filterEvents(events, filter = {}, now = new Date()) {
       (!filter.city || e.city === filter.city) &&
       (!status || status.states.includes(e.saleState))
     )
+  })
+}
+
+/** Sắp xếp các thẻ; sự kiện đã diễn ra luôn nằm cuối, xếp theo ngày thì cái vừa diễn đứng trước */
+export function sortEvents(events, sort = '') {
+  const ended = (e) => e.saleState === 'ended'
+  const byDate = (a, b) => new Date(a.start) - new Date(b.start)
+  return [...events].sort((a, b) => {
+    if (ended(a) !== ended(b)) return ended(a) ? 1 : -1
+    const date = ended(a) ? byDate(b, a) : byDate(a, b)
+    if (sort === 'gia-tang') return a.minPrice - b.minPrice || date
+    if (sort === 'gia-giam') return b.minPrice - a.minPrice || date
+    return sort === 'muon-nhat' ? byDate(b, a) : date
   })
 }
