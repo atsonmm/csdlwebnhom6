@@ -29,7 +29,7 @@ export function stepOfError(message) {
 function DiscardDialog({ onStay, onDiscard }) {
   useEscapeKey(onStay, true)
   return (
-    <div className="fixed inset-0 z-[80] flex items-center justify-center bg-ink/60 p-4">
+    <div className="fixed inset-0 z-[80] m-0! flex items-center justify-center bg-ink/60 p-4">
       <div role="dialog" aria-modal="true" aria-labelledby="discard-title" className="w-full max-w-sm rounded-sm border border-line bg-surface p-6">
         <h2 id="discard-title" className="font-display text-xl font-medium">Bỏ phần đang điền?</h2>
         <p className="mt-3 text-sm">Nội dung bạn vừa điền sẽ bị xoá và không lấy lại được.</p>
