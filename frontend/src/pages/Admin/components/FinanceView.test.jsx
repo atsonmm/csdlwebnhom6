@@ -10,7 +10,7 @@ vi.mock('@/services/api', () => ({ api: vi.fn() }))
 const RESALE = { id: 5, amount: 80000, bankName: 'ACB', accountNo: '9876543210', accountName: 'NGUYEN VAN A', status: 'pending',
   note: null, createdAt: '2026-11-08T10:15:00+07:00', processedAt: null, userName: 'Khách Bán Lại', userId: 9, userAvailable: 120000 }
 const PENDING = { id: 3, amount: 100000, bankName: 'Vietcombank', accountNo: '0123456789', accountName: 'CONG TY', status: 'pending',
-  note: null, createdAt: '2026-11-08T10:15:00+07:00', processedAt: null, orgName: 'Công ty Fixture', organizerId: 7, orgAvailable: 370000, covered: true, code: 'RT-000003',
+  note: null, createdAt: '2026-11-08T10:15:00+07:00', processedAt: null, orgName: 'Công ty Fixture', organizerId: 7, orgAvailable: 370000, covered: true, orgBalance: { settledNet: 570000, held: 0, pending: 150000, paid: 50000, available: 370000 }, code: 'RT-000003',
   transfer: { memo: 'RT000003', qr: 'QR-RT000003' } }
 
 let decided
@@ -42,7 +42,7 @@ test('lists pending requests with organizer balance', async () => {
   expect(list).toHaveTextContent('Số dư còn lại của BTC sau yêu cầu này: 370.000 ₫')
 })
 
-test('pay an organizer: QR + memo, one tap without typing, then list reloads to empty', async () => {
+test('pay an organizer: QR + memo, two taps without typing, then list reloads to empty', async () => {
   const onChanged = vi.fn()
   renderPage(<FinanceView onChanged={onChanged} />)
   await userEvent.click(await screen.findByRole('button', { name: 'Chuyển tiền' }))
@@ -50,7 +50,14 @@ test('pay an organizer: QR + memo, one tap without typing, then list reloads to 
   expect(screen.getByText('RT000003')).toBeInTheDocument()
   expect(screen.queryByRole('textbox')).toBeNull()
   expect(decided).toEqual([]) // mở khối chuyển tiền chưa ghi nhận gì
-  await userEvent.click(screen.getByRole('button', { name: /Tôi đã chuyển 100\.000/ }))
+  const voucher = screen.getByRole('region', { name: 'Phiếu chi RT-000003' })
+  expect(voucher).toHaveTextContent('Đã chuyển trước đó−50.000 ₫')
+  expect(voucher).toHaveTextContent('Yêu cầu khác đang chờ−50.000 ₫')
+  expect(voucher).toHaveTextContent('Còn lại sau khi chuyển370.000 ₫')
+  await userEvent.click(screen.getByRole('button', { name: 'Tôi đã chuyển khoản' }))
+  expect(decided).toEqual([])
+  expect(screen.getByRole('alertdialog')).toHaveTextContent('100.000 ₫ đến CONG TY')
+  await userEvent.click(screen.getByRole('button', { name: 'Xác nhận đã chuyển' }))
   expect(decided).toEqual([{ decision: 'paid' }])
   expect(await screen.findByText('Không có yêu cầu nào chờ xử lý.')).toBeInTheDocument()
   expect(onChanged).toHaveBeenCalled()

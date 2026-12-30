@@ -41,12 +41,13 @@ export function SmallAmountNote({ amount, total }) {
   )
 }
 
-export function CopyRow({ label, value }) {
+/** copy: chuỗi chép ra khi khác chữ đang hiện (vd hiện "50.000 ₫", chép "50000") */
+export function CopyRow({ label, value, copy: raw = value }) {
   const { t } = useTranslation()
   const toast = useToast()
   const copy = async () => {
     try {
-      await navigator.clipboard.writeText(String(value))
+      await navigator.clipboard.writeText(String(raw))
       toast(t('Đã sao chép'))
     } catch {
       toast(t('Không sao chép được'))

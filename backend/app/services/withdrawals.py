@@ -15,7 +15,7 @@ from sqlalchemy.orm import Session
 from app.models.catalog import Event, Show
 from app.models.payouts import Withdrawal
 from app.models.sales import Order
-from app.models.users import Organizer
+from app.models.users import Organizer, User
 from app.services import manage, sql_queries
 from app.utils.timefmt import iso_vn
 
@@ -159,15 +159,16 @@ def admin_list(db: Session, status: str) -> list[dict]:
     Chờ xử lý: cũ trước (hàng đợi); còn lại: mới trước."""
     if status not in (*STATUSES, "all"):
         raise HTTPException(400, "Trạng thái không hợp lệ")
-    q = select(Withdrawal, Organizer.org_name).join(Organizer, Organizer.user_id == Withdrawal.organizer_id)
+    q = select(Withdrawal, Organizer.org_name, User.name).join(Organizer, Organizer.user_id == Withdrawal.organizer_id)\
+        .outerjoin(User, User.id == Withdrawal.processed_by)
     if status != "all":
         q = q.where(Withdrawal.status == status)
     q = q.order_by(Withdrawal.created_at, Withdrawal.id) if status == "pending" else         q.order_by(Withdrawal.created_at.desc(), Withdrawal.id.desc())
     rows = db.execute(q).all()
-    bal = balances(db, list({w.organizer_id for w, _ in rows})) if rows else {}
+    bal = balances(db, list({w.organizer_id for w, _, _ in rows})) if rows else {}
     return [to_json(w, name) | {"organizerId": w.organizer_id, "orgAvailable": bal[w.organizer_id]["available"],
-                                   "covered": _covered(bal[w.organizer_id])}
-            | ({"transfer": _transfer(w)} if w.status == "pending" else {}) for w, name in rows]
+                                   "covered": _covered(bal[w.organizer_id]), "orgBalance": bal[w.organizer_id], "processedBy": by}
+            | ({"transfer": _transfer(w)} if w.status == "pending" else {}) for w, name, by in rows]
 
 
 def _covered(b: dict) -> bool:
