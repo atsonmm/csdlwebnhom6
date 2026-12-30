@@ -41,13 +41,13 @@ function PublicSite() {
   const { category, query } = onList ? filter : NO_FILTER
   // "Tất cả" chỉ sáng ở trang tất cả sự kiện (không danh mục, không từ khoá)
   const activeCategory = category ?? (onList && !query ? 'all' : null)
-  // Bấm danh mục đang chọn hoặc "Tất cả" → trang tất cả sự kiện
+  // Đổi danh mục giữ các ô lọc đang bật; bấm danh mục đang chọn hoặc "Tất cả" → trang tất cả sự kiện, bỏ mọi bộ lọc
   const changeCategory = (id) => {
-    navigate(eventListPath({ category: id }))
+    navigate(eventListPath(id && onList ? { ...filter, category: id } : { category: id }))
     window.scrollTo({ top: 0 })
   }
   // Link cũ đã gửi đi: /?danh-muc=nhac-song → trang danh sách
-  if (pathname === '/' && filter.category) return <Navigate to={eventListPath(filter)} replace />
+  if (pathname === '/' && filter.category) return <Navigate to={eventListPath({ category: filter.category })} replace />
 
   return (
     <Layout activeCategory={activeCategory} query={query} onCategoryChange={changeCategory} onSearch={(q) => navigate(eventListPath({ query: q }))}>
