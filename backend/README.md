@@ -61,7 +61,7 @@ Import `postman/ticketnhip.postman_collection.json` vào Postman (File → Impor
 
 ## 7. Lược đồ, VIEW & ERD (cho báo cáo)
 
-- 19 bảng + 2 VIEW, mọi bảng có chú thích tiếng Việt (`COMMENT ON`).
+- 31 bảng + 2 VIEW, mọi bảng có chú thích tiếng Việt (`COMMENT ON`).
 - `v_event_sales`: số vé đã bán & doanh thu theo sự kiện / suất / hạng vé.
 - `v_daily_revenue`: doanh thu (tiền khách trả) & số vé theo ngày giờ Việt Nam, theo Ban tổ chức.
 - Xuất lược đồ ra `database/schema.sql`: `bash scripts/export_schema.sh`
