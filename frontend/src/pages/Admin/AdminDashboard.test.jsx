@@ -54,12 +54,36 @@ beforeEach(() => {
       order: { id: 'TNK7QF29XM', status: 'refunded', total: 600000, createdAt: '2026-11-06T20:40:05+07:00', buyerName: 'Phạm Minh Khoa', buyerEmail: 'k@x.vn' },
       event: { id: 42, title: 'Đêm Nhạc Đang Bán', slug: 'x', status: 'approved', orgName: null },
     },
+    '/admin/order-events*': { events: [{ eventId: 42, title: 'Đêm Nhạc Đang Bán', orgName: null, orders: 2, paidOrders: 1, tickets: 1, checkedIn: 0, revenue: 850000, lastOrderAt: '2026-11-07T05:12:18+07:00' }] },
     '/admin/orders*': { ...fixture('org-orders'), orders: fixture('org-orders').orders.map((o) => ({ ...o, orgName: null })) },
   }))
 })
 
-test('order ledger is the real /admin/orders (refunded shows "Đã hoàn"); no fake resend button', async () => {
+test('order ledger: event list → event page (kept in the address) → back to the list', async () => {
   renderPage(<AdminDashboard />, { route: '/?muc=orders' })
+  await userEvent.click(await screen.findByRole('button', { name: 'Đêm Nhạc Đang Bán' }))
+  expect(await screen.findByText('TNK7QF29XM')).toBeInTheDocument()
+  expect(api).toHaveBeenCalledWith(expect.stringMatching(/^\/admin\/orders\?(.*&)?eventId=42/))
+  expect(screen.queryByRole('textbox', { name: 'Tra mã vé' })).toBeNull()
+  await userEvent.click(screen.getByRole('button', { name: 'Tất cả sự kiện' }))
+  expect(await screen.findByRole('table', { name: 'Đơn theo sự kiện' })).toBeInTheDocument()
+})
+
+test('money: event list opens the money page of one event with its ticket types', async () => {
+  renderPage(<AdminDashboard />, { route: '/?muc=money' })
+  const list = await screen.findByRole('table', { name: 'Theo sự kiện' })
+  expect(screen.queryByRole('table', { name: 'Theo hạng vé' })).toBeNull()
+  const first = within(list).getAllByRole('button')[0]
+  const title = first.textContent
+  await userEvent.click(first)
+  expect(await screen.findByRole('table', { name: 'Theo hạng vé' })).toBeInTheDocument()
+  expect(screen.queryByRole('table', { name: 'Theo sự kiện' })).toBeNull()
+  expect(screen.getByRole('heading', { name: title })).toBeInTheDocument()
+  expect(api).toHaveBeenCalledWith(expect.stringMatching(/^\/admin\/reports\?.*eventId=\d+/))
+})
+
+test('order ledger of one event is the real /admin/orders (refunded shows "Đã hoàn"); no fake resend button', async () => {
+  renderPage(<AdminDashboard />, { route: '/?muc=orders&sk=42' })
   const row = (await screen.findByText('TNK7QF29XM')).closest('li')
   expect(row).toHaveTextContent('Đã hoàn')
   expect(row).not.toHaveTextContent('Đã trả')
@@ -106,7 +130,7 @@ test('ticket lookup in the order ledger links to the order', async () => {
   await userEvent.type(await screen.findByRole('textbox', { name: 'Tra mã vé' }), 'K7QF-29XM{Enter}')
   expect(await screen.findByText('Đơn đã hoàn')).toBeInTheDocument()
   await userEvent.click(screen.getByRole('button', { name: 'Xem đơn trong sổ' }))
-  await waitFor(() => expect(api).toHaveBeenCalledWith(expect.stringMatching(/^\/admin\/orders\?q=TNK7QF29XM/)))
+  await waitFor(() => expect(api).toHaveBeenCalledWith(expect.stringMatching(/^\/admin\/orders\?q=TNK7QF29XM.*eventId=42/)))
   expect(screen.getByRole('searchbox', { name: 'Tìm mã đơn, tên, email, SĐT' })).toHaveValue('TNK7QF29XM')
 })
 

@@ -92,7 +92,7 @@ export default function TicketLookup({ onShowOrder }) {
             <Stamp tone={st.tone}>{st.label}</Stamp>
           </div>
           {onShowOrder && (
-            <Button variant="light" size="sm" onClick={() => onShowOrder(found.order.id)}>
+            <Button variant="light" size="sm" onClick={() => onShowOrder(found.order.id, found.event.id)}>
               Xem đơn trong sổ
             </Button>
           )}

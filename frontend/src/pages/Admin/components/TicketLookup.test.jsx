@@ -37,7 +37,7 @@ test('shows the ticket, its order and "Chưa soát"; never posts a check-in', as
   expect(card).toHaveTextContent('Công ty Fixture')
   expect(card).toHaveTextContent('Đã trả')
   await userEvent.click(screen.getByRole('button', { name: 'Xem đơn trong sổ' }))
-  expect(onShowOrder).toHaveBeenCalledWith('TNP9A4A8DA')
+  expect(onShowOrder).toHaveBeenCalledWith('TNP9A4A8DA', 42)
   expect(api.mock.calls.some(([, o]) => o?.method === 'POST')).toBe(false)
 })
 

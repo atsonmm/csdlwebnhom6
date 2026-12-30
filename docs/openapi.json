@@ -1917,6 +1917,52 @@
         ]
       }
     },
+    "/api/admin/order-events": {
+      "get": {
+        "description": "Sổ đơn gom theo sự kiện: mỗi sự kiện có đơn một dòng (số đơn, vé, đã soát, doanh thu), sự kiện có đơn mới nhất trước",
+        "operationId": "admin_order_events_api_admin_order_events_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "organizerId",
+            "required": false,
+            "schema": {
+              "default": "",
+              "title": "Organizerid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Admin Order Events Api Admin Order Events Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Admin Order Events",
+        "tags": [
+          "Quản trị sàn — vận hành"
+        ]
+      }
+    },
     "/api/admin/orders": {
       "get": {
         "description": "Sổ đơn toàn sàn: cùng tham số với /organizer/orders, thêm organizerId; mỗi đơn kèm orgName (null = sàn tự bán)",
