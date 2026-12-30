@@ -21,7 +21,6 @@ import { api } from '@/services/api'
 import { confirmOrder, getPaymentStatus, getQuestions, startPayment } from '@/services/checkout'
 import { DEFAULT_TERMS } from '@/pages/Organizer/create/questions'
 import { TERMS_QUESTION } from './buyerFields'
-import { formatVND } from '@/utils/format'
 import { useTranslation } from 'react-i18next'
 
 /** Bước Thanh toán: /dat-ve/:orderId/thanh-toan — mã giảm giá + phương thức; xác nhận đơn đang giữ chỗ → vé điện tử */
@@ -105,7 +104,7 @@ export default function PaymentPage() {
     if (err.status === 400 && /trả lời/i.test(err.message)) navigate(questionsPath) // vào thẳng URL, chưa trả lời
     else if (err.status === 409 || err.status === 410) navigate(co.pickPath, { replace: true }) // hết giờ / hết vé
   }
-  /** "Tiếp tục thanh toán": sang trang của phương thức; chỉ xác nhận đơn sau khi khách xác nhận đã trả / tiền về */
+  /** Nút "Thanh Toán": sang trang của phương thức; chỉ xác nhận đơn sau khi khách xác nhận đã trả / tiền về */
   const next = async () => {
     if (co.hold.payment) {
       if (total === 0) return pay() // vé miễn phí / mã giảm hết tiền: không có gì để chuyển
@@ -202,7 +201,7 @@ export default function PaymentPage() {
               disabled={paying || !agreed || (isResale && !resaleOk)}
               onClick={next}
             >
-              {t('Tiếp tục thanh toán {{v0}}', { v0: formatVND(total) })}
+              {t('Thanh Toán')}
             </Button>
           )}
           {/* Điền lại bảng câu hỏi được; KHÔNG có lối quay lại bước chọn vé */}

@@ -52,10 +52,10 @@ const CONSENT = /Bằng việc tiến hành đặt mua/
 async function confirmTransfer() {
   await userEvent.click(await screen.findByRole('button', { name: /^Tôi đã chuyển khoản/ }))
 }
-/** Tích ô đồng ý điều khoản (dưới tổng tiền) → "Tiếp tục thanh toán" (sang trang QR) → xác nhận đã chuyển khoản */
+/** Tích ô đồng ý điều khoản (dưới tổng tiền) → "Thanh Toán" (sang trang QR) → xác nhận đã chuyển khoản */
 async function payNow() {
   await userEvent.click(await screen.findByRole('checkbox', { name: CONSENT }))
-  await userEvent.click(screen.getByRole('button', { name: /^Tiếp tục thanh toán/ }))
+  await userEvent.click(screen.getByRole('button', { name: 'Thanh Toán' }))
   await confirmTransfer()
 }
 const fail = (message, status) => () => {
@@ -76,7 +76,8 @@ test('coupon: lowercase code is checked via the API and applied when the order i
   await userEvent.click(screen.getByRole('button', { name: 'Áp dụng' }))
   expect(await screen.findByText('✓ Đã áp dụng NHIP50')).toBeInTheDocument()
   expect(api).toHaveBeenCalledWith('/coupons/NHIP50')
-  expect(screen.getByRole('button', { name: /^Tiếp tục thanh toán 670\.000/ })).toBeInTheDocument() // 720.000 − 50.000
+  expect(screen.getByText('Tổng tiền').parentElement).toHaveTextContent(/670\.000/) // 720.000 − 50.000
+  expect(screen.getByRole('button', { name: 'Thanh Toán' })).toBeInTheDocument() // nút không ghi số tiền
 })
 
 test('coupon: order below the minimum shows the minimum', async () => {
@@ -103,7 +104,7 @@ test('paying sends only the method and the coupon code (buyer and answers were s
   await screen.findByText('✓ Đã áp dụng NHIP50')
   await userEvent.click(screen.getByRole('radio', { name: /Ví điện tử/ }))
   await userEvent.click(screen.getByRole('checkbox', { name: CONSENT }))
-  await userEvent.click(screen.getByRole('button', { name: /^Tiếp tục thanh toán/ }))
+  await userEvent.click(screen.getByRole('button', { name: 'Thanh Toán' }))
   expect(await screen.findByText('Thanh toán bằng ví điện tử')).toBeInTheDocument()
   expect(confirmed).toBeNull() // chưa xác nhận đã trả thì chưa gửi đơn
   await confirmTransfer()
@@ -170,7 +171,7 @@ test('payment can go back to the questions to edit them: "Quay lại bảng câu
 test('the browser Back button on payment goes to the questions — no "Hủy đơn hàng?" dialog', async () => {
   serve()
   open()
-  await screen.findByRole('button', { name: /^Tiếp tục thanh toán/ })
+  await screen.findByRole('button', { name: 'Thanh Toán' })
   act(() => {
     window.dispatchEvent(new PopStateEvent('popstate'))
   })
@@ -182,7 +183,7 @@ test('the browser Back button on payment goes to the questions — no "Hủy đ�
 test('there is NO way back to the ticket picker from payment: no "Chọn lại vé"', async () => {
   serve()
   open()
-  await screen.findByRole('button', { name: /^Tiếp tục thanh toán/ })
+  await screen.findByRole('button', { name: 'Thanh Toán' })
   expect(screen.queryByRole('button', { name: 'Chọn lại vé' })).toBeNull()
 })
 
@@ -198,7 +199,7 @@ test('the pay button stays disabled until the terms box UNDER the total is ticke
   serve()
   open()
   const box = await screen.findByRole('checkbox', { name: CONSENT })
-  const pay = screen.getByRole('button', { name: /^Tiếp tục thanh toán/ })
+  const pay = screen.getByRole('button', { name: 'Thanh Toán' })
   expect(box).not.toBeChecked()
   expect(pay).toBeDisabled()
   await userEvent.click(box)
@@ -206,7 +207,7 @@ test('the pay button stays disabled until the terms box UNDER the total is ticke
   await userEvent.click(box)
   expect(pay).toBeDisabled()
   expect(confirmed).toBeNull()
-  // vị trí: sau dòng "Tổng tiền", trước nút Tiếp tục thanh toán
+  // vị trí: sau dòng "Tổng tiền", trước nút Thanh Toán
   const total = screen.getByText('Tổng tiền')
   expect(total.compareDocumentPosition(box) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   expect(box.compareDocumentPosition(pay) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
@@ -236,12 +237,12 @@ test('"Thông tin nhận vé" says where the e-tickets go and who receives them'
   expect(await screen.findByText('TRANG CAU HOI')).toBeInTheDocument()
 })
 
-test('card: "Tiếp tục thanh toán" opens the card form; empty form shows errors and sends nothing', async () => {
+test('card: "Thanh Toán" opens the card form; empty form shows errors and sends nothing', async () => {
   serve()
   open()
   await userEvent.click(await screen.findByRole('radio', { name: /Visa/ }))
   await userEvent.click(screen.getByRole('checkbox', { name: CONSENT }))
-  await userEvent.click(screen.getByRole('button', { name: /^Tiếp tục thanh toán/ }))
+  await userEvent.click(screen.getByRole('button', { name: 'Thanh Toán' }))
   expect(await screen.findByText('Thanh toán bằng thẻ')).toBeInTheDocument()
   await userEvent.click(screen.getByRole('button', { name: /^Xác nhận thanh toán/ }))
   expect(screen.getByText('Chỉ nhận thẻ Visa hoặc Mastercard')).toBeInTheDocument()
@@ -253,7 +254,7 @@ test('resale order: needs the extra resale acknowledgement, has no coupon box an
   serve({ hold })
   open()
   await userEvent.click(await screen.findByRole('checkbox', { name: CONSENT }))
-  const pay = screen.getByRole('button', { name: /^Tiếp tục thanh toán/ })
+  const pay = screen.getByRole('button', { name: 'Thanh Toán' })
   expect(pay).toBeDisabled() // mới tích điều khoản chung, chưa tích ô vé bán lại
   expect(screen.queryByPlaceholderText(/mã giảm giá/i)).toBeNull()
   await userEvent.click(screen.getByRole('checkbox', { name: /vé bán lại từ người dùng/i }))
@@ -277,7 +278,7 @@ function serveBank({ transfer = TRANSFER, hold, paid = () => false } = {}) {
 }
 async function openQr() {
   await userEvent.click(await screen.findByRole('checkbox', { name: CONSENT }))
-  await userEvent.click(screen.getByRole('button', { name: /^Tiếp tục thanh toán/ }))
+  await userEvent.click(screen.getByRole('button', { name: 'Thanh Toán' }))
 }
 
 test('real bank account: shows the server QR for the small amount, no "Tôi đã chuyển khoản"; tickets appear once the money arrives', async () => {
