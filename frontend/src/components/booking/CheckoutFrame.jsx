@@ -119,7 +119,7 @@ export default function CheckoutFrame({ co, step, discount, total, action, child
             </dl>
             {action}
             <p className="border-t border-line pt-3 text-xs text-muted">
-              {t('Cần hỗ trợ?')} Hotline <b className="text-ink">{COMPANY.hotline}</b>
+              {t('Cần hỗ trợ?')} <a href={`mailto:${COMPANY.email}`} className="break-all font-semibold text-ink underline underline-offset-2">{COMPANY.email}</a>
             </p>
           </aside>
         </div>
