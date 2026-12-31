@@ -11,7 +11,7 @@
 
 ## Lược đồ và migration
 
-Nguồn gốc lược đồ là **Alembic** (`backend/alembic/versions/0001…0034`). `schema.sql` chỉ là bản xuất để đọc và để đưa vào báo cáo.
+Nguồn gốc lược đồ là **Alembic** (`backend/alembic/versions/0001…0036`). `schema.sql` chỉ là bản xuất để đọc và để đưa vào báo cáo.
 
 ```bash
 cd backend
