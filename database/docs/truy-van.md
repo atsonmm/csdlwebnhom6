@@ -180,7 +180,7 @@ WITH per_event AS (
            sum((SELECT count(*) FROM tickets t WHERE t.order_id = o.id)) AS tickets
     FROM orders o
     JOIN events e ON e.id = o.event_id
-    WHERE o.status = 'paid'
+    WHERE o.status = 'paid' AND o.kind = 'primary'
       AND o.created_at >= :t0 AND o.created_at < :t1
       AND (CAST(:org AS integer) IS NULL OR e.organizer_id = :org)
       AND (CAST(:event AS integer) IS NULL OR o.event_id = :event)
