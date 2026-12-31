@@ -86,7 +86,8 @@ cd frontend && npm audit && npm test
 | XXE | Không áp dụng | Không nhận hay đọc XML |
 | Insecure Deserialization | Không áp dụng | Chỉ nhận JSON; không dùng `pickle` |
 | Path Traversal / LFI / RFI | Đạt | `test_upload_name_cannot_leave_the_folder`, `test_cannot_escape_dist_with_dot_dot` |
-| Unrestricted File Upload | Đạt | `test_upload_rejects_disguised_html`, `test_upload_too_big_413`, `test_upload_requires_organizer` |
+| Unrestricted File Upload | Đạt | `test_upload_rejects_disguised_html`, `test_broken_or_fake_image_is_refused`, `test_image_size_limits`, `test_upload_too_big_413`, `test_upload_requires_organizer` |
+| Dữ liệu rác (ký tự tàng hình, emoji, Unicode hỏng, sai kiểu) | Đạt | `test_junk_input.py` gửi rác vào mọi API ghi dữ liệu, `test_clean_text.py` |
 | Sensitive Information Disclosure | Đạt | `test_public_api_never_returns_private_fields`, `test_prod_without_smtp_does_not_log_the_link` |
 | Security Misconfiguration | Chưa kiểm đủ | API đạt: `test_unexpected_methods_are_405`; máy ảo, tường lửa, nginx chưa có |
 | SSL/TLS Weakness | Chưa kiểm | Chưa có HTTPS |
