@@ -225,6 +225,7 @@ Sự kiện của sàn hoặc do Ban tổ chức tạo.
 | `street` | text |  |  | Số nhà, tên đường. |
 | `intro_images` | text[] | có |  | Ảnh trong phần giới thiệu, theo thứ tự. |
 | `queue_limit` | integer | có |  | Số người được mua cùng lúc (1 đến 1000). |
+| `contact_email` | varchar(254) |  |  | Email nhận câu hỏi của khách, không hiện cho khách. Trống thì trang sự kiện không có nút Liên hệ Ban tổ chức. |
 
 Quy tắc đáng chú ý:
 
