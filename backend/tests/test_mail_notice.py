@@ -2,6 +2,7 @@
 import pytest
 
 from app.services import mailer
+from tests.auth_helpers import sign_up
 from tests.test_api_auth_google import google, post, token  # noqa: F401  (google: fixture tự dùng)
 
 
@@ -12,14 +13,13 @@ def mail_on(monkeypatch):
 
 
 def register(c, identifier):
-    r = c.post("/api/auth/register", json={"name": "An", "identifier": identifier, "password": "matkhau1"})
+    r = sign_up(c, identifier)
     c.cookies.clear()
     return r.json()["mailed"]
 
 
 def test_register_says_whether_mail_was_sent(c, mail_on):
     assert register(c, "an@x.vn") is True
-    assert register(c, "0912345678") is False  # chỉ có số điện thoại
 
 
 def test_register_without_smtp_is_not_mailed(c):

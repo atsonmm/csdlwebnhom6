@@ -4,6 +4,7 @@ import pytest
 from app.controllers import auth_controller
 from app.main import app
 from app.middlewares.ratelimit import LoginLimiter, get_login_limiter
+from tests.auth_helpers import add_phone_user, sign_up
 
 LOGIN = "/api/auth/login"
 RIGHT = {"identifier": "an@x.vn", "password": "matkhau1"}
@@ -32,9 +33,9 @@ def clock():
 
 
 @pytest.fixture
-def registered(c):
-    c.post("/api/auth/register", json={"name": "An", "identifier": "an@x.vn", "password": "matkhau1"})
-    c.post("/api/auth/register", json={"name": "Bình", "identifier": "0912345678", "password": "matkhau2"})
+def registered(c, auth_db):
+    sign_up(c)
+    add_phone_user(auth_db)
     c.post("/api/auth/logout", json={})
     c.cookies.clear()
 

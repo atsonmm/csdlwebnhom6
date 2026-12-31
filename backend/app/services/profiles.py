@@ -18,7 +18,7 @@ from app.services import uploads
 from app.services.catalog import _cards, public_events_query
 from app.utils.security import NO_PASSWORD, hash_password, verify_password
 from app.utils.timefmt import VN, iso_vn
-from app.utils.validators import EMAIL_RE, PHONE_RE, as_str, check_password, normalize_phone
+from app.utils.validators import PHONE_RE, as_str, check_password, new_email, normalize_phone
 
 BAD_NAME = "Vui lòng nhập họ và tên (2–80 ký tự)"
 GENDERS = ("male", "female", "other")
@@ -94,7 +94,7 @@ def update_profile(db: Session, user: User, body: Any, limiter: LoginLimiter) ->
     if not 2 <= len(name) <= 80:
         raise HTTPException(400, BAD_NAME)
     email = as_str(body.email).strip().lower() or None
-    if email and not EMAIL_RE.match(email):
+    if email and email != user.email and new_email(email) is None:  # email cũ giữ nguyên thì không xét lại
         raise HTTPException(400, "Email không hợp lệ")
     if user.google_sub is not None and email != user.email:  # email đã được Google xác minh
         raise HTTPException(400, "Email của tài khoản liên kết Google không đổi được")

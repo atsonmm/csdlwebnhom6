@@ -266,6 +266,7 @@ def auth_db(engine, schema):
         yield s
         s.rollback()
         s.execute(text(f"DELETE FROM users WHERE {TEST_ACCOUNT_FILTER}"))
+        s.execute(text("DELETE FROM signup_codes"))
         s.commit()
 
 

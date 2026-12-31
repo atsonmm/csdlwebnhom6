@@ -10,6 +10,7 @@ from sqlalchemy import func, select
 from app.config.settings import settings
 from app.models.users import User
 from app.services import google_auth
+from tests.auth_helpers import sign_up
 
 URL = "/api/auth/google"
 CLIENT_ID = "thu.apps.googleusercontent.com"
@@ -36,7 +37,7 @@ def post(c, credential, password=""):
 
 
 def register(c, email="an@x.vn"):
-    assert c.post("/api/auth/register", json={"name": "An", "identifier": email, "password": PASSWORD}).status_code == 201
+    assert sign_up(c, email, password=PASSWORD).status_code == 201
     c.cookies.clear()
 
 

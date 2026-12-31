@@ -9,6 +9,7 @@ class RegisterIn(BaseModel):
     name: Any = ""
     identifier: Any = ""
     password: Any = ""
+    code: Any = ""  # mã 6 số gửi tới email; để trống = xin mã
 
 class LoginIn(BaseModel):
     identifier: Any = ""

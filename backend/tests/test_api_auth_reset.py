@@ -9,6 +9,7 @@ from sqlalchemy import select, update
 from app.middlewares.auth import sha256_hex
 from app.main import app
 from app.models.users import PasswordReset
+from tests.auth_helpers import sign_up
 
 FORGOT, RESET, LOGIN = "/api/auth/forgot", "/api/auth/reset", "/api/auth/login"
 EXPIRED = {"error": "Liên kết đặt lại mật khẩu đã hết hạn hoặc không hợp lệ"}
@@ -16,7 +17,7 @@ EXPIRED = {"error": "Liên kết đặt lại mật khẩu đã hết hạn ho�
 
 @pytest.fixture
 def registered(c):
-    c.post("/api/auth/register", json={"name": "An", "identifier": "an@x.vn", "password": "matkhau1"})
+    sign_up(c)
     c.post("/api/auth/logout", json={})
     c.cookies.clear()
 
@@ -123,7 +124,7 @@ def test_prod_session_cookie_is_secure(c, monkeypatch):
     from app.config.settings import settings
 
     monkeypatch.setattr(settings, "env", "prod")
-    r = c.post("/api/auth/register", json={"name": "An", "identifier": "an@x.vn", "password": "matkhau1"})
+    r = sign_up(c)
     assert "secure" in r.headers["set-cookie"].lower()
 
 
@@ -133,5 +134,5 @@ def test_cookie_secure_override_for_plain_http_vm(c, monkeypatch):
 
     monkeypatch.setattr(settings, "env", "prod")
     monkeypatch.setattr(settings, "cookie_secure", False)
-    r = c.post("/api/auth/register", json={"name": "An", "identifier": "an@x.vn", "password": "matkhau1"})
+    r = sign_up(c)
     assert r.status_code == 201 and "secure" not in r.headers["set-cookie"].lower()

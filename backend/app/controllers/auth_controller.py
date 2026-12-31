@@ -8,11 +8,12 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 from app.middlewares.auth import create_session, destroy_session, new_token, public_user, sha256_hex
 from app.config.settings import settings
+from app.middlewares.errors import BAD_INPUT
 from app.models.users import PasswordReset, User, UserSession
 from app.middlewares.ratelimit import LoginLimiter
-from app.services import google_auth, mailer, notify
+from app.services import google_auth, mailer, notify, signup_codes
 from app.utils.security import NO_PASSWORD, hash_password, verify_password
-from app.utils.validators import as_str, check_password, parse_identifier
+from app.utils.validators import as_str, check_password, is_phone, new_email, parse_identifier
 from app.schemas.auth import RegisterIn, LoginIn, GoogleIn, ForgotIn, ResetIn
 
 
@@ -20,17 +21,16 @@ BAD_NAME = "Vui lòng nhập họ và tên (2–80 ký tự)"
 
 BAD_IDENTIFIER = "Email hoặc số điện thoại không hợp lệ"
 
-DUP_EMAIL = "Email này đã được đăng ký"
+BAD_EMAIL = "Email không hợp lệ"
 
-DUP_PHONE = "Số điện thoại này đã được đăng ký"
+NEED_EMAIL = "Vui lòng đăng ký bằng email. TicketNow chưa gửi được mã xác nhận tới số điện thoại"
+
+DUP_EMAIL = "Email này đã được đăng ký"
 
 def find_user(db: Session, ident: dict) -> User | None:
     if "email" in ident:
         return db.scalar(select(User).where(User.email == ident["email"]))
     return db.scalar(select(User).where(User.phone == ident["phone"]))
-
-def _duplicate(ident: dict) -> HTTPException:
-    return HTTPException(409, DUP_EMAIL if "email" in ident else DUP_PHONE)
 
 MISSING_LOGIN = "Vui lòng nhập email/số điện thoại và mật khẩu"
 
@@ -56,24 +56,32 @@ def register(body: RegisterIn, response: Response, db: Session, tasks: Backgroun
     name = as_str(body.name).strip()
     if not 2 <= len(name) <= 80:
         raise HTTPException(400, BAD_NAME)
-    ident = parse_identifier(body.identifier)
-    if ident is None:
-        raise HTTPException(400, BAD_IDENTIFIER)
+    if any(ord(ch) < 32 for ch in name):  # ký tự điều khiển: báo ngay, không đợi tới lúc nhập xong mã
+        raise HTTPException(400, BAD_INPUT)
+    email = new_email(body.identifier)
+    if email is None:
+        raise HTTPException(400, NEED_EMAIL if is_phone(body.identifier) else BAD_EMAIL)
     password = as_str(body.password)
     check_password(password)
-    if find_user(db, ident):
-        raise _duplicate(ident)
+    if find_user(db, {"email": email}):
+        raise HTTPException(409, DUP_EMAIL)
+    code = "".join(as_str(body.code).split())
+    if not code:
+        response.status_code = 202
+        return {"codeSent": signup_codes.send(db, email)}
 
-    user = User(name=name, email=ident.get("email"), phone=ident.get("phone"), password_hash=hash_password(password))
+    code_hash = signup_codes.claim(db, email, code)
+    signup_codes.use(db, email, code_hash)
+    user = User(name=name, email=email, password_hash=hash_password(password))
     db.add(user)
     try:
         db.flush()
     except IntegrityError:  # hai yêu cầu đăng ký cùng lúc
         db.rollback()
-        raise _duplicate(ident) from None
+        raise HTTPException(409, DUP_EMAIL) from None
     create_session(db, response, user.id)
     db.commit()
-    result = {"user": public_user(user), "mailed": mailer.configured() and user.email is not None}
+    result = {"user": public_user(user), "mailed": mailer.configured()}
     notify.welcome(tasks, db, user.email)
     return result
 
@@ -156,7 +164,7 @@ def google(body: GoogleIn, request: Request, response: Response, db: Session, li
 
 
 def _link_google(user: User, sub: str, password: str, request: Request, limiter: LoginLimiter) -> None:
-    """Email đã có tài khoản: phải nhập đúng mật khẩu mới liên kết. Web không xác minh email khi đăng ký, nên nếu tự liên kết thì
+    """Email đã có tài khoản: phải nhập đúng mật khẩu mới liên kết. Tài khoản tạo trước migration 0034 chưa được xác minh email, nên nếu tự liên kết thì
     kẻ đăng ký trước bằng email của người khác sẽ dùng chung được tài khoản với chủ email thật."""
     if user.google_sub is not None:
         raise HTTPException(403, OTHER_GOOGLE)
