@@ -264,7 +264,7 @@ WITH spent AS (
            max(o.created_at) AS last_order_at
     FROM orders o
     JOIN events e ON e.id = o.event_id
-    WHERE o.status = 'paid'
+    WHERE o.status = 'paid' AND o.kind = 'primary'
       AND e.organizer_id IS NOT NULL
       AND o.created_at >= :t0 AND o.created_at < :t1
       AND (CAST(:org AS integer) IS NULL OR e.organizer_id = :org)
