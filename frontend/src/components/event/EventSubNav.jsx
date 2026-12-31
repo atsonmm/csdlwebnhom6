@@ -7,7 +7,6 @@ const SUB_NAV = [
   { id: 'gioi-thieu', label: 'Giới thiệu' },
   { id: 'dia-diem', label: 'Địa điểm' },
   { id: 've', label: 'Lịch diễn & giá vé' },
-  { id: 'dieu-khoan', label: 'Điều khoản' },
   { id: 'ban-to-chuc', label: 'Ban tổ chức' },
 ]
 
@@ -38,7 +37,7 @@ export default function EventSubNav({ missing }) {
           aria-current={active === s.id ? 'location' : undefined}
           onClick={() => scrollToId(s.id)}
           className={cn(
-            '-mb-px shrink-0 border-b-2 px-1 py-3 text-sm font-medium transition-colors',
+            'shrink-0 border-b-2 px-1 py-3 text-sm font-medium transition-colors',
             active === s.id ? 'border-accent text-ink' : 'border-transparent text-muted hover:border-ink hover:text-ink',
           )}
         >

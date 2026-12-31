@@ -22,7 +22,7 @@ beforeEach(() => {
   vi.spyOn(document.documentElement, 'scrollHeight', 'get').mockReturnValue(2600) // màn cao 768 → cuộn tối đa 1832
   render(
     <>
-      <EventSubNav missing={{ 'dia-diem': true, 'dieu-khoan': true }} />
+      <EventSubNav missing={{ 'dia-diem': true }} />
       {Object.keys(TOPS).map((id) => <section key={id} id={id} />)}
     </>,
   )

@@ -97,7 +97,7 @@ function EventView({ event: baseEvent }) {
   const ended = isEventEnded(event) // mọi suất đã qua: hiện "Đã diễn ra" thay vì "Hết vé"
   const related = event.related
   // Khu nào không có trên trang thì cũng không có mục trên thanh
-  const missing = { 'dia-diem': !mapQuery(event), 'dieu-khoan': !event.terms }
+  const missing = { 'dia-diem': !mapQuery(event) }
 
   /** Mua vé một suất: đăng nhập → trang chọn vé (đồng ý điều khoản nằm ở bước Thanh toán).
    *  Nút ở đầu trang: 1 suất → mua luôn, nhiều suất → cuộn tới Lịch diễn */

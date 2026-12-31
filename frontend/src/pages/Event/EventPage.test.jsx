@@ -41,18 +41,10 @@ test('shows the uploaded banner, an "Online" place and the organizer terms', asy
   expect(terms).toHaveTextContent('Mang CCCD.')
 })
 
-test('sub-navigation: "Điều khoản" scrolls to the terms, and is absent when the event has none', async () => {
-  const { unmount } = renderPage(<EventPage />, { path: '/su-kien/:slug', route: '/su-kien/wizard-co-anh' })
-  const tab = await screen.findByRole('button', { name: 'Điều khoản' })
-  const scrolled = vi.fn()
-  document.getElementById('dieu-khoan').scrollIntoView = scrolled
-  await userEvent.click(tab)
-  expect(scrolled).toHaveBeenCalledOnce()
-  unmount()
-
-  api.mockImplementation(fakeApi({ '/auth/me': { user: null }, '/orders': { orders: [] }, '/events/wizard-co-anh': { ...WIZARD, terms: null } }))
+test('sub-navigation has no "Điều khoản" item even when the event has terms', async () => {
   renderPage(<EventPage />, { path: '/su-kien/:slug', route: '/su-kien/wizard-co-anh' })
   await screen.findByRole('button', { name: 'Ban tổ chức' })
+  expect(screen.getByRole('region', { name: 'Điều khoản' })).toBeInTheDocument()
   expect(screen.queryByRole('button', { name: 'Điều khoản' })).toBeNull()
 })
 
