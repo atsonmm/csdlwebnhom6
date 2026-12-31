@@ -6,12 +6,9 @@
    ========================================================================== */
 
 export const COMPANY = {
-  name: 'Nhà Soạn Code',
+  name: 'Nhóm TicketNow',
   address: '334 Nguyễn Trãi, Thanh Xuân, Hà Nội, Việt Nam',
   email: 'kingofticket06@gmail.com',
-  hotline: '0973733JQK',
-  businessCode: '88',
-  representative: 'Chẳng phải là anh',
 }
 
 const C = COMPANY
@@ -95,7 +92,7 @@ export const POLICIES = {
         heading: '9. Thay đổi điều khoản & liên hệ',
         paragraphs: [
           'Chúng tôi có thể cập nhật điều khoản này. Phiên bản mới có hiệu lực kể từ ngày đăng; thay đổi quan trọng sẽ được thông báo qua email hoặc trên trang chủ.',
-          `Điều khoản được điều chỉnh bởi pháp luật Việt Nam. Mọi thắc mắc vui lòng liên hệ ${C.name}: hotline ${C.hotline}, email ${C.email}, địa chỉ ${C.address}.`,
+          `Điều khoản được điều chỉnh bởi pháp luật Việt Nam. Mọi thắc mắc vui lòng liên hệ ${C.name}: email ${C.email}, địa chỉ ${C.address}.`,
         ],
       },
     ],
@@ -169,7 +166,7 @@ export const POLICIES = {
       {
         heading: '8. Liên hệ',
         paragraphs: [
-          `Mọi yêu cầu liên quan đến dữ liệu cá nhân, vui lòng gửi tới ${C.email} hoặc gọi ${C.hotline}. Chúng tôi phản hồi trong vòng 72 giờ làm việc. Đơn vị kiểm soát dữ liệu: ${C.name}, ${C.address}, GCN ĐKDN số ${C.businessCode}.`,
+          `Mọi yêu cầu liên quan đến dữ liệu cá nhân, vui lòng gửi tới ${C.email}. Chúng tôi phản hồi trong vòng 72 giờ làm việc. Đơn vị kiểm soát dữ liệu: ${C.name}, ${C.address}.`,
         ],
       },
     ],
@@ -251,7 +248,7 @@ Object.assign(POLICIES, {
       {
         heading: '4. Khi gặp sự cố',
         paragraphs: [
-          'Nếu tài khoản đã bị trừ tiền nhưng chưa nhận được vé sau 15 phút, đừng thanh toán lại. Hãy liên hệ hotline hoặc email hỗ trợ kèm ảnh chụp giao dịch; chúng tôi sẽ đối soát và phát hành vé hoặc hoàn tiền theo Chính sách đổi trả.',
+          'Nếu tài khoản đã bị trừ tiền nhưng chưa nhận được vé sau 15 phút, đừng thanh toán lại. Hãy gửi email hỗ trợ kèm ảnh chụp giao dịch; chúng tôi sẽ đối soát và phát hành vé hoặc hoàn tiền theo Chính sách đổi trả.',
         ],
       },
     ],
@@ -336,7 +333,7 @@ Object.assign(POLICIES, {
       },
       {
         heading: '4. Hỗ trợ',
-        paragraphs: [`Ban tổ chức cần tài khoản soát vé hoặc gặp sự cố tại cửa, vui lòng gọi hotline ${C.hotline} hoặc email ${C.email}.`],
+        paragraphs: [`Ban tổ chức cần tài khoản soát vé hoặc gặp sự cố tại cửa, vui lòng gửi email tới ${C.email}.`],
       },
     ],
   },
@@ -345,7 +342,7 @@ Object.assign(POLICIES, {
     path: '/quy-che-hoat-dong',
     title: 'Quy chế hoạt động',
     updated: '06/11/2026',
-    intro: `Quy chế này quy định hoạt động của sàn giao dịch thương mại điện tử TicketNow do ${C.name} (GCN ĐKDN số ${C.businessCode}, người đại diện: ${C.representative}) thiết lập và vận hành, áp dụng cho mọi Ban tổ chức và khách hàng tham gia giao dịch trên sàn.`,
+    intro: `Quy chế này quy định hoạt động của sàn giao dịch thương mại điện tử TicketNow do ${C.name} thiết lập và vận hành, áp dụng cho mọi Ban tổ chức và khách hàng tham gia giao dịch trên sàn.`,
     sections: [
       {
         heading: '1. Nguyên tắc chung',
@@ -407,9 +404,8 @@ Object.assign(POLICIES, {
       {
         heading: '1. Kênh tiếp nhận',
         list: [
-          `Hotline: ${C.hotline} (8:00–23:00, thứ Hai đến Chủ nhật).`,
           `Email: ${C.email}.`,
-          `Trực tiếp tại văn phòng: ${C.address}.`,
+          `Địa chỉ: ${C.address}.`,
         ],
       },
       {
@@ -468,7 +464,7 @@ Object.assign(POLICIES, {
       {
         heading: '4. Khi phát hiện giao dịch bất thường',
         paragraphs: [
-          `Liên hệ ngay ngân hàng phát hành thẻ để khoá thẻ, đồng thời báo cho TicketNow qua hotline ${C.hotline} hoặc email ${C.email} để được hỗ trợ tra soát.`,
+          `Liên hệ ngay ngân hàng phát hành thẻ để khoá thẻ, đồng thời báo cho TicketNow qua email ${C.email} để được hỗ trợ tra soát.`,
         ],
       },
     ],

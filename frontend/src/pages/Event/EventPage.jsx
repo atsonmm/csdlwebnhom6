@@ -73,7 +73,7 @@ function Sidebar({ event }) {
         <Headphones className="size-6" />
         <p className="mt-2 font-bold">{tr('Cần hỗ trợ?')}</p>
         <p className="mt-1 text-sm text-muted">
-          Hotline <b className="text-ink">{COMPANY.hotline}</b> {tr('(8:00–23:00 mỗi ngày)')}
+          Email <a href={`mailto:${COMPANY.email}`} className="break-all font-semibold text-ink underline underline-offset-2">{COMPANY.email}</a>
         </p>
       </div>
     </aside>
