@@ -41,6 +41,21 @@ test('shows the uploaded banner, an "Online" place and the organizer terms', asy
   expect(terms).toHaveTextContent('Mang CCCD.')
 })
 
+test('sub-navigation: "Điều khoản" scrolls to the terms, and is absent when the event has none', async () => {
+  const { unmount } = renderPage(<EventPage />, { path: '/su-kien/:slug', route: '/su-kien/wizard-co-anh' })
+  const tab = await screen.findByRole('button', { name: 'Điều khoản' })
+  const scrolled = vi.fn()
+  document.getElementById('dieu-khoan').scrollIntoView = scrolled
+  await userEvent.click(tab)
+  expect(scrolled).toHaveBeenCalledOnce()
+  unmount()
+
+  api.mockImplementation(fakeApi({ '/auth/me': { user: null }, '/orders': { orders: [] }, '/events/wizard-co-anh': { ...WIZARD, terms: null } }))
+  renderPage(<EventPage />, { path: '/su-kien/:slug', route: '/su-kien/wizard-co-anh' })
+  await screen.findByRole('button', { name: 'Ban tổ chức' })
+  expect(screen.queryByRole('button', { name: 'Điều khoản' })).toBeNull()
+})
+
 test('place: map and directions to the address; an online event has neither', async () => {
   const { unmount } = renderPage(<EventPage />, { path: '/su-kien/:slug', route: `/su-kien/${ZONES.slug}` })
   const links = await screen.findAllByRole('link', { name: 'Chỉ đường' })
