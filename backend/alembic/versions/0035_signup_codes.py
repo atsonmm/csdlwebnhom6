@@ -3,8 +3,8 @@
 signup_codes: mã 6 số (chỉ lưu bản băm) gửi tới email trước khi tạo tài khoản. Không đụng tài khoản cũ.
 Hạ phiên bản: xoá bảng; các mã đang chờ hỏng, không mất dữ liệu nào khác.
 
-Revision ID: 0034
-Revises: 0033
+Revision ID: 0035
+Revises: 0034
 Create Date: 2026-12-31
 """
 from typing import Sequence, Union
@@ -12,8 +12,8 @@ from typing import Sequence, Union
 import sqlalchemy as sa
 from alembic import op
 
-revision: str = "0034"
-down_revision: Union[str, Sequence[str], None] = "0033"
+revision: str = "0035"
+down_revision: Union[str, Sequence[str], None] = "0034"
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 
