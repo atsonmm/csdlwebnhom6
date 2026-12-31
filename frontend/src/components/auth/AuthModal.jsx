@@ -5,7 +5,8 @@ import { api } from '@/services/api'
 import { useEscapeKey, useLockBodyScroll } from '@/hooks'
 import { cn } from '@/utils/utils'
 import { useToast } from '@/components/common/Toast'
-import { PasswordStrength, SubmitButton, TextField, validateIdentifier, validatePassword } from './fields'
+import { CodeStep, useMoneyCode } from '@/components/common/MoneyCode'
+import { PasswordStrength, SubmitButton, TextField, validateIdentifier, validateNewEmail, validatePassword } from './fields'
 import GoogleSignIn from './GoogleSignIn'
 import { SpamHint } from './MailNotice'
 import { useTranslation } from 'react-i18next'
@@ -184,11 +185,26 @@ function RegisterForm({ onViewChange, onSuccess, onPolicy }) {
   const [form, setForm] = useState({ name: '', id: '', password: '', confirm: '' })
   const [touched, setTouched] = useState({})
   const [agree, setAgree] = useState(false)
-  const { loading, error, setError, run } = useSubmit()
+  const [error, setError] = useState('')
+  const [atCode, setAtCode] = useState(false) // đang ở bước nhập mã gửi tới email
+  const email = form.id.trim().toLowerCase()
+  const signup = useMoneyCode({
+    key: email,
+    send: (extra) => api('/auth/register', { method: 'POST', body: { name: form.name.trim(), identifier: email, password: form.password, ...extra } }),
+    onSent: () => setAtCode(true),
+    onDone: ({ user, mailed }) => {
+      onSuccess(user, mailed)
+      toast(tr('Tạo tài khoản thành công! Chào mừng bạn đến với TicketNow 🎟️'))
+    },
+    onError: (err) => {
+      setAtCode(false)
+      setError(err.message)
+    },
+  })
 
   const errors = {
     name: form.name.trim().length < 2 ? 'Vui lòng nhập họ và tên' : '',
-    id: validateIdentifier(form.id),
+    id: validateNewEmail(form.id),
     password: validatePassword(form.password),
     confirm: form.confirm !== form.password ? 'Mật khẩu nhập lại không khớp' : '',
   }
@@ -203,52 +219,70 @@ function RegisterForm({ onViewChange, onSuccess, onPolicy }) {
     e.preventDefault()
     setTouched({ name: true, id: true, password: true, confirm: true })
     if (Object.values(errors).some(Boolean)) return
-    run(async () => {
-      const { user, mailed } = await api('/auth/register', {
-        method: 'POST',
-        body: { name: form.name.trim(), identifier: form.id, password: form.password },
-      })
-      onSuccess(user, mailed)
-      toast(tr('Tạo tài khoản thành công! Chào mừng bạn đến với TicketNow 🎟️'))
-    })
+    signup.request()
+  }
+
+  if (atCode) {
+    return (
+      <form
+        noValidate
+        className="space-y-4"
+        onSubmit={(e) => {
+          e.preventDefault()
+          if (signup.ready && !signup.busy) signup.confirm()
+        }}
+      >
+        <CodeStep {...signup.step} error={signup.step.error && tr(signup.step.error)} />
+        <SubmitButton disabled={!signup.ready} loading={signup.busy}>
+          {tr('Xác nhận và tạo tài khoản')}
+        </SubmitButton>
+        <button type="button" disabled={signup.busy} onClick={() => setAtCode(false)} className="mx-auto flex items-center gap-1.5 text-sm font-semibold text-muted hover:text-ink">
+          <ArrowLeft className="size-4" /> {tr('Sửa thông tin đăng ký')}
+        </button>
+      </form>
+    )
   }
 
   return (
-    <form onSubmit={submit} noValidate className="space-y-4">
-      <FormError message={error} />
-      <TextField label={tr('Họ và tên')} autoComplete="name" autoFocus value={form.name} onChange={set('name')} onBlur={blur('name')} error={touched.name && errors.name} />
-      <TextField
-        label={tr('Email hoặc số điện thoại')}
-        hint={tr('Chúng tôi sẽ gửi vé điện tử và mã xác nhận tới đây.')}
-        autoComplete="username"
-        value={form.id}
-        onChange={set('id')}
-        onBlur={blur('id')}
-        error={touched.id && errors.id}
-      />
-      <TextField label={tr('Mật khẩu (tối thiểu 8 ký tự)')} type="password" autoComplete="new-password" value={form.password} onChange={set('password')} onBlur={blur('password')} error={touched.password && errors.password} />
-      <PasswordStrength value={form.password} />
-      <TextField label={tr('Nhập lại mật khẩu')} type="password" autoComplete="new-password" value={form.confirm} onChange={set('confirm')} onBlur={blur('confirm')} error={touched.confirm && errors.confirm} />
+    <WithGoogle onViewChange={onViewChange} onSuccess={onSuccess}>
+      <form onSubmit={submit} noValidate className="space-y-4">
+        <FormError message={error} />
+        <TextField label={tr('Họ và tên')} autoComplete="name" autoFocus value={form.name} onChange={set('name')} onBlur={blur('name')} error={touched.name && errors.name} />
+        <TextField
+          label={tr('Email')}
+          hint={tr('Chúng tôi sẽ gửi vé điện tử và mã xác nhận tới đây.')}
+          inputMode="email"
+          maxLength={254}
+          autoComplete="username"
+          value={form.id}
+          onChange={set('id')}
+          onBlur={blur('id')}
+          error={touched.id && errors.id}
+        />
+        <TextField label={tr('Mật khẩu (tối thiểu 8 ký tự)')} type="password" autoComplete="new-password" value={form.password} onChange={set('password')} onBlur={blur('password')} error={touched.password && errors.password} />
+        <PasswordStrength value={form.password} />
+        <TextField label={tr('Nhập lại mật khẩu')} type="password" autoComplete="new-password" value={form.confirm} onChange={set('confirm')} onBlur={blur('confirm')} error={touched.confirm && errors.confirm} />
 
-      <label className="flex cursor-pointer items-start gap-2.5 text-sm">
-        <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} className="mt-0.5 size-4 shrink-0 accent-ok" />
-        <span className="text-muted">
-          {tr('Tôi đồng ý với')} <button type="button" onClick={() => onPolicy('terms')} className="font-semibold text-ok underline-offset-2 hover:underline">{tr('Điều khoản sử dụng')}</button> {tr('và')}{' '}
-          <button type="button" onClick={() => onPolicy('privacy')} className="font-semibold text-ok underline-offset-2 hover:underline">{tr('Chính sách bảo mật thông tin cá nhân')}</button>
-        </span>
-      </label>
+        <label className="flex cursor-pointer items-start gap-2.5 text-sm">
+          <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} className="mt-0.5 size-4 shrink-0 accent-ok" />
+          <span className="text-muted">
+            {tr('Tôi đồng ý với')} <button type="button" onClick={() => onPolicy('terms')} className="font-semibold text-ok underline-offset-2 hover:underline">{tr('Điều khoản sử dụng')}</button> {tr('và')}{' '}
+            <button type="button" onClick={() => onPolicy('privacy')} className="font-semibold text-ok underline-offset-2 hover:underline">{tr('Chính sách bảo mật thông tin cá nhân')}</button>
+          </span>
+        </label>
 
-      <SubmitButton disabled={!canSubmit} loading={loading}>
-        {loading ? tr('Đang tạo tài khoản…') : tr('Tạo tài khoản')}
-      </SubmitButton>
+        <SubmitButton disabled={!canSubmit} loading={signup.busy}>
+          {signup.busy ? tr('Đang gửi mã…') : tr('Tạo tài khoản')}
+        </SubmitButton>
 
-      <p className="text-center text-sm text-muted">
-        {tr('Đã có tài khoản?')}{' '}
-        <button type="button" onClick={() => onViewChange('login')} className="font-bold text-ok underline-offset-4 hover:underline">
-          {tr('Đăng nhập')}
-        </button>
-      </p>
-    </form>
+        <p className="text-center text-sm text-muted">
+          {tr('Đã có tài khoản?')}{' '}
+          <button type="button" onClick={() => onViewChange('login')} className="font-bold text-ok underline-offset-4 hover:underline">
+            {tr('Đăng nhập')}
+          </button>
+        </p>
+      </form>
+    </WithGoogle>
   )
 }
 
@@ -404,7 +438,7 @@ export default function AuthModal({ view, resetToken, onViewChange, onClose, onS
         </div>
 
         <div className="overflow-y-auto px-6 py-6">
-          {view === 'login' || view === 'register' ? (
+          {view === 'login' ? (
             <WithGoogle key={view} onViewChange={onViewChange} onSuccess={onSuccess}>
               <Form onViewChange={onViewChange} onSuccess={onSuccess} onPolicy={setPolicy} />
             </WithGoogle>

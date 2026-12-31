@@ -20,7 +20,7 @@ function start(view, routes) {
 function register() {
   const type = (label, value) => fireEvent.change(screen.getByLabelText(label), { target: { value } })
   type(/^Họ và tên/, 'An Nguyễn')
-  type(/^Email hoặc số điện thoại/, 'an@x.vn')
+  type(/^Email/, 'an@x.vn')
   type(/^Mật khẩu \(tối thiểu/, 'matkhau1')
   type(/^Nhập lại mật khẩu/, 'matkhau1')
   fireEvent.click(screen.getByRole('checkbox'))
@@ -38,7 +38,7 @@ test('tài khoản mới được gửi thư: nhắc xem Thư rác, bấm Đã h
   expect(screen.queryByText(TITLE)).toBeNull()
 })
 
-test('không gửi thư (chưa cấu hình email, đăng ký bằng số điện thoại): không nhắc', async () => {
+test('không gửi thư (chưa cấu hình email): không nhắc', async () => {
   start('register', { '/api/auth/register': reply(201, { user: { id: 1, name: 'An', email: 'an@x.vn' }, mailed: false }) })
   register()
   await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
