@@ -5,42 +5,32 @@ from sqlalchemy import select
 from app.middlewares.auth import COOKIE, sha256_hex
 from app.models.users import User, UserSession
 from app.utils.security import verify_password
+from tests.auth_helpers import sign_up
 
 REG = "/api/auth/register"
 OK = {"name": " Nguyễn An ", "identifier": " An@X.VN ", "password": "matkhau1"}
 
 
 def test_register_email_creates_user_and_logs_in(c):
-    r = c.post(REG, json=OK)
+    r = sign_up(c, " An@X.VN ", " Nguyễn An ")
     assert r.status_code == 201
     user = r.json()["user"]
     assert user | {"id": 0} == {"id": 0, "name": "Nguyễn An", "email": "an@x.vn", "phone": None, "role": "customer", "avatarUrl": None}
     assert c.get("/api/auth/me").json()["user"]["email"] == "an@x.vn"
 
 
-def test_register_phone_normalized(c):
-    r = c.post(REG, json={"name": "Bình", "identifier": "+84 912.345.678", "password": "matkhau1"})
-    assert r.status_code == 201 and r.json()["user"]["phone"] == "0912345678" and r.json()["user"]["email"] is None
-
-
 def test_register_duplicate_email_case_insensitive_409(c):
-    c.post(REG, json=OK)
+    sign_up(c)
     r = c.post(REG, json=OK | {"identifier": "AN@x.vn"})
     assert r.status_code == 409 and r.json() == {"error": "Email này đã được đăng ký"}
-
-
-def test_register_duplicate_phone_any_format_409(c):
-    c.post(REG, json={"name": "Bình", "identifier": "0912345678", "password": "matkhau1"})
-    r = c.post(REG, json={"name": "Bình 2", "identifier": "+84 912 345 678", "password": "matkhau1"})
-    assert r.status_code == 409 and r.json() == {"error": "Số điện thoại này đã được đăng ký"}
 
 
 @pytest.mark.parametrize("patch,msg", [
     ({"name": "A"}, "Vui lòng nhập họ và tên (2–80 ký tự)"),
     ({"name": "x" * 81}, "Vui lòng nhập họ và tên (2–80 ký tự)"),
     ({"name": 123}, "Vui lòng nhập họ và tên (2–80 ký tự)"),
-    ({"identifier": "abc"}, "Email hoặc số điện thoại không hợp lệ"),
-    ({"identifier": None}, "Email hoặc số điện thoại không hợp lệ"),
+    ({"identifier": "abc"}, "Email không hợp lệ"),
+    ({"identifier": None}, "Email không hợp lệ"),
     ({"password": "123"}, "Mật khẩu tối thiểu 8 ký tự"),
     ({"password": 12345678}, "Mật khẩu tối thiểu 8 ký tự"),
 ])
@@ -55,7 +45,7 @@ def test_register_empty_body_object(c):
 
 
 def test_password_stored_as_scrypt(c, auth_db):
-    c.post(REG, json=OK)
+    sign_up(c)
     h = auth_db.scalar(select(User.password_hash).where(User.email == "an@x.vn"))
     assert h.startswith("scrypt$") and verify_password("matkhau1", h)
 
@@ -66,7 +56,7 @@ def test_me_anonymous_is_null(c):
 
 
 def test_logout_clears_cookie_and_session(c, auth_db):
-    c.post(REG, json=OK)
+    sign_up(c)
     token = c.cookies.get(COOKIE)
     r = c.post("/api/auth/logout", json={})
     assert r.status_code == 200 and r.json() == {"ok": True}

@@ -7,6 +7,7 @@ from pydantic import SecretStr
 
 from app.config.settings import settings
 from app.services import mailer
+from tests.auth_helpers import add_phone_user, sign_up
 
 FORGOT = "/api/auth/forgot"
 SECRET = "mat-khau-smtp-thu"
@@ -48,10 +49,10 @@ def smtp(monkeypatch):
 
 
 @pytest.fixture
-def registered(c):
-    for ident in ("an@x.vn", "0912345671"):
-        assert c.post("/api/auth/register", json={"name": "An", "identifier": ident, "password": "matkhau1"}).status_code == 201
-        c.cookies.clear()
+def registered(c, auth_db):
+    assert sign_up(c).status_code == 201
+    c.cookies.clear()
+    add_phone_user(auth_db, "0912345671")
 
 
 def test_reset_link_is_emailed_over_tls_and_works(c, registered, smtp, caplog):

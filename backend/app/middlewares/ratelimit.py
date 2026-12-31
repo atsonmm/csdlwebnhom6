@@ -82,10 +82,11 @@ class RequestQuota:
 
 
 forgot_quota = RequestQuota(10, timedelta(minutes=15))  # mỗi lần gọi ghi một dòng password_resets
-register_quota = RequestQuota(30, timedelta(hours=1))  # cả lớp có thể chung một IP khi demo
+register_quota = RequestQuota(90, timedelta(hours=1))  # cả lớp có thể chung một IP khi demo; mỗi người gọi 2–3 lần (xin mã, nhập mã)
+signup_code_quota = RequestQuota(5, timedelta(hours=1))  # theo EMAIL nhận: không để ai dội thư vào hộp thư của người khác
 chatbot_quota = RequestQuota(20, timedelta(minutes=1))  # mỗi câu hỏi có thể tốn tiền API
 login_quota = RequestQuota(100, timedelta(minutes=15))  # dò mật khẩu RẢI trên nhiều tài khoản: LoginLimiter khoá theo IP + tài khoản nên không thấy
 upload_quota = RequestQuota(60, timedelta(hours=1))  # theo TÀI KHOẢN: gọi thẳng API tải ảnh liên tục làm đầy đĩa
 money_code_quota = RequestQuota(10, timedelta(hours=1))  # theo TÀI KHOẢN: mỗi lần xin mã là một email
 contact_quota = RequestQuota(5, timedelta(hours=1))  # theo TÀI KHOẢN: mỗi câu hỏi là một email tới Ban tổ chức
-QUOTAS = (contact_quota, money_code_quota, upload_quota, login_quota, forgot_quota, register_quota, chatbot_quota)
+QUOTAS = (contact_quota, signup_code_quota, money_code_quota, upload_quota, login_quota, forgot_quota, register_quota, chatbot_quota)

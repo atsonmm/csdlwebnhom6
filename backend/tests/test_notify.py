@@ -12,6 +12,7 @@ from app.models.sales import Order, Ticket
 from app.models.users import User
 from app.services import mailer, notify, withdrawals
 from tests.api_helpers import drop_event, drop_org_event, make_org_event, save_account
+from tests.auth_helpers import sign_up
 from tests.booking_helpers import PASSWORD, insert_order, login, make_customer
 from tests.resale_helpers import BUYER, LIST_EVENT, buy, future_show
 from tests.test_api_hold import clean  # noqa: F401  (fixture tự chạy dọn dữ liệu)
@@ -167,15 +168,12 @@ def test_resale_withdrawal_emails_seller(c, logged_admin, api_db, smtp):
 
 
 def test_account_emails(c, smtp):
-    reg = c.post("/api/auth/register", json={"name": "Trúng thưởng http://xau.vn", "identifier": "an@x.vn", "password": PASSWORD})
+    reg = sign_up(c, name="Trúng thưởng http://xau.vn", password=PASSWORD)
     assert reg.status_code == 201
     assert c.post("/api/auth/password", json={"current": PASSWORD, "password": "matkhaumoi1"}).status_code == 200
-    welcome, changed = smtp.sent
+    _code, welcome, changed = smtp.sent
     assert welcome["To"] == changed["To"] == "an@x.vn" and "xau.vn" not in welcome.as_string()
     assert "vừa được thay đổi" in text_of(changed) and "matkhaumoi1" not in changed.as_string()
-    c.cookies.clear()
-    assert c.post("/api/auth/register", json={"name": "Bình", "identifier": "0912345671", "password": PASSWORD}).status_code == 201
-    assert len(smtp.sent) == 2  # tài khoản chỉ có số điện thoại: không có nơi nhận
 
 
 def test_one_refused_address_does_not_block_the_rest(smtp, monkeypatch):

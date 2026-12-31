@@ -114,6 +114,12 @@ def email_changed(db: Session, old: str | None, new: str | None) -> list[EmailMe
                  [("Email mới", new)] if new else [], note="Nếu không phải bạn thực hiện, hãy liên hệ hỗ trợ ngay.")
 
 
+def signup_code(email: str, code: str, minutes: int) -> list[EmailMessage]:
+    """Email mã đăng ký. Không phải @_notice: signup_codes gửi ngay trong yêu cầu. Không ghi tên người đăng ký: địa chỉ chưa xác minh"""
+    return _mail(email, "Mã xác nhận đăng ký TicketNow", f"Nhập mã này trên TicketNow để tạo tài khoản. Mã có hiệu lực {minutes} phút và chỉ dùng được một lần.",
+                 code=code, note="Không đưa mã cho bất kỳ ai. Nếu bạn không đăng ký TicketNow, hãy bỏ qua email này.")
+
+
 MONEY_STEPS = {"withdraw": "rút tiền bán vé", "resale_withdraw": "rút tiền bán lại vé", "payout": "đổi tài khoản nhận tiền"}
 
 

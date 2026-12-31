@@ -7,6 +7,7 @@ from sqlalchemy import select
 from app.config.settings import settings
 from app.models.users import User
 from app.services import notify
+from tests.auth_helpers import sign_up
 
 PNG = b"\x89PNG\r\n\x1a\n" + b"0" * 64
 BASE = {"name": "An Nguyễn", "email": "an@x.vn", "phone": "0912345678"}
@@ -15,7 +16,7 @@ BASE = {"name": "An Nguyễn", "email": "an@x.vn", "phone": "0912345678"}
 @pytest.fixture
 def me(c, tmp_path, monkeypatch):
     monkeypatch.setattr(settings, "upload_dir", tmp_path)
-    assert c.post("/api/auth/register", json={"name": "An", "identifier": "an@x.vn", "password": "matkhau1"}).status_code == 201
+    assert sign_up(c).status_code == 201
     return c
 
 
