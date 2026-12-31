@@ -16,6 +16,7 @@ from app.services.stock import open_stock, show_stats, tier_stats
 from app.schemas.catalog import Availability, Category, CouponOut, EventCard, HomeCard, EventDetail, OrganizerOut, ShowOut, TierOut, TierRemaining
 from app.utils.textnorm import normalize_vi
 from app.utils.timefmt import hhmm, iso_vn
+from app.utils.online import public_address
 
 DEFAULT_ORG_BIO = "Ban tổ chức trên TicketNow."
 RELATED_LIMIT = 4
@@ -198,7 +199,7 @@ def build_event_detail(db: Session, ev: Event, *, with_related: bool = True) -> 
     return EventDetail(
         **card.model_dump(),
         marker=category.dot if category else "bg-ink",
-        address=ev.address,
+        address=public_address(ev),
         end_time=hhmm(shows[0].end_time),
         shows=[
             ShowOut(id=s.id, start=iso_vn(s.starts_at), start_time=hhmm(s.starts_at), end_time=hhmm(s.end_time),

@@ -39,6 +39,34 @@ test('opening the page reloads orders; focusing the tab again reloads too', asyn
 })
 
 
+/* ---------- Sự kiện online ---------- */
+const JOIN = 'https://zoom.us/j/123?pwd=a'
+const online = (over = {}) => customerOrder({ isOnline: true, venue: 'Zoom', address: '', joinInfo: JOIN, start: '2099-11-08T19:00:00+07:00', ...over })
+
+test('online ticket has a "Vào tham gia" button instead of the gate wording', async () => {
+  orders = [online()]
+  renderPage(<MyTicketsPage />)
+  const link = await screen.findByRole('link', { name: 'Vào tham gia' })
+  expect(link).toHaveAttribute('href', JOIN)
+  expect(link).toHaveAttribute('target', '_blank')
+  expect(screen.queryByText('Quét mã tại cổng')).toBeNull()
+})
+
+test('online ticket without a link shows the instructions; none yet → says so', async () => {
+  orders = [online({ joinInfo: 'Link gửi qua email trước 1 giờ' }), online({ id: 'TNONLINE02', joinInfo: null })]
+  renderPage(<MyTicketsPage />)
+  expect(await screen.findByText('Link gửi qua email trước 1 giờ')).toBeInTheDocument()
+  expect(screen.getByText(/Ban tổ chức chưa thêm link tham gia/)).toBeInTheDocument()
+  expect(screen.queryByRole('link', { name: 'Vào tham gia' })).toBeNull()
+})
+
+test('online ticket listed for resale has no join button', async () => {
+  orders = [online({ tickets: [{ ...customerOrder().tickets[0], resale: { status: 'listed', listingId: 'RSL123456789', price: 800000 } }] })]
+  renderPage(<MyTicketsPage />)
+  await screen.findByRole('link', { name: 'Quản lý tin' })
+  expect(screen.queryByRole('link', { name: 'Vào tham gia' })).toBeNull()
+})
+
 /* ---------- Task D3: đơn bị hoàn do sự kiện huỷ ---------- */
 const refunded = () => customerOrder({
   id: 'TNREFUND01', title: 'Đêm Nhạc Bị Huỷ', status: 'refunded', refundedAt: '2026-11-08T10:00:00+07:00',

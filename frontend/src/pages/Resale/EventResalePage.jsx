@@ -41,7 +41,7 @@ function EventTicket({ event: e }) {
           <MapPin className="mt-0.5 size-4 shrink-0 text-ok" />
           <span>
             <b>{e.venue}</b>
-            <span className="block text-xs text-muted">{e.address}</span>
+            <span className="block text-xs text-muted">{e.isOnline ? tr('Link tham gia có trong vé sau khi mua') : e.address}</span>
           </span>
         </p>
         <Link to={slugPath(e.slug)} className="mt-auto inline-flex min-h-11 w-fit items-center gap-1 text-sm font-semibold text-accent underline-offset-4 hover:underline">

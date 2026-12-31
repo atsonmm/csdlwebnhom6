@@ -25,6 +25,7 @@ from app.config.settings import settings
 from app.models.users import User
 from app.services import event_queue, manage, resale_payouts
 from app.utils.timefmt import hhmm, iso_vn
+from app.utils.online import public_address
 
 PRICE_MIN = 10_000
 MAX_TICKETS = 10
@@ -469,7 +470,7 @@ def event_listings(db: Session, slug: str, show: Any, tier: Any, sort: Any, part
     first = shows[0] if shows else None
     return {
         "event": {"slug": ev.slug, "title": ev.title, "posterUrl": ev.poster_url, "venue": ev.venue,
-                  "address": ev.address, "city": ev.city, "start": iso_vn(first.starts_at) if first else None,
+                  "address": public_address(ev), "isOnline": bool(ev.is_online), "city": ev.city, "start": iso_vn(first.starts_at) if first else None,
                   "startTime": hhmm(first.starts_at) if first else None,
                   "endTime": hhmm(first.end_time) if first else None},
         "shows": [{"id": s.id, "start": iso_vn(s.starts_at), "startTime": hhmm(s.starts_at)} for s in shows],

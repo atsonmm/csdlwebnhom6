@@ -83,7 +83,7 @@ export default function EventHero({ event, onBuy, onShowTickets, saleClosed = fa
           <div>
             {event.isOnline && <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-accent">{tr('Sự kiện Online')}</p>}
             <p className="font-semibold text-ok">{event.venue}</p>
-            <p className="text-muted">{event.address}</p>
+            <p className="text-muted">{event.isOnline ? tr('Link tham gia có trong vé sau khi mua') : event.address}</p>
             {place && (
               <a
                 href={directionsUrl(place)}
