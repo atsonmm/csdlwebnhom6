@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { AlertCircle, Ban, ChevronDown, ChevronRight, ExternalLink, Pencil } from 'lucide-react'
 import { Link, Navigate, useSearchParams } from 'react-router-dom'
 import { categories } from '@/constants/navigation'
@@ -323,6 +323,8 @@ function OrganizerDesk() {
   const [mode, setMode] = useState('rev')
   const wd = useWithdrawals()
   const [openId, setOpenId] = useState(null)
+  const scrollTimer = useRef(null)
+  useEffect(() => () => clearTimeout(scrollTimer.current), []) // rời trang thì thôi cuộn
   const [editing, setEditing] = useState(null) // { ev, detail } đang sửa
   const [cancelling, setCancelling] = useState(null) // { ev, detail } đang mở hộp huỷ
   const [params, setParams] = useSearchParams()
@@ -359,7 +361,8 @@ function OrganizerDesk() {
   const openEvent = (id) => {
     setOpenId(id)
     setParams({ muc: 'events' })
-    setTimeout(() => document.getElementById(`su-kien-${id}`)?.scrollIntoView({ block: 'start' }), 50)
+    clearTimeout(scrollTimer.current)
+    scrollTimer.current = setTimeout(() => document.getElementById(`su-kien-${id}`)?.scrollIntoView({ block: 'start' }), 50)
   }
 
   const events = useMemo(() => data?.events || [], [data])

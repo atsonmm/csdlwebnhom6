@@ -388,6 +388,16 @@ test('an event in the ledger opens on the events page with its details', async (
   expect(await screen.findByRole('region', { name: `Chi tiết ${ON_SALE.title}` })).toBeInTheDocument()
 })
 
+test('leaving right after opening an event from the ledger cancels the pending scroll', async () => {
+  const ledger = await screen.findByRole('list', { name: 'Sự kiện đang theo dõi' })
+  fireEvent.click(within(ledger).getByRole('button', { name: new RegExp(ON_SALE.title) }))
+  cleanup()
+  const find = vi.spyOn(document, 'getElementById')
+  await new Promise((r) => setTimeout(r, 80))
+  expect(find).not.toHaveBeenCalledWith(`su-kien-${ON_SALE.id}`)
+  find.mockRestore()
+})
+
 test('old ?loc= links still open the filtered event list', async () => {
   cleanup()
   setup({ route: '/ban-to-chuc?loc=sap-mo-ban' })
