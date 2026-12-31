@@ -89,4 +89,5 @@ login_quota = RequestQuota(100, timedelta(minutes=15))  # dò mật khẩu RẢI
 upload_quota = RequestQuota(60, timedelta(hours=1))  # theo TÀI KHOẢN: gọi thẳng API tải ảnh liên tục làm đầy đĩa
 money_code_quota = RequestQuota(10, timedelta(hours=1))  # theo TÀI KHOẢN: mỗi lần xin mã là một email
 contact_quota = RequestQuota(5, timedelta(hours=1))  # theo TÀI KHOẢN: mỗi câu hỏi là một email tới Ban tổ chức
-QUOTAS = (contact_quota, signup_code_quota, money_code_quota, upload_quota, login_quota, forgot_quota, register_quota, chatbot_quota)
+report_quota = RequestQuota(10, timedelta(hours=1))  # theo TÀI KHOẢN: báo cáo hàng loạt sự kiện
+QUOTAS = (report_quota, contact_quota, signup_code_quota, money_code_quota, upload_quota, login_quota, forgot_quota, register_quota, chatbot_quota)

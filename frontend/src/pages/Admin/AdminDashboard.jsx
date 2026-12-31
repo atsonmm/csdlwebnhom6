@@ -13,6 +13,7 @@ import ApplicationsView from '@/pages/Admin/components/ApplicationsView'
 import OrganizersView from '@/pages/Admin/components/OrganizersView'
 import TicketLookup from '@/pages/Admin/components/TicketLookup'
 import EventPreview from '@/pages/Admin/components/EventPreview'
+import EventReportsView from '@/pages/Admin/components/EventReportsView'
 import EventHead from '@/pages/Admin/components/EventHead'
 import FinanceView from '@/pages/Admin/components/FinanceView'
 import BankLedgerView from '@/pages/Admin/components/BankLedgerView'
@@ -37,7 +38,7 @@ const MODES = [
 /** 5 nhóm menu; mỗi nhóm (trừ Bàn làm việc) có tab con — ?muc=nhóm&tab=tab con */
 const GROUP_TITLE = { events: 'Sự kiện', people: 'Ban tổ chức & người dùng', orders: 'Đơn & vé', money: 'Tiền', audit: 'Nhật ký thao tác' }
 const SUBTABS = {
-  events: ['pending', 'open', 'closed'],
+  events: ['pending', 'open', 'closed', 'reported'],
   people: ['organizers', 'applications', 'users'],
   orders: ['ledger', 'listings'],
   money: ['reports', 'withdrawals', 'bank'],
@@ -93,11 +94,13 @@ function AdminDesk() {
   const moneyBadge = queue.items.filter((i) => i.kind === 'money').length
   const signupBadge = queue.items.filter((i) => i.kind === 'signup').length
   const bankBadge = useApiQuery('/admin/bank-transactions', { status: 'open', page: 1, r: refresh }).data?.openCount || 0 // tiền về mà không ra vé
+  const reported = useApiQuery('/admin/event-reports', { r: refresh })
+  const reportBadge = reported.data?.openCount || 0
   const abuseBadge = queue.items.filter((i) => i.kind === 'abuse').length
 
   const NAV = [
     { id: 'desk', label: 'Bàn làm việc' },
-    { id: 'events', label: 'Sự kiện', badge: pending.length || null },
+    { id: 'events', label: 'Sự kiện', badge: pending.length + reportBadge || null },
     { id: 'people', label: 'Ban tổ chức & người dùng', badge: signupBadge || null },
     { id: 'orders', label: 'Đơn & vé', badge: abuseBadge || null },
     { id: 'money', label: 'Tiền', badge: moneyBadge + bankBadge || null },
@@ -138,6 +141,7 @@ function AdminDesk() {
       { id: 'pending', label: `Chờ duyệt (${pending.length})` },
       { id: 'open', label: 'Đang mở bán' },
       { id: 'closed', label: 'Đã đóng đơn' },
+      { id: 'reported', label: `Bị báo cáo${reportBadge ? ` (${reportBadge})` : ''}` },
     ],
     people: [
       { id: 'organizers', label: 'Ban tổ chức' },
@@ -175,6 +179,11 @@ function AdminDesk() {
             {bankBadge > 0 && (
               <button type="button" onClick={() => go('money', 'bank')} className="text-danger underline underline-offset-2">
                 <b className="text-xl font-semibold tabular-nums">{bankBadge}</b> khoản tiền cần đối soát
+              </button>
+            )}
+            {reportBadge > 0 && (
+              <button type="button" onClick={() => go('events', 'reported')} className="text-danger underline underline-offset-2">
+                <b className="text-xl font-semibold tabular-nums">{reportBadge}</b> sự kiện bị báo cáo
               </button>
             )}
             <span className={abuseBadge ? 'text-danger' : ''}>
@@ -225,7 +234,9 @@ function AdminDesk() {
       </>
     ),
     events:
-      tab === 'open' || tab === 'closed' ? (
+      tab === 'reported' ? (
+        <EventReportsView query={reported} onPreview={setPreviewId} />
+      ) : tab === 'open' || tab === 'closed' ? (
         <AdminEventList key={tab} group={tab} onPreview={setPreviewId} refresh={refresh} />
       ) : (
         <section id="ho-so">
