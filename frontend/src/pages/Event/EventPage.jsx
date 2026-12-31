@@ -30,6 +30,7 @@ const SUB_NAV = [
   { id: 'gioi-thieu', label: 'Giới thiệu' },
   { id: 'dia-diem', label: 'Địa điểm' },
   { id: 've', label: 'Lịch diễn & giá vé' },
+  { id: 'dieu-khoan', label: 'Điều khoản' },
   { id: 'ban-to-chuc', label: 'Ban tổ chức' },
 ]
 
@@ -104,6 +105,8 @@ function EventView({ event: baseEvent }) {
   const soldOut = event.soldOut ?? event.tiers.every((t) => t.remaining === 0) // máy chủ xét mọi suất còn mở
   const ended = isEventEnded(event) // mọi suất đã qua: hiện "Đã diễn ra" thay vì "Hết vé"
   const related = event.related
+  // Khu nào không có trên trang thì cũng không có mục trên thanh
+  const missing = { 'dia-diem': !mapQuery(event), 'dieu-khoan': !event.terms }
 
   /** Mua vé một suất: đăng nhập → trang chọn vé (đồng ý điều khoản nằm ở bước Thanh toán).
    *  Nút ở đầu trang: 1 suất → mua luôn, nhiều suất → cuộn tới Lịch diễn */
@@ -129,7 +132,7 @@ function EventView({ event: baseEvent }) {
 
         {/* Thanh mục con */}
         <div className="sticky top-[112px] z-20 -mx-4 mt-8 flex gap-6 overflow-x-auto border-b border-line bg-bg/95 px-4 no-scrollbar backdrop-blur sm:-mx-6 sm:px-6 md:top-[126px] lg:mx-0 lg:px-0">
-          {SUB_NAV.filter((s) => s.id !== 'dia-diem' || mapQuery(event)).map((s) => (
+          {SUB_NAV.filter((s) => !missing[s.id]).map((s) => (
             <button
               key={s.id}
               type="button"
