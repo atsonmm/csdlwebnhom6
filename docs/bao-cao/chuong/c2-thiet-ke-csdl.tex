@@ -77,6 +77,7 @@ buộc \code{CHECK}, 10 ràng buộc \code{UNIQUE}, hai chỉ mục \code{UNIQUE
 \begin{tabular}{|p{3.3cm}|p{4.6cm}|p{3cm}|p{3cm}|}
 \hline
 \textbf{Quy tắc} & \textbf{Nơi bảo vệ} & \textbf{Ca hợp lệ} & \textbf{Ca bị chặn}\\\hline
+Mỗi tài khoản báo cáo một sự kiện một lần & CSDL: \code{uq\_event\_reports\_event\_user} (\code{UNIQUE(event\_id, user\_id)}) & hai người cùng báo cáo một sự kiện & một người báo cáo lần thứ hai $\rightarrow$ 409\\\hline
 Không bán quá sức chứa & CSDL: \code{ck\_tier\_stock\_capacity} (\code{presold + sold <= capacity}); backend: \code{UPDATE} có điều kiện & mua đúng số vé còn lại & mua vé cuối cùng lần thứ hai $\rightarrow$ 409\\\hline
 Không bán trùng ghế & CSDL: khoá chính \code{seat\_holds(event\_id, show\_id, seat\_id)}; backend: \code{INSERT ... ON CONFLICT DO NOTHING} & hai người chọn hai ghế khác nhau & hai người cùng một ghế $\rightarrow$ một người nhận 409\\\hline
 Tiền đơn nhất quán & CSDL: \code{ck\_orders\_total} (\code{total = subtotal - discount}), \code{ck\_order\_items\_qty}, \code{ck\_order\_items\_price} & đơn có mã giảm giá & ghi \code{total} lệch, \code{qty = 0}\\\hline
