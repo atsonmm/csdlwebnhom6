@@ -14,6 +14,7 @@ from app.models.resale import ResaleListing, ResaleListingTicket
 from app.models.users import Organizer, User, UserSession
 from app.services import manage, resale
 from app.utils.timefmt import iso_vn
+from app.utils.validators import as_str
 
 LOW_PRICE_RATIO = 0.5  # tin có giá dưới một nửa giá gốc bị gắn cờ "đáng ngờ" (cùng ngưỡng cảnh báo bên người bán)
 REASON_MSG = "Lý do cần 5–300 ký tự"
@@ -76,7 +77,7 @@ def users_list(db: Session, q: str, role: str, locked: str, page: Any) -> dict:
 
 def set_lock(db: Session, admin: User, user_id: int, locked: bool, reason: Any) -> dict:
     """Khoá / mở khoá. Khoá = đặt locked_at + thu hồi mọi phiên đang mở. Không khoá admin (kể cả chính mình)."""
-    text = " ".join(reason.split()) if isinstance(reason, str) else ""
+    text = " ".join(as_str(reason).split())
     if locked and not 5 <= len(text) <= 300:
         raise HTTPException(400, REASON_MSG)
     user = db.scalar(select(User).where(User.id == user_id).with_for_update())
@@ -129,7 +130,7 @@ def listings(db: Session, flag: str, status: str) -> dict:
 
 def remove_listing(db: Session, admin: User, listing_id: str, reason: Any) -> dict:
     """Gỡ tin vi phạm: dùng chung resale.cancel_listing (nhả người đang giữ chỗ, mở khoá vé), ghi nhật ký cùng transaction"""
-    text = " ".join(reason.split()) if isinstance(reason, str) else ""
+    text = " ".join(as_str(reason).split())
     if not 5 <= len(text) <= 300:
         raise HTTPException(400, REASON_MSG)
     lst = resale.cancel_listing(db, admin, listing_id, as_admin=True)

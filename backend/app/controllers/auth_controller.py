@@ -13,11 +13,9 @@ from app.models.users import PasswordReset, User, UserSession
 from app.middlewares.ratelimit import LoginLimiter
 from app.services import google_auth, mailer, notify, signup_codes
 from app.utils.security import NO_PASSWORD, hash_password, verify_password
-from app.utils.validators import as_str, check_password, is_phone, new_email, parse_identifier
+from app.utils.validators import as_str, check_password, is_phone, new_email, parse_identifier, person_error, person_name, raw_str
 from app.schemas.auth import RegisterIn, LoginIn, GoogleIn, ForgotIn, ResetIn
 
-
-BAD_NAME = "Vui lòng nhập họ và tên (2–80 ký tự)"
 
 BAD_IDENTIFIER = "Email hoặc số điện thoại không hợp lệ"
 
@@ -53,15 +51,15 @@ def me(user: User | None) -> dict:
 
 def register(body: RegisterIn, response: Response, db: Session, tasks: BackgroundTasks) -> dict:
     # POST /register
-    name = as_str(body.name).strip()
-    if not 2 <= len(name) <= 80:
-        raise HTTPException(400, BAD_NAME)
-    if any(ord(ch) < 32 for ch in name):  # ký tự điều khiển: báo ngay, không đợi tới lúc nhập xong mã
+    if "\0" in as_str(body.name):
         raise HTTPException(400, BAD_INPUT)
+    name = person_name(body.name)
+    if name is None:
+        raise HTTPException(400, person_error(body.name))
     email = new_email(body.identifier)
     if email is None:
         raise HTTPException(400, NEED_EMAIL if is_phone(body.identifier) else BAD_EMAIL)
-    password = as_str(body.password)
+    password = raw_str(body.password)
     check_password(password)
     if find_user(db, {"email": email}):
         raise HTTPException(409, DUP_EMAIL)
@@ -96,7 +94,7 @@ def logout(request: Request, response: Response, db: Session) -> dict:
 def login(body: LoginIn, request: Request, response: Response, db: Session, limiter: LoginLimiter) -> dict:
     # POST /login
     ident = parse_identifier(body.identifier)
-    password = as_str(body.password)
+    password = raw_str(body.password)
     if ident is None or not password:
         raise HTTPException(400, MISSING_LOGIN)
 
@@ -132,7 +130,7 @@ def config() -> dict:
 def google(body: GoogleIn, request: Request, response: Response, db: Session, limiter: LoginLimiter,
            tasks: BackgroundTasks) -> dict:
     # POST /google
-    info = google_auth.verify(as_str(body.credential))
+    info = google_auth.verify(raw_str(body.credential))
     user = db.scalar(select(User).where(User.google_sub == info["sub"]))
     created = False
     if user is None:
@@ -141,7 +139,7 @@ def google(body: GoogleIn, request: Request, response: Response, db: Session, li
             raise HTTPException(400, BAD_IDENTIFIER)
         user = find_user(db, ident)
         if user is not None:
-            _link_google(user, info["sub"], as_str(body.password), request, limiter)
+            _link_google(user, info["sub"], raw_str(body.password), request, limiter)
         else:
             name = " ".join(info["name"].split())[:80]
             user = User(name=name if len(name) >= 2 else ident["email"].split("@")[0][:80].ljust(2, "_"), email=ident["email"],
@@ -210,13 +208,13 @@ def forgot(body: ForgotIn, request: Request, db: Session, tasks: BackgroundTasks
 
 def reset(body: ResetIn, response: Response, db: Session, tasks: BackgroundTasks) -> dict:
     # POST /reset
-    token = as_str(body.token)
+    token = raw_str(body.token)
     token_hash = sha256_hex(token) if token else None
     now = datetime.now(timezone.utc)
     row = db.get(PasswordReset, token_hash) if token_hash else None
     if row is None or row.used or row.expires_at <= now:
         raise HTTPException(400, RESET_INVALID)
-    password = as_str(body.password)
+    password = raw_str(body.password)
     check_password(password)  # mật khẩu sai quy tắc → token vẫn còn dùng được
 
     # Giành token NGUYÊN TỬ: chỉ một yêu cầu đổi được used false → true,

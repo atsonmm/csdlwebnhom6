@@ -114,11 +114,11 @@ def test_same_code_twice_at_once_makes_one_account(c, auth_db):
 
 
 def test_code_goes_by_email_and_is_not_shown(c, auth_db, smtp, monkeypatch):  # noqa: F811
-    r = sign_up(c, name="Trúng thưởng http://xau.vn")
+    r = sign_up(c, name="Trúng Thưởng Lớn")
     assert r.status_code == 201
     code_mail, welcome = smtp.sent
     assert code_mail["To"] == "an@x.vn" and "246810" in code_mail.get_body(("plain",)).get_content()
-    assert "xau.vn" not in code_mail.as_string()
+    assert not any("Trúng Thưởng" in m.get_body(("plain",)).get_content() for m in smtp.sent)  # email chưa xác minh: không kèm tên tự nhập
     assert "devCode" not in ask(c, identifier="khac@x.vn").json()["codeSent"]
 
 
