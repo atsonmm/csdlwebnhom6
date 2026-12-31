@@ -18,7 +18,7 @@ import { tx } from '@/i18n'
 /** Khung card có dải tiêu đề đen */
 export function Panel({ id, title, action, children, className }) {
   return (
-    <section id={id} className={cn('scroll-mt-40 overflow-hidden rounded-sm border border-line bg-surface', className)}>
+    <section id={id} className={cn('scroll-mt-10 overflow-hidden rounded-sm border border-line bg-surface', className)}>
       <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-3">
         <h2 className="font-display text-2xl font-medium">{title}</h2>
         {action}
