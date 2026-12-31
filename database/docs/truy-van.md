@@ -296,7 +296,7 @@ Tham số mẫu: `org=NULL, top=3, t0=2026-10-10 00:00, t1=2026-11-09 00:00`
 SELECT e.id, e.slug, e.title, e.organizer_id, org.org_name,
        coalesce(e.sale_start, e.reviewed_at) AS sale_opens_at,
        sh.last_start,
-       (SELECT max(o.created_at) FROM orders o WHERE o.event_id = e.id AND o.status = 'paid') AS last_sale_at
+       (SELECT max(o.created_at) FROM orders o WHERE o.event_id = e.id AND o.status = 'paid' AND o.kind = 'primary') AS last_sale_at
 FROM events e
 JOIN LATERAL (SELECT max(s.starts_at) AS last_start FROM shows s WHERE s.event_id = e.id AND s.active) sh ON true
 LEFT JOIN organizers org ON org.user_id = e.organizer_id
@@ -306,7 +306,7 @@ WHERE e.status = 'approved'
   AND sh.last_start > :now
   AND NOT EXISTS (
       SELECT 1 FROM orders o
-      WHERE o.event_id = e.id AND o.status = 'paid'
+      WHERE o.event_id = e.id AND o.status = 'paid' AND o.kind = 'primary'
         AND o.created_at >= CAST(:now AS timestamptz) - make_interval(days => :days)
   )
 ORDER BY last_sale_at NULLS FIRST, sh.last_start, e.id
