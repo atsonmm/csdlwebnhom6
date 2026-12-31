@@ -30,13 +30,14 @@ Kết quả mẫu: chạy chỉ-đọc trên CSDL demo `ticketnow` ngày 2026-11
 -- Người phụ trách: (nhóm điền)
 WITH f AS (
     SELECT o.id, o.created_at, o.event_id, o.show_id, o.buyer_name, o.buyer_email, o.buyer_phone,
-           o.subtotal, o.discount, o.total, o.method, o.status, o.refunded_at,
+           o.subtotal, o.discount, o.total, o.method, o.status, o.kind, o.refunded_at,
            e.title AS event_title, org.org_name
     FROM orders o
     JOIN events e ON e.id = o.event_id
     LEFT JOIN organizers org ON org.user_id = e.organizer_id
     WHERE (CAST(:org AS integer) IS NULL OR e.organizer_id = :org)
       AND (CAST(:event AS integer) IS NULL OR o.event_id = :event)
+      AND o.status NOT IN ('pending', 'expired')  -- giữ chỗ chưa thanh toán không vào sổ đơn
       AND (CAST(:status AS text) = 'all' OR o.status = :status)
       AND (CAST(:t0 AS timestamptz) IS NULL OR o.created_at >= :t0)
       AND (CAST(:t1 AS timestamptz) IS NULL OR o.created_at < :t1)
@@ -46,9 +47,10 @@ WITH f AS (
 ),
 s AS (
     SELECT count(*) AS total_count,
-           count(*) FILTER (WHERE status = 'paid') AS paid_orders,
-           coalesce(sum(total) FILTER (WHERE status = 'paid'), 0) AS paid_revenue,
-           (SELECT count(*) FROM tickets t JOIN f p ON p.id = t.order_id WHERE p.status = 'paid') AS paid_tickets
+           count(*) FILTER (WHERE status = 'paid' AND kind = 'primary') AS paid_orders,
+           coalesce(sum(total) FILTER (WHERE status = 'paid' AND kind = 'primary'), 0) AS paid_revenue,
+           (SELECT count(*) FROM tickets t JOIN f p ON p.id = t.order_id
+            WHERE p.status = 'paid' AND p.kind = 'primary') AS paid_tickets
     FROM f
 ),
 page AS (
