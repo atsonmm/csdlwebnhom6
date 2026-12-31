@@ -1,6 +1,6 @@
 # Từ điển dữ liệu
 
-Mô tả từng cột của CSDL TicketNow (migration 0033). Sơ đồ quan hệ xem [`erd.png`](erd.png), lược đồ đầy đủ xem [`../schema.sql`](../schema.sql).
+Mô tả từng cột của CSDL TicketNow (migration 0034). Sơ đồ quan hệ xem [`erd.png`](erd.png), lược đồ đầy đủ xem [`../schema.sql`](../schema.sql).
 
 - **Bắt buộc:** cột không được để trống (`NOT NULL`).
 - **Khoá:** PK là khoá chính, FK là khoá ngoại kèm bảng được tham chiếu.
@@ -155,6 +155,22 @@ Mã xác nhận gửi qua email trước khi thao tác với tiền.
 Quy tắc đáng chú ý:
 
 - Mỗi người chỉ có một mã cho mỗi loại thao tác, xin mã mới thì mã cũ hết dùng.
+
+### `signup_codes`
+
+Mã xác nhận gửi tới email trước khi tạo tài khoản.
+
+| Cột | Kiểu | Bắt buộc | Khoá | Ý nghĩa |
+|---|---|---|---|---|
+| `email` | varchar(254) | có | PK | Email đang đăng ký, chữ thường. Chưa có tài khoản nên không trỏ tới `users`. |
+| `code_hash` | varchar(64) | có |  | Bản băm của email và mã. |
+| `attempts` | integer | có |  | Số lần đã nhập, tối đa 5. |
+| `created_at` | timestamptz | có |  | Lúc cấp mã. |
+| `expires_at` | timestamptz | có |  | Hạn dùng mã (10 phút). |
+
+Quy tắc đáng chú ý:
+
+- Mỗi email chỉ có một mã; tạo xong tài khoản thì xoá mã trong cùng transaction.
 
 ## Sự kiện
 
