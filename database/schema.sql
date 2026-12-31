@@ -283,6 +283,7 @@ CREATE TABLE public.events (
     street text,
     intro_images text[] DEFAULT '{}'::text[] NOT NULL,
     queue_limit integer DEFAULT 50 NOT NULL,
+    contact_email character varying(254),
     CONSTRAINT ck_events_cancel_fields CHECK ((((status)::text = 'cancelled'::text) = ((cancelled_at IS NOT NULL) AND (cancelled_by IS NOT NULL) AND (cancel_reason IS NOT NULL)))),
     CONSTRAINT ck_events_cancelled_by CHECK (((cancelled_by)::text = ANY ((ARRAY['organizer'::character varying, 'admin'::character varying])::text[]))),
     CONSTRAINT ck_events_layout CHECK (((layout)::text = ANY ((ARRAY['list'::character varying, 'zones'::character varying, 'seats'::character varying, 'mixed'::character varying])::text[]))),
