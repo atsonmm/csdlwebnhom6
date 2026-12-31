@@ -337,7 +337,7 @@ WITH per_event AS (
            (SELECT max(s.starts_at) FROM shows s WHERE s.event_id = e.id) AS last_start
     FROM orders o
     JOIN events e ON e.id = o.event_id
-    WHERE o.status = 'paid'
+    WHERE o.status = 'paid' AND o.kind = 'primary'
       AND e.organizer_id IS NOT NULL
       AND (CAST(:orgs AS integer[]) IS NULL OR e.organizer_id = ANY(CAST(:orgs AS integer[])))
     GROUP BY e.organizer_id, e.id, e.status
