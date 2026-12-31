@@ -1,6 +1,6 @@
 # Từ điển dữ liệu
 
-Mô tả từng cột của CSDL TicketNow (migration 0034). Sơ đồ quan hệ xem [`erd.png`](erd.png), lược đồ đầy đủ xem [`../schema.sql`](../schema.sql).
+Mô tả từng cột của CSDL TicketNow (migration 0036). Sơ đồ quan hệ xem [`erd.png`](erd.png), lược đồ đầy đủ xem [`../schema.sql`](../schema.sql).
 
 - **Bắt buộc:** cột không được để trống (`NOT NULL`).
 - **Khoá:** PK là khoá chính, FK là khoá ngoại kèm bảng được tham chiếu.
