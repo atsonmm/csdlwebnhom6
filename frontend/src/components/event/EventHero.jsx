@@ -1,13 +1,14 @@
 import { Link } from 'react-router-dom'
-import { Bell, BellRing, CalendarDays, ChevronRight, Heart, MapPin, Repeat, Share2 } from 'lucide-react'
+import { Bell, BellRing, CalendarDays, ChevronRight, Heart, MapPin, Navigation, Repeat } from 'lucide-react'
 import { useCountdown } from '@/hooks/useCountdown'
 import { formatEventDate, formatShortDate, isOver, slugPath } from '@/utils/eventFormat'
 import { formatVND } from '@/utils/format'
+import { directionsUrl, mapQuery } from '@/utils/maps'
 import { cn } from '@/utils/utils'
 import Button from '@/components/common/Button'
 import ImagePlaceholder from '@/components/common/ImagePlaceholder'
 import EventBadge from '@/components/cards/EventBadge'
-import { useToast } from '@/components/common/Toast'
+import ShareMenu from './ShareMenu'
 import { useMark } from '@/hooks/useMark'
 import { useTranslation } from 'react-i18next'
 
@@ -30,7 +31,7 @@ export const allStarted = (event) =>
  *  preview: bản xem trước cho Quản trị — mọi nút chỉ để nhìn, không bấm được */
 export default function EventHero({ event, onBuy, onShowTickets, saleClosed = false, preview = false }) {
   const { t: tr } = useTranslation()
-  const toast = useToast()
+  const place = mapQuery(event)
   const markId = preview ? null : event.slug
   const [saved, toggleSaved] = useMark('events', markId, { added: tr('Đã lưu sự kiện ♥'), removed: tr('Đã bỏ lưu sự kiện') })
   const [remind, toggleRemind] = useMark('reminders', markId, { added: tr('Bạn sẽ nhận email khi sự kiện mở bán'), removed: tr('Đã tắt nhắc nhở') })
@@ -41,15 +42,6 @@ export default function EventHero({ event, onBuy, onShowTickets, saleClosed = fa
   // Tính lại tại chỗ vì đồng hồ mở bán / đóng bán chạy ngay trên trang; "sắp hết", "mới mở" lấy từ máy chủ
   const badge = ended ? 'ended' : allStarted(event) ? 'closed' : !onSale ? 'coming' : soldOut ? 'sold-out' : saleClosed ? 'closed'
     : ['low', 'new'].includes(event.saleState) ? event.saleState : 'on-sale'
-
-  const share = async () => {
-    try {
-      await navigator.clipboard.writeText(window.location.href)
-      toast(tr('Đã sao chép liên kết sự kiện'))
-    } catch {
-      toast(tr('Không sao chép được, hãy copy từ thanh địa chỉ'))
-    }
-  }
 
   return (
     <div className="grid rounded-sm border border-line bg-surface lg:grid-cols-[minmax(340px,0.85fr)_1.6fr]">
@@ -92,6 +84,17 @@ export default function EventHero({ event, onBuy, onShowTickets, saleClosed = fa
             {event.isOnline && <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-accent">{tr('Sự kiện Online')}</p>}
             <p className="font-semibold text-ok">{event.venue}</p>
             <p className="text-muted">{event.address}</p>
+            {place && (
+              <a
+                href={directionsUrl(place)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={cn('inline-flex min-h-11 items-center gap-1 text-xs font-semibold text-ok underline-offset-4 hover:underline md:min-h-8', preview && 'pointer-events-none')}
+                tabIndex={preview ? -1 : undefined}
+              >
+                <Navigation className="size-3.5" aria-hidden /> {tr('Chỉ đường')}
+              </a>
+            )}
           </div>
         </div>
 
@@ -99,9 +102,7 @@ export default function EventHero({ event, onBuy, onShowTickets, saleClosed = fa
           <button type="button" disabled={preview} onClick={toggleSaved} aria-pressed={saved} className="press flex h-11 items-center gap-1.5 md:h-9 rounded-sm border border-line bg-surface px-3 text-xs font-bold">
             <Heart className={cn('size-4', saved && 'fill-accent text-accent')} /> {saved ? tr('Đã lưu') : tr('Lưu')}
           </button>
-          <button type="button" disabled={preview} onClick={share} className="press flex h-11 items-center gap-1.5 md:h-9 rounded-sm border border-line bg-surface px-3 text-xs font-bold">
-            <Share2 className="size-4" /> {tr('Chia sẻ')}
-          </button>
+          <ShareMenu event={event} disabled={preview} />
           {event.resaleCount > 0 && (
             <Link
               to={`${slugPath(event.slug)}/ban-lai`}

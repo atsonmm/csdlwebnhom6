@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { api } from '@/services/api'
 
-/* Dữ liệu trang chủ (GET /api/home): 9 khu, mỗi khu là danh sách thẻ sự kiện + meta trang trí.
+/* Dữ liệu trang chủ (GET /api/home): 7 khu, mỗi khu là danh sách thẻ sự kiện + meta trang trí.
    Mọi section dùng chung MỘT lần gọi API cho mỗi lần tải trang. */
 let cache = null
 

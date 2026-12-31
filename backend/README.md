@@ -79,7 +79,7 @@ Chỉ trả sự kiện đã duyệt và đang bán (`active`), suất và hạn
 | GET | `/api/events?q=&category=&city=&organizer=&sort=start\|reviewed&limit=` | Thẻ sự kiện; `q` tìm không dấu |
 | GET | `/api/events/{slug}` | Chi tiết: suất, hạng vé (kèm vé còn của suất đầu), ban tổ chức, sự kiện liên quan |
 | GET | `/api/events/{slug}/availability?show=` | Vé còn lại theo suất; sự kiện theo ghế có thêm `unavailableSeats` |
-| GET | `/api/home` | 9 khu trang chủ, mỗi thẻ có `meta` trang trí |
+| GET | `/api/home` | 7 khu trang chủ, mỗi thẻ có `meta` trang trí |
 | GET | `/api/maps/{id}` | Sơ đồ khu / ghế (cùng dạng object JS cũ) |
 
 Thời gian luôn theo giờ Việt Nam, ví dụ `2026-11-15T19:00:00+07:00`.

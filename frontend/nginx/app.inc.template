@@ -43,6 +43,37 @@ location /assets/ {
     try_files $uri =404;
 }
 
+# Trang sự kiện: chèn sẵn tên, mô tả, ảnh của sự kiện vào index.html (SSI) vì Facebook, Zalo… không chạy JavaScript
+location ~ ^/su-kien/(?<event_slug>[a-z0-9-]+)/?$ {
+    ssi on;
+    ssi_silent_errors on;
+    add_header Cache-Control "no-cache";
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header X-Frame-Options "DENY" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+    add_header Strict-Transport-Security $hsts always;
+    try_files /index.html =404;
+}
+
+# Chỉ SSI ở trên gọi được. Backend lỗi / chậm quá 2 giây → trả rỗng, trang vẫn mở với thẻ chung
+location /_share/ {
+    internal;
+    proxy_pass ${BACKEND_URL}/api/share/;
+    proxy_http_version 1.1;
+    proxy_set_header Host $http_host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $remote_addr;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_set_header Accept-Encoding "";
+    proxy_connect_timeout 2s;
+    proxy_read_timeout 2s;
+    proxy_intercept_errors on;
+    error_page 400 403 404 413 415 429 500 502 503 504 =200 @no_share;
+}
+location @no_share {
+    return 200 "";
+}
+
 # React Router: mọi đường dẫn khác trả index.html
 location / {
     # Header bảo mật của trang (API tự gắn ở backend). nginx không kế thừa add_header từ server khi location có add_header riêng

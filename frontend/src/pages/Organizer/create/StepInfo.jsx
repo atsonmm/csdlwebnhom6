@@ -102,7 +102,7 @@ function OrganizerBlock({ d, set, errors }) {
   )
 }
 
-/** Bước 1 — ảnh, tên, Offline / Online + địa chỉ, thể loại, mô tả (mẫu), khối Ban tổ chức */
+/** Bước 1 — ảnh, tên, Offline / Online + địa chỉ, thể loại, mô tả (mẫu), khối Ban tổ chức, email liên hệ */
 export default function StepInfo({ d, set, errors, locked }) {
   return (
     <div className="space-y-6">
@@ -175,6 +175,16 @@ export default function StepInfo({ d, set, errors, locked }) {
       </Card>
 
       <OrganizerBlock d={d} set={set} errors={errors} />
+
+      <Card title="Liên hệ">
+        <Field
+          label="Email liên hệ (không bắt buộc)"
+          error={errors.contactEmail}
+          hint="Có email: trang sự kiện hiện nút Liên hệ, câu hỏi của khách gửi về đây và khách không thấy địa chỉ này. Để trống: không có nút."
+        >
+          <input className={inputCls} type="text" inputMode="email" autoComplete="email" value={d.contactEmail} onChange={(e) => set({ contactEmail: e.target.value })} maxLength={254} placeholder="VD: hotro@congty.vn" />
+        </Field>
+      </Card>
     </div>
   )
 }

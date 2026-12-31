@@ -6,6 +6,8 @@ import { eventPath, slugPath } from '@/utils/eventFormat'
 import { homeCards, useHome } from '@/hooks/useHome'
 import { toScheduleItem } from '@/utils/cards'
 import { formatK } from '@/utils/format'
+import { Bone } from '@/components/common/Skeleton'
+import EmptyNote from '@/components/common/EmptyNote'
 import Section from '@/components/common/Section'
 import Tabs from '@/components/common/Tabs'
 
@@ -19,7 +21,8 @@ export default function WeekendSchedule() {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const [tab, setTab] = useState('weekend')
-  const { sections } = useHome()
+  const { sections, loading } = useHome()
+  if (!loading && TABS.every(({ id }) => homeCards(sections, `schedule-${id}`).length === 0)) return null // cả hai tab trống, hoặc tải lỗi (banner đầu trang đã báo)
   const data = { ...schedules[tab], items: homeCards(sections, `schedule-${tab}`).map((c) => toScheduleItem(c, tab)) }
 
   return (
@@ -35,6 +38,13 @@ export default function WeekendSchedule() {
       </div>
 
       <ul key={tab} className="mt-8 animate-pop border-t-2 border-ink">
+        {loading && [1, 2, 3, 4].map((i) => (
+          <li key={i} aria-hidden data-skeleton="schedule" className="flex items-center gap-4 border-b border-line py-5 sm:gap-6">
+            <Bone className="h-9 w-14 shrink-0 sm:w-[86px]" />
+            <Bone className="h-7 flex-1" />
+            <Bone className="h-11 w-14 shrink-0" />
+          </li>
+        ))}
         {data.items.map((item) => (
           <li
             key={item.id}
@@ -68,6 +78,7 @@ export default function WeekendSchedule() {
           </li>
         ))}
       </ul>
+      {!loading && data.items.length === 0 && <EmptyNote className="border-t-0">{t('Chưa có lịch diễn nào trong thời gian này.')}</EmptyNote>}
     </Section>
   )
 }

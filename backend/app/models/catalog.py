@@ -177,6 +177,8 @@ class Event(Base):
     province_code: Mapped[int | None] = mapped_column(SmallInteger, ForeignKey("provinces.code", name="fk_events_province"))
     ward_code: Mapped[int | None] = mapped_column(Integer)
     street: Mapped[str | None] = mapped_column(Text)
+    # Nơi nhận câu hỏi của khách (migration 0034); NULL = trang sự kiện không có nút Liên hệ. Không trả về cho khách
+    contact_email: Mapped[str | None] = mapped_column(String(254))
 
 
 class Show(Base):

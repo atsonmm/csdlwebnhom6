@@ -9,6 +9,7 @@ import { toHeroBanner } from '@/utils/cards'
 import LoadError from '@/components/common/LoadError'
 import { cn } from '@/utils/utils'
 import Button from '@/components/common/Button'
+import { Bone } from '@/components/common/Skeleton'
 import Container from '@/components/common/Container'
 import ImagePlaceholder from '@/components/common/ImagePlaceholder'
 import EventBadge from '@/components/cards/EventBadge'
@@ -74,22 +75,43 @@ function NavButton({ dir, onClick }) {
   )
 }
 
+/** Khung chờ cùng cỡ với Banner để trang không nhảy khi ảnh về */
+function HeroSkeleton() {
+  const { t } = useTranslation()
+  return (
+    <div data-skeleton="hero" className="relative flex flex-col bg-dark md:h-[600px]">
+      <p role="status" className="sr-only">{t('ĐANG TẢI…')}</p>
+      <Bone image dark className="h-56 sm:h-80 md:absolute md:inset-y-0 md:left-[44%] md:right-0 md:h-auto" />
+      <Container className="relative flex flex-1 flex-col pb-16 pt-4 md:justify-center md:py-16">
+        <div className="md:w-[40%]">
+          <Bone dark className="h-7 w-36" />
+          <Bone dark className="mt-4 h-10 w-full lg:h-14" />
+          <Bone dark className="mt-2 h-10 w-2/3 lg:h-14" />
+          <Bone dark className="mt-4 h-5 w-3/4" />
+          <Bone dark className="mt-5 h-12 w-36 md:mt-7" />
+        </div>
+      </Container>
+    </div>
+  )
+}
+
 /** Phần 2 · Hero slider */
-export default function HeroBanner() {
+export default function HeroBanner({ onRetry }) {
   const { t } = useTranslation()
   const [swiper, setSwiper] = useState(null)
   const [active, setActive] = useState(0)
-  const { sections, error } = useHome()
+  const { sections, loading, error } = useHome()
   const heroBanners = homeCards(sections, 'hero').map(toHeroBanner)
+
+  if (!loading && !error && !heroBanners.length) return null
 
   return (
     <section aria-label={t('Sự kiện nổi bật')}>
-      {!heroBanners.length ? (
-        // Đang tải / lỗi: giữ chỗ cùng chiều cao để trang không nhảy
+      {loading ? (
+        <HeroSkeleton />
+      ) : !heroBanners.length ? (
         <Container className="py-6 md:py-10">
-          <div className="flex min-h-[300px] items-center justify-center border border-dashed border-line">
-            {error ? <LoadError message={error} /> : <span className="text-xs font-semibold tracking-[0.1em] text-muted">{t('ĐANG TẢI…')}</span>}
-          </div>
+          <LoadError onRetry={onRetry} className="flex min-h-[300px] flex-col items-center justify-center" />
         </Container>
       ) : (
         <div className="relative">

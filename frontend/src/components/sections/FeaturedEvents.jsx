@@ -4,8 +4,9 @@ import { homeCards, useHome } from '@/hooks/useHome'
 import { toEventCard } from '@/utils/cards'
 import { eventListPath } from '@/utils/eventFilter'
 import Button from '@/components/common/Button'
-import LoadError from '@/components/common/LoadError'
+import EmptyNote from '@/components/common/EmptyNote'
 import EventCard from '@/components/cards/EventCard'
+import { skeletonCards } from '@/components/common/Skeleton'
 import ScrollRow from '@/components/common/ScrollRow'
 import Section from '@/components/common/Section'
 import Tabs from '@/components/common/Tabs'
@@ -20,17 +21,19 @@ const TABS = [
 export default function FeaturedEvents() {
   const { t } = useTranslation()
   const [tab, setTab] = useState('upcoming')
-  const { sections, error } = useHome()
+  const { sections, loading, error } = useHome()
   const key = tab === 'upcoming' ? 'featured-upcoming' : 'featured-new'
   const cards = homeCards(sections, key).map((c) => toEventCard(c, key))
+
+  if (error) return null // banner đầu trang đã báo lỗi
 
   return (
     <Section id="su-kien" className="pt-6 md:pt-8">
       <Tabs items={TABS} value={tab} onChange={setTab} label={t('Lọc sự kiện')} className="mb-5" />
-      <LoadError message={error} />
       <div key={tab} role="tabpanel" className="animate-pop">
+        {!loading && cards.length === 0 && <EmptyNote>{t('Chưa có sự kiện nào trong mục này.')}</EmptyNote>}
         <ScrollRow cols={4}>
-          {cards.map((e) => (
+          {loading ? skeletonCards('poster') : cards.map((e) => (
             <EventCard key={e.id} event={e} />
           ))}
         </ScrollRow>

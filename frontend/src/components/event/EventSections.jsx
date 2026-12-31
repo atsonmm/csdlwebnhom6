@@ -7,6 +7,7 @@ import { formatVND } from '@/utils/format'
 import { cn } from '@/utils/utils'
 import { paragraphImage } from '@/pages/Organizer/create/contentBlocks'
 import Button from '@/components/common/Button'
+import ContactOrganizer from './ContactOrganizer'
 import EventGallery from './EventGallery'
 import ImagePlaceholder from '@/components/common/ImagePlaceholder'
 import { useMark } from '@/hooks/useMark'
@@ -196,8 +197,9 @@ export function TicketInfo({ event, onBuy, onSale, saleClosed = false }) {
 }
 
 /* ---------- Ban tổ chức ---------- */
-export function OrganizerInfo({ organizer, preview = false }) {
+export function OrganizerInfo({ event, preview = false }) {
   const { t } = useTranslation()
+  const { organizer } = event
   const [follow, toggleFollow] = useMark('organizers', preview ? null : organizer.id, { added: t('Đang theo dõi ban tổ chức'), removed: t('Đã bỏ theo dõi ban tổ chức') })
   return (
     <Panel id="ban-to-chuc" title={t('Ban tổ chức')}>
@@ -213,11 +215,14 @@ export function OrganizerInfo({ organizer, preview = false }) {
           )}
           <p className="mt-1 text-sm text-muted">{organizer.bio}</p>
         </div>
-        {organizer.id && (
-          <Button variant={follow ? 'light' : 'dark'} size="sm" disabled={preview} aria-pressed={follow} onClick={toggleFollow}>
-            {follow ? t('Đang theo dõi') : t('Theo dõi')}
-          </Button>
-        )}
+        <div className="flex shrink-0 flex-wrap gap-2">
+          <ContactOrganizer event={event} preview={preview} />
+          {organizer.id && (
+            <Button variant={follow ? 'light' : 'dark'} size="sm" disabled={preview} aria-pressed={follow} onClick={toggleFollow}>
+              {follow ? t('Đang theo dõi') : t('Theo dõi')}
+            </Button>
+          )}
+        </div>
       </div>
     </Panel>
   )

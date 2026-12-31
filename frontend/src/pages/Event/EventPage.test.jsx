@@ -41,6 +41,25 @@ test('shows the uploaded banner, an "Online" place and the organizer terms', asy
   expect(terms).toHaveTextContent('Mang CCCD.')
 })
 
+test('place: map and directions to the address; an online event has neither', async () => {
+  const { unmount } = renderPage(<EventPage />, { path: '/su-kien/:slug', route: `/su-kien/${ZONES.slug}` })
+  const links = await screen.findAllByRole('link', { name: 'Chỉ đường' })
+  expect(links).toHaveLength(2) // đầu trang và khu Địa điểm
+  for (const a of links) {
+    expect(new URL(a.href).searchParams.get('destination')).toBe(ZONES.address)
+    expect(a).toHaveAttribute('target', '_blank')
+  }
+  expect(new URL(screen.getByTitle(`Bản đồ ${ZONES.venue}`).src).searchParams.get('q')).toBe(ZONES.address)
+  expect(screen.getByRole('button', { name: 'Địa điểm' })).toBeInTheDocument()
+  unmount()
+
+  renderPage(<EventPage />, { path: '/su-kien/:slug', route: '/su-kien/wizard-co-anh' })
+  await screen.findByText('Sự kiện Online')
+  expect(screen.queryByRole('link', { name: 'Chỉ đường' })).toBeNull()
+  expect(screen.queryByRole('button', { name: 'Địa điểm' })).toBeNull()
+  expect(document.querySelector('iframe')).toBeNull()
+})
+
 test('useEvent: loading → event with Date fields', async () => {
   const { result } = renderHook(() => useEvent(ZONES.slug))
   expect(result.current).toMatchObject({ event: null, loading: true, error: null })

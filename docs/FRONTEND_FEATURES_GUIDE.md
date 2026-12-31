@@ -504,7 +504,7 @@ Khi nhận 409: hiện lỗi và tải lại danh sách chờ duyệt.
 **`POST` / `PATCH /api/organizer/events`** nhận thêm (đều tuỳ chọn, body cũ vẫn hợp lệ):
 ```json
 { "posterUrl": "/api/uploads/….jpg", "bannerUrl": null, "isOnline": false,
-  "terms": "Không hoàn vé.\n\nMang CCCD.", "saleEnd": "2026-12-19T23:00",
+  "terms": "Không hoàn vé.\n\nMang CCCD.", "saleEnd": "2026-12-19T23:00", "contactEmail": "hotro@btc.vn",
   "tiers": [{ "name": "VIP", "price": 500000, "quantity": 20, "perks": "", "maxPerOrder": 4 }],
   "payout": { "bankName": "Vietcombank", "accountNumber": "0123456789", "accountHolder": "CONG TY", "branch": "Hà Nội" } }
 ```
