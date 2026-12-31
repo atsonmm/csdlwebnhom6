@@ -1,5 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ArrowDown, ArrowUp, ImagePlus, RotateCcw, Trash2, Type, Wand2 } from 'lucide-react'
+import { upload } from '@/services/api'
+import { fileFrom, prepareImage } from '@/utils/imageFile'
 import { cn } from '@/utils/utils'
 import ImageDrop from './ImageDrop'
 import { MAX_DESCRIPTION, MAX_IMAGES, imageBlock, parseContent, serializeContent, textBlock } from './contentBlocks'
@@ -26,8 +28,16 @@ export default function ContentEditor({ d, set, error }) {
   const [undo, setUndo] = useState(null)
   const total = d.description.length
 
+  const [pasting, setPasting] = useState(false)
+  const [pasteError, setPasteError] = useState('')
+  // Tải ảnh mất vài giây, trong lúc đó người dùng có thể gõ tiếp → luôn sửa trên bản mới nhất
+  const latest = useRef(blocks)
+  useEffect(() => {
+    latest.current = blocks
+  }, [blocks])
+
   const commit = (next) => set({ content: next, description: serializeContent(next), introImages: [] })
-  const patch = (id, change) => commit(blocks.map((b) => (b.id === id ? { ...b, ...change } : b)))
+  const patch = (id, change) => commit(latest.current.map((b) => (b.id === id ? { ...b, ...change } : b)))
   const remove = (id) => commit(blocks.length > 1 ? blocks.filter((b) => b.id !== id) : [textBlock('')])
   const move = (i, dir) => {
     const j = i + dir
@@ -39,6 +49,28 @@ export default function ContentEditor({ d, set, error }) {
   const imageCount = blocks.filter((b) => b.type === 'image').length
   const full = imageCount >= MAX_IMAGES
   const add = (block) => commit([...blocks, block])
+
+  /** Dán hoặc thả ảnh vào ô chữ → thêm khối ảnh ngay dưới ô đó */
+  const takeImage = async (e, id) => {
+    const file = fileFrom(e.clipboardData || e.dataTransfer)
+    if (!file) return
+    e.preventDefault()
+    if (pasting) return
+    setPasteError('')
+    if (full) return setPasteError(`Đã đủ ${MAX_IMAGES} ảnh, không thể thêm ảnh nữa.`)
+    setPasting(true)
+    try {
+      const { url } = await upload('/organizer/upload?kind=intro', await prepareImage(file))
+      const now = latest.current
+      const at = now.findIndex((b) => b.id === id)
+      const i = at < 0 ? now.length : at + 1
+      commit([...now.slice(0, i), imageBlock(url), ...now.slice(i)])
+    } catch (err) {
+      setPasteError(err.message)
+    } finally {
+      setPasting(false)
+    }
+  }
 
   const useTemplate = () => {
     setUndo(blocks)
@@ -74,7 +106,9 @@ export default function ContentEditor({ d, set, error }) {
                 className="min-h-32 w-full resize-y rounded-sm border border-line bg-surface px-3 py-2.5 text-[13px] leading-relaxed outline-none focus:border-accent"
                 value={b.text}
                 onChange={(e) => patch(b.id, { text: e.target.value })}
-                placeholder="Viết giới thiệu, lịch trình, khách mời…  (cách một dòng trống để tách đoạn)"
+                onPaste={(e) => takeImage(e, b.id)}
+                onDrop={(e) => takeImage(e, b.id)}
+                placeholder="Viết giới thiệu, lịch trình, khách mời…  (cách một dòng trống để tách đoạn, dán ảnh được luôn)"
               />
             ) : (
               <ImageDrop kind="intro" label={`Ảnh ${i + 1}`} size="kích cỡ tuỳ ý" aspect="16 / 9" fit="contain" value={b.url} onChange={(url) => patch(b.id, { url })} />
@@ -107,6 +141,8 @@ export default function ContentEditor({ d, set, error }) {
           <ImagePlus className="size-3.5" /> Thêm ảnh
         </button>
       </div>
+      {pasting && <p role="status" className="mt-2 text-xs font-semibold text-muted">Đang tải ảnh lên…</p>}
+      {pasteError && <p role="alert" className="mt-2 text-xs font-semibold text-danger">{pasteError}</p>}
       {full && (
         <p role="status" className="mt-2 text-xs font-semibold text-danger">
           {imageCount > MAX_IMAGES ? `Đang có ${imageCount} ảnh, vượt mức ${MAX_IMAGES} ảnh mỗi sự kiện. Hãy xoá bớt.` : `Đã đủ ${MAX_IMAGES} ảnh, không thể thêm ảnh nữa.`}
@@ -117,7 +153,7 @@ export default function ContentEditor({ d, set, error }) {
         <span data-error className="mt-2 block text-xs font-semibold text-danger">{error}</span>
       ) : (
         <span className="mt-2 block text-xs text-muted">
-          Chữ và ảnh xen kẽ tuỳ ý, hiện đúng thứ tự trong phần "Giới thiệu" của trang sự kiện; ảnh JPG/PNG/WebP ≤ 2 MB, kích cỡ tuỳ ý. Thay các phần trong [ngoặc vuông] bằng nội dung thật. {total} / {MAX_DESCRIPTION} ký tự (mỗi ảnh tính ~60 ký tự).
+          Chữ và ảnh xen kẽ tuỳ ý, hiện đúng thứ tự trong phần "Giới thiệu" của trang sự kiện; ảnh JPG/PNG/WebP, kích cỡ tuỳ ý. Thay các phần trong [ngoặc vuông] bằng nội dung thật. {total} / {MAX_DESCRIPTION} ký tự (mỗi ảnh tính ~60 ký tự).
         </span>
       )}
     </div>

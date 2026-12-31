@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Armchair, Grid3x3, ImagePlus, Loader2, MousePointer2, PenTool, Redo2, Square, SquareDashed, Theater, Type, Undo2, X, ZoomIn, ZoomOut } from 'lucide-react'
 import { api, upload } from '@/services/api'
 import Button from '@/components/common/Button'
+import { prepareImage } from '@/utils/imageFile'
 import { cn } from '@/utils/utils'
 import { ErrorBox } from './ui'
 import BuilderCanvas from './mapBuilder/BuilderCanvas'
@@ -85,7 +86,7 @@ export default function MapBuilder({ initial, mapId, onClose, onSaved }) {
     setUploading(true)
     setError('')
     try {
-      const { url } = await upload('/organizer/upload?kind=map', picked)
+      const { url } = await upload('/organizer/upload?kind=map', await prepareImage(picked))
       ed.setMeta({ imageUrl: url })
     } catch (err) {
       setError(err.message)

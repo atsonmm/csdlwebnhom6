@@ -1,9 +1,10 @@
 import { useState } from 'react'
-import { render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import ContentEditor from './ContentEditor'
 import { parseContent, serializeContent } from './contentBlocks'
+import { upload } from '@/services/api'
 
 vi.mock('@/services/api', () => ({ upload: vi.fn(), api: vi.fn() }))
 
@@ -68,5 +69,25 @@ describe('ContentEditor: chữ và ảnh xen kẽ tuỳ ý', () => {
     await userEvent.click(within(screen.getAllByRole('listitem')[10]).getByRole('button', { name: 'Xoá khối này' }))
     expect(screen.queryByText(/Đã đủ 10 ảnh/)).toBeNull()
     expect(add).toBeEnabled()
+  })
+
+  it('dán ảnh vào ô chữ: ảnh nằm ngay dưới đoạn đó, chữ gõ trong lúc tải không mất', async () => {
+    let done
+    upload.mockImplementationOnce(() => new Promise((r) => (done = r)))
+    render(<Harness initial={`Đoạn đầu\n\n![](${A})\n\nĐoạn cuối`} />)
+    const png = new File(['x'], 'a.png', { type: 'image/png' })
+    fireEvent.paste(screen.getByLabelText('Đoạn chữ 1'), { clipboardData: { files: [png], getData: () => '' } })
+    await waitFor(() => expect(upload).toHaveBeenCalled())
+    await userEvent.type(screen.getByLabelText('Đoạn chữ 1'), ' thêm')
+    const B = A.replace(/a{32}/, 'b'.repeat(32))
+    done({ url: B })
+    await waitFor(() => expect(screen.getByTestId('desc').textContent).toBe(`Đoạn đầu thêm\n\n![](${B})\n\n![](${A})\n\nĐoạn cuối`))
+  })
+
+  it('dán tệp không phải ảnh thì báo lỗi, không thêm khối', async () => {
+    render(<Harness initial="Đoạn đầu" />)
+    fireEvent.paste(screen.getByLabelText('Đoạn chữ 1'), { clipboardData: { files: [new File(['x'], 'a.pdf', { type: 'application/pdf' })], getData: () => '' } })
+    expect(await screen.findByRole('alert')).toHaveTextContent('Chỉ nhận ảnh JPG, PNG hoặc WebP')
+    expect(screen.getAllByRole('listitem')).toHaveLength(1)
   })
 })
