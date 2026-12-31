@@ -56,6 +56,8 @@ Lưu, theo dõi & \code{saved\_events}, \code{organizer\_follows}, \code{sale\_r
       mới ghi vào \code{organizers} và đổi vai trò tài khoản; bị trả lại thì có lý do và người dùng được nộp lại.
 \item \code{money\_codes}: mã xác nhận gửi qua email khi rút tiền hoặc đổi tài khoản nhận tiền. CSDL chỉ lưu bản băm của mã; mỗi
       người có tối đa một mã cho mỗi loại thao tác, mã có hạn dùng và chỉ được nhập sai tối đa 5 lần.
+\item \code{signup\_codes}: mã 6 số gửi tới email trước khi tạo tài khoản. Chỉ lưu bản băm, mỗi email một mã; tạo xong tài khoản
+      thì mã bị xoá.
 \item \code{saved\_events}, \code{organizer\_follows}, \code{sale\_reminders}: sự kiện khách đã lưu, Ban tổ chức khách theo dõi và lời
       nhắc mở bán. Cả ba dùng khoá chính ghép nên bấm hai lần không sinh hai dòng; \code{sent\_at} còn trống nghĩa là chưa gửi email nhắc.
 \end{itemize}
