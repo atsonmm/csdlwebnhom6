@@ -710,6 +710,28 @@ Quy tắc đáng chú ý:
 
 - Chỉ nhận các loại thao tác trong danh sách của ràng buộc `ck_admin_audit_action`.
 
+### `event_reports`
+
+Khách báo cáo sự kiện vi phạm để Admin xem và xử lý.
+
+| Cột | Kiểu | Bắt buộc | Khoá | Ý nghĩa |
+|---|---|---|---|---|
+| `id` | integer | có | PK | Mã báo cáo. |
+| `event_id` | integer | có | FK → `events` | Sự kiện bị báo cáo. |
+| `user_id` | integer | có | FK → `users` | Người gửi báo cáo. |
+| `reason` | varchar(20) | có |  | `scam` lừa đảo, `wrong_info` sai thông tin, `inappropriate` nội dung không phù hợp, `copyright` vi phạm bản quyền, `other` lý do khác. |
+| `detail` | text |  |  | Mô tả thêm, tối đa 1000 ký tự. |
+| `created_at` | timestamptz | có |  | Lúc gửi. |
+| `resolved_at` | timestamptz |  |  | Lúc Admin đánh dấu đã xử lý. Trống là đang chờ. |
+| `resolved_by` | integer |  | FK → `users` | Admin đã xử lý. |
+
+Quy tắc đáng chú ý:
+
+- Mỗi tài khoản chỉ báo cáo một sự kiện một lần.
+- Chọn lý do `other` thì phải mô tả ít nhất 10 ký tự (kiểm tra ở backend).
+- Đánh dấu đã xử lý không tự gỡ sự kiện.
+- Xoá sự kiện hoặc tài khoản người gửi thì báo cáo bị xoá theo.
+
 ## View
 
 ### `v_event_sales`
