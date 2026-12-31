@@ -14,6 +14,16 @@ export const validateIdentifier = (v) => {
   return EMAIL_RE.test(s) ? '' : 'Email không hợp lệ'
 }
 
+// Cùng quy tắc với NEW_EMAIL_RE của máy chủ (backend/app/utils/validators.py)
+const NEW_EMAIL_RE = /^(?=.{1,64}@)[a-z0-9_%+-]+(\.[a-z0-9_%+-]+)*@([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/i
+
+/** Email khi đăng ký: chặt hơn lúc đăng nhập, và không nhận số điện thoại */
+export const validateNewEmail = (v) => {
+  const s = v.trim()
+  if (!s) return 'Vui lòng nhập email'
+  return s.length <= 254 && NEW_EMAIL_RE.test(s) ? '' : 'Email không hợp lệ'
+}
+
 export const validatePassword = (v) => {
   if (!v) return 'Vui lòng nhập mật khẩu'
   if (v.length < 8) return 'Mật khẩu tối thiểu 8 ký tự'

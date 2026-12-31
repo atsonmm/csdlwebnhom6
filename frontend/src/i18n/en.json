@@ -188,7 +188,6 @@
   "Nhập mật khẩu": "Enter password",
   "Tôi đồng ý với": "I agree to the",
   "và": "and",
-  "Đang tạo tài khoản…": "Creating account…",
   "Tạo tài khoản": "Create account",
   "Đã có tài khoản?": "Already have an account?",
   "Kiểm tra hộp thư": "Check your inbox",
@@ -989,5 +988,13 @@
   "Xoá tất cả": "Clear all",
   "Xoá “{{query}}” khỏi lịch sử": "Remove “{{query}}” from history",
   "Sự kiện trước": "Previous events",
-  "Sự kiện tiếp theo": "Next events"
+  "Sự kiện tiếp theo": "Next events",
+  "Vui lòng nhập email": "Please enter your email",
+  "Đang gửi mã…": "Sending code…",
+  "Xác nhận và tạo tài khoản": "Confirm and create account",
+  "Sửa thông tin đăng ký": "Edit your details",
+  "Email": "Email",
+  "Email này đã được đăng ký": "This email is already registered",
+  "Không gửi được email chứa mã xác nhận. Vui lòng thử lại sau ít phút": "We couldn't send the confirmation email. Please try again in a few minutes",
+  "Mã đã hết hạn hoặc bị nhập sai quá nhiều lần. Hãy bấm gửi lại mã": "The code has expired or was entered wrongly too many times. Please resend it"
 }
