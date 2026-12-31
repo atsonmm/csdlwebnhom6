@@ -7,7 +7,7 @@ from app.models.catalog import Event
 from app.seed_images import attach, refresh
 from tests.conftest import event_kwargs
 
-JPG = b"\xff\xd8\xff" + b"0" * 50
+from tests.images import JPG
 
 
 def test_fills_only_missing_images(db, make_category, tmp_path, monkeypatch):
