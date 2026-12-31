@@ -9,6 +9,7 @@ import { paragraphImage } from '@/pages/Organizer/create/contentBlocks'
 import Button from '@/components/common/Button'
 import ContactOrganizer from './ContactOrganizer'
 import EventGallery from './EventGallery'
+import ReportEvent from './ReportEvent'
 import ImagePlaceholder from '@/components/common/ImagePlaceholder'
 import { useMark } from '@/hooks/useMark'
 import { useTranslation } from 'react-i18next'
@@ -224,6 +225,11 @@ export function OrganizerInfo({ event, preview = false }) {
           )}
         </div>
       </div>
+      {!preview && (
+        <div className="border-t border-line px-5 py-1">
+          <ReportEvent event={event} />
+        </div>
+      )}
     </Panel>
   )
 }

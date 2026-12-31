@@ -1141,6 +1141,20 @@
         "title": "RegisterIn",
         "type": "object"
       },
+      "ReportIn": {
+        "properties": {
+          "detail": {
+            "default": "",
+            "title": "Detail"
+          },
+          "reason": {
+            "default": "",
+            "title": "Reason"
+          }
+        },
+        "title": "ReportIn",
+        "type": "object"
+      },
       "ResaleWithdrawalIn": {
         "properties": {
           "accountName": {
@@ -1174,6 +1188,15 @@
           }
         },
         "title": "ResetIn",
+        "type": "object"
+      },
+      "ResolveIn": {
+        "properties": {
+          "upTo": {
+            "title": "Upto"
+          }
+        },
+        "title": "ResolveIn",
         "type": "object"
       },
       "ResolveMoneyIn": {
@@ -1699,6 +1722,85 @@
         "summary": "Admin Resolve Money",
         "tags": [
           "Quản trị sàn — vận hành"
+        ]
+      }
+    },
+    "/api/admin/event-reports": {
+      "get": {
+        "description": "Báo cáo chưa xử lý, gom theo sự kiện; openCount = số sự kiện đang bị báo cáo",
+        "operationId": "admin_event_reports_api_admin_event_reports_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Admin Event Reports Api Admin Event Reports Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Admin Event Reports",
+        "tags": [
+          "Báo cáo sự kiện"
+        ]
+      }
+    },
+    "/api/admin/event-reports/{event_id}/resolve": {
+      "post": {
+        "description": "Đánh dấu đã xử lý các báo cáo của một sự kiện (tới upTo)",
+        "operationId": "admin_resolve_reports_api_admin_event_reports__event_id__resolve_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "event_id",
+            "required": true,
+            "schema": {
+              "title": "Event Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResolveIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Admin Resolve Reports Api Admin Event Reports  Event Id  Resolve Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Admin Resolve Reports",
+        "tags": [
+          "Báo cáo sự kiện"
         ]
       }
     },
@@ -3907,6 +4009,61 @@
         "summary": "Join",
         "tags": [
           "Phòng chờ"
+        ]
+      }
+    },
+    "/api/events/{slug}/report": {
+      "post": {
+        "description": "Báo cáo sự kiện vi phạm; mỗi tài khoản một lần cho mỗi sự kiện (lần sau → 409)",
+        "operationId": "report_event_api_events__slug__report_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Report Event Api Events  Slug  Report Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Report Event",
+        "tags": [
+          "Báo cáo sự kiện"
         ]
       }
     },
