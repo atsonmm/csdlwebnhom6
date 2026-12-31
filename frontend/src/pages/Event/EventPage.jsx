@@ -17,6 +17,7 @@ import Button from '@/components/common/Button'
 import Container from '@/components/common/Container'
 import EventLocation from '@/components/event/EventLocation'
 import EventSkeleton from '@/components/event/EventSkeleton'
+import EventSubNav, { scrollToId } from '@/components/event/EventSubNav'
 import LoadFailed from '@/components/common/LoadFailed'
 import ScrollRow from '@/components/common/ScrollRow'
 import Section from '@/components/common/Section'
@@ -25,15 +26,6 @@ import { COMPANY } from '@/constants/policies'
 import NotFoundPage from '../NotFound/NotFoundPage'
 import { useTranslation } from 'react-i18next'
 import { usePageTitle } from '@/hooks/usePageTitle'
-
-const SUB_NAV = [
-  { id: 'gioi-thieu', label: 'Giới thiệu' },
-  { id: 'dia-diem', label: 'Địa điểm' },
-  { id: 've', label: 'Lịch diễn & giá vé' },
-  { id: 'ban-to-chuc', label: 'Ban tổ chức' },
-]
-
-const scrollToId = (id) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 
 function Sidebar({ event }) {
   const { t: tr } = useTranslation()
@@ -104,6 +96,8 @@ function EventView({ event: baseEvent }) {
   const soldOut = event.soldOut ?? event.tiers.every((t) => t.remaining === 0) // máy chủ xét mọi suất còn mở
   const ended = isEventEnded(event) // mọi suất đã qua: hiện "Đã diễn ra" thay vì "Hết vé"
   const related = event.related
+  // Khu nào không có trên trang thì cũng không có mục trên thanh
+  const missing = { 'dia-diem': !mapQuery(event), 'dieu-khoan': !event.terms }
 
   /** Mua vé một suất: đăng nhập → trang chọn vé (đồng ý điều khoản nằm ở bước Thanh toán).
    *  Nút ở đầu trang: 1 suất → mua luôn, nhiều suất → cuộn tới Lịch diễn */
@@ -128,18 +122,7 @@ function EventView({ event: baseEvent }) {
         <EventHero event={event} onBuy={buy} onShowTickets={() => scrollToId('ve')} saleClosed={saleClosed} />
 
         {/* Thanh mục con */}
-        <div className="sticky top-[112px] z-20 -mx-4 mt-8 flex gap-6 overflow-x-auto border-b border-line bg-bg/95 px-4 no-scrollbar backdrop-blur sm:-mx-6 sm:px-6 md:top-[126px] lg:mx-0 lg:px-0">
-          {SUB_NAV.filter((s) => s.id !== 'dia-diem' || mapQuery(event)).map((s) => (
-            <button
-              key={s.id}
-              type="button"
-              onClick={() => scrollToId(s.id)}
-              className="-mb-px shrink-0 border-b-2 border-transparent px-1 py-3 text-sm font-medium text-muted transition-colors hover:border-ink hover:text-ink"
-            >
-              {tr(s.label)}
-            </button>
-          ))}
-        </div>
+        <EventSubNav missing={missing} />
 
         <div className="mt-4 grid gap-6 lg:grid-cols-[1fr_320px] lg:items-start lg:gap-8">
           <div className="min-w-0 space-y-6">

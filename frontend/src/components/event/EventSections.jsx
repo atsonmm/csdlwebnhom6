@@ -9,6 +9,7 @@ import { paragraphImage } from '@/pages/Organizer/create/contentBlocks'
 import Button from '@/components/common/Button'
 import ContactOrganizer from './ContactOrganizer'
 import EventGallery from './EventGallery'
+import ReportEvent from './ReportEvent'
 import ImagePlaceholder from '@/components/common/ImagePlaceholder'
 import { useMark } from '@/hooks/useMark'
 import { useTranslation } from 'react-i18next'
@@ -17,7 +18,7 @@ import { tx } from '@/i18n'
 /** Khung card có dải tiêu đề đen */
 export function Panel({ id, title, action, children, className }) {
   return (
-    <section id={id} className={cn('scroll-mt-40 overflow-hidden rounded-sm border border-line bg-surface', className)}>
+    <section id={id} className={cn('scroll-mt-10 overflow-hidden rounded-sm border border-line bg-surface', className)}>
       <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-3">
         <h2 className="font-display text-2xl font-medium">{title}</h2>
         {action}
@@ -224,6 +225,11 @@ export function OrganizerInfo({ event, preview = false }) {
           )}
         </div>
       </div>
+      {!preview && (
+        <div className="border-t border-line px-5 py-1">
+          <ReportEvent event={event} />
+        </div>
+      )}
     </Panel>
   )
 }
