@@ -94,7 +94,7 @@ Phiên đăng nhập bằng cookie httpOnly `tn_session` (30 ngày; CSDL chỉ l
 | Phương thức | Đường dẫn | Thân (JSON) | Trả về |
 |---|---|---|---|
 | GET | `/api/auth/me` | | `{"user": {...} hoặc null}` |
-| POST | `/api/auth/register` | `name`, `identifier` (email hoặc SĐT), `password` | 201 `{"user"}` + đăng nhập luôn |
+| POST | `/api/auth/register` | `name`, `identifier` (email), `password`, `code` | Không kèm `code`: 202 `{"codeSent"}`, gửi mã 6 số tới email (hạn 10 phút, 5 lần thử, 30 giây mới gửi lại). Kèm `code` đúng: 201 `{"user"}` + đăng nhập luôn. Chưa bật SMTP: `ENV=dev` trả mã trong `devCode`, chạy thật trả 503 |
 | POST | `/api/auth/login` | `identifier`, `password` | `{"user"}`; sai 5 lần → khoá 15 phút (429) |
 | POST | `/api/auth/logout` | `{}` | `{"ok": true}` |
 | POST | `/api/auth/forgot` | `identifier` | `{"ok": true}` (khi `ENV=dev` và tài khoản tồn tại: thêm `devResetUrl`) |
