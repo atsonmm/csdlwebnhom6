@@ -109,7 +109,7 @@ cd frontend && npm audit && npm test
 | # | Rủi ro | Mức | Đề xuất |
 |---|---|---|---|
 | R1 | Mật khẩu tối thiểu 8 ký tự nhưng chưa chặn mật khẩu phổ biến như `12345678`. Tài khoản tạo trước 19/12 có thể còn mật khẩu ngắn hơn | Thấp | Chặn danh sách mật khẩu phổ biến |
-| R2 | Đăng ký trùng báo "đã được dùng", nên dò được email có tài khoản hay không. Hạn mức đăng ký (30 lần mỗi giờ) chỉ làm chậm lại | Thấp | Chấp nhận để dễ dùng, hoặc xác minh qua email |
+| R2 | Đăng ký trùng báo "đã được dùng", nên dò được email có tài khoản hay không. Hạn mức đăng ký (90 lần gọi mỗi giờ, mỗi lần đăng ký gọi 2 lần: xin mã và nhập mã) chỉ làm chậm lại | Thấp | Chấp nhận để dễ dùng, hoặc xác minh qua email |
 | R3 | Phiên sống 30 ngày, không tự hết khi lâu không dùng | Thấp | Rút ngắn cho tài khoản Quản trị |
 | R4 | Tài khoản chỉ có số điện thoại không nhận được liên kết đặt lại mật khẩu vì chưa có SMS. Chưa gửi thử qua máy chủ email thật | Thấp | Điền `SMTP_*` rồi gửi thử; cân nhắc bắt buộc có email |
 | R5 | Có log bảo mật nhưng không ai được báo khi có tấn công | Thấp | Đặt cảnh báo khi dựng máy ảo |

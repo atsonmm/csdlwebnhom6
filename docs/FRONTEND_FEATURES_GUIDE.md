@@ -71,7 +71,7 @@ Tài liệu này liệt kê **toàn bộ tính năng giao diện** của TicketN
 - **UI:** `frontend/src/components/auth/AuthModal.jsx` (hộp thoại 4 bước), `AuthButton.jsx` (nút ở header), `AuthProvider.jsx` (giữ phiên), `LoginGate.jsx` (khối "Đăng nhập để…"), `fields.jsx` (ô nhập dùng chung). Khối đăng nhập / cấm truy cập của dashboard nằm ở `frontend/src/components/layout/Access.jsx` (`SignInScreen`, `ForbiddenScreen`, `FullLoader`, `AccountRow`).
 - **Form:**
   - Đăng nhập: email hoặc SĐT, mật khẩu, nút "Tiếp tục" (khi đang gửi: "Đang đăng nhập…").
-  - Đăng ký: họ tên, email hoặc SĐT, mật khẩu (tối thiểu 8 ký tự), nhập lại mật khẩu, nút "Tạo tài khoản".
+  - Đăng ký: họ tên, email, mật khẩu (tối thiểu 8 ký tự), nhập lại mật khẩu, nút "Tạo tài khoản" → nhập mã 6 số gửi tới email → "Xác nhận và tạo tài khoản". Không đăng ký mới bằng SĐT được (chưa có SMS); tài khoản cũ dùng SĐT vẫn đăng nhập được.
   - Quên mật khẩu: email hoặc SĐT, nút "Gửi liên kết khôi phục".
   - Đặt lại mật khẩu: mật khẩu mới và nhập lại.
 - **Trạng thái:** lỗi dưới từng ô (bỏ trống, mật khẩu không khớp), lỗi từ API (sai mật khẩu, bị khoá tạm vì nhập sai nhiều lần), nút bị khoá trong lúc gửi.

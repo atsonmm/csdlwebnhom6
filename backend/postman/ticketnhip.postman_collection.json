@@ -214,7 +214,7 @@
       "name": "2 · Tài khoản",
       "item": [
         {
-          "name": "Đăng ký",
+          "name": "Đăng ký (xin mã, máy chủ ENV=dev chưa bật SMTP)",
           "request": {
             "method": "POST",
             "url": "{{baseUrl}}/auth/register",
@@ -227,6 +227,40 @@
             "body": {
               "mode": "raw",
               "raw": "{\"name\": \"Khách Postman\", \"identifier\": \"postman@ticketnhip.vn\", \"password\": \"matkhau123\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('202', () => pm.response.to.have.status(202));",
+                  "pm.collectionVariables.set('signupCode', pm.response.json().codeSent.devCode);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Đăng ký (nhập mã)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/register",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\": \"Khách Postman\", \"identifier\": \"postman@ticketnow.vn\", \"password\": \"matkhau123\", \"code\": \"{{signupCode}}\"}",
               "options": {
                 "raw": {
                   "language": "json"
