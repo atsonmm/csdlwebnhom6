@@ -13,7 +13,7 @@ from app.models.users import Organizer, User
 from app.schemas.manage import OrgEventIn  # noqa: F401  (body request, dùng lại tên manage.OrgEventIn)
 from app.config.rules import TIER_MAX_PER_ORDER
 from app.services.stock import tier_stats
-from app.utils.textnorm import search_text_for, slugify
+from app.utils.textnorm import has_words, one_line, search_text_for, slugify
 from app.utils.timefmt import VN, hhmm, iso_vn
 from app.utils.validators import as_str
 
@@ -135,8 +135,8 @@ def _validated_tiers(raw: Any) -> list[dict]:
     out = []
     for i, t in enumerate(items, start=1):
         t = t if isinstance(t, dict) else {}
-        name = as_str(t.get("name")).strip()
-        if not 1 <= len(name) <= 60:
+        name = one_line(as_str(t.get("name")))
+        if not 1 <= len(name) <= 60 or not has_words(name, 1):
             raise HTTPException(400, f"Loại vé {i}: vui lòng nhập tên")
         price, quantity = _int(t.get("price")), _int(t.get("quantity"))
         if price is None or not 10_000 <= price <= 100_000_000:
@@ -162,11 +162,11 @@ def validate_event_form(db: Session, body: OrgEventIn, *, organizer_id: int | No
     layout = as_str(body.layout).strip() or "list"
     if layout not in ("list", "zones", "seats", "mixed"):
         raise HTTPException(400, "Kiểu bán vé không hợp lệ")
-    title = as_str(body.title).strip()
+    title = one_line(as_str(body.title))
     category = as_str(body.category)
-    city = as_str(body.city).strip()
-    venue = as_str(body.venue).strip()
-    address = as_str(body.address).strip()
+    city = one_line(as_str(body.city))
+    venue = one_line(as_str(body.venue))
+    address = one_line(as_str(body.address))
     date_s, start_s, end_s = as_str(body.date), as_str(body.startTime), as_str(body.endTime)
     description = as_str(body.description).strip()
     is_online = body.isOnline is True
@@ -177,8 +177,8 @@ def validate_event_form(db: Session, body: OrgEventIn, *, organizer_id: int | No
         from app.services import locations  # import muộn: tránh vòng import khi nạp app
 
         province, ward = locations.resolve(db, body.provinceCode, body.wardCode)
-        street = as_str(body.street).strip()
-        if not 2 <= len(street) <= 80:
+        street = one_line(as_str(body.street))
+        if not 2 <= len(street) <= 80 or not has_words(street, 1):
             raise HTTPException(400, "Vui lòng nhập số nhà, tên đường (2–80 ký tự)")
         city = province.short_name  # khớp bộ lọc thành phố của trang chủ (events.city)
         address = ", ".join(x for x in (street, ward.name if ward else None) if x)
@@ -186,12 +186,14 @@ def validate_event_form(db: Session, body: OrgEventIn, *, organizer_id: int | No
 
     if not 3 <= len(title) <= 120:
         raise HTTPException(400, "Tên sự kiện cần từ 3 đến 120 ký tự")
+    if not has_words(title, 3):
+        raise HTTPException(400, "Tên sự kiện cần có chữ, không chỉ gồm ký hiệu hay một từ quá dài")
     cat = db.get(Category, category) if category else None
     if cat is None:
         raise HTTPException(400, "Danh mục không hợp lệ")
-    if not 2 <= len(city) <= 60:
+    if not 2 <= len(city) <= 60 or not has_words(city):
         raise HTTPException(400, "Vui lòng nhập thành phố")
-    if not 2 <= len(venue) <= 120:
+    if not 2 <= len(venue) <= 120 or not has_words(venue):
         raise HTTPException(400, "Vui lòng nhập địa điểm tổ chức")
     if len(address) > 200:
         raise HTTPException(400, "Địa chỉ tối đa 200 ký tự")
@@ -212,6 +214,8 @@ def validate_event_form(db: Session, body: OrgEventIn, *, organizer_id: int | No
     sale_end = parse_sale_end(body.saleEnd, sale_start, show_start)
     if not 20 <= len(description) <= 4000:
         raise HTTPException(400, "Giới thiệu sự kiện cần từ 20 đến 4000 ký tự")
+    if not has_words(IMAGE_LINE_RE.sub("", description), 10, None):
+        raise HTTPException(400, "Giới thiệu sự kiện cần có chữ, không chỉ gồm ký hiệu")
     if layout == "list":
         tiers, map_id = _validated_tiers(body.tiers), None
     else:
@@ -249,9 +253,9 @@ def validated_organizer(raw: Any) -> dict | None:
         return None
     if not isinstance(raw, dict):
         raise HTTPException(400, "Thông tin ban tổ chức không hợp lệ")
-    name = as_str(raw.get("orgName")).strip()
+    name = one_line(as_str(raw.get("orgName")))
     description = as_str(raw.get("description")).strip()
-    if not 2 <= len(name) <= 80:
+    if not 2 <= len(name) <= 80 or not has_words(name):
         raise HTTPException(400, "Vui lòng nhập tên ban tổ chức (2–80 ký tự)")
     if len(description) > 500:
         raise HTTPException(400, "Thông tin ban tổ chức tối đa 500 ký tự")
@@ -289,6 +293,9 @@ def image_url(raw: Any) -> str | None:
 MAX_INTRO_IMAGES = 10
 TOO_MANY_IMAGES = f"Mỗi sự kiện tối đa {MAX_INTRO_IMAGES} ảnh giới thiệu"
 IMAGE_PARA_RE = re.compile(r"^!\[[^\]\n]*\]\(/api/uploads/[0-9a-f]{32}\.(?:jpg|png|webp)\)$")  # khớp contentBlocks.js
+
+
+IMAGE_LINE_RE = re.compile(r"!\[[^\]\n]*\]\([^)\n]*\)")  # bỏ dòng ảnh khi đếm chữ
 
 
 def validated_intro_images(raw: Any) -> list[str]:

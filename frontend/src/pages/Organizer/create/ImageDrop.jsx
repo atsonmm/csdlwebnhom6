@@ -1,14 +1,12 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ImagePlus, Loader2, Trash2 } from 'lucide-react'
 import { upload } from '@/services/api'
+import { IMAGE_TYPES, fileFrom, prepareImage } from '@/utils/imageFile'
 import { cn } from '@/utils/utils'
 
-const MAX_BYTES = 2 * 1024 * 1024
-const ACCEPT = ['image/jpeg', 'image/png', 'image/webp']
-
 /**
- * Ô upload ảnh (poster 720×958 / banner 1280×720): bấm hoặc kéo-thả → POST /api/organizer/upload → URL của máy chủ.
- * Kiểm tra trước ở trình duyệt (loại, ≤ 2 MB); máy chủ kiểm tra lại bằng chữ ký file.
+ * Ô upload ảnh (poster 720×958 / banner 1280×720): bấm, kéo-thả, hoặc đưa chuột vào rồi Ctrl+V → POST /api/organizer/upload → URL của máy chủ.
+ * Kiểm tra trước ở trình duyệt (loại, đọc được); ảnh quá 2 MB tự thu nhỏ; máy chủ kiểm tra lại.
  */
 export default function ImageDrop({ kind, label, size, aspect, fit = 'cover', value, onChange, disabled, className }) {
   const input = useRef(null)
@@ -17,13 +15,11 @@ export default function ImageDrop({ kind, label, size, aspect, fit = 'cover', va
   const [over, setOver] = useState(false)
 
   const send = async (file) => {
-    if (!file) return
+    if (!file || busy) return
     setError('')
-    if (!ACCEPT.includes(file.type)) return setError('Chỉ nhận ảnh JPG, PNG hoặc WebP')
-    if (file.size > MAX_BYTES) return setError('Ảnh tối đa 2 MB')
     setBusy(true)
     try {
-      const { url } = await upload(`/organizer/upload?kind=${kind}`, file)
+      const { url } = await upload(`/organizer/upload?kind=${kind}`, await prepareImage(file))
       onChange(url)
     } catch (err) {
       setError(err.message)
@@ -33,8 +29,28 @@ export default function ImageDrop({ kind, label, size, aspect, fit = 'cover', va
     }
   }
 
+  // Dán ảnh: nhận khi chuột đang ở trên ô này hoặc ô này đang được chọn. Ô chữ đã xử lý lần dán thì thôi
+  const box = useRef(null)
+  const sendRef = useRef(send)
+  useEffect(() => {
+    sendRef.current = send
+  })
+  useEffect(() => {
+    if (disabled) return
+    const paste = (e) => {
+      const el = box.current
+      if (e.defaultPrevented || !el || !(el.matches(':hover') || el.contains(document.activeElement))) return
+      const file = fileFrom(e.clipboardData)
+      if (!file) return
+      e.preventDefault()
+      sendRef.current(file)
+    }
+    document.addEventListener('paste', paste)
+    return () => document.removeEventListener('paste', paste)
+  }, [disabled])
+
   return (
-    <div className={className}>
+    <div ref={box} className={className}>
       <div
         onDragOver={(e) => {
           e.preventDefault()
@@ -64,7 +80,7 @@ export default function ImageDrop({ kind, label, size, aspect, fit = 'cover', va
             <ImagePlus className="size-9 text-danger" />
             <span className="text-sm font-bold">{label}</span>
             <span className="tabular-nums text-xs font-semibold">({size})</span>
-            <span className="text-xs text-muted">Bấm hoặc kéo ảnh vào đây · JPG, PNG, WebP ≤ 2 MB</span>
+            <span className="text-xs text-muted">Bấm, kéo ảnh vào đây hoặc dán (Ctrl+V) · JPG, PNG, WebP</span>
           </button>
         )}
         {busy && (
@@ -86,7 +102,7 @@ export default function ImageDrop({ kind, label, size, aspect, fit = 'cover', va
       <input
         ref={input}
         type="file"
-        accept={ACCEPT.join(',')}
+        accept={IMAGE_TYPES.join(',')}
         aria-label={label}
         className="sr-only"
         disabled={disabled || busy}

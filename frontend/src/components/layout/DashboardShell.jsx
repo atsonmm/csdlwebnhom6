@@ -94,7 +94,7 @@ export default function DashboardShell({ role, roleTone = 'tomato', nav, active,
       <main className="min-w-0">
         <header className="flex flex-wrap items-end justify-between gap-4 border-b-2 border-line px-5 pb-6 pt-6 sm:px-8 lg:px-10">
           <div>
-            <p className="text-xs font-medium uppercase tracking-[0.1em] text-muted">{eyebrow}</p>
+            <p className="[overflow-wrap:anywhere] text-xs font-medium uppercase tracking-[0.1em] text-muted">{eyebrow}</p>
             <h1 className="mt-1 font-display text-3xl font-medium leading-tight tracking-tight sm:text-[44px]">{title}</h1>
           </div>
           {action}

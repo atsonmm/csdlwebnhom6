@@ -44,7 +44,7 @@ export default function EventHero({ event, onBuy, onShowTickets, saleClosed = fa
     : ['low', 'new'].includes(event.saleState) ? event.saleState : 'on-sale'
 
   return (
-    <div className="grid rounded-sm border border-line bg-surface lg:grid-cols-[minmax(340px,0.85fr)_1.6fr]">
+    <div className="grid grid-cols-[minmax(0,1fr)] rounded-sm border border-line bg-surface lg:grid-cols-[minmax(340px,0.85fr)_1.6fr]">
       {/* Banner */}
       <div className="relative order-1 border-b border-line lg:order-2 lg:border-b-0 lg:border-l">
         <div className="h-full overflow-hidden">
@@ -54,7 +54,7 @@ export default function EventHero({ event, onBuy, onShowTickets, saleClosed = fa
           <ImagePlaceholder ratio="16:9" tone="dark" label={tr('ẢNH BANNER')} className="lg:aspect-auto lg:h-full lg:min-h-[440px]">
             <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center text-bg">
               <p className="text-[11px] font-semibold tracking-[0.1em] text-bg/80">{event.categoryLabel.toUpperCase()}</p>
-              <p className="mt-2 max-w-md font-display text-3xl font-medium leading-tight tracking-tight sm:text-4xl">{event.title}</p>
+              <p className="mt-2 max-w-md font-display text-3xl font-medium leading-tight tracking-tight sm:text-4xl line-clamp-4">{event.title}</p>
               <p className="mt-3 font-display text-2xl font-medium text-bg sm:text-3xl">{formatShortDate(event.start)}</p>
               <p className="mt-1 text-xs uppercase tracking-wider text-bg/80 sm:text-sm">{event.venue}</p>
             </div>

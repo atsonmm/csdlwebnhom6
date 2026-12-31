@@ -920,6 +920,26 @@ COMMENT ON TABLE public.shows IS 'Suất diễn của sự kiện; id dạng YYY
 
 
 --
+-- Name: signup_codes; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.signup_codes (
+    email character varying(254) NOT NULL,
+    code_hash character varying(64) NOT NULL,
+    attempts integer DEFAULT 0 NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    expires_at timestamp with time zone NOT NULL
+);
+
+
+--
+-- Name: TABLE signup_codes; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON TABLE public.signup_codes IS 'Mã xác nhận email khi đăng ký (chưa có tài khoản nên khoá theo email); chỉ lưu bản băm, dùng xong thì xoá';
+
+
+--
 -- Name: ticket_tiers; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -1514,6 +1534,14 @@ ALTER TABLE ONLY public.sessions
 
 ALTER TABLE ONLY public.shows
     ADD CONSTRAINT shows_pkey PRIMARY KEY (event_id, id);
+
+
+--
+-- Name: signup_codes signup_codes_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.signup_codes
+    ADD CONSTRAINT signup_codes_pkey PRIMARY KEY (email);
 
 
 --

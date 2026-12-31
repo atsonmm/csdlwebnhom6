@@ -19,6 +19,7 @@ def me(user: User | None = Depends(current_user)) -> dict:
 
 @router.post("/register", status_code=201, dependencies=[Depends(register_quota)])
 def register(body: RegisterIn, response: Response, tasks: BackgroundTasks, db: Session = Depends(get_db)) -> dict:
+    """Gọi hai lần: không kèm `code` → 202 {codeSent}, gửi mã tới email; kèm `code` đúng → 201, tạo tài khoản"""
     return ctrl.register(body, response, db, tasks)
 
 

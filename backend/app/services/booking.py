@@ -19,7 +19,7 @@ from app.config.settings import settings
 from app.services import event_queue
 from app.services.catalog import public_events_query
 from app.utils.timefmt import hhmm, iso_vn
-from app.utils.validators import as_str, is_email, is_phone, normalize_phone
+from app.utils.validators import as_str, is_phone, new_email, normalize_phone, person_error, person_name
 
 ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"  # bỏ I, O, 0, 1 cho dễ đọc
 PAYMENT_METHODS = ("qr", "wallet", "card")
@@ -268,11 +268,11 @@ def _new_ticket_codes(db: Session, n: int) -> list[str]:
 def validate_buyer_info(raw_buyer: Any) -> tuple[str, str, str]:
     """Họ tên + email + số điện thoại người nhận vé → (tên, email, sđt đã chuẩn hoá); bước Bảng câu hỏi dùng riêng"""
     buyer = raw_buyer if isinstance(raw_buyer, dict) else {}
-    buyer_name = as_str(buyer.get("name")).strip()
-    buyer_email = as_str(buyer.get("email")).strip().lower()
-    if not 2 <= len(buyer_name) <= 80:
-        raise HTTPException(400, "Vui lòng nhập họ tên người nhận vé")
-    if not is_email(buyer_email):
+    buyer_name = person_name(buyer.get("name"))
+    buyer_email = new_email(buyer.get("email"))
+    if buyer_name is None:
+        raise HTTPException(400, person_error(buyer.get("name"), "Vui lòng nhập họ tên người nhận vé"))
+    if buyer_email is None:
         raise HTTPException(400, "Email nhận vé không hợp lệ")
     if not is_phone(buyer.get("phone")):
         raise HTTPException(400, "Số điện thoại không hợp lệ")

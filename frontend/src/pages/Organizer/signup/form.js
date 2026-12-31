@@ -1,4 +1,5 @@
 import { BANKS } from '@/constants/banks'
+import { isEmail, personError } from '@/utils/validators'
 /* Dữ liệu và kiểm tra của hồ sơ đăng ký Ban tổ chức (4 bước). Máy chủ kiểm tra lại đúng các quy tắc này. */
 export const STEPS = ['Đơn vị', 'Liên hệ', 'Nhận tiền', 'Xác nhận']
 export const DESCRIPTION_MIN = 30
@@ -8,7 +9,6 @@ export const TERMS_PATH = '/dieu-khoan-ban-to-chuc'
 const TAX_RE = /^\d{10}(-\d{3})?$/
 const WEB_RE = /^https?:\/\/[^\s/]+\.[^\s/]{2,}(\/\S*)?$/i
 const PHONE_RE = /^0(3|5|7|8|9)\d{8}$/
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 
 export const normalizePhone = (v) => v.replace(/[\s.-]/g, '').replace(/^\+84/, '0')
 const between = (v, low, high) => v.trim().length >= low && v.trim().length <= high
@@ -48,9 +48,10 @@ export function validateStep(step, d) {
     if (!between(d.description, DESCRIPTION_MIN, DESCRIPTION_MAX)) e.description = `Giới thiệu cần từ ${DESCRIPTION_MIN} đến ${DESCRIPTION_MAX} ký tự`
     if (d.website.trim() && !WEB_RE.test(d.website.trim())) e.website = 'Địa chỉ cần bắt đầu bằng http:// hoặc https://'
   } else if (step === 1) {
-    if (!between(d.contactName, 2, 60)) e.contactName = 'Nhập họ tên người đại diện'
+    const nameError = personError(d.contactName, 'Nhập họ tên người đại diện')
+    if (nameError) e.contactName = nameError
     if (!PHONE_RE.test(normalizePhone(d.phone))) e.phone = 'Số điện thoại chưa đúng, ví dụ 0912345678'
-    if (!EMAIL_RE.test(d.email.trim())) e.email = 'Email chưa đúng, ví dụ lienhe@congty.vn'
+    if (!isEmail(d.email)) e.email = 'Email chưa đúng, ví dụ lienhe@congty.vn'
     if (d.provinceCode == null) e.provinceCode = 'Chọn tỉnh / thành phố'
     if (!between(d.address, 5, 200)) e.address = 'Nhập địa chỉ, từ 5 ký tự'
   } else if (step === 2) {

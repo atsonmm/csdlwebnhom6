@@ -86,7 +86,8 @@ cd frontend && npm audit && npm test
 | XXE | Không áp dụng | Không nhận hay đọc XML |
 | Insecure Deserialization | Không áp dụng | Chỉ nhận JSON; không dùng `pickle` |
 | Path Traversal / LFI / RFI | Đạt | `test_upload_name_cannot_leave_the_folder`, `test_cannot_escape_dist_with_dot_dot` |
-| Unrestricted File Upload | Đạt | `test_upload_rejects_disguised_html`, `test_upload_too_big_413`, `test_upload_requires_organizer` |
+| Unrestricted File Upload | Đạt | `test_upload_rejects_disguised_html`, `test_broken_or_fake_image_is_refused`, `test_image_size_limits`, `test_upload_too_big_413`, `test_upload_requires_organizer` |
+| Dữ liệu rác (ký tự tàng hình, emoji, Unicode hỏng, sai kiểu) | Đạt | `test_junk_input.py` gửi rác vào mọi API ghi dữ liệu, `test_clean_text.py` |
 | Sensitive Information Disclosure | Đạt | `test_public_api_never_returns_private_fields`, `test_prod_without_smtp_does_not_log_the_link` |
 | Security Misconfiguration | Chưa kiểm đủ | API đạt: `test_unexpected_methods_are_405`; máy ảo, tường lửa, nginx chưa có |
 | SSL/TLS Weakness | Chưa kiểm | Chưa có HTTPS |
@@ -109,7 +110,7 @@ cd frontend && npm audit && npm test
 | # | Rủi ro | Mức | Đề xuất |
 |---|---|---|---|
 | R1 | Mật khẩu tối thiểu 8 ký tự nhưng chưa chặn mật khẩu phổ biến như `12345678`. Tài khoản tạo trước 19/12 có thể còn mật khẩu ngắn hơn | Thấp | Chặn danh sách mật khẩu phổ biến |
-| R2 | Đăng ký trùng báo "đã được dùng", nên dò được email có tài khoản hay không. Hạn mức đăng ký (30 lần mỗi giờ) chỉ làm chậm lại | Thấp | Chấp nhận để dễ dùng, hoặc xác minh qua email |
+| R2 | Đăng ký trùng báo "đã được dùng", nên dò được email có tài khoản hay không. Hạn mức đăng ký (90 lần gọi mỗi giờ, mỗi lần đăng ký gọi 2 lần: xin mã và nhập mã) chỉ làm chậm lại | Thấp | Chấp nhận để dễ dùng, hoặc xác minh qua email |
 | R3 | Phiên sống 30 ngày, không tự hết khi lâu không dùng | Thấp | Rút ngắn cho tài khoản Quản trị |
 | R4 | Tài khoản chỉ có số điện thoại không nhận được liên kết đặt lại mật khẩu vì chưa có SMS. Chưa gửi thử qua máy chủ email thật | Thấp | Điền `SMTP_*` rồi gửi thử; cân nhắc bắt buộc có email |
 | R5 | Có log bảo mật nhưng không ai được báo khi có tấn công | Thấp | Đặt cảnh báo khi dựng máy ảo |

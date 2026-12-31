@@ -20,6 +20,7 @@ from app.models.sales import Order
 from app.models.users import User
 from app.services import manage, sql_queries, withdrawals
 from app.utils.timefmt import iso_vn
+from app.utils.validators import as_str
 
 NOT_ENOUGH = withdrawals.NOT_ENOUGH
 NOT_FOUND = withdrawals.NOT_FOUND
@@ -143,7 +144,7 @@ def decide(db: Session, admin: Any, withdrawal_id: int, decision: Any, note: Any
     """Đánh dấu đã chuyển / từ chối — MỘT câu UPDATE có điều kiện status = 'pending' (như withdrawals.decide)"""
     if decision not in ("paid", "rejected"):
         raise HTTPException(400, "Quyết định không hợp lệ")
-    text = " ".join(note.split()) if isinstance(note, str) else ""
+    text = " ".join(as_str(note).split())
     if decision == "rejected" and not 3 <= len(text) <= 300:
         raise HTTPException(400, NOTE_MSG)
     if len(text) > 300:

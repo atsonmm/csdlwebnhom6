@@ -18,6 +18,7 @@ from app.models.sales import Order
 from app.models.users import Organizer, User
 from app.services import manage, sql_queries
 from app.utils.timefmt import iso_vn
+from app.utils.validators import as_str
 
 MIN_AMOUNT = 50_000
 NOT_ENOUGH = "Số dư khả dụng không đủ"
@@ -98,7 +99,7 @@ def list_for(db: Session, organizer_id: int) -> list[Withdrawal]:
 def _text(v: Any, lo: int, hi: int) -> str | None:
     if not isinstance(v, str):
         return None
-    s = " ".join(v.split())
+    s = " ".join(as_str(v).split())
     return s if lo <= len(s) <= hi else None
 
 
@@ -195,7 +196,7 @@ def decide(db: Session, admin: Any, withdrawal_id: int, decision: Any, note: Any
     hai Admin bấm cùng lúc thì bên sau chờ khoá, đọc lại thấy không còn 'pending' → 409. Người gọi commit."""
     if decision not in ("paid", "rejected"):
         raise HTTPException(400, "Quyết định không hợp lệ")
-    text = " ".join(note.split()) if isinstance(note, str) else ""
+    text = " ".join(as_str(note).split())
     if decision == "rejected" and not 3 <= len(text) <= 300:
         raise HTTPException(400, NOTE_MSG)
     # Đối chiếu bằng nội dung chuyển khoản memo_of(id) có sẵn trong mã QR; mã giao dịch ngân hàng (cột note) là tuỳ chọn

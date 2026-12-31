@@ -17,6 +17,7 @@ from sqlalchemy.orm import Session
 from app.config.rules import TIER_MAX_PER_ORDER
 from app.models.catalog import MapGroup, MapSeat, MapZone, VenueMap
 from app.services import map_builder
+from app.utils.validators import as_str
 
 MAP_MSG = "Sơ đồ không hợp lệ"
 PRICE_MIN, PRICE_MAX = 10_000, 100_000_000
@@ -84,7 +85,7 @@ def tiers_for_map(db: Session, layout: str, map_id: Any, prices: Any, organizer_
     perks_of: dict[str, str] = {}
     for g in groups:
         raw = perks.get(g.id)
-        text = (raw if isinstance(raw, str) else g.perks or "").strip()
+        text = (as_str(raw) if isinstance(raw, str) else g.perks or "").strip()
         if len(text) > PERKS_MAX:
             raise HTTPException(400, f"Nhóm “{g.label}”: quyền lợi tối đa {PERKS_MAX} ký tự")
         perks_of[g.id] = text

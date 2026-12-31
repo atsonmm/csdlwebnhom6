@@ -2,6 +2,7 @@ import { useId, useState } from 'react'
 import { Eye, EyeOff, Info, Loader2 } from 'lucide-react'
 import { cn } from '@/utils/utils'
 import { useTranslation } from 'react-i18next'
+import { isEmail } from '@/utils/validators'
 
 /* ---------- Kiểm tra dữ liệu ---------- */
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
@@ -12,6 +13,13 @@ export const validateIdentifier = (v) => {
   if (!s) return 'Vui lòng nhập email hoặc số điện thoại'
   if (/^[+\d]+$/.test(s)) return PHONE_RE.test(s) ? '' : 'Số điện thoại không hợp lệ (VD: 0912345678)'
   return EMAIL_RE.test(s) ? '' : 'Email không hợp lệ'
+}
+
+/** Email khi đăng ký: chặt hơn lúc đăng nhập, và không nhận số điện thoại */
+export const validateNewEmail = (v) => {
+  const s = v.trim()
+  if (!s) return 'Vui lòng nhập email'
+  return isEmail(s) ? '' : 'Email không hợp lệ'
 }
 
 export const validatePassword = (v) => {
@@ -45,6 +53,7 @@ export function TextField({ label, showLabel = false, error, hint, type = 'text'
           aria-label={showLabel ? undefined : label}
           aria-invalid={!!error}
           aria-describedby={error ? `${id}-err` : undefined}
+          maxLength={isPassword ? undefined : type === 'tel' ? 20 : 254}
           placeholder={showLabel ? undefined : label}
           className={cn(
             'h-12 w-full rounded-sm border bg-white px-4 pr-11 text-[15px] text-ink outline-none transition focus:border-accent',

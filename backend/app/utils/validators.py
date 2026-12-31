@@ -1,17 +1,27 @@
 """Kiểm tra dữ liệu tài khoản — cùng quy tắc và câu báo lỗi với server/auth.js của bản Node"""
 import re
+import unicodedata
 from typing import Any
 
 from fastapi import HTTPException
 
+from app.utils.textnorm import clean_text, one_line
+
 EMAIL_RE = re.compile(r"^[^\s@]+@[^\s@]+\.[^\s@]{2,}$")
-PHONE_RE = re.compile(r"^0(3|5|7|8|9)\d{8}$")
+# Dùng khi NHẬN email mới (đăng ký, đổi email). EMAIL_RE lỏng hơn, giữ cho đăng nhập để tài khoản cũ vẫn vào được
+NEW_EMAIL_RE = re.compile(r"(?=.{1,64}@)[a-z0-9_%+-]+(\.[a-z0-9_%+-]+)*@([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}")
+PHONE_RE = re.compile(r"^0(3|5|7|8|9)[0-9]{8}$")
 EMAIL_MAX = 254
 PASSWORD_MIN, PASSWORD_MAX = 8, 128
 
 
 def as_str(v: Any) -> str:
-    """Giống str() của Node: không phải chuỗi thì coi là chuỗi rỗng"""
+    """Mọi ô chữ người dùng nhập đi qua đây: không phải chuỗi → rỗng; bỏ ký tự tàng hình / hỏng (textnorm.clean_text)"""
+    return clean_text(v) if isinstance(v, str) else ""
+
+
+def raw_str(v: Any) -> str:
+    """Mật khẩu, token: giữ NGUYÊN từng ký tự (lọc đi thì mật khẩu cũ có ký tự lạ sẽ không đăng nhập được)"""
     return v if isinstance(v, str) else ""
 
 
@@ -22,6 +32,29 @@ def normalize_phone(v: Any) -> str:
 
 def is_email(v: Any) -> bool:
     return bool(EMAIL_RE.match(as_str(v).strip()))
+
+
+def new_email(v: Any) -> str | None:
+    """Email mới, chữ thường; sai dạng (dấu chấm liền nhau, ký tự lạ, tên miền hỏng…) → None"""
+    s = as_str(v).strip().lower()
+    return s if len(s) <= EMAIL_MAX and NEW_EMAIL_RE.fullmatch(s) else None
+
+
+BAD_NAME = "Vui lòng nhập họ và tên (2–80 ký tự)"
+BAD_PERSON = "Họ và tên chỉ gồm chữ cái, không có số hay ký hiệu"
+
+
+def person_name(v: Any) -> str | None:
+    """Tên người: chữ cái mọi ngôn ngữ, dấu cách và . ' ’ -; có ít nhất 2 chữ cái. Số, emoji, ký hiệu → None"""
+    s = one_line(as_str(v))
+    letters = sum(ch.isalpha() for ch in s)
+    ok = 2 <= len(s) <= 80 and letters >= 2 and all(ch in " .'’-" or unicodedata.category(ch)[0] in "LM" for ch in s)
+    return s if ok else None
+
+
+def person_error(v: Any, blank: str = BAD_NAME) -> str:
+    """Câu báo khi person_name trả None: thiếu / quá dài khác với nhập ký tự lạ"""
+    return BAD_PERSON if 2 <= len(one_line(as_str(v))) <= 80 else blank
 
 
 def is_phone(v: Any) -> bool:

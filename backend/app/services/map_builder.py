@@ -19,7 +19,7 @@ from fastapi import HTTPException
 
 from app.config.rules import TIER_MAX_PER_ORDER
 from app.services import venue_geometry as geo
-from app.utils.textnorm import slugify
+from app.utils.textnorm import has_words, one_line, slugify
 from app.utils.validators import as_str
 
 PALETTE = ["#f2b705", "#e4572e", "#3b7dd8", "#2a9d8f", "#d27fca", "#7cc4f2", "#f07a7a", "#8ab17d"]
@@ -171,8 +171,8 @@ def validate_spec(raw: Any) -> dict:
 
     if not isinstance(raw, dict):
         raise _bad("Sơ đồ không hợp lệ")
-    name = as_str(raw.get("name")).strip()
-    if not 2 <= len(name) <= 60:
+    name = one_line(as_str(raw.get("name")))
+    if not 2 <= len(name) <= 60 or not has_words(name):
         raise _bad("Vui lòng nhập tên sơ đồ (2–60 ký tự)")
     image = raw.get("imageUrl") or None
     if image is not None and (not isinstance(image, str) or not URL_RE.match(image)):
@@ -188,8 +188,8 @@ def validate_spec(raw: Any) -> dict:
     groups, seen = [], set()
     for i, g in enumerate(groups_raw):
         g = g if isinstance(g, dict) else {}
-        label = as_str(g.get("label")).strip()
-        if not 1 <= len(label) <= 30:
+        label = one_line(as_str(g.get("label")))
+        if not 1 <= len(label) <= 30 or not has_words(label, 1):
             raise _bad(f"Hạng giá {i + 1}: nhập tên (1–30 ký tự)")
         if label.casefold() in seen:
             raise _bad(f"Tên hạng giá bị trùng: {label}")
@@ -217,8 +217,8 @@ def validate_spec(raw: Any) -> dict:
     zones, names, total = [], set(), 0
     for i, z in enumerate(zones_raw):
         z = z if isinstance(z, dict) else {}
-        label = as_str(z.get("label")).strip()
-        if not 1 <= len(label) <= 30:
+        label = one_line(as_str(z.get("label")))
+        if not 1 <= len(label) <= 30 or not has_words(label, 1):
             raise _bad(f"Khu {i + 1}: nhập tên (1–30 ký tự)")
         if label.casefold() in names:
             raise _bad(f"Tên khu bị trùng: {label}")

@@ -173,6 +173,7 @@ def test_profile_requires_organizer(c, api_db, auth_db):
 
 def test_upload_logo_kind(c, logged_organizer, tmp_path, monkeypatch):
     monkeypatch.setattr(settings, "upload_dir", tmp_path)
-    png = b"\x89PNG\r\n\x1a\n" + b"\x00" * 32
+    from tests.images import PNG as png
+
     r = c.post("/api/organizer/upload?kind=logo", files={"file": ("logo.png", png, "image/png")})
     assert r.status_code == 201 and r.json()["url"].endswith(".png")
