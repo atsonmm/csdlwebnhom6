@@ -2,13 +2,13 @@
 \chapter{Thiết kế cơ sở dữ liệu}\label{ch:csdl}
 
 \section{Tổng quan lược đồ}
-Lược đồ gồm \textbf{36 bảng} và \textbf{2 view}, hình thành qua \textbf{33 migration} Alembic (0001--0033). Bảng~\ref{tab:nhombang} xếp
+Lược đồ gồm \textbf{38 bảng} và \textbf{2 view}, hình thành qua \textbf{36 migration} Alembic (0001--0036). Bảng~\ref{tab:nhombang} xếp
 các bảng theo nhóm nghiệp vụ. Sơ đồ ERD (Hình~\ref{fig:erd}) được \emph{sinh tự động từ lược đồ thật} bằng
 \code{backend/scripts/generate\_erd.py}, nên luôn khớp với CSDL; mỗi bảng có chú thích tiếng Việt (migration 0002) hiện ngay trên ERD.
 
 \begin{table}[H]
 \centering\small
-\caption{Các bảng theo nhóm nghiệp vụ (36 bảng)}\label{tab:nhombang}
+\caption{Các bảng theo nhóm nghiệp vụ (38 bảng)}\label{tab:nhombang}
 \renewcommand{\arraystretch}{1.3}
 \begin{tabular}{|p{3.4cm}|p{10.6cm}|}
 \hline
