@@ -73,8 +73,8 @@ buộc \code{CHECK}, 11 ràng buộc \code{UNIQUE}, hai chỉ mục \code{UNIQUE
 \begin{table}[H]
 \centering\footnotesize
 \caption{Quy tắc nghiệp vụ, nơi bảo vệ và ca kiểm thử}\label{tab:quytac}
-\renewcommand{\arraystretch}{1.3}
-\begin{tabular}{|p{3.3cm}|p{4.6cm}|p{3cm}|p{3cm}|}
+\renewcommand{\arraystretch}{1.1}\setlength{\tabcolsep}{4pt}
+\begin{tabular}{|p{3.3cm}|p{5.6cm}|p{2.8cm}|p{2.8cm}|}
 \hline
 \textbf{Quy tắc} & \textbf{Nơi bảo vệ} & \textbf{Ca hợp lệ} & \textbf{Ca bị chặn}\\\hline
 Mỗi tài khoản báo cáo một sự kiện một lần & CSDL: \code{uq\_event\_reports\_event\_user} (\code{UNIQUE(event\_id, user\_id)}) & hai người cùng báo cáo một sự kiện & một người báo cáo lần thứ hai $\rightarrow$ 409\\\hline
