@@ -8,8 +8,8 @@ from app.config.settings import settings
 from app.models.users import User
 from app.services import notify
 from tests.auth_helpers import sign_up
+from tests.images import PNG
 
-PNG = b"\x89PNG\r\n\x1a\n" + b"0" * 64
 BASE = {"name": "An Nguyễn", "email": "an@x.vn", "phone": "0912345678"}
 
 

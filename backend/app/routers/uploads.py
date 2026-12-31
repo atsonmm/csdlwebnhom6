@@ -1,6 +1,7 @@
 """Ảnh của sự kiện: BTC upload (multipart — đường dẫn duy nhất được miễn JSON-only, xem middlewares/request_guard.py)
 và phục vụ công khai /api/uploads/<tên>"""
 from fastapi import APIRouter, Depends, Request
+from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse
 
 from app.middlewares.auth import FORBIDDEN, require_user
@@ -27,7 +28,7 @@ async def organizer_upload(request: Request, kind: str = "", user: User = Depend
     if file is None or isinstance(file, str):
         raise HTTPException(400, "Thiếu tệp ảnh")
     data = await file.read(uploads.MAX_BYTES + 1)
-    return {"url": uploads.save_image(data)}
+    return {"url": await run_in_threadpool(uploads.save_image, data)}
 
 
 @router.get("/uploads/{name}")
