@@ -100,7 +100,7 @@ mã lỗi và CSDL không thay đổi.
 
 \section{Hai view}
 \begin{itemize}
-\item \code{v\_event\_sales}: số vé đã bán và doanh thu (giá $	imes$ số lượng) theo sự kiện, suất và hạng vé, từ \code{order\_items}
+\item \code{v\_event\_sales}: số vé đã bán và doanh thu (giá $\times$ số lượng) theo sự kiện, suất và hạng vé, từ \code{order\_items}
       nối \code{orders}, chỉ tính đơn \code{paid} loại \code{primary}.
 \item \code{v\_daily\_revenue}: doanh thu theo ngày; \textbf{được dùng} trong báo cáo của Ban tổ chức (\code{services/manage.py}). View
       đọc \code{orders} theo \code{(status, created\_at)} nên hưởng lợi từ chỉ mục \code{ix\_orders\_status\_created} (Chương~\ref{ch:giaodich}).
