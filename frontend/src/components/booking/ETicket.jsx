@@ -1,8 +1,9 @@
 import { useRef, useState } from 'react'
-import { CalendarDays, MapPin, QrCode as QrIcon, Ticket } from 'lucide-react'
+import { CalendarDays, MapPin, Video, QrCode as QrIcon, Ticket } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { eventPath, formatEventDate, isOver, slugPath } from '@/utils/eventFormat'
 import { formatVND } from '@/utils/format'
+import { joinLink } from '@/utils/joinLink'
 import { cn } from '@/utils/utils'
 import { useEventImage } from '@/hooks/useEventImage'
 import ImagePlaceholder from '@/components/common/ImagePlaceholder'
@@ -42,12 +43,12 @@ function TicketInfo({ ticket }) {
 }
 
 /** Cuống QR (đường đứt nét bên trái): QR lớn, dễ quét */
-function QrPanel({ ticket, size, dim, className, onShow }) {
+function QrPanel({ ticket, size, dim, online, className, onShow }) {
   const { t: tr } = useTranslation()
   return (
     <div className={cn('flex flex-col items-center justify-center gap-3 border-t border-dashed border-line bg-bg/60 p-6 md:border-l md:border-t-0', className)}>
       <QrCode value={ticket.code} size={size} className={cn('shrink-0 bg-white', dim && 'opacity-40')} />
-      <p className="text-center text-[11px] font-semibold uppercase tracking-[0.1em] text-muted">{tr('Quét mã tại cổng')}</p>
+      <p className="text-center text-[11px] font-semibold uppercase tracking-[0.1em] text-muted">{online ? tr('Sự kiện Online') : tr('Quét mã tại cổng')}</p>
       <button type="button" onClick={onShow} className="h-11 w-full rounded-sm border border-ink px-4 text-sm font-semibold transition-colors hover:bg-ink hover:text-bg">{tr('Hiện mã')}</button>
     </div>
   )
@@ -102,6 +103,25 @@ function LockedPanel({ ticket }) {
     </div>
   )
 }
+/** Vé sự kiện online: nút mở link tham gia, hoặc phần hướng dẫn nếu Ban tổ chức không ghi link */
+function JoinOnline({ info }) {
+  const { t: tr } = useTranslation()
+  const url = joinLink(info)
+  return (
+    <div className="mt-4">
+      {url && (
+        <a href={url} target="_blank" rel="noopener noreferrer" className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-sm bg-accent px-6 font-semibold text-white md:h-11 md:w-auto">
+          <Video aria-hidden className="size-5" /> {tr('Vào tham gia')}
+        </a>
+      )}
+      {/* Chỉ có đúng một link thì nút là đủ; có thêm chữ (mật khẩu, hướng dẫn) thì hiện nguyên văn */}
+      {(!url || /\s/.test(info.trim())) && (
+        <p className={cn('break-words whitespace-pre-line text-sm', url ? 'mt-2 text-muted' : 'font-semibold')}>{info || tr('Ban tổ chức chưa thêm link tham gia. Bạn xem lại vé trước giờ diễn nhé.')}</p>
+      )}
+    </div>
+  )
+}
+
 /** Khối thông tin: ngày giờ, địa điểm, hạng vé/ghế, giá vé */
 function Facts({ order, ticket, start }) {
   const { t: tr } = useTranslation()
@@ -236,7 +256,8 @@ function TicketCard({ order, ticket, index, total, start, isPast }) {
             }
           />
           {/* Điện thoại: đứng ở cổng là mở được mã ngay, không phải cuộn hết thẻ */}
-          {!locked && !isPast && (
+          {order.isOnline && !locked && !isPast && <JoinOnline info={order.joinInfo || ''} />}
+          {!order.isOnline && !locked && !isPast && (
             <button type="button" onClick={openCode} className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-sm bg-accent font-semibold text-white md:hidden">
               <QrIcon aria-hidden className="size-5" /> {tr('Mở mã QR')}
             </button>
@@ -249,7 +270,7 @@ function TicketCard({ order, ticket, index, total, start, isPast }) {
           )}
           {index === 0 && <OrderSummary order={order} />}
         </div>
-        {locked ? <LockedPanel ticket={ticket} /> : <QrPanel ticket={ticket} size={220} dim={isPast} onShow={openCode} className="md:col-span-2 lg:col-span-1 lg:border-l lg:border-t-0" />}
+        {locked ? <LockedPanel ticket={ticket} /> : <QrPanel ticket={ticket} size={220} dim={isPast} online={order.isOnline} onShow={openCode} className="md:col-span-2 lg:col-span-1 lg:border-l lg:border-t-0" />}
       {showCode && <TicketQrSheet ticket={ticket} order={order} onClose={closeCode} />}
       </div>
     </article>
