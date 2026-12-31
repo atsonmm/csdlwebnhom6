@@ -20,6 +20,7 @@ from app.services import event_queue
 from app.services.catalog import public_events_query
 from app.utils.timefmt import hhmm, iso_vn
 from app.utils.validators import as_str, is_email, is_phone, normalize_phone
+from app.utils.online import join_info, public_address
 
 ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"  # bỏ I, O, 0, 1 cho dễ đọc
 PAYMENT_METHODS = ("qr", "wallet", "card")
@@ -70,6 +71,11 @@ def new_ticket_code(db: Session) -> str:
 
 
 # ---------------------------------------------------------------- đơn hàng → JSON
+def _usable(t: dict) -> bool:
+    """Vé còn dùng được: chưa bán lại, không đang đăng bán"""
+    return not t["transferredAt"] and (t["resale"] or {}).get("status") != "listed"
+
+
 def orders_json(db: Session, orders: list[Order]) -> list[dict]:
     """JSON cho nhiều đơn bằng 4 truy vấn (sự kiện, suất, dòng đơn, vé)"""
     if not orders:
@@ -113,7 +119,9 @@ def orders_json(db: Session, orders: list[Order]) -> list[dict]:
         out.append({
             "id": o.id, "slug": ev.slug, "title": ev.title, "showId": o.show_id,
             "start": iso_vn(show.starts_at), "startTime": hhmm(show.starts_at), "endTime": hhmm(show.end_time),
-            "venue": ev.venue, "address": ev.address, "items": items[o.id], "tickets": tickets[o.id],
+            "venue": ev.venue, "address": public_address(ev), "isOnline": bool(ev.is_online),
+            "joinInfo": join_info(ev) if o.status == "paid" and any(_usable(t) for t in tickets[o.id]) else None,
+            "items": items[o.id], "tickets": tickets[o.id],
             "subtotal": o.subtotal, "discount": o.discount, "coupon": o.coupon_code, "total": o.total,
             "method": o.method, "status": o.status, "kind": o.kind, "refundedAt": iso_vn(o.refunded_at),
             "refundAmount": (o.total if o.refund_amount is None else o.refund_amount) if o.status == "refunded" else None,
@@ -689,7 +697,7 @@ def hold_json(db: Session, order: Order) -> dict:
         "expiresAt": iso_vn(order.expires_at),
         "serverNow": iso_vn(db.scalar(select(func.clock_timestamp()))),
         "slug": ev.slug, "title": ev.title, "showId": order.show_id, "start": iso_vn(show.starts_at),
-        "startTime": hhmm(show.starts_at), "endTime": hhmm(show.end_time), "venue": ev.venue, "address": ev.address, "banner": ev.banner_url or (ev.intro_images[0] if ev.intro_images else None) or ev.poster_url,
+        "startTime": hhmm(show.starts_at), "endTime": hhmm(show.end_time), "venue": ev.venue, "address": public_address(ev), "banner": ev.banner_url or (ev.intro_images[0] if ev.intro_images else None) or ev.poster_url,
         "items": items, "seats": seats, "subtotal": order.subtotal, "discount": order.discount,
         "coupon": order.coupon_code, "total": order.total, "buyer": buyer, "answers": answers,
         "payment": payments.public_config(),

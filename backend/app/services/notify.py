@@ -132,11 +132,14 @@ def money_code(email: str, purpose: str, code: str, minutes: int, bank: str, acc
 def order_paid(db: Session, order: dict) -> list[EmailMessage]:
     """order: JSON của booking.orders_json. Vé kèm QR cho người mua; vé bán lại thì báo thêm cho người bán"""
     rows = [("Sự kiện", order["title"]), ("Thời gian", _when(datetime.fromisoformat(order["start"]))),
-            ("Địa điểm", ", ".join(x for x in (order["venue"], order["address"]) if x)), ("Mã đơn", order["id"]),
+            ("Địa điểm", ", ".join(x for x in (order["venue"], order["address"]) if x)),
+            *([("Tham gia", order["joinInfo"])] if order["joinInfo"] else []), ("Mã đơn", order["id"]),
             ("Tổng tiền", _money(order["total"]))]
-    out = _mail(order["buyer"]["email"], f"Vé của bạn: {order['title']}", "Đặt vé thành công. Đưa mã QR dưới đây cho nhân viên soát vé tại cổng.",
+    intro = ("Đặt vé thành công. Link tham gia nằm trong vé của bạn trên TicketNow." if order["isOnline"]
+             else "Đặt vé thành công. Đưa mã QR dưới đây cho nhân viên soát vé tại cổng.")
+    out = _mail(order["buyer"]["email"], f"Vé của bạn: {order['title']}", intro,
                 rows, tickets=order["tickets"], link=("Xem vé của tôi", "/ve-cua-toi"),
-                note="Mỗi mã chỉ vào cổng được một lần. Không chia sẻ email này cho người khác.")
+                note=("" if order["isOnline"] else "Mỗi mã chỉ vào cổng được một lần. ") + "Không chia sẻ email này cho người khác.")
     if order["kind"] == "resale":
         sold = db.execute(select(ResaleListing.seller_id, func.count())
                           .join(ResaleListingTicket, ResaleListingTicket.listing_id == ResaleListing.id)
