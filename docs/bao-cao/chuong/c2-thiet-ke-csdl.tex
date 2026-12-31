@@ -37,7 +37,8 @@ Lưu, theo dõi & \code{saved\_events}, \code{organizer\_follows}, \code{sale\_r
 \begin{itemize}
 \item \code{events} -- \code{shows} -- \code{ticket\_tiers}: một sự kiện có một hoặc nhiều suất; hạng vé thuộc sự kiện. Cột
       \code{events.layout} (\code{zones} | \code{seats} | \code{list} | \code{mixed}) cho biết cách chọn chỗ, \code{status} cho biết
-      vòng đời (\code{pending}, \code{approved}, \code{rejected}, \code{cancelled}).
+      vòng đời (\code{pending}, \code{approved}, \code{rejected}, \code{cancelled}). Cột \code{events.contact\_email}
+      (không bắt buộc) là nơi nhận câu hỏi của khách.
 \item \code{tier\_stock}: kho theo \emph{từng suất và từng hạng} với ba cột \code{capacity}, \code{presold}, \code{sold}. Đây là nơi
       quyết định ``còn vé hay không''; mọi giao dịch mua đều cập nhật bảng này bằng \code{UPDATE} có điều kiện.
 \item \code{venue\_maps} -- \code{map\_groups} -- \code{map\_zones} -- \code{map\_seats}: sơ đồ vector do Ban tổ chức tự dựng; khu có
