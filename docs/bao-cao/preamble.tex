@@ -16,6 +16,11 @@
 \usepackage{needspace}
 \usepackage{pdflscape}
 \usepackage{fancyvrb,fvextra}  % khối mã trong các phụ lục tự sinh (Verbatim)
+% fancyvrb 5.0 gọi phần gắn thẻ PDF mà LaTeX 2025-11 chưa có; báo cáo không dùng PDF gắn thẻ nên tắt đi.
+\makeatletter
+\def\FV@tag@listbegin{}\def\FV@tag@listend{}\def\FV@tag@linebegin{}\def\FV@tag@lineend{}
+\def\FV@tag@vmode{}\def\FV@tag@para{}\def\FV@tag@line#1{#1}\def\FV@tag@artifact#1{#1}
+\makeatother
 \usepackage{tikz,pgfplots}
 \usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric,fit,backgrounds}
 \pgfplotsset{compat=1.18}
