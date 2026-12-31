@@ -23,7 +23,7 @@ export default function PaymentStep({ hold, showBuyer = true, buyer, setBuyer, e
       <section className="rounded-sm border border-line bg-surface p-5 sm:p-6">
         <h2 className="font-display text-xl font-medium">{t('Thông tin nhận vé')}</h2>
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
-          <TextField className="sm:col-span-2" label={t('Họ và tên')} autoComplete="name" value={buyer.name} onChange={set('name')} error={touched && errors.name} />
+          <TextField className="sm:col-span-2" label={t('Họ và tên')} autoComplete="name" maxLength={80} value={buyer.name} onChange={set('name')} error={touched && errors.name} />
           <TextField label={t('Email nhận vé')} type="email" autoComplete="email" value={buyer.email} onChange={set('email')} error={touched && errors.email} />
           <TextField label={t('Số điện thoại')} type="tel" autoComplete="tel" value={buyer.phone} onChange={set('phone')} error={touched && errors.phone} />
         </div>
@@ -63,6 +63,7 @@ export default function PaymentStep({ hold, showBuyer = true, buyer, setBuyer, e
           <div className="flex gap-2">
             <input
               value={couponInput}
+              maxLength={40}
               onChange={(e) => setCouponInput(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && onApplyCoupon()}
               placeholder="VD: NHIP50"

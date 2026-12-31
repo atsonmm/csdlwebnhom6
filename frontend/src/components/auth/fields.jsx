@@ -2,6 +2,7 @@ import { useId, useState } from 'react'
 import { Eye, EyeOff, Info, Loader2 } from 'lucide-react'
 import { cn } from '@/utils/utils'
 import { useTranslation } from 'react-i18next'
+import { isEmail } from '@/utils/validators'
 
 /* ---------- Kiểm tra dữ liệu ---------- */
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
@@ -14,14 +15,11 @@ export const validateIdentifier = (v) => {
   return EMAIL_RE.test(s) ? '' : 'Email không hợp lệ'
 }
 
-// Cùng quy tắc với NEW_EMAIL_RE của máy chủ (backend/app/utils/validators.py)
-const NEW_EMAIL_RE = /^(?=.{1,64}@)[a-z0-9_%+-]+(\.[a-z0-9_%+-]+)*@([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/i
-
 /** Email khi đăng ký: chặt hơn lúc đăng nhập, và không nhận số điện thoại */
 export const validateNewEmail = (v) => {
   const s = v.trim()
   if (!s) return 'Vui lòng nhập email'
-  return s.length <= 254 && NEW_EMAIL_RE.test(s) ? '' : 'Email không hợp lệ'
+  return isEmail(s) ? '' : 'Email không hợp lệ'
 }
 
 export const validatePassword = (v) => {
@@ -55,6 +53,7 @@ export function TextField({ label, showLabel = false, error, hint, type = 'text'
           aria-label={showLabel ? undefined : label}
           aria-invalid={!!error}
           aria-describedby={error ? `${id}-err` : undefined}
+          maxLength={isPassword ? undefined : type === 'tel' ? 20 : 254}
           placeholder={showLabel ? undefined : label}
           className={cn(
             'h-12 w-full rounded-sm border bg-white px-4 pr-11 text-[15px] text-ink outline-none transition focus:border-accent',

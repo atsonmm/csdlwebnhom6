@@ -4,6 +4,7 @@ import { AlertCircle, ArrowLeft, MailCheck, X } from 'lucide-react'
 import { api } from '@/services/api'
 import { useEscapeKey, useLockBodyScroll } from '@/hooks'
 import { cn } from '@/utils/utils'
+import { personError } from '@/utils/validators'
 import { useToast } from '@/components/common/Toast'
 import { CodeStep, useMoneyCode } from '@/components/common/MoneyCode'
 import { PasswordStrength, SubmitButton, TextField, validateIdentifier, validateNewEmail, validatePassword } from './fields'
@@ -203,7 +204,7 @@ function RegisterForm({ onViewChange, onSuccess, onPolicy }) {
   })
 
   const errors = {
-    name: form.name.trim().length < 2 ? 'Vui lòng nhập họ và tên' : '',
+    name: personError(form.name, 'Vui lòng nhập họ và tên'),
     id: validateNewEmail(form.id),
     password: validatePassword(form.password),
     confirm: form.confirm !== form.password ? 'Mật khẩu nhập lại không khớp' : '',
@@ -247,7 +248,7 @@ function RegisterForm({ onViewChange, onSuccess, onPolicy }) {
     <WithGoogle onViewChange={onViewChange} onSuccess={onSuccess}>
       <form onSubmit={submit} noValidate className="space-y-4">
         <FormError message={error} />
-        <TextField label={tr('Họ và tên')} autoComplete="name" autoFocus value={form.name} onChange={set('name')} onBlur={blur('name')} error={touched.name && errors.name} />
+        <TextField label={tr('Họ và tên')} autoComplete="name" autoFocus maxLength={80} value={form.name} onChange={set('name')} onBlur={blur('name')} error={touched.name && errors.name} />
         <TextField
           label={tr('Email')}
           hint={tr('Chúng tôi sẽ gửi vé điện tử và mã xác nhận tới đây.')}
@@ -413,6 +414,8 @@ export default function AuthModal({ view, resetToken, onViewChange, onClose, onS
       <div onClick={onClose} className="absolute inset-0 bg-ink/60 backdrop-blur-[2px]" />
 
       <div
+        // Bấm nút khi đang ở ô nhập: giữ con trỏ lại, nếu không dòng báo lỗi hiện ra đẩy nút đi chỗ khác và lần bấm bị trượt
+        onMouseDown={(e) => e.target.closest('button') && e.preventDefault()}
         role="dialog"
         aria-modal="true"
         aria-labelledby="auth-title"

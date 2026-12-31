@@ -3,6 +3,7 @@
    Draft (state của 4 bước) ⇄ JSON của POST / PATCH /api/organizer/events (backend migration 0009)
    ========================================================================== */
 import { TIER_MAX_PER_ORDER } from '@/constants/rules'
+import { hasWords } from '@/utils/validators'
 
 export const MAX_TIERS = 8
 
@@ -116,18 +117,19 @@ export function validateStep(step, d, ctx = {}) {
   const e = {}
   if (step === 0) {
     if (!between(d.title.trim().length, 3, 120)) e.title = 'Nhập tên sự kiện (3–120 ký tự)'
+    else if (!hasWords(d.title, 3)) e.title = 'Tên sự kiện cần có chữ, không chỉ gồm ký hiệu hay một từ quá dài'
     if (!d.isOnline) {
       // sự kiện cũ (chưa có mã tỉnh) vẫn hợp lệ với city dạng chữ
       if (d.provinceCode == null && d.city.trim().length < 2) e.city = 'Chọn tỉnh / thành phố'
       if (d.provinceCode != null && !between(d.street.trim().length, 2, 80)) e.street = 'Nhập số nhà, tên đường (2–80 ký tự)'
     }
-    if (d.venue.trim().length < 2) e.venue = d.isOnline ? 'Nhập nền tảng tổ chức (Zoom, YouTube…)' : 'Nhập địa điểm tổ chức'
+    if (d.venue.trim().length < 2 || !hasWords(d.venue)) e.venue = d.isOnline ? 'Nhập nền tảng tổ chức (Zoom, YouTube…)' : 'Nhập địa điểm tổ chức'
     const content = parseContent(d.description, d.introImages) // description luôn được trình soạn giữ đồng bộ với d.content
     const stats = contentStats(content)
     if (TEMPLATE_HOLE.test(contentText(content))) e.description = 'Thay phần trong [ngoặc vuông] bằng nội dung thật'
     else if (stats.textLength < 20 && stats.images === 0) e.description = 'Giới thiệu cần ít nhất 20 ký tự chữ hoặc một ảnh'
     else if (serializeContent(content).length > MAX_DESCRIPTION) e.description = `Phần giới thiệu tối đa ${MAX_DESCRIPTION} ký tự (mỗi ảnh tính ~60 ký tự)`
-    if (!between(d.organizer.orgName.trim().length, 2, 80)) e.orgName = 'Nhập tên ban tổ chức (2–80 ký tự)'
+    if (!between(d.organizer.orgName.trim().length, 2, 80) || !hasWords(d.organizer.orgName)) e.orgName = 'Nhập tên ban tổ chức (2–80 ký tự)'
     if (d.organizer.description.trim().length > 500) e.orgDescription = 'Thông tin ban tổ chức tối đa 500 ký tự'
     if (d.contactEmail.trim() && !CONTACT_EMAIL.test(d.contactEmail.trim())) e.contactEmail = 'Email liên hệ không hợp lệ'
   }
@@ -136,7 +138,7 @@ export function validateStep(step, d, ctx = {}) {
     if (!d.startTime || !d.endTime || d.endTime <= d.startTime) e.endTime = 'Giờ kết thúc phải sau giờ bắt đầu'
     if (d.seating.layout === 'list') {
       d.tiers.forEach((t, i) => {
-        const ok = between(t.name.trim().length, 1, 60) && between(toInt(t.price), 10000, 100000000) &&
+        const ok = between(t.name.trim().length, 1, 60) && hasWords(t.name, 1) && between(toInt(t.price), 10000, 100000000) &&
           between(toInt(t.quantity), 1, 100000) && between(toInt(t.maxPerOrder), 1, 10)
         if (!ok) e[`tier-${i}`] = `Loại vé ${i + 1}: nhập tên, giá 10.000–100.000.000 ₫, số lượng 1–100.000, tối đa mỗi đơn 1–10`
       })

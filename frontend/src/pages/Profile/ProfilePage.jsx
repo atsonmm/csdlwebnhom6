@@ -210,7 +210,7 @@ export default function ProfilePage() {
           <form onSubmit={save} className="grid gap-5 sm:grid-cols-2 [&>:not(.o-nhap)]:sm:col-span-2">
             <AvatarPicker user={user} onChange={(avatarUrl) => updateUser({ ...user, avatarUrl })} />
             <p className="text-center text-sm text-muted">{t('Thông tin chính xác giúp bạn mua vé nhanh hơn và xác thực vé khi cần.')}</p>
-            <Field label="Họ và tên" autoComplete="name" value={form.name} onChange={set('name')} />
+            <Field label="Họ và tên" autoComplete="name" maxLength={80} value={form.name} onChange={set('name')} />
             <Field label="Số điện thoại" type="tel" autoComplete="tel" value={form.phone} onChange={set('phone')} />
             <Field label="Email" type="email" autoComplete="email" locked={data.user.emailLocked} value={form.email} onChange={set('email')} />
             {emailChanged(form, data.user) && (
