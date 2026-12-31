@@ -35,4 +35,4 @@ cd backend
   tests/test_api_admin_withdrawals.py tests/test_api_withdrawals.py tests/test_api_org_cancel.py -v
 ```
 
-Kết quả lần chạy toàn bộ gần nhất (2026-12-19, migration 0025): `pytest` → **1 193 test, toàn bộ passed** (mã thoát 0). Lần chạy trước (2026-11-08): 633 passed.
+Kết quả lần chạy toàn bộ gần nhất (2026-12-31, migration 0036): `pytest` → **1 608 test, toàn bộ passed** (mã thoát 0). Các lần trước: 1 193 passed (2026-12-19), 633 passed (2026-11-08).
