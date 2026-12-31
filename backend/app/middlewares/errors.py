@@ -61,6 +61,10 @@ def install_error_handlers(app: FastAPI) -> None:
         log.warning("CSDL từ chối giá trị: %s", type(exc.orig).__name__)
         return _error(400, BAD_INPUT)
 
+    @app.exception_handler(UnicodeEncodeError)
+    async def broken_text(_req: Request, _exc: UnicodeEncodeError) -> JSONResponse:
+        return _error(400, BAD_INPUT)  # nửa ký tự emoji (\\ud800) không mã hoá UTF-8 được
+
     @app.exception_handler(Exception)
     async def unhandled(_req: Request, exc: Exception) -> JSONResponse:
         log.exception("Lỗi chưa xử lý", exc_info=exc)

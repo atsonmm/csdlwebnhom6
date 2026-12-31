@@ -15,7 +15,7 @@ from app.models.users import Organizer, User
 from app.services import payments
 from app.utils.security import NO_PASSWORD, verify_password
 from app.utils.textnorm import normalize_vi
-from app.utils.validators import as_str
+from app.utils.validators import as_str, raw_str
 
 # Ngân hàng nhận chuyển khoản nhanh qua VietQR (api.vietqr.io/v2/banks, transferSupported = 1, bỏ ví điện tử): tên → mã BIN.
 # Tên phải trùng frontend/src/constants/banks.js (tests/test_payout_account.py kiểm). Tách khỏi payments.BANKS (BANK_CODE của sàn).
@@ -73,7 +73,7 @@ def save(db: Session, user: User, body: Any, limiter: LoginLimiter) -> dict:
     if user.password_hash != NO_PASSWORD:  # tài khoản Google không có mật khẩu: chỉ dựa vào mã gửi tới email Google
         key = f"payout|{user.id}"
         limiter.check(key)
-        if not verify_password(as_str(body.password), user.password_hash):
+        if not verify_password(raw_str(body.password), user.password_hash):
             limiter.fail(key)
             raise HTTPException(400, "Mật khẩu không đúng")
         limiter.clear(key)

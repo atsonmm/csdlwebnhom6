@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session
 from app.models.catalog import Event
 from app.models.questions import EventQuestion, OrderAnswer
 from app.services.org_orders import own_event
+from app.utils.textnorm import has_words
 from app.utils.validators import as_str
 
 KINDS = ("consent", "text", "choice", "multi")
@@ -45,7 +46,7 @@ def _clean(raw: Any, existing: dict[str, EventQuestion]) -> dict:
     if kind not in KINDS:
         raise HTTPException(400, "Loại câu hỏi không hợp lệ")
     label = as_str(raw.get("label")).strip()
-    if not label:
+    if not has_words(label, longest=None):
         raise HTTPException(400, "Vui lòng nhập nội dung câu hỏi")
     if len(label) > MAX_LABEL:
         raise HTTPException(400, f"Nội dung câu hỏi tối đa {MAX_LABEL} ký tự")

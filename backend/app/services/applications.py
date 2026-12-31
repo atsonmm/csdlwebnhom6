@@ -15,9 +15,9 @@ from app.models.locations import Province
 from app.models.users import Organizer, User
 from app.services import admin_tools
 from app.services.manage import image_url, validated_payout
-from app.utils.textnorm import normalize_vi
+from app.utils.textnorm import has_words, normalize_vi
 from app.utils.timefmt import iso_vn
-from app.utils.validators import EMAIL_MAX, as_str, is_email, is_phone, normalize_phone
+from app.utils.validators import as_str, is_phone, new_email, normalize_phone, person_name
 
 TAX_RE = re.compile(r"[0-9]{10}(-[0-9]{3})?")
 WEB_RE = re.compile(r"https?://[^\s/]+\.[^\s/]{2,}(/\S*)?", re.IGNORECASE)
@@ -29,7 +29,7 @@ NOT_FOUND = "Không tìm thấy hồ sơ đăng ký"
 
 def _text(raw: dict, key: str, low: int, high: int, message: str) -> str:
     value = " ".join(as_str(raw.get(key)).split())
-    if not low <= len(value) <= high:
+    if not low <= len(value) <= high or (low and not has_words(value)):
         raise HTTPException(400, message)
     return value
 
@@ -49,17 +49,19 @@ def validated(db: Session, raw: dict) -> dict:
     if not category or db.get(Category, category[:40]) is None:
         raise HTTPException(400, "Vui lòng chọn lĩnh vực tổ chức chính")
     description = as_str(raw.get("description")).strip()
-    if not DESCRIPTION_MIN <= len(description) <= DESCRIPTION_MAX:
+    if not DESCRIPTION_MIN <= len(description) <= DESCRIPTION_MAX or not has_words(description, 15, None):
         raise HTTPException(400, f"Giới thiệu đơn vị cần {DESCRIPTION_MIN}–{DESCRIPTION_MAX} ký tự")
     website = as_str(raw.get("website")).strip()
     if website and (len(website) > 200 or not WEB_RE.fullmatch(website)):
         raise HTTPException(400, "Website cần bắt đầu bằng http:// hoặc https://")
     contact = _text(raw, "contactName", 2, 60, "Vui lòng nhập họ tên người đại diện (2–60 ký tự)")
+    if person_name(contact) is None:
+        raise HTTPException(400, "Họ tên người đại diện chỉ gồm chữ cái (2–60 ký tự)")
     title = _text(raw, "contactTitle", 0, 60, "Chức vụ tối đa 60 ký tự")
     if not is_phone(raw.get("phone")):
         raise HTTPException(400, "Số điện thoại liên hệ không hợp lệ")
-    email = as_str(raw.get("email")).strip().lower()
-    if len(email) > EMAIL_MAX or not is_email(email):
+    email = new_email(raw.get("email"))
+    if email is None:
         raise HTTPException(400, "Email liên hệ không hợp lệ")
     province = raw.get("provinceCode")
     if isinstance(province, bool) or not isinstance(province, int) or not 0 < province < 1000 or db.get(Province, province) is None:

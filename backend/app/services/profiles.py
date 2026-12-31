@@ -18,9 +18,8 @@ from app.services import uploads
 from app.services.catalog import _cards, public_events_query
 from app.utils.security import NO_PASSWORD, hash_password, verify_password
 from app.utils.timefmt import VN, iso_vn
-from app.utils.validators import PHONE_RE, as_str, check_password, new_email, normalize_phone
+from app.utils.validators import PHONE_RE, as_str, check_password, new_email, normalize_phone, person_error, person_name, raw_str
 
-BAD_NAME = "Vui lòng nhập họ và tên (2–80 ký tự)"
 GENDERS = ("male", "female", "other")
 
 
@@ -91,8 +90,8 @@ def update_profile(db: Session, user: User, body: Any, limiter: LoginLimiter) ->
     """PATCH /auth/profile — đổi họ tên, email, số điện thoại (phải còn ít nhất một cách liên lạc), ngày sinh, giới tính (không gửi = giữ nguyên).
     Đổi email cần mật khẩu: mã xác nhận rút tiền gửi về email này, ai mượn được phiên đăng nhập cũng không được tự trỏ sang hộp thư khác"""
     name = " ".join(as_str(body.name).split())
-    if not 2 <= len(name) <= 80:
-        raise HTTPException(400, BAD_NAME)
+    if name != user.name and person_name(name) is None:  # tên cũ giữ nguyên thì không xét lại
+        raise HTTPException(400, person_error(name))
     email = as_str(body.email).strip().lower() or None
     if email and email != user.email and new_email(email) is None:  # email cũ giữ nguyên thì không xét lại
         raise HTTPException(400, "Email không hợp lệ")
@@ -109,7 +108,7 @@ def update_profile(db: Session, user: User, body: Any, limiter: LoginLimiter) ->
     if email != user.email:
         key = f"email|{user.id}"
         limiter.check(key)
-        if not verify_password(as_str(body.currentPassword), user.password_hash):
+        if not verify_password(raw_str(body.currentPassword), user.password_hash):
             limiter.fail(key)
             raise HTTPException(400, "Mật khẩu hiện tại không đúng")
         limiter.clear(key)
@@ -135,9 +134,9 @@ def change_avatar(db: Session, user: User, data: bytes) -> dict:
 
 def change_password(db: Session, user: User, body: Any) -> dict:
     """POST /auth/password — cần mật khẩu hiện tại"""
-    if not verify_password(as_str(body.current), user.password_hash):
+    if not verify_password(raw_str(body.current), user.password_hash):
         raise HTTPException(400, "Mật khẩu hiện tại không đúng")
-    new = as_str(body.password)
+    new = raw_str(body.password)
     check_password(new)
     user.password_hash = hash_password(new)
     db.flush()

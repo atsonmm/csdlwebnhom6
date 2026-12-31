@@ -13,6 +13,7 @@ from app.models.sales import Order
 from app.models.users import User
 from app.services import admin_tools
 from app.utils.timefmt import iso_vn
+from app.utils.validators import as_str
 
 NOT_FOUND = "Không tìm thấy giao dịch"
 FILTERS = {
@@ -52,7 +53,7 @@ def resolve(db: Session, admin: User, raw_id: str, resolution: Any, note: Any) -
     không hoàn hai lần. Người gọi commit."""
     if resolution not in ("refunded", "ignored"):
         raise HTTPException(400, "Cách xử lý không hợp lệ")
-    text = " ".join(note.split()) if isinstance(note, str) else ""
+    text = " ".join(as_str(note).split())
     if not 3 <= len(text) <= 300:
         raise HTTPException(400, "Ghi chú cần 3–300 ký tự")
     if not re.fullmatch(r"[0-9]{1,10}", raw_id) or int(raw_id) > 2_147_483_647:
