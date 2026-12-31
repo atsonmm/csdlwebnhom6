@@ -372,9 +372,15 @@ FROM earned e
 FULL JOIN taken t ON t.organizer_id = e.organizer_id
 ```
 
-Tham số mẫu: `orgs=NULL, fee_rate=5, now=2026-11-08 16:54`
+Tham số mẫu: `orgs=NULL, fee_rate=5, now=2026-12-31 23:45`
 
-*Chưa chạy được trên CSDL demo: ProgrammingError — CSDL dev chưa nâng lên migration 0007 (bảng withdrawals).*
+Bộ demo không có sự kiện của Ban tổ chức nên câu này trả về 0 dòng. Kết quả dưới đây chạy ngày 2026-12-31 trên bộ dữ liệu lớn thu nhỏ (`python -m app.seed_large --scale 0.01 --seed 42`).
+
+| organizer_id | settled | held | pending | paid |
+|---|---|---|---|---|
+| 122 | 221920000 | 39425000 | 53832000 | 48629000 |
+| 123 | 172710000 | 264622500 | 45693000 | 42076000 |
+| 124 | 216600000 | 46265000 | 45769000 | 56496000 |
 
 ## Q9 · Số dư tiền bán lại (escrow) — CTE + SUM() FILTER + FULL JOIN
 
