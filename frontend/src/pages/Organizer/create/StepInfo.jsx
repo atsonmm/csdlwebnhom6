@@ -147,7 +147,7 @@ export default function StepInfo({ d, set, errors, locked }) {
           {d.isOnline ? (
             <>
               <Field label="Nền tảng tổ chức" required error={errors.venue}>
-                <input className={inputCls} value={d.venue} onChange={(e) => set({ venue: e.target.value })} placeholder="Zoom / YouTube Live" disabled={locked} />
+                <input className={inputCls} value={d.venue} onChange={(e) => set({ venue: e.target.value })} maxLength={120} placeholder="Zoom / YouTube Live" disabled={locked} />
               </Field>
               <Field label="Link / hướng dẫn tham gia" hint="Không bắt buộc, tối đa 200 ký tự.">
                 <input className={inputCls} value={d.address} onChange={(e) => set({ address: e.target.value })} maxLength={200} placeholder="Link sẽ gửi sau khi mua vé" />

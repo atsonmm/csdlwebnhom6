@@ -29,13 +29,13 @@ function TierCard({ i, t, error, onChange, onRemove, canRemove }) {
           <input className={inputCls} value={t.name} onChange={set('name')} maxLength={60} placeholder="VIP / GA / Early bird" />
         </Field>
         <Field label="Giá (₫)">
-          <input className={inputCls} inputMode="numeric" value={t.price} onChange={set('price')} placeholder="500000" disabled={sold} />
+          <input className={inputCls} inputMode="numeric" value={t.price} onChange={set('price')} maxLength={15} placeholder="500000" disabled={sold} />
         </Field>
         <Field label="Số lượng" hint={sold ? `đã bán ${t.sold}` : undefined}>
-          <input className={inputCls} inputMode="numeric" value={t.quantity} onChange={set('quantity')} placeholder="100" min={sold ? t.sold : undefined} />
+          <input className={inputCls} inputMode="numeric" value={t.quantity} onChange={set('quantity')} maxLength={15} placeholder="100" min={sold ? t.sold : undefined} />
         </Field>
         <Field label="Tối đa mỗi đơn">
-          <input className={inputCls} inputMode="numeric" value={t.maxPerOrder} onChange={set('maxPerOrder')} placeholder="10" />
+          <input className={inputCls} inputMode="numeric" value={t.maxPerOrder} onChange={set('maxPerOrder')} maxLength={15} placeholder="10" />
         </Field>
         <Field label="Quyền lợi" className="sm:col-span-2 lg:col-span-4">
           <input className={inputCls} value={t.perks} onChange={set('perks')} maxLength={200} placeholder="Hàng ghế đầu, quà lưu niệm…" />

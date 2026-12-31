@@ -176,7 +176,7 @@ export default function QuestionPage() {
             ))}
             <div className={cn('grid gap-4 sm:grid-cols-2', asked.length > 0 && 'border-t-2 border-dashed border-line pt-6')}>
               {asked.length > 0 && <h3 className="font-display text-lg font-medium sm:col-span-2">{t('Thông tin nhận vé')}</h3>}
-              <TextField showLabel className="sm:col-span-2" label={t('Họ và tên')} autoComplete="name" value={buyer.name} onChange={setField('name')} error={dirty.name && errors.name} />
+              <TextField showLabel className="sm:col-span-2" label={t('Họ và tên')} autoComplete="name" maxLength={80} value={buyer.name} onChange={setField('name')} error={dirty.name && errors.name} />
               <TextField showLabel label={t('Email nhận vé')} type="email" autoComplete="email" value={buyer.email} onChange={setField('email')} error={dirty.email && errors.email} />
               <TextField showLabel label={t('Số điện thoại')} type="tel" autoComplete="tel" value={buyer.phone} onChange={setField('phone')} error={dirty.phone && errors.phone} />
             </div>

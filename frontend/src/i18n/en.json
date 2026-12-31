@@ -996,5 +996,6 @@
   "Email": "Email",
   "Email này đã được đăng ký": "This email is already registered",
   "Không gửi được email chứa mã xác nhận. Vui lòng thử lại sau ít phút": "We couldn't send the confirmation email. Please try again in a few minutes",
-  "Mã đã hết hạn hoặc bị nhập sai quá nhiều lần. Hãy bấm gửi lại mã": "The code has expired or was entered wrongly too many times. Please resend it"
+  "Mã đã hết hạn hoặc bị nhập sai quá nhiều lần. Hãy bấm gửi lại mã": "The code has expired or was entered wrongly too many times. Please resend it",
+  "Họ và tên chỉ gồm chữ cái, không có số hay ký hiệu": "Full name can only contain letters, no numbers or symbols"
 }

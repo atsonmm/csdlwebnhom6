@@ -54,6 +54,7 @@
   body {
     @apply bg-bg font-sans text-ink antialiased;
     text-rendering: optimizeLegibility;
+    overflow-wrap: break-word; /* chuỗi dài không dấu cách tự xuống dòng, không đẩy vỡ khung */
   }
   h1,
   h2,
