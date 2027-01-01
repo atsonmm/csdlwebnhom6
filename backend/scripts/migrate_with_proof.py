@@ -1,4 +1,4 @@
-"""Nâng CSDL dev lên head, ghi số dòng / trạng thái trước-sau → database/docs/migration-0006-proof.md (chạy trong backend/)"""
+"""Nâng CSDL (theo DATABASE_URL) tới phiên bản TARGET (tham số 1, mặc định head), ghi số dòng / trạng thái trước-sau → database/docs/migration-0006-proof.md (chạy trong backend/)"""
 import pathlib
 import platform
 import subprocess
@@ -13,6 +13,7 @@ from app.utils.timefmt import VN
 
 TABLES = ("users", "organizers", "events", "shows", "ticket_tiers", "tier_stock", "seat_holds", "orders", "order_items", "tickets")
 url = settings.database_url
+TARGET = sys.argv[1] if len(sys.argv) > 1 else "head"
 engine = create_engine(url)
 
 
@@ -30,7 +31,7 @@ def snapshot() -> dict:
 
 before = snapshot()
 t0 = time.perf_counter()
-run = subprocess.run([sys.executable, "-m", "alembic", "upgrade", "head"], capture_output=True, text=True, encoding="utf-8")
+run = subprocess.run([sys.executable, "-m", "alembic", "upgrade", TARGET], capture_output=True, text=True, encoding="utf-8")
 elapsed = time.perf_counter() - t0
 print(run.stdout, run.stderr)
 if run.returncode != 0:
@@ -50,13 +51,13 @@ with engine.connect() as c:
 ok = before["counts"] == after["counts"] and before["events"] == after["events"] and before["orders"] == after["orders"]
 now = datetime.now(VN).strftime("%Y-%m-%d %H:%M:%S %z")
 L = [
-    "# Biên bản chạy migration 0006 trên CSDL dev (đã có dữ liệu)",
+    "# Biên bản chạy migration 0006 trên CSDL đã có dữ liệu",
     "",
     "Minh chứng học phần mục III.6. Mô tả thay đổi, kiểm tra dữ liệu cũ và phương án hạ phiên bản: [migration-0006.md](migration-0006.md).",
     "",
     f"- Thời điểm: {now}",
     f"- CSDL: `{before['db']}` · PostgreSQL {before['pg']} · {platform.system()} {platform.release()}",
-    f"- Lệnh: `cd backend && .venv/Scripts/python.exe -m alembic upgrade head` (sinh bởi script ghi biên bản, chạy {elapsed:.2f} s)",
+    f"- Lệnh: `cd backend && .venv/Scripts/python.exe -m alembic upgrade {TARGET}` (sinh bởi script ghi biên bản, chạy {elapsed:.2f} s)",
     f"- Phiên bản: `{before['version']}` → `{after['version']}`",
     f"- Kết luận: **{'số dòng và phân bố trạng thái KHÔNG đổi' if ok else 'CÓ KHÁC BIỆT — xem bảng'}**",
     "",

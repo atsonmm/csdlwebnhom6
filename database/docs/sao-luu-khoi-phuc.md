@@ -21,74 +21,48 @@ B=postgresql+psycopg://ticketnow:ticketnow@localhost:5432
 .venv/Scripts/python.exe scripts/backup_restore.py restore --file ../.data/backups/<tên>.dump --database-url $B/ticketnow_restore
 ```
 
-## Lần 1 — CSDL dev `ticketnow` (bộ demo, migration 0008) → `ticketnow_restore` (trống)
+## Lần chạy ngày 2027-01-01 (migration 0036)
 
-Ngày 2026-11-08. Bản sao lưu `ticketnow_20261108-173655.dump`: 0,1 MB, `pg_dump` chạy 0,13 s. Khôi phục mất 0,3 s.
+PostgreSQL 18.7 trên server tạm dựng riêng. Cả hai lần đều khôi phục vào `ticketnow_restore`; lần 2 ghi đè dữ liệu của lần 1 (`--clean`). Script trả mã thoát 0 và báo **"KHỚP — mọi bảng giữ nguyên số dòng"** ở cả hai lần.
 
-| Bảng | Lúc sao lưu | Sau khôi phục |
+| | Bộ demo `ticketnow` | Bộ lớn `ticketnow_large` |
 |---|---:|---:|
-| alembic_version (phiên bản) | 0008 | 0008 |
-| categories | 6 | 6 |
-| coupons | 1 | 1 |
-| events | 42 | 42 |
-| home_slots | 53 | 53 |
-| map_groups | 23 | 23 |
-| map_seats | 574 | 574 |
-| map_zones | 51 | 51 |
-| order_items | 38 | 38 |
-| orders | 38 | 38 |
-| organizers | 1 | 1 |
-| password_resets | 0 | 0 |
-| seat_holds | 850 | 850 |
-| sessions | 11 | 11 |
-| shows | 46 | 46 |
-| ticket_tiers | 216 | 216 |
-| tickets | 72 | 72 |
-| tier_stock | 203 | 203 |
-| users | 7 | 7 |
-| venue_maps | 5 | 5 |
-| withdrawals | 0 | 0 |
-| **Tổng** | **2 238** | **2 238** |
+| Tổng số dòng | 5 575 | 533 737 |
+| Kích thước `.dump` | 0,2 MB | 9,0 MB |
+| Thời gian `pg_dump` | 0,74 s | 4,68 s |
+| Thời gian `pg_restore` | 1,8 s | 13,9 s |
+| `orders` | 37 | 100 000 |
+| `order_items` | 37 | 133 190 |
+| `tickets` | 61 | 255 908 |
+| `users` | 5 | 12 060 |
+| `wards` | 3 321 | 3 321 |
 
-**Kiểm thêm nội dung**, không chỉ số dòng. Hai bên giống nhau hoàn toàn ở mọi chỉ số:
+**Kiểm thêm nội dung**, không chỉ số dòng. Mỗi giá trị dưới đây giống nhau giữa CSDL gốc và CSDL khôi phục:
 
-| Chỉ số | `ticketnow` | `ticketnow_restore` |
+| Chỉ số | `ticketnow` | `ticketnow_large` |
 |---|---|---|
-| MD5 toàn bộ dòng `orders` (theo `id`) | `81bce90d2ac7e495473d183f58f822a1` | `81bce90d2ac7e495473d183f58f822a1` |
-| MD5 toàn bộ dòng `tickets` (theo `code`) | `c33ec8dc69b3956fcca570a8f7cc44c9` | `c33ec8dc69b3956fcca570a8f7cc44c9` |
-| MD5 toàn bộ dòng `users` (theo `id`) | `4bead5d0311043b76971551d95ea13b9` | `4bead5d0311043b76971551d95ea13b9` |
-| MD5 toàn bộ dòng `events` (theo `id`) | `8aeb837f69c8d018c58eecece82b6edf` | `8aeb837f69c8d018c58eecece82b6edf` |
-| Số VIEW / chỉ mục / ràng buộc trong `public` | 2 / 34 / 209 | 2 / 34 / 209 |
+| MD5 `orders` | `481dae83c68d34bcd60cf53e4b390e4f` | `889f6bebb39ab19fac8337997293cae1` |
+| MD5 `tickets` | `f2f6beed13ce3525e545e6c128efd5cf` | `889abb0ee27b4eb3a368efd8c7df558a` |
+| MD5 `users` | `be8d086ed4ee98800da7b07616b31d0e` | `cab8e3ed1e7a02de518d77bad4031ca7` |
+| MD5 `events` | `d1834ebe3982dae88249c92ad2edb144` | `b93487c8c2517cb35ec1bf791b83081d` |
+| `sum(orders.total)` (₫) | 68 140 000 | 120 387 600 000 |
+| Số VIEW / chỉ mục / ràng buộc trong `public` | 2 / 81 / 430 | 2 / 81 / 430 |
 | Extension `pg_trgm` | có | có |
-| Giá trị sequence `users_id_seq` / `events_id_seq` | 13 / 249 | 13 / 249 |
+| Sequence `users_id_seq` / `events_id_seq` | 5 / 41 | 12060 / 441 |
 
-Sequence được khôi phục đúng giá trị, nên các bản ghi tạo mới sau khi khôi phục sẽ không bị trùng khoá chính.
+## Tệp tải lên
 
-## Lần 2 — bộ dữ liệu lớn `ticketnow_large` → `ticketnow_restore` (ghi đè bằng `--clean`)
+Ảnh đại diện, logo, ảnh sự kiện nằm ở `UPLOAD_DIR` (mặc định `.data/uploads`, Docker là `/data/uploads`), **không nằm trong bản dump**, nên phải sao lưu riêng. `backup_restore.py` chỉ lo CSDL.
 
-Ngày 2026-11-08. Bản sao lưu `ticketnow_large_20261108-173816.dump`: **8,6 MB** cho 507 096 dòng, `pg_dump` chạy 1,13 s. Khôi phục mất **4,8 s**. CSDL đích lúc này đang chứa dữ liệu của lần 1; `--clean` xoá đối tượng cũ trước khi nạp.
+Thử ngày 2027-01-01 với bộ demo: lưu 5 ảnh đại diện qua `uploads.save_image`, nén thư mục thành zip rồi giải nén sang thư mục khác.
 
-| Bảng | Lúc sao lưu | Sau khôi phục |
-|---|---:|---:|
-| tickets | 255 908 | 255 908 |
-| order_items | 133 190 | 133 190 |
-| orders | 100 000 | 100 000 |
-| users | 12 061 | 12 061 |
-| … (17 bảng còn lại, kể cả `withdrawals` 612) | khớp | khớp |
-| **Tổng** | **507 096** | **507 096** |
-
-| Chỉ số | `ticketnow_large` | `ticketnow_restore` |
-|---|---|---|
-| MD5 toàn bộ dòng `orders` | `50e91dfd2e410656f5caeebe7142fb69` | `50e91dfd2e410656f5caeebe7142fb69` |
-| MD5 toàn bộ dòng `tickets` | `3acf530c6e00b4d33aa43e9cdb4549d4` | `3acf530c6e00b4d33aa43e9cdb4549d4` |
-| `sum(orders.total)` (₫) | 120 387 600 000 | 120 387 600 000 |
-
-Script kết luận: **"KHỚP — mọi bảng giữ nguyên số dòng"** (mã thoát 0) ở cả hai lần.
+- 5/5 tệp có SHA-256 khớp.
+- 5/5 `avatar_url` trong CSDL đã khôi phục trỏ tới tệp có thật trong thư mục khôi phục.
 
 ## Kết luận & quy trình đề xuất khi triển khai (3 máy ảo)
 
-- Sao lưu và khôi phục bằng `pg_dump -Fc` / `pg_restore` đã chạy thử thành công ở hai quy mô: 2 238 dòng và 507 096 dòng. Dữ liệu, view, chỉ mục, ràng buộc, extension và sequence đều được giữ nguyên.
-- Trên máy ảo CSDL, chạy `backup` theo lịch, ví dụ hằng đêm bằng cron hoặc Task Scheduler. Chép bản `.dump` cùng file `.counts.json` sang ổ hoặc máy lưu trữ riêng.
+- Sao lưu và khôi phục bằng `pg_dump -Fc` / `pg_restore` đã chạy thử thành công ở hai quy mô: 5 575 dòng và 533 737 dòng. Dữ liệu, view, chỉ mục, ràng buộc, extension và sequence đều được giữ nguyên.
+- Trên máy ảo CSDL, chạy `backup` theo lịch, ví dụ hằng đêm bằng cron hoặc Task Scheduler. Chép bản `.dump` cùng file `.counts.json` sang ổ hoặc máy lưu trữ riêng, kèm bản nén của thư mục tệp tải lên.
 - Khi cần khôi phục:
   1. tạo CSDL trống;
   2. chạy `restore`;

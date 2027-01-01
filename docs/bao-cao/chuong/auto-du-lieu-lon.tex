@@ -1,5 +1,7 @@
 \section{Dữ liệu lớn và quy mô}
 \label{pl:dulieu}
+\begin{quote}\textbf{2027-01-01:} chạy lại trên CSDL mới ở migration \textbf{0036} (\texttt{seed\_\allowbreak{}large --scale 1.0 --seed 42}, 42,6 giây): \texttt{users} 12 060, \texttt{orders} 100 000, \texttt{order\_\allowbreak{}items} 133 190, \texttt{tickets} 255 908, \texttt{resale\_\allowbreak{}listings} 7 983, \texttt{resale\_\allowbreak{}listing\_\allowbreak{}tickets} 15 307.\end{quote}
+\begin{quote}\end{quote}
 \begin{quote}\textbf{2026-11-23:} \texttt{ticketnow\_\allowbreak{}large} đã nâng lên migration \textbf{0025} (từ 0008) và chạy lại \texttt{seed\_\allowbreak{}large --scale 1.0 --seed 42} trong 76,5 giây; số dòng giữ nguyên như bảng bên dưới. \texttt{seed\_\allowbreak{}large} nay sinh thêm \textbf{chợ vé bán lại} (\texttt{resale\_\allowbreak{}listings} 7 983 dòng, \texttt{resale\_\allowbreak{}listing\_\allowbreak{}tickets} 15 307 dòng; 85 \% đang bán, 15 \% đã gỡ; không sinh tin \textquotedbl{}đã bán\textquotedbl{} vì kéo theo đơn mua lại và sổ escrow). Các bảng còn lại của 0016–0025 (câu hỏi khi đặt vé, nhật ký quản trị, rút tiền bán lại, sổ escrow) vẫn 0 dòng trên bộ lớn.\end{quote}
 Yêu cầu: $\geq$ 3 bảng $\geq$ 10 000 dòng và $\geq$ 1 bảng $\geq$ 100 000 dòng, sinh bằng script (không nhập tay). \textbf{Kết quả: đạt} — 5 bảng $\geq$ 10 000 dòng (\texttt{tickets}, \texttt{order\_\allowbreak{}items}, \texttt{orders}, \texttt{resale\_\allowbreak{}listing\_\allowbreak{}tickets} (từ 0025), \texttt{users}), 3 bảng $\geq$ 100 000 dòng.
 

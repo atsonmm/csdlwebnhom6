@@ -38,19 +38,32 @@ Tệp: `backend/alembic/versions/0006_event_cancel.py` (Alembic, `down_revision 
 
 Lệnh: `cd backend && .venv/Scripts/python.exe -m pytest tests/test_migrations.py -v`
 
-## Chạy trên CSDL dev (`ticketnow`, đã có dữ liệu demo)
+## Chạy trên CSDL đã có dữ liệu (2027-01-01)
 
-> Chưa chạy — chờ người dùng đồng ý (plan: không tự `alembic upgrade` trên CSDL dev). Khi chạy, ghi lại bảng dưới.
+Chạy trên CSDL thử `ticketnow_mig` (PostgreSQL 18.7, server tạm dựng riêng, không phải CSDL dev): `upgrade 0005` → nạp catalog của dự án + 60 khách, 60 đơn (54 `paid`, 6 `refunded`), 120 vé → sao lưu bằng `backup_restore.py backup` → `upgrade 0006`.
 
-```sql
--- trước và sau khi nâng cấp
-SELECT 'events' AS bang, count(*) FROM events UNION ALL SELECT 'orders', count(*) FROM orders
-UNION ALL SELECT 'tickets', count(*) FROM tickets;
-SELECT status, count(*) FROM events GROUP BY status ORDER BY 1;
-```
+Số dòng và trạng thái trước/sau, cột mới, ràng buộc: xem [migration-0006-proof.md](migration-0006-proof.md).
 
-| Bảng | Trước (0005) | Sau (0006) |
-|---|---|---|
-| events | | |
-| orders | | |
-| tickets | | |
+### Phương án khi lỗi (đã chạy thử trên cùng CSDL)
+
+| Thao tác | Kết quả |
+|---|---|
+| `downgrade 0005` khi chưa có sự kiện huỷ, rồi `upgrade 0006` | thành công; nội dung `orders`, `tickets`, `users`, `events` (cột cũ) không đổi |
+| Đặt `status='cancelled'` mà thiếu lý do | bị `ck_events_cancel_fields` chặn |
+| `downgrade 0005` khi đã có 1 sự kiện huỷ | dừng với thông báo, vẫn ở 0006, không mất dữ liệu |
+
+### Nâng tiếp 0006 → 0036 trên cùng dữ liệu
+
+`alembic upgrade head` thành công. 20 bảng đã có (kể cả `alembic_version`, tổng 2 362 dòng không tính bảng này) giữ nguyên số dòng, không bảng nào bị bỏ; nội dung `orders`, `tickets`, `users`, `events` (so MD5 các cột cũ) không đổi. Thêm 19 bảng mới, trong đó `provinces` (34) và `wards` (3 321) có sẵn dữ liệu do migration nạp.
+
+| Bảng | Ở 0006 | Ở 0036 |
+|---|---:|---:|
+| `users` | 60 | 60 |
+| `events` | 41 | 41 |
+| `shows` | 45 | 45 |
+| `ticket_tiers` | 214 | 214 |
+| `tier_stock` | 201 | 201 |
+| `seat_holds` | 850 | 850 |
+| `orders` | 60 | 60 |
+| `order_items` | 60 | 60 |
+| `tickets` | 120 | 120 |

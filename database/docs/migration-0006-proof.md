@@ -1,35 +1,35 @@
-# Biên bản chạy migration 0006 trên CSDL dev (đã có dữ liệu)
+# Biên bản chạy migration 0006 trên CSDL đã có dữ liệu
 
 Minh chứng học phần mục III.6. Mô tả thay đổi, kiểm tra dữ liệu cũ và phương án hạ phiên bản: [migration-0006.md](migration-0006.md).
 
-- Thời điểm: 2026-11-08 09:57:25 +0700
-- CSDL: `ticketnow` · PostgreSQL 18.6 · Windows 11
-- Lệnh: `cd backend && .venv/Scripts/python.exe -m alembic upgrade head` (sinh bởi script ghi biên bản, chạy 0.87 s)
-- Phiên bản: `0006` → `0006`
-- Kết luận: số dòng và phân bố trạng thái không đổi giữa hai lần đọc, **nhưng đây CHƯA phải biên bản trước/sau của lần nâng cấp**: CSDL dev đã ở `0006` trước khi script chạy (một phiên làm việc khác đã chạy `alembic upgrade head` 0005 → 0006 ngay trước 09:57 cùng ngày để chạy thử web — không ghi số dòng lúc đó), nên lệnh `upgrade head` không làm gì.
-- Bằng chứng còn dùng được: cột mới tồn tại, cho phép NULL và toàn bộ dòng cũ đều NULL; 4 ràng buộc mới có mặt (bên dưới). Biên bản trước/sau đầy đủ: chạy lại bằng `downgrade 0005` → `upgrade head` có đếm dòng (an toàn vì chưa có sự kiện bị huỷ) — chờ người dùng đồng ý.
+- Thời điểm: 2027-01-01 21:08:56 +0700
+- CSDL: `ticketnow_mig` · PostgreSQL 18.7 · Windows 11
+- Lệnh: `cd backend && .venv/Scripts/python.exe -m alembic upgrade 0006` (sinh bởi script ghi biên bản, chạy 4.19 s)
+- Phiên bản: `0005` → `0006`
+- Kết luận: **số dòng và phân bố trạng thái KHÔNG đổi**
 
 ## Số dòng trước / sau
 
 | Bảng | Trước | Sau |
 |---|---:|---:|
-| `users` | 7 | 7 |
-| `organizers` | 1 | 1 |
-| `events` | 42 | 42 |
-| `shows` | 46 | 46 |
-| `ticket_tiers` | 216 | 216 |
-| `tier_stock` | 203 | 203 |
+| `users` | 60 | 60 |
+| `organizers` | 0 | 0 |
+| `events` | 41 | 41 |
+| `shows` | 45 | 45 |
+| `ticket_tiers` | 214 | 214 |
+| `tier_stock` | 201 | 201 |
 | `seat_holds` | 850 | 850 |
-| `orders` | 38 | 38 |
-| `order_items` | 38 | 38 |
-| `tickets` | 72 | 72 |
+| `orders` | 60 | 60 |
+| `order_items` | 60 | 60 |
+| `tickets` | 120 | 120 |
 
 ## Trạng thái sự kiện / đơn trước → sau
 
 | Bảng | Trạng thái | Trước | Sau |
 |---|---|---:|---:|
-| events | `approved` | 42 | 42 |
-| orders | `paid` | 38 | 38 |
+| events | `approved` | 41 | 41 |
+| orders | `paid` | 54 | 54 |
+| orders | `refunded` | 6 | 6 |
 
 ## Cột mới (đều cho phép NULL, dữ liệu cũ để NULL)
 
@@ -54,4 +54,5 @@ Dòng cũ có giá trị ở cột mới: events = 0, orders = 0 (mong đợi 0,
 ```
 INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
 INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade 0005 -> 0006, event_cancel: huỷ sự kiện (status 'cancelled' + lý do/thời điểm/người huỷ) và thời điểm hoàn tiền của đơn
 ```
