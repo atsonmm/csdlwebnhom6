@@ -271,12 +271,11 @@ def withdrawal_decided(db: Session, w: dict, resale: bool) -> list[EmailMessage]
     owner = select(ResaleWithdrawal.user_id).where(ResaleWithdrawal.id == w["id"]) if resale \
         else select(Withdrawal.organizer_id).where(Withdrawal.id == w["id"])
     paid = w["status"] == "paid"
-    rows = [("Số tiền", _money(w["amount"])), ("Ngân hàng", w["bankName"]), ("Tài khoản", f"•••• {w['accountNo'][-4:]}")]
-    if not resale:
-        rows.insert(0, ("Mã yêu cầu", w["code"]))
-        if paid:  # tìm đúng dòng này trong sao kê để đối chiếu
-            rows += [("Chủ tài khoản", w["accountName"]), ("Nội dung chuyển khoản", w["code"].replace("-", "")),
-                     ("Chuyển lúc", _when(datetime.fromisoformat(w["processedAt"])))]
+    rows = [("Mã yêu cầu", w["code"]), ("Số tiền", _money(w["amount"])), ("Ngân hàng", w["bankName"]),
+            ("Tài khoản", f"•••• {w['accountNo'][-4:]}")]
+    if paid:  # tìm đúng dòng này trong sao kê để đối chiếu
+        rows += [("Chủ tài khoản", w["accountName"]), ("Nội dung chuyển khoản", w["code"].replace("-", "")),
+                 ("Chuyển lúc", _when(datetime.fromisoformat(w["processedAt"])))]
     if w["note"]:
         rows.append(("Lý do" if not paid else "Ghi chú" if resale else "Mã giao dịch", w["note"]))
     if not paid:

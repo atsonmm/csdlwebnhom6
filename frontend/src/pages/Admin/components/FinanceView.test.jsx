@@ -8,7 +8,8 @@ import FinanceView from './FinanceView'
 vi.mock('@/services/api', () => ({ api: vi.fn() }))
 
 const RESALE = { id: 5, amount: 80000, bankName: 'ACB', accountNo: '9876543210', accountName: 'NGUYEN VAN A', status: 'pending',
-  note: null, createdAt: '2026-11-08T10:15:00+07:00', processedAt: null, userName: 'Khách Bán Lại', userId: 9, userAvailable: 120000 }
+  note: null, createdAt: '2026-11-08T10:15:00+07:00', processedAt: null, userName: 'Khách Bán Lại', userId: 9, userAvailable: 120000, covered: true, code: 'RB-000005',
+  userBalance: { held: 0, settled: 230000, pending: 80000, paid: 30000, available: 120000 }, transfer: { memo: 'RB000005', qr: 'QR-RB000005' } }
 const PENDING = { id: 3, amount: 100000, bankName: 'Vietcombank', accountNo: '0123456789', accountName: 'CONG TY', status: 'pending',
   note: null, createdAt: '2026-11-08T10:15:00+07:00', processedAt: null, orgName: 'Công ty Fixture', organizerId: 7, orgAvailable: 370000, covered: true, orgBalance: { settledNet: 570000, held: 0, pending: 150000, paid: 50000, available: 370000 }, code: 'RT-000003',
   transfer: { memo: 'RT000003', qr: 'QR-RT000003' } }
@@ -87,9 +88,15 @@ test('Bán lại vé tab lists resale sellers and decides via resale endpoint', 
   const list = await screen.findByRole('list', { name: 'Yêu cầu rút tiền' })
   expect(list).toHaveTextContent('Khách Bán Lại')
   expect(list).toHaveTextContent('Khả dụng hiện tại: 120.000 ₫')
-  await userEvent.click(screen.getByRole('button', { name: 'Đã chuyển' }))
+  await userEvent.click(screen.getByRole('button', { name: 'Chuyển tiền' }))
+  expect(screen.getByRole('img', { name: 'Mã QR chuyển khoản RB-000005' })).toHaveAttribute('data-qr-value', 'QR-RB000005')
+  const voucher = screen.getByRole('region', { name: 'Phiếu chi RB-000005' })
+  expect(voucher).toHaveTextContent('9876543210')
+  expect(voucher).toHaveTextContent('Tiền bán lại đã giải ngân (đã trừ phí)230.000 ₫')
+  expect(voucher).toHaveTextContent('Còn lại sau khi chuyển120.000 ₫')
+  await userEvent.click(screen.getByRole('button', { name: 'Tôi đã chuyển khoản' }))
   expect(decided).toEqual([]) // không hoàn tác được nên phải hỏi lại
-  expect(screen.getByRole('alertdialog')).toHaveTextContent('80.000 ₫ đến NGUYEN VAN A (ACB, STK 9876543210)')
+  expect(screen.getByRole('alertdialog')).toHaveTextContent('80.000 ₫ đến NGUYEN VAN A')
   await userEvent.click(screen.getByRole('button', { name: 'Xác nhận đã chuyển' }))
   expect(decided).toEqual([{ decision: 'paid' }])
   expect(api).toHaveBeenCalledWith('/admin/resale-withdrawals/5/decide', expect.objectContaining({ method: 'POST' }))
@@ -103,4 +110,13 @@ test('switching source drops the old rows at once: an organizer row never posts 
   await userEvent.click(screen.getByRole('tab', { name: 'Bán lại vé' }))
   expect(screen.queryByText(/Công ty Fixture/)).toBeNull()
   expect(screen.getByText('Đang tải…')).toBeInTheDocument()
+})
+
+test('nothing paid before shows 0 ₫, not a minus zero', async () => {
+  const real = api.getMockImplementation()
+  const fresh = { ...RESALE, userBalance: { ...RESALE.userBalance, paid: 0 } }
+  api.mockImplementation((path, opts) => (path.startsWith('/admin/resale-withdrawals?') ? Promise.resolve({ withdrawals: [fresh] }) : real(path, opts)))
+  renderPage(<FinanceView initialScope="resale" />)
+  await userEvent.click(await screen.findByRole('button', { name: 'Chuyển tiền' }))
+  expect(screen.getByRole('region', { name: 'Phiếu chi RB-000005' })).toHaveTextContent('Đã chuyển trước đó0 ₫')
 })
