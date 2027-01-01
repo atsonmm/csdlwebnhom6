@@ -25,7 +25,7 @@ trạng thái sự kiện. Kho \code{tier\_stock.sold} khớp đúng số vé đ
 \code{order\_items} & dòng đơn & 38 & \textbf{133\,190}\\\hline
 \code{orders} & đơn hàng & 38 & \textbf{100\,000}\\\hline
 \code{resale\_listing\_tickets} & vé trong tin bán lại & -- & \textbf{15\,307}\\\hline
-\code{users} & khách, Ban tổ chức, admin & 7 & \textbf{12\,061}\\\hline
+\code{users} & khách, Ban tổ chức, admin & 7 & \textbf{12\,060}\\\hline
 \code{resale\_listings} & tin bán lại & -- & 7\,983\\\hline
 \code{ticket\_tiers} & hạng vé & 216 & 1\,414\\\hline
 \code{tier\_stock} & kho theo suất & 203 & 1\,401\\\hline
@@ -35,9 +35,11 @@ trạng thái sự kiện. Kho \code{tier\_stock.sold} khớp đúng số vé đ
 \end{table}
 
 \textbf{Đánh giá theo yêu cầu III.2}: 5 bảng từ 10\,000 dòng và 3 bảng từ 100\,000 dòng trở lên (yêu cầu: 3 và 1). Thời gian sinh 39,1 giây ở
-migration 0008 và 76,5 giây ở migration 0025 (có thêm chợ vé bán lại). Bộ demo đếm ngày 2026-11-08; bộ lớn đếm sau khi nâng lên 0025
-ngày 2026-11-23. Biên bản đầy đủ ở Phụ lục~\ref{pl:dulieu}.
-\todo{cập nhật số dòng bộ demo nếu đếm lại trên head 0025}
+migration 0008 và 76,5 giây ở migration 0025 (có thêm chợ vé bán lại). Bộ demo đếm ngày 2026-11-08; bộ lớn sinh lại trên
+CSDL mới ở migration 0036 ngày 2027-01-01 trong 42,6 giây. Biên bản đầy đủ ở Phụ lục~\ref{pl:dulieu}.
+
+\textbf{Dữ liệu trên bản đang chạy} (Azure, đếm ngày 01/01/2027): 66 sự kiện của 44 Ban tổ chức, 91 tài khoản, 532 đơn, 1\,191 vé, 24 tin bán lại.
+Phần lớn là dữ liệu mẫu để trình diễn: 513 đơn có mã bắt đầu bằng \code{DEMO}, tên người mua ghi ``(mẫu)'', và có script gỡ bỏ riêng.
 
 \section{Chín truy vấn nghiệp vụ}
 Mỗi truy vấn là một file trong \code{backend/sql/queries/}, chạy qua \code{app/services/sql\_queries.py} bằng \textbf{tham số bind}
@@ -124,7 +126,28 @@ Toàn văn SQL của 9 truy vấn, tham số mẫu và kết quả mẫu ở Ph�
 \item \textbf{Sổ đơn và đối soát} (Ban tổ chức, Quản trị): tìm đơn theo mã, tên, email, số điện thoại, lọc theo sự kiện, trạng thái, khoảng
       ngày, có phân trang và dòng tổng (Q1); kèm danh sách sự kiện bán chậm (Q7) và số dư rút tiền (Q8, Q9).
 \end{enumerate}
-\todo{Chèn ảnh chụp màn hình hai báo cáo từ giao diện đang chạy}
+
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{0.485\linewidth}\centering
+\includegraphics[width=\linewidth]{mh-bao-cao-btc.jpg}\\[2pt]{\footnotesize (a) Ban tổ chức: chỉ sự kiện của mình}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.485\linewidth}\centering
+\includegraphics[width=\linewidth]{mh-bao-cao-san.jpg}\\[2pt]{\footnotesize (b) Quản trị: toàn sàn}
+\end{minipage}
+\caption{Báo cáo doanh thu, chụp trên máy phát triển với dữ liệu mẫu}\label{fig:mhbaocao}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{0.485\linewidth}\centering
+\includegraphics[width=\linewidth]{mh-so-don-btc.jpg}\\[2pt]{\footnotesize (a) Ban tổ chức: đơn của sự kiện mình}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.485\linewidth}\centering
+\includegraphics[width=\linewidth]{mh-so-don.jpg}\\[2pt]{\footnotesize (b) Quản trị: gom theo sự kiện}
+\end{minipage}
+\caption{Sổ đơn hàng, chụp trên máy phát triển với dữ liệu mẫu}\label{fig:mhsodon}
+\end{figure}
 
 \section*{Kết luận chương}
 \addcontentsline{toc}{section}{Kết luận chương}

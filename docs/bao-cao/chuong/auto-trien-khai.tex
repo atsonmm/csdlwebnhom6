@@ -95,7 +95,7 @@ curl -I http://<VM-FE>:8080/                  # phải có X-Frame-Options, X-Co
 \begin{itemize}[nosep]
 \item cả 3 container \emph{healthy};
 \item backend tự chạy migration 0001 $\rightarrow$ 0008 và nạp danh mục;
-\item qua nginx \texttt{:8080}: \texttt{/\allowbreak{}api/\allowbreak{}health} $\rightarrow$ \texttt{\{\textquotedbl{}ok\textquotedbl{}:true,\textquotedbl{}postgres\textquotedbl{}:\textquotedbl{}18.6\textquotedbl{}\}}, trang React mở đúng (kể cả đường dẫn sâu như \texttt{/\allowbreak{}ban-to-chuc});
+\item qua nginx \texttt{:8080}: \texttt{/\allowbreak{}api/\allowbreak{}health} $\rightarrow$ \texttt{\{\textquotedbl{}ok\textquotedbl{}:true\}}, trang React mở đúng (kể cả đường dẫn sâu như \texttt{/\allowbreak{}ban-to-chuc});
 \item đăng nhập: cookie \texttt{tn\_\allowbreak{}session} có \texttt{HttpOnly} và \texttt{SameSite=lax}, không có \texttt{Secure} (\texttt{COOKIE\_\allowbreak{}SECURE=false}), và được gửi lại ở các request sau;
 \item đăng ký $\rightarrow$ đặt vé $\rightarrow$ \textquotedbl{}Vé của tôi\textquotedbl{} $\rightarrow$ Admin tra mã vé $\rightarrow$ đăng xuất đều đúng.
 \end{itemize}
@@ -280,10 +280,10 @@ Có tài khoản, trống \texttt{SEPAY\_\allowbreak{}WEBHOOK\_\allowbreak{}KEY}
 Có đủ & Chỉ sinh vé khi tiền về; ẩn và chặn thẻ, ví \\
 \bottomrule
 \end{longtable}}
-Tiền về mà không ra vé (thiếu tiền, đơn hết 15 phút, chuyển hai lần, sai nội dung) vẫn được ghi lại để hoàn tay:
+Tiền về mà không ra vé (thiếu tiền, đơn hết 15 phút, chuyển hai lần, sai nội dung) vẫn được ghi lại. Xem và đánh dấu đã hoàn ở \textbf{Quản trị $\rightarrow$ Tiền $\rightarrow$ Đối soát} (migration 0030); web không tự chuyển tiền, phải hoàn tay bằng app ngân hàng trước. Xem bằng SQL:
 
 \begin{Verbatim}[breaklines=true,breakanywhere=true,fontsize=\scriptsize,frame=single,framesep=2mm]
-SELECT received_at, amount, order_id, status, content FROM bank_transactions WHERE status <> 'matched' ORDER BY id DESC;
+SELECT received_at, amount, order_id, status, content FROM bank_transactions WHERE status <> 'matched' AND resolution IS NULL ORDER BY id DESC;
 \end{Verbatim}
 Tên miền phải trỏ tới IP công khai thì SePay mới gọi được webhook. Chạy 3 laptop qua hotspot (\texttt{192.168.137.x}) thì tiền về nhưng vé không tự hiện.
 

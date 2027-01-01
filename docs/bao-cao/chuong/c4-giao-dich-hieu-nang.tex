@@ -140,6 +140,9 @@ Q2 doanh thu 7 ngày & sau & \textbf{7,259} & Index Only Scan (\code{ix\_orders\
 \item \textbf{Lần đo trước} (migration 0008, ngày 2026-11-08) cho kết quả cùng chiều: Q1 59,8 $\rightarrow$ 0,38\,ms, Q2 7,5 $\rightarrow$
       4,0\,ms. Thời gian tuyệt đối lần sau chậm hơn vì máy đo khi đó thiếu bộ nhớ; so sánh trước và sau \emph{trong cùng một lần đo} vẫn có
       giá trị.
+\item \textbf{Đo lại ở migration 0036} (ngày 01/01/2027, máy khác: Intel Core i5-13500H, PostgreSQL 18.7): Q1 116,4 $\rightarrow$ 1,08\,ms, nhanh khoảng
+      \textbf{108 lần}; Q2 16,5 $\rightarrow$ 11,6\,ms, nhanh khoảng 1,4 lần dù số block giảm 61 lần (2\,926 $\rightarrow$ 48). Khác máy đo nên không so
+      thời gian tuyệt đối giữa các lần; kết luận về Q1 giữ nguyên, còn mức lợi của Q2 thay đổi theo từng lần đo.
 \item \textbf{Chi phí}: hai chỉ mục chiếm 17\,MB và 5\,MB (bảng \code{orders} 15\,MB) và làm chậm thao tác ghi đơn một chút; đổi lại hai màn
       hình dùng nhiều nhất của Ban tổ chức và Quản trị nhanh rõ rệt.
 \item \textbf{Trường hợp chỉ mục chưa cải thiện}: \code{ix\_resale\_listings\_browse} (migration 0016) được planner dùng nhưng gần như không
