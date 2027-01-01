@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import { useAuth } from '@/context/AuthProvider'
 import LoginGate from '@/components/auth/LoginGate'
 import ETicket from '@/components/booking/ETicket'
+import PendingOrders from '@/components/booking/PendingOrders'
 import { useOrders } from '@/context/OrdersProvider'
 import Button from '@/components/common/Button'
 import Container from '@/components/common/Container'
@@ -57,7 +58,7 @@ export default function MyTicketsPage() {
     )
   }
 
-  // Đơn đang giữ chỗ không có ở đây (máy chủ chỉ trả đơn đã thanh toán hoặc đã hoàn / huỷ)
+  // Đơn đang giữ chỗ nằm ở khối PendingOrders, không có trong orders (máy chủ chỉ trả đơn đã thanh toán hoặc đã hoàn / huỷ)
   const hasStatus = (o, id) => id === 'all' || (o.status === 'paid') === (id === 'paid')
   const inTab = (o, id) => isOver(o) === (id === 'past')
   const shown = orders.filter((o) => hasStatus(o, status))
@@ -67,6 +68,7 @@ export default function MyTicketsPage() {
 
   return (
     <AccountLayout title={tr('Vé của tôi')}>
+      <PendingOrders onExpire={reload} />
       <div role="group" aria-label={tr('Trạng thái đơn')} className="grid grid-cols-3 gap-2 sm:gap-3">
         {STATUSES.map((s) => (
           <button

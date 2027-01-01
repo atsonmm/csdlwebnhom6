@@ -162,3 +162,27 @@ def test_active_hold_returns_latest_pending_or_null(c, logged_customer, api_db):
     assert delete(c, f"/api/orders/{held['id']}/hold").status_code == 204
     assert c.get(url, params={"slug": LIST_EVENT}).json() == {"hold": None}
     assert c.get(url, params={"slug": "khong-co-su-kien-nay"}).json() == {"hold": None}
+
+
+def test_active_holds_lists_only_my_unexpired_pending_orders(c, logged_customer, api_db):
+    """GET /api/orders/holds — khối "Chờ thanh toán": không lẫn đơn của người khác, đơn hết hạn hay đơn đã huỷ"""
+    url = "/api/orders/holds"
+    assert c.get(url).json() == {"holds": []}
+    show = future_show(api_db, LIST_EVENT)
+    other = make_customer(api_db, "nguoi-khac-nua@hold.test")
+    booking.hold_order(api_db, other, OrderIn(slug=LIST_EVENT, showId=show, items=[{"tierId": "thuong", "qty": 1}]))
+    api_db.commit()
+    assert c.get(url).json() == {"holds": []}
+    held = post_hold(c, show, qty=2).json()["hold"]
+    got = c.get(url).json()["holds"]
+    assert [h["id"] for h in got] == [held["id"]]
+    assert got[0]["expiresAt"] == held["expiresAt"] and got[0]["total"] == held["total"] and got[0]["buyer"] is None
+    expire_now(api_db, held["id"])
+    assert c.get(url).json() == {"holds": []}
+    again = post_hold(c, show, qty=1).json()["hold"]
+    assert delete(c, f"/api/orders/{again['id']}/hold").status_code == 204
+    assert c.get(url).json() == {"holds": []}
+
+
+def test_active_holds_needs_login(c):
+    assert c.get("/api/orders/holds").status_code == 401

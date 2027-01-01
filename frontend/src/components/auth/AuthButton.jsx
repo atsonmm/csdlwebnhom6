@@ -4,6 +4,7 @@ import { Heart, ChevronDown, CreditCard, LayoutDashboard, LogOut, ShieldCheck, T
 import { useClickOutside, useEscapeKey } from '@/hooks'
 import { cn } from '@/utils/utils'
 import Button from '@/components/common/Button'
+import PendingDot from '@/components/layout/PendingDot'
 import Avatar from './Avatar'
 import { useToast } from '@/components/common/Toast'
 import { useAuth } from '../../context/AuthProvider'
@@ -116,6 +117,7 @@ export default function AuthButton({ variant = 'inline', className, onAction }) 
               className="flex w-full items-center gap-2.5 px-3 py-2.5 text-left text-sm transition-colors hover:bg-line"
             >
               <Icon className="size-4" /> {t(label)}
+              {to === '/ve-cua-toi' && <PendingDot />}
             </button>
           ))}
           <button

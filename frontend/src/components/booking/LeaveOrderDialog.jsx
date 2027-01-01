@@ -3,9 +3,9 @@ import { useTranslation } from 'react-i18next'
 
 /**
  * Hộp thoại "Hủy đơn hàng?" khi rời trang đếm giờ (giống Ticketbox). Component mỏng: chỉ hiển thị, logic ở useLeaveGuard.
- * onStay = "Ở lại" (cũng là Esc), onLeave = "Hủy đơn" (nhả giữ chỗ rồi đi tiếp). busy = đang nhả giữ chỗ.
+ * onStay = "Ở lại" (cũng là Esc), onLeave = "Hủy đơn" (nhả giữ chỗ rồi đi tiếp). stayLabel: chữ khác cho nút "Ở lại". busy = đang nhả giữ chỗ.
  */
-export default function LeaveOrderDialog({ open, busy = false, onStay, onLeave }) {
+export default function LeaveOrderDialog({ open, busy = false, onStay, onLeave, stayLabel }) {
   const { t } = useTranslation()
   useEscapeKey(onStay, open && !busy)
   if (!open) return null
@@ -23,7 +23,7 @@ export default function LeaveOrderDialog({ open, busy = false, onStay, onLeave }
             {t('Hủy đơn')}
           </button>
           <button type="button" onClick={onStay} disabled={busy} className="min-h-11 rounded-sm border border-ok bg-ok px-4 py-2 font-bold text-bg disabled:opacity-50">
-            {t('Ở lại')}
+            {stayLabel || t('Ở lại')}
           </button>
         </div>
       </div>

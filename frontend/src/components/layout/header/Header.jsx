@@ -10,6 +10,7 @@ import AuthButton from '@/components/auth/AuthButton'
 import Container from '@/components/common/Container'
 import IconButton from '@/components/common/IconButton'
 import Logo from '@/components/common/Logo'
+import PendingDot from '../PendingDot'
 import CategoryBar from './CategoryBar'
 import LanguageSwitcher from './LanguageSwitcher'
 import MobileMenu from './MobileMenu'
@@ -65,6 +66,7 @@ export default function Header({ lang, onLangChange, activeCategory, query, onCa
                         )}
                       >
                         {t(item.label)}
+                        {item.href === '/ve-cua-toi' && <PendingDot className="absolute -right-2.5 top-0.5" />}
                       </Link>
                     </li>
                   ))}
@@ -90,9 +92,10 @@ export default function Header({ lang, onLangChange, activeCategory, query, onCa
                 label={t('Mở menu')}
                 aria-expanded={menuOpen}
                 onClick={() => setMenuOpen(true)}
-                className="lg:hidden"
+                className="relative lg:hidden"
               >
                 <Menu className="size-5" strokeWidth={2.25} />
+                <PendingDot className="absolute right-1 top-1" />
               </IconButton>
             </div>
           </div>

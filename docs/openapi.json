@@ -4486,6 +4486,30 @@
         ]
       }
     },
+    "/api/orders/holds": {
+      "get": {
+        "description": "Mọi đơn đang giữ chỗ (còn hạn) của tôi ở tất cả sự kiện, đơn sắp hết giờ trước: {\"holds\": [...]}.",
+        "operationId": "active_holds_api_orders_holds_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Active Holds Api Orders Holds Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Active Holds",
+        "tags": [
+          "Đặt vé"
+        ]
+      }
+    },
     "/api/orders/{order_id}/answers": {
       "post": {
         "description": "Lưu người nhận vé + câu trả lời bảng câu hỏi vào đơn đang giữ (thay lần lưu trước). 409 nếu hết hạn.",
