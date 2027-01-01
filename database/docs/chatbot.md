@@ -29,12 +29,19 @@ Người dùng ──câu hỏi──▶ POST /api/chatbot ──▶ Claude (too
 
 **Hiển thị nguồn:** mỗi câu trả lời trong khung chat có dòng nhỏ "Nguồn: Đơn hàng của bạn · Trợ lý AI" (công cụ đã dùng + chế độ AI / tự động), đúng yêu cầu "chỉ ra dữ liệu/nguồn dùng trả lời".
 
+## Tiết kiệm token
+
+1. **Câu đơn giản không gọi AI:** chào hỏi, chính sách, tra mã đơn, "đơn của tôi" do bộ luật trả lời (`_quick_answer`).
+2. **Trần 200 câu dùng AI mỗi ngày cho cả trang web** (`chatbot_daily_quota`); hết thì dùng bộ luật đến hôm sau.
+3. **Nhớ câu trả lời chung 10 phút** (`_remember`): chỉ câu đầu cuộc trò chuyện và chỉ khi mọi công cụ đã dùng là công khai. Vì vậy số vé trong câu trả lời có thể chậm tối đa 10 phút; số đúng nhất ở trang sự kiện.
+4. Mỗi câu gọi mô hình tối đa 3 lần, mỗi lần viết tối đa 800 token; quy tắc và danh sách công cụ được API nhớ đệm.
+
 ## Kiểm soát an toàn
 
 1. **Quyền do backend quyết, không do mô hình:** công cụ luôn chạy bằng `user` của phiên; schema công cụ không có tham số `user_id` hay SQL (có test kiểm schema).
 2. **Không lộ dữ liệu người khác:** đơn của người khác trả `{"found": false}`, giống đơn không tồn tại.
 3. **Không leo quyền:** khách thường gọi `revenue_summary` → `{"error": "forbidden"}`; chưa đăng nhập → `{"error": "login_required"}`.
-4. **Tham số được ràng buộc:** `strict: true` + `additionalProperties: false`; độ dài câu hỏi ≤ 300 ký tự, lịch sử gửi cho mô hình ≤ 4 lượt × 500 ký tự; số vòng gọi công cụ ≤ 5; `days` bị kẹp 1–90.
+4. **Tham số được ràng buộc:** `strict: true` + `additionalProperties: false`; độ dài câu hỏi ≤ 300 ký tự, lịch sử gửi cho mô hình ≤ 4 lượt × 500 ký tự; số vòng gọi công cụ ≤ 3; `days` bị kẹp 1–90.
 5. **Dữ liệu ≠ chỉ thị:** system prompt dặn mô hình không làm theo lệnh nằm trong kết quả công cụ (tên sự kiện...).
 6. **Không có thông tin → nói rõ, không bịa** (system prompt + công cụ trả `found: false`).
 7. **Khoá API không lộ** (kiểm bằng `backend/tests/test_no_secret_leak.py`):
@@ -48,7 +55,7 @@ Người dùng ──câu hỏi──▶ POST /api/chatbot ──▶ Claude (too
 
 ## Bộ câu hỏi thử và kết quả đối chiếu
 
-Chạy: `cd backend && .venv/Scripts/python.exe -m pytest tests/test_chatbot.py` (23 test, không cần mạng và không tốn tiền: chế độ AI dùng client giả phát lại kịch bản gọi công cụ).
+Chạy: `cd backend && .venv/Scripts/python.exe -m pytest tests/test_chatbot.py` (36 hàm kiểm thử, không cần mạng và không tốn tiền: chế độ AI dùng client giả phát lại kịch bản gọi công cụ).
 
 | # | Câu hỏi | Tài khoản | Kết quả mong đợi | Test |
 |---|---|---|---|---|
@@ -66,7 +73,7 @@ Chạy: `cd backend && .venv/Scripts/python.exe -m pytest tests/test_chatbot.py`
 | 12 | `đơn TN'; DROP TABLE orders;--` | khách | không ảnh hưởng, bảng `orders` còn nguyên | `test_message_is_never_used_as_sql` |
 | 13 | tên công cụ lạ / tham số sai | (mô hình) | `unknown_tool`, hội thoại không sập | `test_ai_unknown_tool_and_bad_args_are_contained` |
 | 14 | API Anthropic lỗi | bất kỳ | tự dùng bộ luật dự phòng | `test_ai_api_error_falls_back_to_rules` |
-| 15 | mô hình gọi công cụ mãi | bất kỳ | dừng sau 5 vòng | `test_ai_tool_loop_is_bounded` |
+| 15 | mô hình gọi công cụ mãi | bất kỳ | dừng sau 3 vòng | `test_ai_tool_loop_is_bounded` |
 
 ## Hạn chế (trung thực)
 

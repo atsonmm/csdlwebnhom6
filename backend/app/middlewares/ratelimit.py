@@ -141,9 +141,10 @@ forgot_quota = RequestQuota(10, timedelta(minutes=15), name="forgot")  # mỗi l
 register_quota = RequestQuota(90, timedelta(hours=1), name="register")  # cả lớp có thể chung một IP khi demo; mỗi người gọi 2–3 lần (xin mã, nhập mã)
 signup_code_quota = RequestQuota(5, timedelta(hours=1), name="signup_code")  # theo EMAIL nhận: không để ai dội thư vào hộp thư của người khác
 chatbot_quota = RequestQuota(20, timedelta(minutes=1), name="chatbot")  # mỗi câu hỏi có thể tốn tiền API
+chatbot_daily_quota = RequestQuota(200, timedelta(days=1), name="chatbot_daily")  # số câu dùng AI mỗi ngày cho CẢ trang web (khoá = ngày)
 login_quota = RequestQuota(100, timedelta(minutes=15), name="login")  # dò mật khẩu RẢI trên nhiều tài khoản: LoginLimiter khoá theo IP + tài khoản nên không thấy
 upload_quota = RequestQuota(60, timedelta(hours=1), name="upload")  # theo TÀI KHOẢN: gọi thẳng API tải ảnh liên tục làm đầy đĩa
 money_code_quota = RequestQuota(10, timedelta(hours=1), name="money_code")  # theo TÀI KHOẢN: mỗi lần xin mã là một email
 contact_quota = RequestQuota(5, timedelta(hours=1), name="contact")  # theo TÀI KHOẢN: mỗi câu hỏi là một email tới Ban tổ chức
 report_quota = RequestQuota(10, timedelta(hours=1), name="report")  # theo TÀI KHOẢN: báo cáo hàng loạt sự kiện
-QUOTAS = (report_quota, contact_quota, signup_code_quota, money_code_quota, upload_quota, login_quota, forgot_quota, register_quota, chatbot_quota)
+QUOTAS = (report_quota, contact_quota, signup_code_quota, money_code_quota, upload_quota, login_quota, forgot_quota, register_quota, chatbot_quota, chatbot_daily_quota)
