@@ -30,13 +30,14 @@ Kết quả mẫu: chạy chỉ-đọc trên CSDL demo `ticketnow` ngày 2026-11
 -- Người phụ trách: (nhóm điền)
 WITH f AS (
     SELECT o.id, o.created_at, o.event_id, o.show_id, o.buyer_name, o.buyer_email, o.buyer_phone,
-           o.subtotal, o.discount, o.total, o.method, o.status, o.refunded_at,
+           o.subtotal, o.discount, o.total, o.method, o.status, o.kind, o.refunded_at,
            e.title AS event_title, org.org_name
     FROM orders o
     JOIN events e ON e.id = o.event_id
     LEFT JOIN organizers org ON org.user_id = e.organizer_id
     WHERE (CAST(:org AS integer) IS NULL OR e.organizer_id = :org)
       AND (CAST(:event AS integer) IS NULL OR o.event_id = :event)
+      AND o.status NOT IN ('pending', 'expired')  -- giữ chỗ chưa thanh toán không vào sổ đơn
       AND (CAST(:status AS text) = 'all' OR o.status = :status)
       AND (CAST(:t0 AS timestamptz) IS NULL OR o.created_at >= :t0)
       AND (CAST(:t1 AS timestamptz) IS NULL OR o.created_at < :t1)
@@ -46,9 +47,10 @@ WITH f AS (
 ),
 s AS (
     SELECT count(*) AS total_count,
-           count(*) FILTER (WHERE status = 'paid') AS paid_orders,
-           coalesce(sum(total) FILTER (WHERE status = 'paid'), 0) AS paid_revenue,
-           (SELECT count(*) FROM tickets t JOIN f p ON p.id = t.order_id WHERE p.status = 'paid') AS paid_tickets
+           count(*) FILTER (WHERE status = 'paid' AND kind = 'primary') AS paid_orders,
+           coalesce(sum(total) FILTER (WHERE status = 'paid' AND kind = 'primary'), 0) AS paid_revenue,
+           (SELECT count(*) FROM tickets t JOIN f p ON p.id = t.order_id
+            WHERE p.status = 'paid' AND p.kind = 'primary') AS paid_tickets
     FROM f
 ),
 page AS (
@@ -95,7 +97,7 @@ agg AS (
            sum((SELECT count(*) FROM tickets t WHERE t.order_id = o.id)) AS tickets
     FROM orders o
     JOIN events e ON e.id = o.event_id
-    WHERE o.status = 'paid'
+    WHERE o.status = 'paid' AND o.kind = 'primary'
       AND o.created_at >= :t0 AND o.created_at < :t1
       AND (CAST(:org AS integer) IS NULL OR e.organizer_id = :org)
       AND (CAST(:event AS integer) IS NULL OR o.event_id = :event)
@@ -134,7 +136,7 @@ agg AS (
     SELECT date_trunc(:unit, timezone('Asia/Ho_Chi_Minh', o.created_at))::date AS bucket, sum(o.total) AS revenue
     FROM orders o
     JOIN events e ON e.id = o.event_id
-    WHERE o.status = 'paid'
+    WHERE o.status = 'paid' AND o.kind = 'primary'
       AND o.created_at >= :t0 AND o.created_at < :t1
       AND (CAST(:org AS integer) IS NULL OR e.organizer_id = :org)
       AND (CAST(:event AS integer) IS NULL OR o.event_id = :event)
@@ -178,7 +180,7 @@ WITH per_event AS (
            sum((SELECT count(*) FROM tickets t WHERE t.order_id = o.id)) AS tickets
     FROM orders o
     JOIN events e ON e.id = o.event_id
-    WHERE o.status = 'paid'
+    WHERE o.status = 'paid' AND o.kind = 'primary'
       AND o.created_at >= :t0 AND o.created_at < :t1
       AND (CAST(:org AS integer) IS NULL OR e.organizer_id = :org)
       AND (CAST(:event AS integer) IS NULL OR o.event_id = :event)
@@ -216,7 +218,7 @@ WITH sold AS (
     FROM order_items i
     JOIN orders o ON o.id = i.order_id
     JOIN events e ON e.id = o.event_id
-    WHERE o.status = 'paid'
+    WHERE o.status = 'paid' AND o.kind = 'primary'
       AND o.created_at >= :t0 AND o.created_at < :t1
       AND (CAST(:org AS integer) IS NULL OR e.organizer_id = :org)
       AND (CAST(:event AS integer) IS NULL OR o.event_id = :event)
@@ -262,7 +264,7 @@ WITH spent AS (
            max(o.created_at) AS last_order_at
     FROM orders o
     JOIN events e ON e.id = o.event_id
-    WHERE o.status = 'paid'
+    WHERE o.status = 'paid' AND o.kind = 'primary'
       AND e.organizer_id IS NOT NULL
       AND o.created_at >= :t0 AND o.created_at < :t1
       AND (CAST(:org AS integer) IS NULL OR e.organizer_id = :org)
@@ -294,7 +296,7 @@ Tham số mẫu: `org=NULL, top=3, t0=2026-10-10 00:00, t1=2026-11-09 00:00`
 SELECT e.id, e.slug, e.title, e.organizer_id, org.org_name,
        coalesce(e.sale_start, e.reviewed_at) AS sale_opens_at,
        sh.last_start,
-       (SELECT max(o.created_at) FROM orders o WHERE o.event_id = e.id AND o.status = 'paid') AS last_sale_at
+       (SELECT max(o.created_at) FROM orders o WHERE o.event_id = e.id AND o.status = 'paid' AND o.kind = 'primary') AS last_sale_at
 FROM events e
 JOIN LATERAL (SELECT max(s.starts_at) AS last_start FROM shows s WHERE s.event_id = e.id AND s.active) sh ON true
 LEFT JOIN organizers org ON org.user_id = e.organizer_id
@@ -304,7 +306,7 @@ WHERE e.status = 'approved'
   AND sh.last_start > :now
   AND NOT EXISTS (
       SELECT 1 FROM orders o
-      WHERE o.event_id = e.id AND o.status = 'paid'
+      WHERE o.event_id = e.id AND o.status = 'paid' AND o.kind = 'primary'
         AND o.created_at >= CAST(:now AS timestamptz) - make_interval(days => :days)
   )
 ORDER BY last_sale_at NULLS FIRST, sh.last_start, e.id
@@ -335,7 +337,7 @@ WITH per_event AS (
            (SELECT max(s.starts_at) FROM shows s WHERE s.event_id = e.id) AS last_start
     FROM orders o
     JOIN events e ON e.id = o.event_id
-    WHERE o.status = 'paid'
+    WHERE o.status = 'paid' AND o.kind = 'primary'
       AND e.organizer_id IS NOT NULL
       AND (CAST(:orgs AS integer[]) IS NULL OR e.organizer_id = ANY(CAST(:orgs AS integer[])))
     GROUP BY e.organizer_id, e.id, e.status
@@ -370,9 +372,15 @@ FROM earned e
 FULL JOIN taken t ON t.organizer_id = e.organizer_id
 ```
 
-Tham số mẫu: `orgs=NULL, fee_rate=5, now=2026-11-08 16:54`
+Tham số mẫu: `orgs=NULL, fee_rate=5, now=2026-12-31 23:45`
 
-*Chưa chạy được trên CSDL demo: ProgrammingError — CSDL dev chưa nâng lên migration 0007 (bảng withdrawals).*
+Bộ demo không có sự kiện của Ban tổ chức nên câu này trả về 0 dòng. Kết quả dưới đây chạy ngày 2026-12-31 trên bộ dữ liệu lớn thu nhỏ (`python -m app.seed_large --scale 0.01 --seed 42`).
+
+| organizer_id | settled | held | pending | paid |
+|---|---|---|---|---|
+| 122 | 221920000 | 39425000 | 53832000 | 48629000 |
+| 123 | 172710000 | 264622500 | 45693000 | 42076000 |
+| 124 | 216600000 | 46265000 | 45769000 | 56496000 |
 
 ## Q9 · Số dư tiền bán lại (escrow) — CTE + SUM() FILTER + FULL JOIN
 

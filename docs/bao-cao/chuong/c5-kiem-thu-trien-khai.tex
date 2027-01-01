@@ -7,13 +7,13 @@ nằm trong ràng buộc và khoá của PostgreSQL. Giao diện được kiểm
 
 \begin{table}[H]
 \centering\small
-\caption{Kết quả kiểm thử tự động (máy phát triển, ngày 19/12/2026)}\label{tab:kiemthu}
+\caption{Kết quả kiểm thử tự động (máy phát triển, ngày 31/12/2026)}\label{tab:kiemthu}
 \renewcommand{\arraystretch}{1.3}
 \begin{tabular}{|p{4.2cm}|p{3.6cm}|p{5.6cm}|}
 \hline
 \textbf{Bộ test} & \textbf{Kết quả} & \textbf{Lệnh}\\\hline
-Backend (API và CSDL thật) & 1\,193 passed, 0 lỗi & \code{cd backend \&\& pytest}\\\hline
-Giao diện (Vitest) & 395 passed, 0 lỗi (57 file) & \code{cd frontend \&\& npm test}\\\hline
+Backend (API và CSDL thật) & 1\,608 passed, 0 lỗi & \code{cd backend \&\& pytest}\\\hline
+Giao diện (Vitest) & 636 passed, 0 lỗi (94 file) & \code{cd frontend \&\& npm test}\\\hline
 \end{tabular}
 \end{table}
 
@@ -96,13 +96,13 @@ Bảng~\ref{tab:danhgia} đối chiếu từng yêu cầu của Thông báo Proj
 \hline
 \textbf{Yêu cầu} & \textbf{Minh chứng} & \textbf{Mức đạt}\\\hline
 3 luồng, 2 nhóm quyền, 2 báo cáo (M1) & 3 luồng, 3 nhóm quyền, 2 màn hình báo cáo -- Chương~\ref{ch:yeucau}, mục~\ref{ch:truyvan}.3 & Đạt\\\hline
-Ràng buộc trong CSDL, ERD (M2) & 56 \code{CHECK}, FK nhiều cột, \code{UNIQUE} một phần; ERD sinh từ lược đồ -- Chương~\ref{ch:csdl} & Đạt\\\hline
+Ràng buộc trong CSDL, ERD (M2) & 72 \code{CHECK}, FK nhiều cột, \code{UNIQUE} một phần; ERD sinh từ lược đồ -- Chương~\ref{ch:csdl} & Đạt\\\hline
 $\geq$ 3 bảng 10k, $\geq$ 1 bảng 100k, có script (M3) & 5 bảng $\geq$ 10k, 3 bảng $\geq$ 100k -- Bảng~\ref{tab:sodong} & Đạt\\\hline
 $\geq$ 8 truy vấn đủ kỹ thuật, $\geq$ 1 view dùng (M3) & 9 truy vấn, \code{v\_daily\_revenue} được dùng -- Bảng~\ref{tab:truyvan} & Đạt\\\hline
 Transaction, rollback, đồng thời 2 kết nối (M4) & test rollback giữa chừng, 9 kịch bản hai kết nối -- Bảng~\ref{tab:tranhchap} & Đạt\\\hline
 Chỉ mục + EXPLAIN trước/sau (M4) & 2 chỉ mục, Q1 nhanh $\sim$180 lần -- Bảng~\ref{tab:explain} & Đạt\\\hline
 Migration có dữ liệu, sao lưu/khôi phục (M5) & 0006 có biên bản; khôi phục khớp số dòng và checksum & Đạt\\\hline
-Kiểm thử tự động (M5) & 1\,193 + 395 test -- Bảng~\ref{tab:kiemthu} & Đạt\\\hline
+Kiểm thử tự động (M5) & 1\,608 + 636 test -- Bảng~\ref{tab:kiemthu} & Đạt\\\hline
 3 VM + Docker (bắt buộc) & Docker chạy thử trên một máy & \todo{cập nhật}\\\hline
 Không dữ liệu giả trên giao diện & mọi màn hình đọc API & Đạt\\\hline
 Điểm cộng: LaTeX & báo cáo này (XeLaTeX, nộp kèm mã nguồn) & Đạt\\\hline

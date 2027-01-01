@@ -2,24 +2,24 @@
 \chapter{Thiết kế cơ sở dữ liệu}\label{ch:csdl}
 
 \section{Tổng quan lược đồ}
-Lược đồ gồm \textbf{36 bảng} và \textbf{2 view}, hình thành qua \textbf{33 migration} Alembic (0001--0033). Bảng~\ref{tab:nhombang} xếp
+Lược đồ gồm \textbf{38 bảng} và \textbf{2 view}, hình thành qua \textbf{36 migration} Alembic (0001--0036). Bảng~\ref{tab:nhombang} xếp
 các bảng theo nhóm nghiệp vụ. Sơ đồ ERD (Hình~\ref{fig:erd}) được \emph{sinh tự động từ lược đồ thật} bằng
 \code{backend/scripts/generate\_erd.py}, nên luôn khớp với CSDL; mỗi bảng có chú thích tiếng Việt (migration 0002) hiện ngay trên ERD.
 
 \begin{table}[H]
 \centering\small
-\caption{Các bảng theo nhóm nghiệp vụ (36 bảng)}\label{tab:nhombang}
+\caption{Các bảng theo nhóm nghiệp vụ (38 bảng)}\label{tab:nhombang}
 \renewcommand{\arraystretch}{1.3}
 \begin{tabular}{|p{3.4cm}|p{10.6cm}|}
 \hline
 \textbf{Nhóm} & \textbf{Bảng}\\\hline
-Tài khoản, Ban tổ chức & \code{users}, \code{sessions}, \code{password\_resets}, \code{organizers}, \code{organizer\_applications}, \code{money\_codes}\\\hline
+Tài khoản, Ban tổ chức & \code{users}, \code{sessions}, \code{password\_resets}, \code{organizers}, \code{organizer\_applications}, \code{money\_codes}, \code{signup\_codes}\\\hline
 Danh mục sự kiện & \code{categories}, \code{events}, \code{shows}, \code{home\_slots}, \code{provinces}, \code{wards}\\\hline
 Hạng vé, sơ đồ chỗ & \code{ticket\_tiers}, \code{venue\_maps}, \code{map\_groups}, \code{map\_zones}, \code{map\_seats}\\\hline
 Bán vé & \code{coupons}, \code{orders}, \code{order\_items}, \code{tickets}, \code{tier\_stock}, \code{seat\_holds}, \code{event\_queue}, \code{bank\_transactions}\\\hline
 Câu hỏi khi đặt vé & \code{event\_questions}, \code{order\_answers}\\\hline
 Chợ vé bán lại & \code{resale\_listings}, \code{resale\_listing\_tickets}, \code{resale\_earnings}, \code{resale\_withdrawals}\\\hline
-Tài chính, quản trị & \code{withdrawals}, \code{admin\_audit\_log}\\\hline
+Tài chính, quản trị & \code{withdrawals}, \code{admin\_audit\_log}, \code{event\_reports}\\\hline
 Lưu, theo dõi & \code{saved\_events}, \code{organizer\_follows}, \code{sale\_reminders}\\\hline
 \end{tabular}
 \end{table}
@@ -28,7 +28,7 @@ Lưu, theo dõi & \code{saved\_events}, \code{organizer\_follows}, \code{sale\_r
 \begin{figure}[p]
 \centering
 \includegraphics[width=\linewidth,height=0.80\textheight,keepaspectratio]{erd.pdf}
-\caption{Sơ đồ ERD của CSDL TicketNow (36 bảng, migration 0033), sinh từ lược đồ thật}
+\caption{Sơ đồ ERD của CSDL TicketNow (38 bảng, migration 0036), sinh từ lược đồ thật}
 \label{fig:erd}
 \end{figure}
 \end{landscape}
@@ -37,7 +37,8 @@ Lưu, theo dõi & \code{saved\_events}, \code{organizer\_follows}, \code{sale\_r
 \begin{itemize}
 \item \code{events} -- \code{shows} -- \code{ticket\_tiers}: một sự kiện có một hoặc nhiều suất; hạng vé thuộc sự kiện. Cột
       \code{events.layout} (\code{zones} | \code{seats} | \code{list} | \code{mixed}) cho biết cách chọn chỗ, \code{status} cho biết
-      vòng đời (\code{pending}, \code{approved}, \code{rejected}, \code{cancelled}).
+      vòng đời (\code{pending}, \code{approved}, \code{rejected}, \code{cancelled}). Cột \code{events.contact\_email}
+      (không bắt buộc) là nơi nhận câu hỏi của khách.
 \item \code{tier\_stock}: kho theo \emph{từng suất và từng hạng} với ba cột \code{capacity}, \code{presold}, \code{sold}. Đây là nơi
       quyết định ``còn vé hay không''; mọi giao dịch mua đều cập nhật bảng này bằng \code{UPDATE} có điều kiện.
 \item \code{venue\_maps} -- \code{map\_groups} -- \code{map\_zones} -- \code{map\_seats}: sơ đồ vector do Ban tổ chức tự dựng; khu có
@@ -56,22 +57,27 @@ Lưu, theo dõi & \code{saved\_events}, \code{organizer\_follows}, \code{sale\_r
       mới ghi vào \code{organizers} và đổi vai trò tài khoản; bị trả lại thì có lý do và người dùng được nộp lại.
 \item \code{money\_codes}: mã xác nhận gửi qua email khi rút tiền hoặc đổi tài khoản nhận tiền. CSDL chỉ lưu bản băm của mã; mỗi
       người có tối đa một mã cho mỗi loại thao tác, mã có hạn dùng và chỉ được nhập sai tối đa 5 lần.
+\item \code{signup\_codes}: mã 6 số gửi tới email trước khi tạo tài khoản. Chỉ lưu bản băm, mỗi email một mã; tạo xong tài khoản
+      thì mã bị xoá.
 \item \code{saved\_events}, \code{organizer\_follows}, \code{sale\_reminders}: sự kiện khách đã lưu, Ban tổ chức khách theo dõi và lời
       nhắc mở bán. Cả ba dùng khoá chính ghép nên bấm hai lần không sinh hai dòng; \code{sent\_at} còn trống nghĩa là chưa gửi email nhắc.
+\item \code{event\_reports}: khách báo cáo sự kiện vi phạm, Admin xem và đánh dấu đã xử lý. \code{resolved\_at} còn trống nghĩa là
+      đang chờ; việc đánh dấu không tự gỡ sự kiện.
 \end{itemize}
 
 \section{Quy tắc được bảo vệ ngay trong CSDL}
 Nguyên tắc thiết kế: quy tắc nào CSDL diễn tả được thì đặt vào CSDL, để dữ liệu đúng kể cả khi có lỗi trong mã hoặc có người sửa tay
-bằng pgAdmin. Backend vẫn kiểm trước để trả thông điệp tiếng Việt dễ hiểu, nhưng không phải lớp bảo vệ duy nhất. Lược đồ có 71 ràng
-buộc \code{CHECK}, 10 ràng buộc \code{UNIQUE}, hai chỉ mục \code{UNIQUE} một phần và 16 khoá ngoại nhiều cột.
+bằng pgAdmin. Backend vẫn kiểm trước để trả thông điệp tiếng Việt dễ hiểu, nhưng không phải lớp bảo vệ duy nhất. Lược đồ có 72 ràng
+buộc \code{CHECK}, 11 ràng buộc \code{UNIQUE}, hai chỉ mục \code{UNIQUE} một phần và 16 khoá ngoại nhiều cột.
 
 \begin{table}[H]
 \centering\footnotesize
 \caption{Quy tắc nghiệp vụ, nơi bảo vệ và ca kiểm thử}\label{tab:quytac}
-\renewcommand{\arraystretch}{1.3}
-\begin{tabular}{|p{3.3cm}|p{4.6cm}|p{3cm}|p{3cm}|}
+\renewcommand{\arraystretch}{1.1}\setlength{\tabcolsep}{4pt}
+\begin{tabular}{|p{3.3cm}|p{5.6cm}|p{2.8cm}|p{2.8cm}|}
 \hline
 \textbf{Quy tắc} & \textbf{Nơi bảo vệ} & \textbf{Ca hợp lệ} & \textbf{Ca bị chặn}\\\hline
+Mỗi tài khoản báo cáo một sự kiện một lần & CSDL: \code{uq\_event\_reports\_event\_user} (\code{UNIQUE(event\_id, user\_id)}) & hai người cùng báo cáo một sự kiện & một người báo cáo lần thứ hai $\rightarrow$ 409\\\hline
 Không bán quá sức chứa & CSDL: \code{ck\_tier\_stock\_capacity} (\code{presold + sold <= capacity}); backend: \code{UPDATE} có điều kiện & mua đúng số vé còn lại & mua vé cuối cùng lần thứ hai $\rightarrow$ 409\\\hline
 Không bán trùng ghế & CSDL: khoá chính \code{seat\_holds(event\_id, show\_id, seat\_id)}; backend: \code{INSERT ... ON CONFLICT DO NOTHING} & hai người chọn hai ghế khác nhau & hai người cùng một ghế $\rightarrow$ một người nhận 409\\\hline
 Tiền đơn nhất quán & CSDL: \code{ck\_orders\_total} (\code{total = subtotal - discount}), \code{ck\_order\_items\_qty}, \code{ck\_order\_items\_price} & đơn có mã giảm giá & ghi \code{total} lệch, \code{qty = 0}\\\hline
@@ -94,7 +100,7 @@ mã lỗi và CSDL không thay đổi.
 
 \section{Hai view}
 \begin{itemize}
-\item \code{v\_event\_sales}: số vé đã bán và doanh thu (giá $	imes$ số lượng) theo sự kiện, suất và hạng vé, từ \code{order\_items}
+\item \code{v\_event\_sales}: số vé đã bán và doanh thu (giá $\times$ số lượng) theo sự kiện, suất và hạng vé, từ \code{order\_items}
       nối \code{orders}, chỉ tính đơn \code{paid} loại \code{primary}.
 \item \code{v\_daily\_revenue}: doanh thu theo ngày; \textbf{được dùng} trong báo cáo của Ban tổ chức (\code{services/manage.py}). View
       đọc \code{orders} theo \code{(status, created\_at)} nên hưởng lợi từ chỉ mục \code{ix\_orders\_status\_created} (Chương~\ref{ch:giaodich}).
@@ -130,6 +136,8 @@ cho sự kiện cũ, 0017 điền \code{refund\_amount} cho đơn đã hoàn); b
 0028 & phòng chờ theo sự kiện & 0029 & sổ tiền chuyển khoản SePay\\\hline
 0030 & đối soát tiền chuyển khoản & 0031 & hồ sơ đăng ký Ban tổ chức\\\hline
 0032 & mã xác nhận thao tác tiền & 0033 & lưu, theo dõi, nhắc mở bán\\\hline
+0034 & email liên hệ của sự kiện & 0035 & mã xác nhận khi đăng ký\\\hline
+0036 & báo cáo sự kiện vi phạm & & \\\hline
 \end{tabular}
 \end{table}
 

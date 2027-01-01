@@ -5,13 +5,13 @@
 | `create_db.sql` | Tạo role `ticketnow` và 2 CSDL `ticketnow` (dev) + `ticketnow_test` (test) | chạy một lần bằng `psql -U postgres -f database/create_db.sql` hoặc pgAdmin → Query Tool |
 | `schema.sql` | Lược đồ đầy đủ (bảng, khoá, CHECK, chỉ mục, VIEW, chú thích) xuất từ CSDL dev | `cd backend && bash scripts/export_schema.sh` |
 | `docs/` | Minh chứng CSDL cho học phần: mô tả migration, biên bản migration trên dữ liệu thật, dữ liệu lớn (`du-lieu-lon.md`), chỉ mục & EXPLAIN (`hieu-nang.md`, `plans/`), 9 truy vấn (`truy-van.md`), transaction & đồng thời (`giao-dich-dong-thoi.md`), sao lưu / khôi phục (`sao-luu-khoi-phuc.md`) | xem từng file |
-| `docs/erd.png`, `erd.pdf`, `erd.svg` | Sơ đồ ERD (37 bảng, 64 khoá ngoại) sinh từ lược đồ thật | `cd backend && .venv/Scripts/python.exe scripts/generate_erd.py` |
+| `docs/erd.png`, `erd.pdf`, `erd.svg` | Sơ đồ ERD (38 bảng, 67 khoá ngoại) sinh từ lược đồ thật | `cd backend && .venv/Scripts/python.exe scripts/generate_erd.py` |
 | `docs/tu-dien-du-lieu.md` | Từ điển dữ liệu: mô tả từng cột của các bảng và view | sửa tay khi thêm migration |
 | `create_extra_dbs.sql` | Tạo CSDL `ticketnow_large` (dữ liệu lớn) + `ticketnow_restore` (đích thử khôi phục) | chạy một lần bằng `psql -U postgres -f database/create_extra_dbs.sql` |
 
 ## Lược đồ và migration
 
-Nguồn gốc lược đồ là **Alembic** (`backend/alembic/versions/0001…0034`). `schema.sql` chỉ là bản xuất để đọc và để đưa vào báo cáo.
+Nguồn gốc lược đồ là **Alembic** (`backend/alembic/versions/0001…0036`). `schema.sql` chỉ là bản xuất để đọc và để đưa vào báo cáo.
 
 ```bash
 cd backend
