@@ -43,7 +43,15 @@ test('CommunityEvents lists approved organizer events newest first', async () =>
   api.mockResolvedValue({ events: LIST.events.slice(0, 2) })
   show(<CommunityEvents />)
   expect((await screen.findAllByText(LIST.events[0].title)).length).toBeGreaterThan(0)
-  expect(api).toHaveBeenCalledWith('/events?organizer=1&sort=reviewed&limit=12')
+  expect(api).toHaveBeenCalledWith('/events?organizer=1&sort=reviewed&limit=60')
+})
+
+test('CommunityEvents fills whole rows of four and skips past events', async () => {
+  const make = (n, saleState) => ({ ...LIST.events[0], slug: `moi-${n}`, title: `Mới ${n}`, saleState })
+  api.mockResolvedValue({ events: [make(0, 'ended'), ...[1, 2, 3, 4, 5].map((n) => make(n, 'on-sale'))] })
+  show(<CommunityEvents />)
+  await screen.findByText('Mới 1')
+  expect(screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual(['Mới 1', 'Mới 2', 'Mới 3', 'Mới 4'])
 })
 
 test('CommunityEvents hides itself when there are none', async () => {

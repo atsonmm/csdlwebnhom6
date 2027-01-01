@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { useCommunityEvents } from '@/hooks/useEvent'
-import { toTicketCard } from '@/utils/cards'
+import { fullRows, toTicketCard } from '@/utils/cards'
 import TicketCard from '@/components/cards/TicketCard'
 import ScrollRow from '@/components/common/ScrollRow'
 import Section from '@/components/common/Section'
@@ -10,7 +10,7 @@ import { useTranslation } from 'react-i18next'
 export default function CommunityEvents() {
   const { t } = useTranslation()
   // Suất đã diễn không còn là "mới": bỏ khỏi hàng này (trang sự kiện vẫn mở được)
-  const events = useCommunityEvents().filter((e) => e.saleState !== 'ended')
+  const events = fullRows(useCommunityEvents().filter((e) => e.saleState !== 'ended'), 4, 8)
   if (!events.length) return null
   return (
     <Section

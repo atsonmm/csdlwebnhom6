@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest'
 import { fixture } from '@/test/fixtures'
 import {
+  fullRows,
   toCatalogCard,
   toEventCard,
   toHeroBanner,
@@ -10,6 +11,12 @@ import {
 } from './cards'
 
 const S = fixture('home').sections
+
+test('fullRows cuts to whole rows, keeps a short first row, respects max', () => {
+  const list = (n) => Array.from({ length: n }, (_, i) => i)
+  expect([0, 3, 4, 5, 8, 13].map((n) => fullRows(list(n), 4).length)).toEqual([0, 3, 4, 4, 8, 12])
+  expect(fullRows(list(13), 4, 8)).toHaveLength(8)
+})
 
 test('toHeroBanner — Concert Đêm 4 (Chủ nhật 15/11, 19:00)', () => {
   const h = toHeroBanner(S.hero[0])
