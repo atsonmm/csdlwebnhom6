@@ -5,6 +5,9 @@ export const MAX_PER_ORDER = 10
 /** Mặc định "tối đa mỗi đơn" của một loại vé khi BTC không nhập (TIER_MAX_PER_ORDER ở backend/app/config/rules.py) */
 export const TIER_MAX_PER_ORDER = 10
 
+/** Chỉ đăng bán lại được khi còn ít nhất chừng này giờ nữa mới diễn (RESALE_CUTOFF_HOURS ở backend/app/config/rules.py) */
+export const RESALE_CUTOFF_HOURS = 2
+
 /** Thời gian giữ vé ở bước thanh toán (phút) */
 export const HOLD_MINUTES = 15
 

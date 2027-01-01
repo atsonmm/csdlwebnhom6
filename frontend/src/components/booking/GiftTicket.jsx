@@ -62,7 +62,7 @@ export default function GiftTicket({ order, ticket }) {
   if (!usableTickets(order).includes(ticket) || new Date(order.start) <= new Date()) return null
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} className="mt-2 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-accent hover:underline">
+      <button type="button" onClick={() => setOpen(true)} className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-accent hover:underline">
         <Gift aria-hidden className="size-4" /> {t('Tặng vé')}
       </button>
       {open && <GiftDialog order={order} ticket={ticket} onClose={close} />}

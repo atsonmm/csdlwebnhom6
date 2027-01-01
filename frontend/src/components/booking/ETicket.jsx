@@ -12,6 +12,7 @@ import { useToast } from '@/components/common/Toast'
 import ImagePlaceholder from '@/components/common/ImagePlaceholder'
 import GiftTicket from './GiftTicket'
 import QrCode from './QrCode'
+import ResellLink from './ResellLink'
 import ResendTickets from './ResendTickets'
 import TicketQrSheet from './TicketQrSheet'
 import { useTranslation } from 'react-i18next'
@@ -320,7 +321,10 @@ function TicketCard({ order, ticket, index, total, start, isPast }) {
           {!locked && (
             <div className="mt-5 border-t border-dashed border-line pt-4">
               <TicketInfo ticket={ticket} />
-              <GiftTicket order={order} ticket={ticket} />
+              <div className="mt-2 flex flex-wrap gap-x-6">
+                <GiftTicket order={order} ticket={ticket} />
+                <ResellLink order={order} ticket={ticket} />
+              </div>
             </div>
           )}
           {index === 0 && <><OrderSummary order={order} /><OrderLinks order={order} /></>}

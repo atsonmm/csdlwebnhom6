@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Loader2, Repeat } from 'lucide-react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '@/context/AuthProvider'
 import { priceError, tierColor, toPrice, useResaleMine } from '@/hooks/useResale'
 import LoginGate from '@/components/auth/LoginGate'
@@ -139,11 +139,16 @@ function ConfirmCancelDialog({ listing: l, busy, onConfirm, onClose }) {
   )
 }
 
-/** Form đăng bán cho MỘT nhóm vé (cùng sự kiện, suất, hạng) */
-function GroupForm({ group: g, feePct = 0, cutoffHours = 2, onSubmit }) {
+/** Form đăng bán cho MỘT nhóm vé (cùng sự kiện, suất, hạng). preselect: mã vé tích sẵn (khách bấm "Bán lại vé này" trên vé) */
+function GroupForm({ group: g, feePct = 0, cutoffHours = 2, preselect, onSubmit }) {
   const { t: tr } = useTranslation()
   const face = Math.min(...g.tickets.map((t) => t.price))
-  const [picked, setPicked] = useState(() => new Set())
+  const [picked, setPicked] = useState(() => new Set(g.tickets.filter((t) => t.code === preselect).map((t) => t.code)))
+  const formRef = useRef(null)
+  useEffect(() => {
+    if (g.tickets.some((t) => t.code === preselect)) formRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'center' })
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- chỉ cuộn một lần lúc mở trang
+  }, [])
   const [price, setPrice] = useState(String(face))
   const [allowPartial, setAllowPartial] = useState(true)
   const [busy, setBusy] = useState(false)
@@ -178,7 +183,7 @@ function GroupForm({ group: g, feePct = 0, cutoffHours = 2, onSubmit }) {
   }
   const label = `${g.tierName} · ${g.title}`
   return (
-    <form aria-label={tr('Đăng bán {{label}}', { label })} onSubmit={submit} className="rounded-sm border border-line bg-surface p-4 sm:p-5">
+    <form ref={formRef} aria-label={tr('Đăng bán {{label}}', { label })} onSubmit={submit} className="rounded-sm border border-line bg-surface p-4 sm:p-5">
       <div className="flex items-start gap-3">
         <span aria-hidden className="mt-1.5 size-3.5 shrink-0 rounded-full border border-line" style={{ background: tierColor({ id: g.tierId, color: g.color }) }} />
         <div className="min-w-0">
@@ -249,6 +254,8 @@ export default function SellerResalePage() {
   const { user, ready } = useAuth()
   const { data, loading, error, reload, createListing, cancelListing } = useResaleMine(Boolean(user))
   const toast = useToast()
+  const navigate = useNavigate()
+  const wanted = useLocation().state?.ticket // mã vé khách vừa bấm "Bán lại vé này"
   const [cancelling, setCancelling] = useState(null) // tin đang chờ xác nhận gỡ
   const [cancelBusy, setCancelBusy] = useState(false)
 
@@ -268,6 +275,10 @@ export default function SellerResalePage() {
     } catch (err) {
       toast(err.message)
     }
+  }
+  const sell = async (body) => {
+    await createListing(body)
+    if (wanted) navigate('.', { replace: true, state: null }) // đã đăng: tải lại trang không chọn lại vé cũ
   }
   const open = (data?.listings || []).filter((l) => l.status === 'listed')
   const done = (data?.listings || []).filter((l) => l.status !== 'listed')
@@ -303,13 +314,18 @@ export default function SellerResalePage() {
         <>
           <section className="space-y-3">
             <h2 className="font-display text-2xl font-medium">{tr('Vé có thể bán lại')}</h2>
+            {wanted && !data.eligible.some((g) => g.tickets.some((t) => t.code === wanted)) && (
+              <p role="alert" className="rounded-sm border border-danger bg-danger/10 px-3 py-2 text-sm font-semibold text-danger">
+                {tr('Vé bạn vừa chọn hiện không bán lại được: có thể vé đã đăng bán, đã vào cổng hoặc suất diễn sắp bắt đầu.')}
+              </p>
+            )}
             {data.eligible.length === 0 ? (
               <p className="rounded-sm border border-dashed border-line p-6 text-center text-sm text-muted">
                 {tr('Bạn chưa có vé nào bán lại được (vé chưa soát, suất chưa diễn, chưa đăng bán).')}
               </p>
             ) : (
               data.eligible.map((g) => (
-                <GroupForm key={`${g.slug}|${g.showId}|${g.tierId}`} group={g} feePct={data?.feePct} cutoffHours={data?.cutoffHours} onSubmit={(body) => run(() => createListing(body), tr('Đã đăng bán vé'))} />
+                <GroupForm key={`${g.slug}|${g.showId}|${g.tierId}`} group={g} feePct={data?.feePct} cutoffHours={data?.cutoffHours} preselect={wanted} onSubmit={(body) => run(() => sell(body), tr('Đã đăng bán vé'))} />
               ))
             )}
           </section>

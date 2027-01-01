@@ -184,3 +184,20 @@ test('cancel dialog warns when buyers are holding tickets of the listing', async
   await userEvent.click(screen.getByRole('button', { name: 'Gỡ tin RSL123456789' }))
   expect(screen.getByRole('alert')).toHaveTextContent('Đang có 2 vé được người mua giữ chỗ')
 })
+
+const openFrom = (ticket) => renderPage(<SellerResalePage />, { path: '/ban-lai-ve', route: { pathname: '/ban-lai-ve', state: { ticket } } })
+
+test('coming from a ticket: that ticket is already picked, nothing is posted yet', async () => {
+  openFrom('BBBB-2222')
+  const form = await screen.findByRole('form', { name: 'Đăng bán Vé thường · Đêm Nhạc' })
+  expect(within(form).getByRole('checkbox', { name: 'Chọn vé 1' })).not.toBeChecked()
+  expect(within(form).getByRole('checkbox', { name: 'Chọn vé 2' })).toBeChecked()
+  expect(within(form).getByRole('button', { name: 'Đăng bán 1 vé' })).toBeEnabled()
+  expect(screen.queryByRole('alert')).toBeNull()
+  expect(api.mock.calls.some(([p]) => p === '/resale/listings')).toBe(false)
+})
+
+test('coming from a ticket that can no longer be sold says so', async () => {
+  openFrom('ZZZZ-9999')
+  expect(await screen.findByRole('alert')).toHaveTextContent('hiện không bán lại được')
+})

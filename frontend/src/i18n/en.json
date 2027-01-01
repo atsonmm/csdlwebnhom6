@@ -1083,5 +1083,7 @@
   "Vé được tặng bởi {{from}}": "Ticket given by {{from}}",
   "Người nhận": "Recipient",
   "Vé được tặng": "Gifted ticket",
-  "Người tặng": "Given by"
+  "Người tặng": "Given by",
+  "Bán lại vé này": "Resell this ticket",
+  "Vé bạn vừa chọn hiện không bán lại được: có thể vé đã đăng bán, đã vào cổng hoặc suất diễn sắp bắt đầu.": "The ticket you picked can't be resold right now: it may already be listed or checked in, or the show is about to start."
 }
