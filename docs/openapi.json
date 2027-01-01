@@ -1310,6 +1310,21 @@
         "title": "ShowOut",
         "type": "object"
       },
+      "TicketMailIn": {
+        "properties": {
+          "to": {
+            "default": "order",
+            "enum": [
+              "order",
+              "account"
+            ],
+            "title": "To",
+            "type": "string"
+          }
+        },
+        "title": "TicketMailIn",
+        "type": "object"
+      },
       "TierOut": {
         "properties": {
           "capacity": {
@@ -4610,6 +4625,61 @@
           }
         },
         "summary": "Confirm",
+        "tags": [
+          "Đặt vé"
+        ]
+      }
+    },
+    "/api/orders/{order_id}/email": {
+      "post": {
+        "description": "Gửi lại các vé còn dùng được tới email trên đơn (\"order\") hoặc email tài khoản (\"account\"); tối đa 5 lần mỗi giờ",
+        "operationId": "resend_tickets_api_orders__order_id__email_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "order_id",
+            "required": true,
+            "schema": {
+              "title": "Order Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TicketMailIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Resend Tickets Api Orders  Order Id  Email Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Resend Tickets",
         "tags": [
           "Đặt vé"
         ]

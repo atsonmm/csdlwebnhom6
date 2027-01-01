@@ -1,12 +1,15 @@
 """API đơn hàng — giống /api/orders của server Node
 Router chỉ khai báo đường dẫn + quyền; xử lý nằm ở app/controllers/orders_controller.py"""
+from typing import Literal
+
 from fastapi import APIRouter, BackgroundTasks, Depends, Response
+from pydantic import BaseModel
 from sqlalchemy.orm import Session
 from app.middlewares.auth import require_user
 from app.config.database import get_db
 from app.models.users import User
 from app.schemas.booking import AnswersIn, ConfirmIn
-from app.services import booking
+from app.services import booking, ticket_mail
 from app.controllers import orders_controller as ctrl
 from app.controllers import payments_controller
 from app.schemas.payments import PaymentStartIn
@@ -80,3 +83,13 @@ def payment_status(order_id: str, user: User = Depends(require_user), db: Sessio
 def save_answers(order_id: str, body: AnswersIn, user: User = Depends(require_user), db: Session = Depends(get_db)) -> dict:
     """Lưu người nhận vé + câu trả lời bảng câu hỏi vào đơn đang giữ (thay lần lưu trước). 409 nếu hết hạn."""
     return ctrl.save_answers(order_id, body, user, db)
+
+
+class TicketMailIn(BaseModel):
+    to: Literal["order", "account"] = "order"
+
+
+@router.post("/{order_id}/email")
+def resend_tickets(order_id: str, body: TicketMailIn, user: User = Depends(require_user), db: Session = Depends(get_db)) -> dict:
+    """Gửi lại các vé còn dùng được tới email trên đơn ("order") hoặc email tài khoản ("account"); tối đa 5 lần mỗi giờ"""
+    return {"email": ticket_mail.resend(db, user, order_id, body.to)}

@@ -11,6 +11,7 @@ import { useEventImage } from '@/hooks/useEventImage'
 import { useToast } from '@/components/common/Toast'
 import ImagePlaceholder from '@/components/common/ImagePlaceholder'
 import QrCode from './QrCode'
+import ResendTickets from './ResendTickets'
 import TicketQrSheet from './TicketQrSheet'
 import { useTranslation } from 'react-i18next'
 import { tx } from '@/i18n'
@@ -215,6 +216,7 @@ function OrderLinks({ order }) {
       {savableTickets(order).length > 0 && (
         <Link to={`/ve-cua-toi/${order.id}/in-ve`} className={cls}><Printer aria-hidden className="size-4" /> {tr('In vé / Lưu PDF')}</Link>
       )}
+      <ResendTickets order={order} className={cls} />
     </div>
   )
 }

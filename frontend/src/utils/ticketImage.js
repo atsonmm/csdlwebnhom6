@@ -10,9 +10,12 @@ const MUTED = '#5d6259'
 const sans = (size, weight = 400) => `${weight} ${size}px Inter, system-ui, sans-serif`
 const serif = (size) => `500 ${size}px Newsreader, Georgia, serif`
 
-/** Các vé của đơn còn mang tới cổng được: bỏ vé online, đã qua ngày, đã vào cổng, đã bán lại hoặc đang đăng bán */
-export function savableTickets(order) {
-  if (order.status !== 'paid' || order.isOnline || isOver(order)) return []
+/** Các vé của đơn còn mang tới cổng được: vé còn dùng được, trừ vé online */
+export const savableTickets = (order) => (order.isOnline ? [] : usableTickets(order))
+
+/** Các vé còn dùng được (kể cả online): bỏ vé đã qua ngày, đã vào cổng, đã bán lại hoặc đang đăng bán */
+export function usableTickets(order) {
+  if (order.status !== 'paid' || isOver(order)) return []
   return order.tickets.filter((k) => !k.checkedInAt && !k.transferredAt && k.resale?.status !== 'listed')
 }
 

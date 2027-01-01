@@ -71,7 +71,7 @@ def new_ticket_code(db: Session) -> str:
 
 
 # ---------------------------------------------------------------- đơn hàng → JSON
-def _usable(t: dict) -> bool:
+def usable(t: dict) -> bool:
     """Vé còn dùng được: chưa bán lại, không đang đăng bán"""
     return not t["transferredAt"] and (t["resale"] or {}).get("status") != "listed"
 
@@ -120,7 +120,7 @@ def orders_json(db: Session, orders: list[Order]) -> list[dict]:
             "id": o.id, "slug": ev.slug, "title": ev.title, "showId": o.show_id,
             "start": iso_vn(show.starts_at), "startTime": hhmm(show.starts_at), "endTime": hhmm(show.end_time),
             "venue": ev.venue, "address": public_address(ev), "isOnline": bool(ev.is_online),
-            "joinInfo": join_info(ev) if o.status == "paid" and any(_usable(t) for t in tickets[o.id]) else None,
+            "joinInfo": join_info(ev) if o.status == "paid" and any(usable(t) for t in tickets[o.id]) else None,
             "items": items[o.id], "tickets": tickets[o.id],
             "subtotal": o.subtotal, "discount": o.discount, "coupon": o.coupon_code, "total": o.total,
             "method": o.method, "status": o.status, "kind": o.kind, "refundedAt": iso_vn(o.refunded_at),
