@@ -214,6 +214,7 @@ export default function PaymentPage() {
         coupons={cp.list}
         subtotal={co.hold?.subtotal}
         onPickCoupon={cp.pick}
+        onRemoveCoupon={cp.remove}
         discount={isResale ? 0 : cp.discount}
       />
       </>

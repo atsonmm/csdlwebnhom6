@@ -8,7 +8,7 @@ import { tx } from '@/i18n'
  * Mã giảm giá ở bước Thanh toán: kiểm tra qua GET /coupons/{code}; máy chủ áp lại khi xác nhận đơn.
  * saved: mã đã chốt vào đơn (quay lại từ trang QR) → áp lại sẵn, không báo gì.
  * list: mã đang bật (GET /coupons), mã lợi nhất cho đơn này lên đầu; không tải được thì để trống, khách vẫn gõ mã được.
- * Trả { input, setInput, coupon, error, apply, pick, list, discount } — discount = 0 nếu đơn chưa đủ mức tối thiểu của mã.
+ * Trả { input, setInput, coupon, error, apply, pick, remove, list, discount } — discount = 0 nếu đơn chưa đủ mức tối thiểu của mã.
  */
 /** Mã dùng được trước (giảm nhiều nhất lên đầu), rồi tới mã còn thiếu ít tiền nhất */
 const sortFor = (list, subtotal) => {
@@ -69,12 +69,17 @@ export function useCoupon(subtotal, saved = null) {
     return toast(tx('Đã áp dụng mã {{code}}: giảm {{amount}}', { code: c.code, amount: formatVND(c.amount) }))
   }
 
-  const apply = () => check(input)
+  const remove = () => {
+    setInput('')
+    setCoupon(null)
+  }
+  // Xoá trống ô rồi bấm Áp dụng khi đang có mã = bỏ mã
+  const apply = () => (coupon && !input.trim() ? remove() : check(input))
   const pick = (code) => {
     setInput(code)
     return check(code)
   }
 
   const discount = coupon && subtotal >= coupon.minOrder ? coupon.amount : 0
-  return { input, setInput, coupon, error, apply, pick, list: sortFor(all, subtotal), discount }
+  return { input, setInput, coupon, error, apply, pick, remove, list: sortFor(all, subtotal), discount }
 }

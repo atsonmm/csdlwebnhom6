@@ -104,6 +104,25 @@ test('coupon list: best usable code first, one tap applies it, short orders see 
   expect(screen.getByText('Tổng tiền').parentElement).toHaveTextContent(/670\.000/)
 })
 
+test('coupon: removed by the button or by applying an empty box, the full price comes back and no code is sent', async () => {
+  serve({ coupons: [fixture('coupon-NHIP50')] })
+  open()
+  const total = async () => (await screen.findByText('Tổng tiền')).parentElement
+  await userEvent.click(await screen.findByRole('button', { name: 'Dùng mã NHIP50' }))
+  await userEvent.click(await screen.findByRole('button', { name: 'Bỏ mã' }))
+  expect(screen.getByLabelText('Mã giảm giá')).toHaveValue('')
+  expect(screen.queryByText(/Đã áp dụng NHIP50/)).toBeNull()
+  expect(await total()).toHaveTextContent(/720\.000/)
+  await userEvent.click(screen.getByRole('button', { name: 'Dùng mã NHIP50' }))
+  await screen.findByRole('button', { name: 'Bỏ mã' })
+  await userEvent.clear(screen.getByLabelText('Mã giảm giá'))
+  await userEvent.click(screen.getByRole('button', { name: 'Áp dụng' }))
+  expect(screen.queryByText('Vui lòng nhập mã giảm giá')).toBeNull()
+  expect(screen.queryByRole('button', { name: 'Bỏ mã' })).toBeNull()
+  await payNow()
+  await waitFor(() => expect(confirmed).toMatchObject({ coupon: '' }))
+})
+
 test('coupon: unknown code shows the API message', async () => {
   serve()
   open()

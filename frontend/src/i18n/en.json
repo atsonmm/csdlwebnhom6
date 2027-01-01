@@ -1116,5 +1116,6 @@
   "Mua thêm {{amount}} để dùng": "Add {{amount}} more to use",
   "Đang dùng": "In use",
   "Dùng mã {{code}}": "Use code {{code}}",
-  "Dùng": "Use"
+  "Dùng": "Use",
+  "Bỏ mã": "Remove code"
 }
