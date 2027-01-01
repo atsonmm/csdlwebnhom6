@@ -46,7 +46,7 @@ function TicketInfo({ ticket }) {
 function QrPanel({ ticket, size, dim, online, className, onShow }) {
   const { t: tr } = useTranslation()
   return (
-    <div className={cn('flex flex-col items-center justify-center gap-3 border-t border-dashed border-line bg-bg/60 p-6 md:border-l md:border-t-0', className)}>
+    <div className={cn('flex flex-col items-center justify-center gap-3 border-t border-dashed border-line bg-bg/60 p-6', className)}>
       <QrCode value={ticket.code} size={size} className={cn('shrink-0 bg-white', dim && 'opacity-40')} />
       <p className="text-center text-[11px] font-semibold uppercase tracking-[0.1em] text-muted">{online ? tr('Sự kiện Online') : tr('Quét mã tại cổng')}</p>
       <button type="button" onClick={onShow} className="h-11 w-full rounded-sm border border-ink px-4 text-sm font-semibold transition-colors hover:bg-ink hover:text-bg">{tr('Hiện mã')}</button>
@@ -88,7 +88,7 @@ function LockedPanel({ ticket }) {
   const { t: tr } = useTranslation()
   const sold = Boolean(ticket.transferredAt)
   return (
-    <div className="flex flex-col items-center justify-center gap-1.5 border-t border-dashed border-line bg-bg/60 p-6 text-center md:col-span-2 lg:col-span-1 lg:border-l lg:border-t-0">
+    <div className="flex flex-col items-center justify-center gap-1.5 border-t border-dashed border-line bg-bg/60 p-6 text-center md:col-span-2 xl:col-span-1 xl:border-l xl:border-t-0">
       {sold ? (
         <p className="text-sm font-semibold text-ok">{tr('Đã bán lại')}{ticket.resale?.price ? tr(' · nhận {{v0}}', { v0: formatVND(ticket.resale.price) }) : ''}</p>
       ) : (
@@ -224,7 +224,8 @@ function CardHead({ order, chip, extra, linked }) {
   )
 }
 
-/** MỘT vé = MỘT thẻ (mẫu C): ảnh sự kiện | thông tin vé | cuống QR lớn */
+/** MỘT vé = MỘT thẻ (mẫu C): ảnh sự kiện | thông tin vé | cuống QR lớn.
+    Ba cột chỉ từ xl: ở lg trang đã có cột bộ lọc bên trái, chia ba thì phần chữ còn khoảng 100px */
 function TicketCard({ order, ticket, index, total, start, isPast }) {
   const { t: tr } = useTranslation()
   const locked = Boolean(ticket.transferredAt) || ticket.resale?.status === 'listed'
@@ -241,7 +242,7 @@ function TicketCard({ order, ticket, index, total, start, isPast }) {
   }
   return (
     <article className={cn('overflow-hidden rounded-sm border border-line bg-surface', ((isPast && used) || locked) && 'opacity-80')}>
-      <div className="grid md:grid-cols-[280px_1fr] lg:grid-cols-[280px_1fr_300px]">
+      <div className="grid md:grid-cols-[280px_1fr] xl:grid-cols-[280px_1fr_300px]">
         <EventImage order={order} start={start} dim={isPast || locked} />
         <div className="min-w-0 p-5 sm:p-7">
           <CardHead
@@ -270,7 +271,7 @@ function TicketCard({ order, ticket, index, total, start, isPast }) {
           )}
           {index === 0 && <OrderSummary order={order} />}
         </div>
-        {locked ? <LockedPanel ticket={ticket} /> : <QrPanel ticket={ticket} size={220} dim={isPast} online={order.isOnline} onShow={openCode} className="md:col-span-2 lg:col-span-1 lg:border-l lg:border-t-0" />}
+        {locked ? <LockedPanel ticket={ticket} /> : <QrPanel ticket={ticket} size={220} dim={isPast} online={order.isOnline} onShow={openCode} className="md:col-span-2 xl:col-span-1 xl:border-l xl:border-t-0" />}
       {showCode && <TicketQrSheet ticket={ticket} order={order} onClose={closeCode} />}
       </div>
     </article>
