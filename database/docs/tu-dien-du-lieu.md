@@ -1,6 +1,6 @@
 # Từ điển dữ liệu
 
-Mô tả từng cột của CSDL TicketNow (migration 0036). Sơ đồ quan hệ xem [`erd.png`](erd.png), lược đồ đầy đủ xem [`../schema.sql`](../schema.sql).
+Mô tả từng cột của CSDL TicketNow (migration 0037). Sơ đồ quan hệ xem [`erd.png`](erd.png), lược đồ đầy đủ xem [`../schema.sql`](../schema.sql).
 
 - **Bắt buộc:** cột không được để trống (`NOT NULL`).
 - **Khoá:** PK là khoá chính, FK là khoá ngoại kèm bảng được tham chiếu.
@@ -27,11 +27,15 @@ Mọi tài khoản: khách, Ban tổ chức và quản trị.
 | `avatar_url` | text |  |  | Đường dẫn ảnh đại diện. |
 | `birth_date` | date |  |  | Ngày sinh, không bắt buộc. |
 | `gender` | varchar(6) |  |  | Giới tính: `male`, `female`, `other`. |
+| `totp_secret` | varchar(64) |  |  | Khoá xác thực 2 lớp của Quản trị. |
+| `totp_enabled_at` | timestamptz |  |  | Lúc bật xác thực 2 lớp. Trống là chưa bật, kể cả khi đã có khoá (đang cài dở). |
+| `totp_last_step` | bigint |  |  | Nhịp 30 giây của mã dùng gần nhất, để một mã không dùng được hai lần. |
 
 Quy tắc đáng chú ý:
 
 - Phải có ít nhất email hoặc số điện thoại.
 - Chỉ được ghi lý do khoá khi tài khoản đang bị khoá.
+- Bật xác thực 2 lớp thì phải có khoá.
 
 ### `sessions`
 
@@ -731,6 +735,31 @@ Quy tắc đáng chú ý:
 - Chọn lý do `other` thì phải mô tả ít nhất 10 ký tự (kiểm tra ở backend).
 - Đánh dấu đã xử lý không tự gỡ sự kiện.
 - Xoá sự kiện hoặc tài khoản người gửi thì báo cáo bị xoá theo.
+
+### `rate_counters`
+
+Bộ đếm hạn mức gọi API và khoá đăng nhập, chung cho mọi tiến trình backend.
+
+| Cột | Kiểu | Bắt buộc | Khoá | Ý nghĩa |
+|---|---|---|---|---|
+| `key` | varchar(64) | có | PK | SHA-256 của tên hạn mức kèm IP hoặc tài khoản, nên không lộ IP hay email. |
+| `hits` | integer | có |  | Số lần đã gọi, hoặc số lần đăng nhập sai. |
+| `until` | timestamptz | có |  | Lúc hết cửa sổ đếm, hoặc lúc hết khoá đăng nhập. |
+
+- Dòng hết hạn quá một ngày được vòng dọn nền xoá.
+
+### `uploaded_files`
+
+Ảnh người dùng đã tải lên, để giới hạn tổng dung lượng mỗi tài khoản (200 MB, kiểm tra ở backend).
+
+| Cột | Kiểu | Bắt buộc | Khoá | Ý nghĩa |
+|---|---|---|---|---|
+| `name` | varchar(40) | có | PK | Tên file do máy chủ sinh. |
+| `user_id` | integer |  | FK → `users` | Người tải lên. Trống khi tài khoản đã bị xoá. |
+| `bytes` | integer | có |  | Dung lượng, lớn hơn 0. |
+| `created_at` | timestamptz | có |  | Lúc tải lên. |
+
+- Ảnh tải lên trước migration 0037 không có trong bảng nên không tính vào hạn mức.
 
 ## View
 
