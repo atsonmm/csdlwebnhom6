@@ -173,10 +173,10 @@ function Row({ w, onDone, base, who }) {
         <Stamp tone={st.tone}>{st.label}</Stamp>
         {w.status === 'pending' && !rejecting && !paying && (
           <div className="flex gap-2">
-            <Button size="sm" variant="light" className="text-ok" disabled={busy} onClick={() => setPaying(true)}>
+            <Button size="sm" variant="accent" disabled={busy} onClick={() => setPaying(true)}>
               Chuyển tiền
             </Button>
-            <Button size="sm" variant="light" disabled={busy} onClick={() => setRejecting(true)}>
+            <Button size="sm" variant="dangerLight" disabled={busy} onClick={() => setRejecting(true)}>
               Từ chối
             </Button>
           </div>

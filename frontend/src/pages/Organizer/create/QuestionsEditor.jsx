@@ -113,7 +113,7 @@ export default function QuestionsEditor({ eventId = null, value, onChange }) {
                         <ArrowDown className="size-4" />
                       </Button>
                       {!terms && (
-                        <Button variant="light" size="sm" aria-label={`Xoá câu hỏi ${n}`} onClick={() => remove(i)}>
+                        <Button variant="dangerLight" size="sm" aria-label={`Xoá câu hỏi ${n}`} onClick={() => remove(i)}>
                           <Trash2 className="size-4" />
                         </Button>
                       )}

@@ -62,7 +62,7 @@ function ListingRow({ l, onDone }) {
         </div>
         <span className="text-xs font-semibold text-muted">{STATUS_LABEL[l.status] || l.status}</span>
         {l.status === 'listed' && !asking && (
-          <Button size="sm" variant="light" className="text-danger" onClick={() => setAsking(true)}>
+          <Button size="sm" variant="danger" onClick={() => setAsking(true)}>
             Gỡ tin
           </Button>
         )}

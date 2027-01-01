@@ -61,12 +61,12 @@ function UserRow({ u, onDone, onView }) {
         </Button>
         {u.role !== 'admin' &&
           (u.locked ? (
-            <Button size="sm" variant="light" disabled={busy} onClick={() => send(false)}>
+            <Button size="sm" variant="accent" disabled={busy} onClick={() => send(false)}>
               {busy ? 'Đang lưu…' : 'Mở khoá'}
             </Button>
           ) : (
             !asking && (
-              <Button size="sm" variant="light" className="text-danger" onClick={() => setAsking(true)}>
+              <Button size="sm" variant="danger" onClick={() => setAsking(true)}>
                 Khoá
               </Button>
             )
