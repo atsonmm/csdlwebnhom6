@@ -1044,5 +1044,15 @@
   "Chi tiết đơn": "Order details",
   "Đây là hoá đơn bán hàng để tra cứu, không phải hoá đơn giá trị gia tăng (VAT).": "This is a sales receipt for your records, not a VAT invoice.",
   "Cách yêu cầu hoá đơn VAT": "How to request a VAT invoice",
-  "Đã trả": "Paid"
+  "Đã trả": "Paid",
+  "Giữ vé còn": "Tickets held for",
+  "Thanh toán tiếp": "Continue payment",
+  "Huỷ đơn": "Cancel order",
+  "Đã huỷ đơn": "Order cancelled",
+  "Chưa huỷ được đơn, vui lòng thử lại": "Could not cancel the order, please try again",
+  "Chờ thanh toán": "Awaiting payment",
+  "Giữ lại đơn": "Keep order",
+  "Đang giữ chỗ": "On hold",
+  "Hết hạn": "Expired",
+  "Có đơn chờ thanh toán": "You have an order awaiting payment"
 }

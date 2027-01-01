@@ -51,7 +51,7 @@ export function StatRow({ stats }) {
   )
 }
 
-/** linked: mã đơn dẫn tới trang chi tiết (chỉ ở trang tài khoản của chính mình). Đơn chưa trả tiền không có trang chi tiết */
+/** linked: mã đơn dẫn tới trang chi tiết (chỉ ở trang tài khoản của chính mình). Đơn đang giữ chỗ dẫn tới khối Chờ thanh toán; đơn hết hạn không có gì để xem */
 export function OrderList({ orders, linked = false }) {
   const { t } = useTranslation()
   if (!orders.length) return <p className="text-sm text-muted">{t('Chưa có đơn hàng nào.')}</p>
@@ -64,8 +64,8 @@ export function OrderList({ orders, linked = false }) {
             <span className="min-w-0">
               <Link to={`/su-kien/${o.slug}`} className="block truncate py-2 font-semibold hover:underline md:py-0">{o.event}</Link>
               <span className="text-xs text-muted">
-                {linked && !['pending', 'expired'].includes(o.status) ? (
-                  <Link to={`/ve-cua-toi/${o.id}`} className="inline-flex min-h-11 items-center font-semibold text-accent hover:underline md:min-h-0">#{o.id}</Link>
+                {linked && o.status !== 'expired' ? (
+                  <Link to={o.status === 'pending' ? '/ve-cua-toi' : `/ve-cua-toi/${o.id}`} className="inline-flex min-h-11 items-center font-semibold text-accent hover:underline md:min-h-0">#{o.id}</Link>
                 ) : `#${o.id}`}{' '}
                 · {fmtDate(o.createdAt)}
               </span>
