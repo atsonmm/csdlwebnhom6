@@ -23,6 +23,10 @@ class CouponOut(CamelModel):
     min_order: int
 
 
+class CouponList(CamelModel):
+    coupons: list[CouponOut]
+
+
 class EventCard(CamelModel):
     """Thẻ sự kiện (danh sách, trang chủ, sự kiện liên quan)"""
 

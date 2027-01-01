@@ -11,9 +11,40 @@ const METHODS = [
   { id: 'card', label: 'Thẻ ATM / Visa / Mastercard', desc: 'Thẻ nội địa và quốc tế', icon: CreditCard },
 ]
 
+/** Các mã đang có: bấm là dùng luôn; đơn chưa đủ tiền thì ghi còn thiếu bao nhiêu */
+function CouponList({ list, subtotal, current, onPick }) {
+  const { t } = useTranslation()
+  return (
+    <ul aria-label={t('Mã đang có')} className="mt-3 divide-y divide-line rounded-sm border border-line">
+      {list.map((c) => {
+        const missing = c.minOrder - subtotal
+        return (
+          <li key={c.code} className="flex min-h-14 flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-2.5 text-sm">
+            <div className={cn('min-w-0', missing > 0 && 'opacity-60')}>
+              <p className="break-words font-semibold">
+                <span className="tracking-[0.06em]">{c.code}</span> · {t('Giảm {{amount}}', { amount: formatVND(c.amount) })}
+              </p>
+              {c.minOrder > 0 && <p className="text-xs text-muted">{t('Cho đơn từ {{min}}', { min: formatVND(c.minOrder) })}</p>}
+            </div>
+            {missing > 0 ? (
+              <span className="text-xs text-muted">{t('Mua thêm {{amount}} để dùng', { amount: formatVND(missing) })}</span>
+            ) : current === c.code ? (
+              <span className="text-sm font-semibold text-ok">{t('Đang dùng')}</span>
+            ) : (
+              <button type="button" aria-label={t('Dùng mã {{code}}', { code: c.code })} onClick={() => onPick(c.code)} className="min-h-11 px-2 font-semibold text-accent hover:underline">
+                {t('Dùng')}
+              </button>
+            )}
+          </li>
+        )
+      })}
+    </ul>
+  )
+}
+
 /** Bước 2: đồng hồ giữ vé + thông tin người nhận + phương thức thanh toán + mã giảm giá
  *  (hold / onApplyCoupon bỏ trống → ẩn phần tương ứng — mua lại vé không giữ chỗ, không dùng mã; onlyQr: đã nối tài khoản ngân hàng thật → chỉ còn chuyển khoản QR; showBuyer=false → ẩn ô người nhận vé: bước Thanh toán đã lưu người mua ở bước Bảng câu hỏi) */
-export default function PaymentStep({ hold, showBuyer = true, buyer, setBuyer, errors, touched, method, setMethod, coupon, couponInput, setCouponInput, couponError, onApplyCoupon, discount, onlyQr = false }) {
+export default function PaymentStep({ hold, showBuyer = true, buyer, setBuyer, errors, touched, method, setMethod, coupon, couponInput, setCouponInput, couponError, onApplyCoupon, coupons = [], subtotal = 0, onPickCoupon, discount, onlyQr = false }) {
   const { t } = useTranslation()
   const set = (k) => (e) => setBuyer((b) => ({ ...b, [k]: e.target.value }))
 
@@ -79,6 +110,7 @@ export default function PaymentStep({ hold, showBuyer = true, buyer, setBuyer, e
               {discount ? t('✓ Đã áp dụng {{code}}', { code: coupon.code }) : t('Mã {{code}} cần đơn từ {{v1}}', { code: coupon.code, v1: formatVND(coupon.minOrder) })}
             </p>
           )}
+          {coupons.length > 0 && <CouponList list={coupons} subtotal={subtotal} current={discount ? coupon.code : null} onPick={onPickCoupon} />}
         </div>
         )}
       </section>

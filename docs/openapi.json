@@ -208,6 +208,22 @@
         "title": "ConfirmIn",
         "type": "object"
       },
+      "CouponList": {
+        "properties": {
+          "coupons": {
+            "items": {
+              "$ref": "#/components/schemas/CouponOut"
+            },
+            "title": "Coupons",
+            "type": "array"
+          }
+        },
+        "required": [
+          "coupons"
+        ],
+        "title": "CouponList",
+        "type": "object"
+      },
       "CouponOut": {
         "properties": {
           "amount": {
@@ -3672,6 +3688,28 @@
         "summary": "Chat",
         "tags": [
           "Chatbot"
+        ]
+      }
+    },
+    "/api/coupons": {
+      "get": {
+        "description": "Các mã giảm giá đang bật để khách chọn ở bước Thanh toán",
+        "operationId": "coupons_api_coupons_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CouponList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Coupons",
+        "tags": [
+          "Danh mục"
         ]
       }
     },

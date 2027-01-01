@@ -1109,5 +1109,12 @@
   "Đơn có vé đã dùng, đã tặng, đã bán lại hoặc đang đăng bán nên không gửi yêu cầu được.": "This order has tickets that were used, gifted, resold or are listed for resale, so you can't request a refund.",
   "Chờ hoàn tiền": "Refund pending",
   "Mã QR tạm ẩn trong lúc TicketNow xét yêu cầu.": "The QR code is hidden while TicketNow reviews your request.",
-  "Xem yêu cầu": "View request"
+  "Xem yêu cầu": "View request",
+  "Mã đang có": "Available codes",
+  "Giảm {{amount}}": "{{amount}} off",
+  "Cho đơn từ {{min}}": "For orders from {{min}}",
+  "Mua thêm {{amount}} để dùng": "Add {{amount}} more to use",
+  "Đang dùng": "In use",
+  "Dùng mã {{code}}": "Use code {{code}}",
+  "Dùng": "Use"
 }

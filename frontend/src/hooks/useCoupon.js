@@ -7,13 +7,30 @@ import { tx } from '@/i18n'
 /**
  * Mã giảm giá ở bước Thanh toán: kiểm tra qua GET /coupons/{code}; máy chủ áp lại khi xác nhận đơn.
  * saved: mã đã chốt vào đơn (quay lại từ trang QR) → áp lại sẵn, không báo gì.
- * Trả { input, setInput, coupon, error, apply, discount } — discount = 0 nếu đơn chưa đủ mức tối thiểu của mã.
+ * list: mã đang bật (GET /coupons), mã lợi nhất cho đơn này lên đầu; không tải được thì để trống, khách vẫn gõ mã được.
+ * Trả { input, setInput, coupon, error, apply, pick, list, discount } — discount = 0 nếu đơn chưa đủ mức tối thiểu của mã.
  */
+/** Mã dùng được trước (giảm nhiều nhất lên đầu), rồi tới mã còn thiếu ít tiền nhất */
+const sortFor = (list, subtotal) => {
+  const ok = (c) => subtotal >= c.minOrder
+  return [...list].sort((a, b) => ok(b) - ok(a) || (ok(a) ? b.amount - a.amount : a.minOrder - b.minOrder))
+}
+
 export function useCoupon(subtotal, saved = null) {
   const toast = useToast()
   const [input, setRaw] = useState('')
   const [coupon, setCoupon] = useState(null) // { code, amount, minOrder }
   const [error, setError] = useState('')
+
+  const [all, setAll] = useState([])
+
+  useEffect(() => {
+    let alive = true
+    api('/coupons').then((d) => alive && setAll(d.coupons), () => {})
+    return () => {
+      alive = false
+    }
+  }, [])
 
   useEffect(() => {
     if (!saved) return undefined
@@ -33,8 +50,8 @@ export function useCoupon(subtotal, saved = null) {
     setError('')
   }
 
-  const apply = async () => {
-    const code = input.trim().toUpperCase()
+  const check = async (raw) => {
+    const code = raw.trim().toUpperCase()
     if (!code) return setError(tx('Vui lòng nhập mã giảm giá'))
     let c
     try {
@@ -52,6 +69,12 @@ export function useCoupon(subtotal, saved = null) {
     return toast(tx('Đã áp dụng mã {{code}}: giảm {{amount}}', { code: c.code, amount: formatVND(c.amount) }))
   }
 
+  const apply = () => check(input)
+  const pick = (code) => {
+    setInput(code)
+    return check(code)
+  }
+
   const discount = coupon && subtotal >= coupon.minOrder ? coupon.amount : 0
-  return { input, setInput, coupon, error, apply, discount }
+  return { input, setInput, coupon, error, apply, pick, list: sortFor(all, subtotal), discount }
 }

@@ -211,6 +211,9 @@ export default function PaymentPage() {
         setCouponInput={cp.setInput}
         couponError={cp.error}
         onApplyCoupon={isResale ? undefined : cp.apply}
+        coupons={cp.list}
+        subtotal={co.hold?.subtotal}
+        onPickCoupon={cp.pick}
         discount={isResale ? 0 : cp.discount}
       />
       </>
