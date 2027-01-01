@@ -123,8 +123,8 @@ test('MoreCategoryRows: a row for each other category that has events, upcoming 
 
 test('CityExplorer: default city shows only its own events', async () => {
   show(<CityExplorer />)
-  const hcm = S.catalog.filter((c) => c.meta.cityId === 'hcm')
-  for (const c of hcm) expect((await screen.findAllByText(c.title)).length).toBeGreaterThan(0)
+  const hcm = S.catalog.filter((c) => c.meta.cityId === 'hcm' && c.saleState !== 'ended')
+  for (const c of hcm.slice(0, hcm.length < 5 ? hcm.length : 5)) expect((await screen.findAllByText(c.title)).length).toBeGreaterThan(0)
   const hn = S.catalog.find((c) => c.meta.cityId === 'hn')
   expect(screen.queryByText(hn.title)).toBeNull()
 })
@@ -136,7 +136,8 @@ test('CityExplorer: only two big cities, every other place is under "Nơi khác"
   await userEvent.click(tabs[2])
   const others = S.catalog.filter((c) => !['TP.HCM', 'Hà Nội'].includes(c.city))
   expect(others.some((c) => c.city === 'Đà Lạt')).toBe(true)
-  for (const c of others) expect((await screen.findAllByText(c.title)).length).toBeGreaterThan(0)
+  const upcoming = others.filter((c) => c.saleState !== 'ended')
+  for (const c of upcoming.slice(0, 5)) expect((await screen.findAllByText(c.title)).length).toBeGreaterThan(0)
   expect(screen.getByRole('link', { name: 'Hiện tất cả →' })).toHaveAttribute('href', '/thanh-pho/khac')
 })
 
@@ -176,6 +177,14 @@ test('an empty tab says so and the other tab still works', async () => {
   await userEvent.click(screen.getByRole('tab', { name: 'Tháng này' }))
   expect(screen.queryByText('Chưa có lịch diễn nào trong thời gian này.')).toBeNull()
   expect(screen.getByText(S['schedule-month'][0].title)).toBeInTheDocument()
+})
+
+test('CityExplorer: tops up from the catalogue to whole rows of five, past events left out', async () => {
+  const make = (n, saleState = 'on-sale') => ({ ...S.catalog[0], slug: `kho-${n}`, title: `Kho ${n}`, city: 'TP.HCM', saleState })
+  answer({ catalog: [make(0, 'ended'), make(1)] }, async () => ({ events: [make(1), make(2), make(3), make(4), make(5), make(6), make(7)] }))
+  show(<CityExplorer />)
+  await screen.findByText('Kho 5')
+  expect(screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual(['Kho 1', 'Kho 2', 'Kho 3', 'Kho 4', 'Kho 5'])
 })
 
 test('CityExplorer: empty city says so; unpicked events of a city still show; failed count shows no number', async () => {

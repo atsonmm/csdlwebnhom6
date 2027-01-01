@@ -4,7 +4,7 @@ import { Trans, useTranslation } from 'react-i18next'
 import { cities, inCity } from '@/constants/discover'
 import { useEvents } from '@/hooks/useEvent'
 import { homeCards, useHome } from '@/hooks/useHome'
-import { toCatalogCard, toTicketCard } from '@/utils/cards'
+import { fullRows, toCatalogCard, toTicketCard } from '@/utils/cards'
 import { cn } from '@/utils/utils'
 import SquareEventCard from '@/components/cards/SquareEventCard'
 import { Bone, skeletonCards } from '@/components/common/Skeleton'
@@ -22,9 +22,11 @@ export default function CityExplorer() {
   const { events: all, loading: counting, error: countError } = useEvents({ limit: 200 })
   const inPlace = (id) => all.filter((e) => inCity(id, e.city))
   const countOf = (id) => inPlace(id).length
-  // Sự kiện được chọn cho trang chủ; thành phố chưa có cái nào được chọn thì lấy trong kho
-  const picked = homeCards(sections, 'catalog').map(toCatalogCard).filter((e) => inCity(cityId, e.city))
-  const events = picked.length ? picked : inPlace(cityId).slice(0, 5).map(toTicketCard)
+  // Sự kiện được chọn cho trang chủ đứng trước, thiếu thì lấy thêm trong kho; suất đã diễn chỉ dùng khi không còn gì khác
+  const picked = homeCards(sections, 'catalog').filter((e) => inCity(cityId, e.city))
+  const pool = [...picked.map((e) => [e, toCatalogCard(e)]), ...inPlace(cityId).filter((e) => !picked.some((p) => p.slug === e.slug)).map((e) => [e, toTicketCard(e)])]
+  const upcoming = pool.filter(([e]) => e.saleState !== 'ended')
+  const events = fullRows(upcoming.length ? upcoming : pool, 5, 10).map(([, card]) => card)
   const loading = homeLoading || (counting && !picked.length)
   if (error) return null // banner đầu trang đã báo lỗi
 
@@ -78,8 +80,11 @@ export default function CityExplorer() {
 
         {!loading && !countError && events.length === 0 && <EmptyNote className="mt-6">{t('Chưa có sự kiện nào ở thành phố này.')}</EmptyNote>}
         <div key={cityId} role="tabpanel" className="mt-6 grid animate-pop grid-cols-2 gap-5 md:grid-cols-3 lg:grid-cols-5 lg:gap-6">
-          {loading ? skeletonCards('square', 5) : events.map((e) => (
-            <SquareEventCard key={e.id} event={e} />
+          {loading ? skeletonCards('square', 5) : events.map((e, i) => (
+            // Máy tính bảng 3 cột: ẩn các thẻ lẻ ở hàng cuối
+            <div key={e.id} className={cn(events.length > 3 && i >= events.length - (events.length % 3) && 'md:max-lg:hidden')}>
+              <SquareEventCard event={e} />
+            </div>
           ))}
         </div>
       </Container>

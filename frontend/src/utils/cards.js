@@ -104,3 +104,9 @@ export function toScheduleItem(c, kind) {
     price: priceK(c),
   }
 }
+
+/** Cắt danh sách cho vừa các hàng đủ `cols` thẻ (tối đa `max`), để lưới không hở ô ở hàng cuối; chưa đủ một hàng thì giữ nguyên */
+export const fullRows = (list, cols, max = Infinity) => {
+  const n = Math.min(list.length, max)
+  return list.slice(0, n < cols ? n : n - (n % cols))
+}

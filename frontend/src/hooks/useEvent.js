@@ -56,7 +56,7 @@ export function useEvents(params) {
   return { events: state.events, loading: state.path !== path, error: state.error, reload }
 }
 
-/** Sự kiện mới do Ban tổ chức đăng (đã duyệt), mới duyệt trước */
+/** Sự kiện mới do Ban tổ chức đăng (đã duyệt), mới duyệt trước. Lấy dư vì nơi hiển thị còn bỏ các suất đã diễn */
 export function useCommunityEvents() {
-  return useEvents({ organizer: 1, sort: 'reviewed', limit: 12 }).events
+  return useEvents({ organizer: 1, sort: 'reviewed', limit: 60 }).events
 }

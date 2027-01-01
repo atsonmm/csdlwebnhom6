@@ -253,7 +253,7 @@
  },
  {
   "slug": "da-quang",
-  "event": "Dạ Quang",
+  "event": "Dạ Quang: Đêm Acoustic",
   "title": "Group of people in front of stage",
   "author": "Aditya Chinchure",
   "license": "Unsplash License",
@@ -271,7 +271,7 @@
  },
  {
   "slug": "anh-kim",
-  "event": "Ánh Kim",
+  "event": "Ánh Kim: Đêm Sài Gòn",
   "title": "People raising their hands during night time",
   "author": "Markus Zadina",
   "license": "Unsplash License",
@@ -358,5 +358,140 @@
   "license": "Unsplash License",
   "licenseUrl": "https://unsplash.com/license",
   "source": "https://unsplash.com/photos/lighted-candles-aN-zGYlxiCI"
+ },
+ {
+  "slug": "giai-dap-xe-ven-bien",
+  "event": "Giải Đạp Xe Ven Biển",
+  "title": "Lo mejor del ciclismo Uruguayo ",
+  "author": "Uruguay Ciclismo Total",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Lo_mejor_del_ciclismo_Uruguayo_.jpg"
+ },
+ {
+  "slug": "bong-ro-duong-pho-3x3",
+  "event": "Giải Bóng Rổ Đường Phố 3x3",
+  "title": "Basketball game, Đống Đa, Hanoi, May 2023",
+  "author": "Pdhadam",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Basketball_game,_%C4%90%E1%BB%91ng_%C4%90a,_Hanoi,_May_2023.jpg"
+ },
+ {
+  "slug": "ngay-hoi-chay-bo-thanh-pho",
+  "event": "Ngày Hội Chạy Bộ Thành Phố",
+  "title": "Maratón Medellín 2019",
+  "author": "Molowikico",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Marat%C3%B3n_Medell%C3%ADn_2019.jpg"
+ },
+ {
+  "slug": "workshop-pha-ca-phe-thu-cong",
+  "event": "Workshop Pha Cà Phê Thủ Công",
+  "title": "Brewing Single Serving Pour Over Coffee",
+  "author": "JoeSeyd",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Brewing_Single_Serving_Pour_Over_Coffee.jpg"
+ },
+ {
+  "slug": "workshop-lam-gom",
+  "event": "Workshop Làm Gốm Bàn Xoay",
+  "title": "Cantirer treballant el fang",
+  "author": "Guillem Boleda",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Cantirer_treballant_el_fang.jpg"
+ },
+ {
+  "slug": "cheo-kayak-vinh-xanh",
+  "event": "Chèo Kayak Vịnh Xanh",
+  "title": "Kayaking in Ha Long Bay 1",
+  "author": "Christophe95",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Kayaking_in_Ha_Long_Bay_1.jpg"
+ },
+ {
+  "slug": "hoi-sach-mua-xuan",
+  "event": "Hội Sách Mùa Xuân",
+  "title": "21a Festa do Livro da USP 01",
+  "author": "Joalpe",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:21a_Festa_do_Livro_da_USP_01.jpg"
+ },
+ {
+  "slug": "cho-hoa-ngay-tet",
+  "event": "Chợ Hoa Ngày Tết",
+  "title": "City Market Downtown - May 29 (4651305876)",
+  "author": "Mack Male from Edmonton, AB, Canada",
+  "license": "CC BY-SA 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+  "source": "https://commons.wikimedia.org/wiki/File:City_Market_Downtown_-_May_29_(4651305876).jpg"
+ },
+ {
+  "slug": "pho-am-thuc-dem",
+  "event": "Phố Ẩm Thực Đêm",
+  "title": "Ninh Kieu Night Market",
+  "author": "Christophe95",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Ninh_Kieu_Night_Market.jpg"
+ },
+ {
+  "slug": "giai-chay-dem-ho-tay-chang-1",
+  "event": "Giải chạy Đêm Hồ Tây: Chặng 1",
+  "title": "Marathon shoes",
+  "author": "Josiah Mackenzie from San Francisco, USA",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Marathon_shoes.jpg"
+ },
+ {
+  "slug": "dem-nhac-pho-len-den-so-truoc",
+  "event": "Đêm nhạc Phố Lên Đèn: Số Trước",
+  "title": "1.31.2013 Emma Hewitt At Sutra OC (8452749368)",
+  "author": "Tony Nungaray",
+  "license": "CC BY-SA 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+  "source": "https://commons.wikimedia.org/wiki/File:1.31.2013_Emma_Hewitt_At_Sutra_OC_(8452749368).jpg"
+ },
+ {
+  "slug": "liveshow-pho-bien-mua-1",
+  "event": "Liveshow Phố Biển: Mùa 1",
+  "title": "080812 US Army Band at Sylvan Theatre (2763410734)",
+  "author": "The United States Army Band",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+  "source": "https://commons.wikimedia.org/wiki/File:080812_US_Army_Band_at_Sylvan_Theatre_(2763410734).jpg"
+ },
+ {
+  "slug": "san-may-cau-dat-chuyen-thang-12",
+  "event": "Săn Mây Cầu Đất: Chuyến Tháng 12",
+  "title": "DSC3459 - Flickr - 藍山風",
+  "author": "藍山風",
+  "license": "CC BY-SA 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+  "source": "https://commons.wikimedia.org/wiki/File:DSC3459_-_Flickr_-_%E8%97%8D%E5%B1%B1%E9%A2%A8.jpg"
+ },
+ {
+  "slug": "kich-ngoi-nha-tren-doi-suat-dau-mua",
+  "event": "Kịch: Ngôi Nhà Trên Đồi (suất đầu mùa)",
+  "title": "August Osage County, 2023",
+  "author": "PBDramaworks",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:August_Osage_County,_2023.jpg"
+ },
+ {
+  "slug": "workshop-lam-nen-thom-lop-giang-sinh",
+  "event": "Workshop Làm Nến Thơm: Lớp Giáng Sinh",
+  "title": "Candle lighting a plate of oranges and smarties 2",
+  "author": "Janko Hoener",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Candle_lighting_a_plate_of_oranges_and_smarties_2.JPG"
  }
 ]

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { homeCards, useHome } from '@/hooks/useHome'
-import { toEventCard } from '@/utils/cards'
+import { fullRows, toEventCard } from '@/utils/cards'
 import { eventListPath } from '@/utils/eventFilter'
 import Button from '@/components/common/Button'
 import EmptyNote from '@/components/common/EmptyNote'
@@ -23,7 +23,7 @@ export default function FeaturedEvents() {
   const [tab, setTab] = useState('upcoming')
   const { sections, loading, error } = useHome()
   const key = tab === 'upcoming' ? 'featured-upcoming' : 'featured-new'
-  const cards = homeCards(sections, key).map((c) => toEventCard(c, key))
+  const cards = fullRows(homeCards(sections, key), 4).map((c) => toEventCard(c, key))
 
   if (error) return null // banner đầu trang đã báo lỗi
 
