@@ -12,8 +12,8 @@ nằm trong ràng buộc và khoá của PostgreSQL. Giao diện được kiểm
 \begin{tabular}{|p{4.2cm}|p{3.6cm}|p{5.6cm}|}
 \hline
 \textbf{Bộ test} & \textbf{Kết quả} & \textbf{Lệnh}\\\hline
-Backend (API và CSDL thật) & 1\,654 passed, 0 lỗi & \code{cd backend \&\& pytest}\\\hline
-Giao diện (Vitest) & 645 passed, 0 lỗi (95 file) & \code{cd frontend \&\& npm test}\\\hline
+Backend (API và CSDL thật) & 1\,658 passed, 0 lỗi & \code{cd backend \&\& pytest}\\\hline
+Giao diện (Vitest) & 648 passed, 0 lỗi (96 file) & \code{cd frontend \&\& npm test}\\\hline
 \end{tabular}
 \end{table}
 
@@ -48,7 +48,12 @@ Những điểm yếu tìm thấy và đã vá trong đợt này:
 \item hạn mức đếm riêng từng tiến trình: nay đếm chung trong bảng \code{rate\_counters}; mỗi tài khoản tải tối đa 200 MB ảnh;
 \item có log nhưng không ai được báo: nay gửi email khi một IP gây nhiều sự kiện bảo mật;
 \item image Docker có gói lỗi thời: đã nâng nginx và gói hệ thống, quét bằng Trivy không còn lỗ hổng mức cao nào đã có bản vá.
+\item không giới hạn request theo IP: nginx nay giới hạn số request và kết nối, đệm trang công khai 3 giây, cắt kết nối gửi nhỏ giọt.
 \end{itemize}
+\textbf{Thử quá tải} bằng k6 trên bản Docker ở máy phát triển (kịch bản \code{scripts/load}): khi một IP dội 200 kết nối, khách thường mở trang chủ
+từ 3,2 giây (trước khi sửa) còn dưới 1 mili giây (trung vị). Với 300 người cùng mua hạng vé còn 100 vé, hàng chờ cho 50 người vào mỗi lượt; đúng 100 người mua được, 200
+người nhận báo hết vé, không bán lố. DDoS từ hàng trăm IP vẫn cần dịch vụ chắn phía trước như Cloudflare.
+
 Nhóm cũng đã tăng mật khẩu tối thiểu lên 8 ký tự và chặn mật khẩu phổ biến, gửi liên kết đặt lại mật khẩu qua email thay vì ghi ra log (bản trên Azure gửi qua Gmail SMTP), và giới hạn 10 ảnh giới thiệu mỗi sự
 kiện. HTTPS và cổng mở của bản trên Azure được kiểm riêng ở mục~\ref{sec:bamay} và mục~\ref{sec:https}; bản này chỉ nhận TLS 1.2 và 1.3, và đã có bốn header bảo mật
 (\code{X-Content-Type-Options}, \code{X-Frame-Options}, \code{Referrer-Policy}, \code{Strict-Transport-Security}). Các bản vá đợt 2 (từ mục CSP trở xuống trong danh sách trên) đã thử
@@ -180,7 +185,7 @@ $\geq$ 8 truy vấn đủ kỹ thuật, $\geq$ 1 view dùng (M3) & 9 truy vấn,
 Transaction, rollback, đồng thời 2 kết nối (M4) & test rollback giữa chừng, 9 kịch bản hai kết nối -- Bảng~\ref{tab:tranhchap} & Đạt\\\hline
 Chỉ mục + EXPLAIN trước/sau (M4) & 2 chỉ mục, Q1 nhanh $\sim$180 lần -- Bảng~\ref{tab:explain} & Đạt\\\hline
 Migration có dữ liệu, sao lưu/khôi phục (M5) & 0006 có biên bản; khôi phục khớp số dòng và checksum & Đạt\\\hline
-Kiểm thử tự động (M5) & 1\,654 + 645 test -- Bảng~\ref{tab:kiemthu} & Đạt\\\hline
+Kiểm thử tự động (M5) & 1\,658 + 648 test -- Bảng~\ref{tab:kiemthu} & Đạt\\\hline
 3 VM + Docker (bắt buộc) & ba máy ảo Azure, CSDL không mở ra Internet -- Bảng~\ref{tab:bamay} & Đạt\\\hline
 Không dữ liệu giả trên giao diện & mọi màn hình đọc API & Đạt\\\hline
 Điểm cộng: LaTeX & báo cáo này (XeLaTeX, nộp kèm mã nguồn) & Đạt\\\hline

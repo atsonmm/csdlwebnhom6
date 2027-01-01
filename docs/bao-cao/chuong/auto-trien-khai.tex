@@ -289,3 +289,16 @@ Tên miền phải trỏ tới IP công khai thì SePay mới gọi được web
 
 Huỷ sự kiện chỉ đổi trạng thái trong hệ thống, không tự chuyển tiền lại cho khách.
 
+\subsection{K. Ngày đông khách và khi bị tấn công}
+\textbf{Trước giờ mở bán:} Ban tổ chức đặt \textquotedbl{}Số người mua cùng lúc\textquotedbl{} của sự kiện (mặc định 50). Mọi người còn lại tự vào hàng chờ.
+
+\textbf{Web đang chậm, tìm IP dội nhiều nhất} (máy frontend):
+
+\begin{Verbatim}[breaklines=true,breakanywhere=true,fontsize=\scriptsize,frame=single,framesep=2mm]
+docker compose logs --since 5m frontend | grep -oE '[0-9]+(\.[0-9]+){3} - ' | sort | uniq -c | sort -rn | head
+\end{Verbatim}
+\begin{itemize}[nosep]
+\item Một vài IP: nginx đã tự trả 429. Muốn chặn hẳn thì vào Azure $\rightarrow$ Network security group của máy frontend $\rightarrow$ thêm luật \emph{Deny} cho IP đó, số ưu tiên nhỏ hơn luật mở cổng 443.
+\item Hàng trăm IP (DDoS): giới hạn theo IP không đủ. Khi bảo vệ đồ án, tạm chỉ cho IP của phòng học vào cổng 80/443 bằng luật Azure. Lâu dài, mua tên miền riêng và đặt sau Cloudflare; \texttt{duckdns.org} không dùng được với Cloudflare vì nhóm không quản lý máy chủ tên miền. Khi đó phải cấu hình \texttt{real\_\allowbreak{}ip} cho nginx, nếu không mọi khách bị tính chung một IP.
+\item Mức giới hạn nằm ở \texttt{frontend/\allowbreak{}nginx/\allowbreak{}00-limits.conf}. Cả lớp chung một Wi-Fi là một IP; nếu khách thật bị báo \textquotedbl{}thao tác quá nhanh\textquotedbl{} thì tăng \texttt{rate} rồi build lại frontend.
+\end{itemize}

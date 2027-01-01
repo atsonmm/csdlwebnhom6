@@ -18,7 +18,7 @@ Theo yêu cầu minh bạch của học phần CSDL Web. Công cụ: \textbf{Cla
 \end{itemize}
 \section{AI đã hỗ trợ những gì}
 {\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.15}
-\begin{longtable}{@{}p{0.165\linewidth}p{0.402\linewidth}p{0.402\linewidth}@{}}
+\begin{longtable}{@{}p{0.169\linewidth}p{0.400\linewidth}p{0.400\linewidth}@{}}
 \toprule
 \textbf{Hạng mục} & \textbf{Vai trò của AI} & \textbf{Nhóm kiểm soát / tự làm} \\ \midrule \endhead
 \textbf{Thiết kế CSDL \& migration} & Đề xuất lược đồ PostgreSQL và ràng buộc: CHECK, khoá ngoại nhiều cột, UNIQUE. Viết migration Alembic 0001–0008, gồm kiểm tra dữ liệu cũ và đếm dòng trước/sau khi chạy trên CSDL đã có dữ liệu & Chọn mô hình nghiệp vụ, duyệt từng ràng buộc, quyết định khi nào chạy migration trên CSDL dev \\
@@ -34,6 +34,7 @@ Theo yêu cầu minh bạch của học phần CSDL Web. Công cụ: \textbf{Cla
 \textbf{Rà soát theo thông báo đồ án (2026-11-23)} & Đối chiếu repo với từng mục của thông báo, sinh lại ERD (29 bảng), nâng CSDL lớn lên migration 0025 và đo lại EXPLAIN, thêm test rollback khi đặt vé, test hạ / nâng toàn bộ migration, sinh tin bán lại trong dữ liệu lớn, xuất OpenAPI, soạn hướng dẫn commit vòng 12 & Nhóm quyết định việc nào làm, đọc lại và tự commit; số đo đều do lệnh thật chạy ra \\
 \textbf{Kiểm thử bảo mật (2026-12-19)} & Tấn công thử ứng dụng theo checklist pentest của thầy (18 nhóm, 35 lỗ hổng tối thiểu), vá các điểm yếu tìm thấy, viết \texttt{tests/\allowbreak{}test\_\allowbreak{}pentest.py} và biên bản \texttt{docs/\allowbreak{}KIEM\_\allowbreak{}THU\_\allowbreak{}BAO\_\allowbreak{}MAT.md} & Nhóm đã chốt: mật khẩu 8 ký tự, gửi email đặt lại mật khẩu, tối đa 10 ảnh mỗi sự kiện. Nhóm cần đọc lại các bản vá \\
 \textbf{Rà soát trang Quản trị và pentest đợt 2 (2027-01-01)} & Tìm và sửa lỗi trang Quản trị; đối chiếu lại checklist pentest, kiểm tra chỉ đọc trên web thật; viết xác thực 2 lớp, hạn mức dùng chung, cảnh báo qua email, giới hạn dung lượng ảnh (migration 0037), CSP; viết test, cập nhật biên bản và báo cáo; tự commit và push lên nhánh riêng & Nhóm yêu cầu phạm vi. Nhóm cần đọc lại mã, duyệt PR, sao lưu CSDL rồi tự triển khai \\
+\textbf{Chống DoS và quá tải (2027-01-01)} & Giới hạn request theo IP và bộ nhớ đệm ở nginx, thời hạn câu lệnh SQL, tự thử lại khi máy chủ bận, kịch bản thử tải \texttt{scripts/\allowbreak{}load/\allowbreak{}}; đo trên bản Docker cục bộ; tự commit và push lên nhánh riêng & Nhóm yêu cầu phạm vi. Nhóm cần đọc lại mã, duyệt PR và kiểm trên máy chủ thật \\
 \textbf{Dữ liệu demo (2026-12-19)} & Công cụ dời ngày sự kiện cũ (\texttt{app/\allowbreak{}refresh\_\allowbreak{}dates.py}), tìm ảnh có giấy phép mở trên Wikimedia Commons cho 44 sự kiện (\texttt{app/\allowbreak{}seed\_\allowbreak{}images.py}), trang ghi nguồn ảnh \texttt{/\allowbreak{}nguon-anh} & Nhóm yêu cầu ưu tiên ảnh Việt Nam và đổi các ảnh có ca sĩ thật \\
 \textbf{Giao diện} & Bản khung (wireframe) ban đầu. Sửa \texttt{QrCode.jsx} để sinh mã QR thật, quét được ở cổng soát vé & \textbf{Nhóm tự viết giao diện chính thức} theo Figma và theo hợp đồng API trong guide \\
 \bottomrule
