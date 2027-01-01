@@ -71,7 +71,7 @@ function Row({ tx, onDone }) {
         {!open && <Stamp tone="forest">{RESOLVED[tx.resolution] || 'Đã ra vé'}</Stamp>}
         {open && !mode && (
           <div className="flex gap-2">
-            <Button size="sm" variant="light" className="text-ok" onClick={() => setMode('refunded')}>
+            <Button size="sm" variant="accent" onClick={() => setMode('refunded')}>
               Đã hoàn tiền…
             </Button>
             <Button size="sm" variant="light" onClick={() => setMode('ignored')}>

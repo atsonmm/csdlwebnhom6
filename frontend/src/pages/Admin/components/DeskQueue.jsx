@@ -101,7 +101,7 @@ function Row({ it, onPreview, onDecideEvent, onGo }) {
     title = `Tin bán lại ${l.id} · ${l.eventTitle}`
     sub = `${formatVND(l.price)} = ${Math.round((l.price / l.facePrice) * 100)}% giá gốc · ${l.qty} vé · ${l.sellerName}`
     actions = (
-      <Button size="sm" variant="light" className="text-danger" onClick={() => onGo('orders', 'listings')}>
+      <Button size="sm" variant="dangerLight" onClick={() => onGo('orders', 'listings')}>
         Xem & gỡ tin
       </Button>
     )

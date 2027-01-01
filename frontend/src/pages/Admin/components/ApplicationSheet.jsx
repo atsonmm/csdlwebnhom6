@@ -108,7 +108,7 @@ function Decision({ a, onDecided }) {
           <Button variant="accent" className="w-full" onClick={() => setApproving(true)}>
             Duyệt hồ sơ
           </Button>
-          <Button variant="light" className="w-full" disabled={busy} onClick={() => setRejecting(true)}>
+          <Button variant="dangerLight" className="w-full" disabled={busy} onClick={() => setRejecting(true)}>
             Trả lại…
           </Button>
           <p className="text-xs text-muted">Người đăng ký nhận kết quả qua email.</p>
