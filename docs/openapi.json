@@ -3649,7 +3649,7 @@
     },
     "/api/chatbot": {
       "post": {
-        "description": "{reply, mode: \"ai\" | \"offline\", tools: [công cụ đã gọi]}",
+        "description": "{reply, mode: \"ai\" | \"offline\", tools: [công cụ đã gọi], events: [{slug, title, city, start, minPrice}] tối đa 3 thẻ}",
         "operationId": "chat_api_chatbot_post",
         "requestBody": {
           "content": {

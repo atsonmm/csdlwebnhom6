@@ -49,6 +49,12 @@ def test_guest_can_search_events(api):
     assert LIST["title"] in r["reply"] and r["mode"] == "offline"
 
 
+def test_reply_carries_cards_of_named_events(api):
+    r = ask(api, f"tìm sự kiện {LIST['title']}")
+    card = next(e for e in r["events"] if e["slug"] == LIST["slug"])
+    assert set(card) == {"slug", "title", "city", "start", "minPrice"} and len(r["events"]) <= 3
+
+
 def test_availability_question_lists_tiers(api):
     r = ask(api, f"{LIST['title']} còn vé không?")
     assert "còn" in r["reply"] or "hết vé" in r["reply"]
@@ -283,3 +289,15 @@ def test_model_knows_today_and_the_fixed_part_is_cached(api, monkeypatch):
 def test_markdown_marks_are_removed_from_the_answer(api, monkeypatch):
     use_fake(monkeypatch, [[say("## Vé còn lại\n* **SVIP A:** hết vé\n- `VIP B`: 134")]])
     assert ask(api, "còn vé không?")["reply"] == "Vé còn lại\n- SVIP A: hết vé\n- VIP B: 134"
+
+
+# ------------------------------------------------------------------ thẻ sự kiện dưới câu trả lời
+def test_general_event_question_lists_upcoming(api):
+    r = ask(api, "Có sự kiện nào hay?")
+    assert r["tools"] == ["search_events"] and 1 <= len(r["events"]) <= 3
+
+
+def test_cards_only_for_events_the_reply_names():
+    rows = [{"slug": s, "title": t, "city": "Hà Nội", "start": "2027-01-16T19:30:00+07:00", "min_price": 1} for s, t in (("a", "Đêm Nhạc"), ("b", "Kịch"))]
+    assert [e["slug"] for e in chatbot.Reply("Có đêm nhạc đó bạn.", "ai", [], rows + rows).json()["events"]] == ["a"]
+    assert chatbot.Reply("Giữ chỗ 15 phút.", "ai", ["policy"]).json()["events"] == []

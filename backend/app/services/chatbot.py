@@ -12,7 +12,7 @@ Nguyên tắc an toàn (mục "Kiểm chứng và an toàn" của đề tài):
 import json
 import logging
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta, timezone
 
 from sqlalchemy.orm import Session
@@ -29,6 +29,7 @@ log = logging.getLogger("ticketnow.chatbot")
 MAX_LEN = 300  # độ dài tối đa một câu hỏi
 MAX_HISTORY = 6  # số lượt hội thoại trước được gửi kèm
 MAX_TOKENS = 2000  # trần token trả lời mỗi lần gọi (gồm cả phần suy nghĩ của mô hình)
+MAX_CARDS = 3  # số thẻ sự kiện tối đa dưới một câu trả lời
 MAX_ROUNDS = 5  # số vòng gọi công cụ tối đa cho một câu hỏi
 LOGIN_HINT = "Bạn cần đăng nhập để xem thông tin này."
 ORDER_CODE = re.compile(r"\btn[a-z0-9]{6,10}\b")  # sau normalize_vi đã là chữ thường
@@ -104,11 +105,14 @@ def t_upcoming_tickets(db: Session, user: User | None, args: dict) -> dict:
                         key=lambda x: x["start"], default=None)}
 
 
+def _event_row(e) -> dict:
+    return {"slug": e.slug, "title": e.title, "city": e.city, "start": e.start, "min_price": e.min_price}
+
+
 def t_search_events(db: Session, user: User | None, args: dict) -> dict:
     q = str(args.get("query", ""))[:100]
     events = catalog.list_events(db, q=q, limit=5, upcoming=True)
-    return {"events": [{"slug": e.slug, "title": e.title, "city": e.city, "start": e.start, "min_price": e.min_price}
-                       for e in events]}
+    return {"events": [_event_row(e) for e in events]}
 
 
 def t_event_availability(db: Session, user: User | None, args: dict) -> dict:
@@ -186,9 +190,18 @@ class Reply:
     text: str
     mode: str  # "ai" | "offline"
     tools: list[str]
+    found: list[dict] = field(default_factory=list)  # sự kiện công cụ search_events đã trả
 
     def json(self) -> dict:
-        return {"reply": self.text, "mode": self.mode, "tools": self.tools}
+        return {"reply": self.text, "mode": self.mode, "tools": self.tools, "events": self._cards()}
+
+    def _cards(self) -> list[dict]:
+        """Thẻ sự kiện dưới câu trả lời: chỉ sự kiện thật từ CSDL và có được nhắc tên trong câu trả lời"""
+        text, seen = self.text.casefold(), {}
+        for e in self.found:
+            if e["title"].casefold() in text:
+                seen[e["slug"]] = {"slug": e["slug"], "title": e["title"], "city": e["city"], "start": e["start"], "minPrice": e["min_price"]}
+        return list(seen.values())[:MAX_CARDS]
 
 
 # ----------------------------------------------------------------------------- chế độ AI
@@ -220,6 +233,7 @@ def _ai_answer(db: Session, user: User | None, message: str, history: list[dict]
     client = _make_client()
     messages = [*history, {"role": "user", "content": message}]
     used: list[str] = []
+    found: list[dict] = []
     for _ in range(MAX_ROUNDS):
         resp = client.messages.create(model=settings.chatbot_model, max_tokens=MAX_TOKENS, system=_system(), tools=TOOLS,
                                       messages=messages, output_config={"effort": "low"})
@@ -228,13 +242,16 @@ def _ai_answer(db: Session, user: User | None, message: str, history: list[dict]
         calls = [b for b in resp.content if b.type == "tool_use"]
         if resp.stop_reason != "tool_use" or not calls:
             text = "".join(b.text for b in resp.content if b.type == "text")
-            return Reply(_plain(text) or "Mình chưa có câu trả lời phù hợp.", "ai", used)
+            return Reply(_plain(text) or "Mình chưa có câu trả lời phù hợp.", "ai", used, found)
         messages.append({"role": "assistant", "content": resp.content})  # giữ nguyên khối (kể cả thinking)
         results = []
         for c in calls:
             used.append(c.name)
+            out = _run_tool(db, user, c.name, c.input)
+            if c.name == "search_events":
+                found += out.get("events", [])
             results.append({"type": "tool_result", "tool_use_id": c.id,
-                            "content": json.dumps(_run_tool(db, user, c.name, c.input), ensure_ascii=False, default=str, separators=(",", ":"))})
+                            "content": json.dumps(out, ensure_ascii=False, default=str, separators=(",", ":"))})
         messages.append({"role": "user", "content": results})
     return Reply("Mình chưa xử lý xong yêu cầu này, bạn thử hỏi cụ thể hơn nhé.", "ai", used)
 
@@ -250,8 +267,8 @@ def _has(msg: str, *words: str) -> bool:
 
 def _find_events(db: Session, msg: str):
     words = [w for w in re.findall(r"[a-z0-9]+", msg) if w not in _STOP and len(w) > 1]
-    if not words:
-        return []
+    if not words:  # "Có sự kiện nào hay?": hỏi chung thì kể các sự kiện sắp diễn
+        return catalog.list_events(db, limit=5, upcoming=True) if "su kien" in msg else []
     found = catalog.list_events(db, q=" ".join(words), limit=5, upcoming=True)
     for w in sorted(set(words), key=len, reverse=True):
         if found:
@@ -311,7 +328,8 @@ def _offline_answer(db: Session, user: User | None, message: str) -> Reply:
                                                        for t in r["tiers"]) + ".")
     if events:
         used.append("search_events")
-        return done("Mình tìm được: " + "; ".join(f"{e.title} ({e.city}, {e.start[:10]}, từ {_money(e.min_price)})" for e in events[:5]) + ".")
+        text = "Mình tìm được: " + "; ".join(f"{e.title} ({e.city}, {e.start[:10]}, từ {_money(e.min_price)})" for e in events[:5]) + "."
+        return Reply(text, "offline", used, [_event_row(e) for e in events])
     return done("Mình có thể giúp: tra đơn (kèm mã đơn), xem vé sắp diễn, tìm sự kiện, xem còn vé không, chính sách giữ chỗ / hoàn / "
                 "bán lại; Ban tổ chức và Admin hỏi được doanh thu. Bạn hỏi cụ thể hơn nhé.")
 
