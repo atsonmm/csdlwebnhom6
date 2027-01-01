@@ -14,6 +14,7 @@ from app.models.catalog import Category
 from app.models.locations import Province
 from app.models.users import Organizer, User
 from app.services import admin_tools
+from app.services.catalog import _escape_like
 from app.services.manage import image_url, validated_payout
 from app.utils.textnorm import has_words, normalize_vi
 from app.utils.timefmt import iso_vn
@@ -155,11 +156,11 @@ def admin_list(db: Session, status: str, q: str) -> dict:
     if status not in STATUSES:
         raise HTTPException(400, "Trạng thái không hợp lệ")
     stmt = select(App, User).join(User, User.id == App.user_id).where(App.status == status)
-    text = " ".join((q or "").split())[:80].replace("%", "").replace("_", "")
+    text = " ".join((q or "").split())[:80]
     if text:
-        like = f"%{text}%"
-        stmt = stmt.where(or_(App.org_name.ilike(like), App.contact_name.ilike(like), App.email.ilike(like),
-                              App.phone.ilike(like), App.tax_code.ilike(like)))
+        like = f"%{_escape_like(text)}%"
+        stmt = stmt.where(or_(*(col.ilike(like, escape="\\") for col in (
+            App.org_name, App.contact_name, App.email, App.phone, App.tax_code))))
     order = (App.id,) if status == "pending" else (App.decided_at.desc(), App.id.desc())
     rows = db.execute(stmt.order_by(*order).limit(LIST_MAX)).all()
     history = _history(db, {a.user_id for a, _ in rows})

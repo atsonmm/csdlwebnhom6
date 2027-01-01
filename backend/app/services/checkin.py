@@ -143,8 +143,11 @@ def lookup(db: Session, raw_code: Any) -> dict:
         raise HTTPException(400, BAD_CODE)
     ticket, order, ev, starts_at, tier_name, seat = _find(db, code, None)
     org = db.get(Organizer, ev.organizer_id) if ev.organizer_id is not None else None
+    from app.services.resale import locked_codes  # import muộn: resale dùng manage
+
     return {
-        "ticket": _ticket_json(ticket, order, ev, starts_at, tier_name, seat, ticket.checked_in_at),
+        "ticket": _ticket_json(ticket, order, ev, starts_at, tier_name, seat, ticket.checked_in_at)
+        | {"transferredAt": iso_vn(ticket.transferred_at), "listed": bool(locked_codes(db, [code]))},
         "order": {"id": order.id, "status": order.status, "total": order.total, "createdAt": iso_vn(order.created_at),
                   "buyerName": order.buyer_name, "buyerEmail": order.buyer_email},
         "event": {"id": ev.id, "title": ev.title, "slug": ev.slug, "status": ev.status,
