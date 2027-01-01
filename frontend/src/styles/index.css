@@ -130,6 +130,26 @@
   }
 }
 
+/* In: trang có khối data-print-area thì chỉ in khối đó, bỏ menu, chân trang và mọi thứ xung quanh */
+@media print {
+  body:has([data-print-area]) *:not([data-print-area], [data-print-area] *, :has([data-print-area])) {
+    display: none !important;
+  }
+  body:has([data-print-area]),
+  body :has([data-print-area]) {
+    display: block;
+    width: auto;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    background: none;
+  }
+  [data-print-area] {
+    border: 0 !important;
+    padding: 0 !important;
+  }
+}
+
 /* ==========================================================================
    ĐIỆN THOẠI — vùng an toàn (tai thỏ, thanh cử chỉ), vùng chạm 44px, chặn kéo-giãn
    ========================================================================== */
