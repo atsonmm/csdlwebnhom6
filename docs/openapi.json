@@ -190,6 +190,16 @@
         "title": "CheckinIn",
         "type": "object"
       },
+      "CodeIn": {
+        "properties": {
+          "code": {
+            "default": "",
+            "title": "Code"
+          }
+        },
+        "title": "CodeIn",
+        "type": "object"
+      },
       "ConfirmIn": {
         "description": "Thanh toán đơn đang giữ chỗ: người mua (bỏ trống = dùng người mua đã lưu ở bước câu hỏi), phương thức, mã giảm giá",
         "properties": {
@@ -3667,6 +3677,46 @@
         "summary": "Reset",
         "tags": [
           "Tài khoản"
+        ]
+      }
+    },
+    "/api/auth/verify-email": {
+      "post": {
+        "description": "Xác minh email: không kèm `code` → 202 {codeSent}, gửi mã 6 số (hạn 10 phút, 5 lần thử); kèm `code` đúng → {user}",
+        "operationId": "verify_email_api_auth_verify_email_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CodeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Verify Email",
+        "tags": [
+          "Trang cá nhân"
         ]
       }
     },

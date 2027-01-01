@@ -13,6 +13,7 @@ class User(Base):
         CheckConstraint("role IN ('customer','organizer','admin')", name="ck_users_role"),
         CheckConstraint("email IS NOT NULL OR phone IS NOT NULL", name="ck_users_contact"),
         CheckConstraint("locked_at IS NOT NULL OR locked_reason IS NULL", name="ck_users_locked_reason"),
+        CheckConstraint("email_verified_at IS NULL OR email IS NOT NULL", name="ck_users_email_verified"),
         CheckConstraint("gender IN ('male','female','other')", name="ck_users_gender"),
     )
 
@@ -31,6 +32,8 @@ class User(Base):
     avatar_url: Mapped[str | None] = mapped_column(Text)
     birth_date: Mapped[date | None] = mapped_column(Date)
     gender: Mapped[str | None] = mapped_column(String(6))
+    # Chủ tài khoản đã chứng minh đọc được hộp thư này; đổi email thì về NULL (migration 0039)
+    email_verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 class UserSession(Base):

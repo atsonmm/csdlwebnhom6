@@ -89,6 +89,7 @@ def test_existing_password_account_needs_password_to_link(c, auth_db):
 def test_google_account_has_no_password_until_reset(c, monkeypatch):
     """Tạo bằng Google: trang cá nhân ẩn phần đổi mật khẩu (hasPassword = false); muốn có mật khẩu thì dùng Quên mật khẩu"""
     post(c, token())
+    assert c.get("/api/auth/me").json()["user"]["emailVerified"] is True  # Google đã xác minh email
     assert c.get("/api/auth/profile").json()["user"]["hasPassword"] is False
     for guess in ("", PASSWORD):  # chưa có mật khẩu: không đoán được, cũng không đổi được
         assert c.post("/api/auth/login", json={"identifier": "an@x.vn", "password": guess}).status_code in (400, 401)

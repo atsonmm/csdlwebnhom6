@@ -1157,5 +1157,13 @@
   "Chưa đọc": "Unread",
   "Đánh dấu đã đọc tất cả": "Mark all as read",
   "Bạn chưa có thông báo nào.": "You have no notifications yet.",
-  "Chưa tải được thông báo, bạn thử lại sau nhé.": "Couldn't load notifications. Please try again later."
+  "Chưa tải được thông báo, bạn thử lại sau nhé.": "Couldn't load notifications. Please try again later.",
+  "Xác minh email": "Verify email",
+  "Xác minh ngay": "Verify now",
+  "Đã xác minh": "Verified",
+  "Chưa xác minh": "Not verified",
+  "Đã xác minh email": "Email verified",
+  "Xác nhận": "Confirm",
+  "Tắt lời nhắc": "Dismiss reminder",
+  "Email {{email}} chưa được xác minh. Vé và thông báo gửi tới email này, bạn kiểm tra giúp nhé.": "{{email}} isn't verified yet. Your tickets and notices go to this address, so please check it's right."
 }

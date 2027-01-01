@@ -124,6 +124,12 @@ def email_changed(db: Session, old: str | None, new: str | None) -> list[EmailMe
                  [("Email mới", new)] if new else [], note="Nếu không phải bạn thực hiện, hãy liên hệ hỗ trợ ngay.")
 
 
+def verify_code(email: str, code: str, minutes: int) -> list[EmailMessage]:
+    """Mã xác minh email. Địa chỉ này chưa chắc là của người yêu cầu nên không kèm tên hay thông tin nào của tài khoản"""
+    return _mail(email, "Mã xác minh email TicketNow", f"Nhập mã này trên TicketNow để xác minh email của bạn. Mã có hiệu lực {minutes} phút.",
+                 code=code, note="Nếu bạn không yêu cầu, hãy bỏ qua email này và không đưa mã cho ai.")
+
+
 MONEY_STEPS = {"withdraw": "rút tiền bán vé", "resale_withdraw": "rút tiền bán lại vé", "payout": "đổi tài khoản nhận tiền"}
 
 

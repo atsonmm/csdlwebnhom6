@@ -137,7 +137,8 @@ def google(body: GoogleIn, request: Request, response: Response, db: Session, li
         else:
             name = " ".join(info["name"].split())[:80]
             user = User(name=name if len(name) >= 2 else ident["email"].split("@")[0][:80].ljust(2, "_"), email=ident["email"],
-                        google_sub=info["sub"], password_hash=NO_PASSWORD)  # muốn có mật khẩu thì dùng "Quên mật khẩu"
+                        google_sub=info["sub"], password_hash=NO_PASSWORD,
+                        email_verified_at=datetime.now(timezone.utc))  # muốn có mật khẩu thì dùng "Quên mật khẩu"
             db.add(user)
             created = True
     if user.locked_at is not None:
@@ -169,6 +170,7 @@ def _link_google(user: User, sub: str, password: str, request: Request, limiter:
         raise HTTPException(401, WRONG_PASSWORD)
     limiter.clear(key)
     user.google_sub = sub
+    user.email_verified_at = user.email_verified_at or datetime.now(timezone.utc)
 
 
 def forgot(body: ForgotIn, request: Request, db: Session, tasks: BackgroundTasks) -> dict:
@@ -226,6 +228,8 @@ def reset(body: ResetIn, response: Response, db: Session, tasks: BackgroundTasks
     # Cùng giao dịch: đổi mật khẩu, đăng xuất mọi thiết bị, tạo phiên mới
     user = db.get(User, user_id)
     user.password_hash = hash_password(password)
+    if user.email:  # liên kết chỉ gửi tới email của tài khoản, mở được tức là đọc được hộp thư
+        user.email_verified_at = user.email_verified_at or now
     db.execute(delete(UserSession).where(UserSession.user_id == user.id))
     create_session(db, response, user.id)
     db.commit()

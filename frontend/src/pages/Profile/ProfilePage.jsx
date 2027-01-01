@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import Avatar from '@/components/auth/Avatar'
 import LoginGate from '@/components/auth/LoginGate'
 import { TextField } from '@/components/auth/fields'
+import { useVerifyEmail } from '@/components/auth/VerifyEmail'
 import Button from '@/components/common/Button'
 import Container from '@/components/common/Container'
 import { useToast } from '@/components/common/Toast'
@@ -88,7 +89,7 @@ const formOf = (u) => ({ name: u.name || '', email: u.email || '', phone: u.phon
 const today = () => new Date().toLocaleDateString('sv-SE') // YYYY-MM-DD theo giờ máy
 
 /** Ô nhập có nhãn phía trên; locked = email Google, không đổi được */
-function Field({ locked, ...props }) {
+function Field({ locked, note, ...props }) {
   const { t } = useTranslation()
   return (
     <div className="o-nhap">
@@ -97,7 +98,22 @@ function Field({ locked, ...props }) {
         {locked && <CircleCheck className="absolute bottom-3.5 right-3 size-5 text-ok" aria-hidden />}
       </div>
       {locked && <p className="mt-1.5 text-xs text-muted">{t('Email đã được Google xác minh nên không đổi được.')}</p>}
+      {!locked && note}
     </div>
+  )
+}
+
+/** Trạng thái xác minh của email đã lưu, nằm dưới ô Email */
+function EmailStatus({ verified, busy, onVerify }) {
+  const { t } = useTranslation()
+  if (verified) return <p className="mt-1.5 flex items-center gap-1.5 text-xs font-semibold text-ok"><CircleCheck className="size-4" aria-hidden />{t('Đã xác minh')}</p>
+  return (
+    <p className="flex flex-wrap items-center gap-x-3 text-xs">
+      <span className="font-semibold text-danger">{t('Chưa xác minh')}</span>
+      <button type="button" disabled={busy} onClick={onVerify} className="min-h-11 font-semibold text-accent underline underline-offset-4 disabled:text-muted">
+        {busy ? t('Đang gửi…') : t('Xác minh ngay')}
+      </button>
+    </p>
   )
 }
 
@@ -156,6 +172,7 @@ export default function ProfilePage() {
   const [pwError, setPwError] = useState({}) // lỗi hiện ngay dưới ô sai
   const [emailPw, setEmailPw] = useState('')
   const [busy, setBusy] = useState('')
+  const verify = useVerifyEmail(() => setData((d) => ({ ...d, user: { ...d.user, emailVerified: true } })))
 
   const load = useCallback(() => {
     api('/auth/profile')
@@ -181,7 +198,7 @@ export default function ProfilePage() {
       setData(d)
       setForm(formOf(d.user))
       setEmailPw('')
-      updateUser({ ...user, name: d.user.name, email: d.user.email, phone: d.user.phone })
+      updateUser({ ...user, name: d.user.name, email: d.user.email, phone: d.user.phone, emailVerified: d.user.emailVerified })
       toast(t('Đã lưu thông tin cá nhân'))
     } catch (err) {
       toast(err.message)
@@ -218,7 +235,8 @@ export default function ProfilePage() {
             <p className="text-center text-sm text-muted">{t('Thông tin chính xác giúp bạn mua vé nhanh hơn và xác thực vé khi cần.')}</p>
             <Field label="Họ và tên" autoComplete="name" value={form.name} onChange={set('name')} />
             <Field label="Số điện thoại" type="tel" autoComplete="tel" value={form.phone} onChange={set('phone')} />
-            <Field label="Email" type="email" autoComplete="email" locked={data.user.emailLocked} value={form.email} onChange={set('email')} />
+            <Field label="Email" type="email" autoComplete="email" locked={data.user.emailLocked} value={form.email} onChange={set('email')}
+              note={data.user.email && form.email.trim().toLowerCase() === data.user.email && <EmailStatus verified={data.user.emailVerified} busy={verify.busy} onVerify={verify.start} />} />
             {emailChanged(form, data.user) && (
               <div className="space-y-1.5">
                 <TextField showLabel label="Mật khẩu hiện tại để đổi email" type="password" autoComplete="current-password" value={emailPw} onChange={(e) => setEmailPw(e.target.value)} />
@@ -240,6 +258,7 @@ export default function ProfilePage() {
             <Button type="submit" variant="accent" className="w-full" disabled={busy === 'profile'}>{busy === 'profile' ? t('Đang lưu…') : t('Lưu thay đổi')}</Button>
           </form>
           </Box>
+          {verify.dialog}
 
           <div className="mt-6 space-y-6">
             {/* Tài khoản tạo bằng Google không có mật khẩu → không hiện phần đổi mật khẩu */}

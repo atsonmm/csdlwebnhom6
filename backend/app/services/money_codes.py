@@ -10,6 +10,7 @@ import logging
 import secrets
 from collections.abc import Callable
 from datetime import datetime, timedelta, timezone
+from email.message import EmailMessage
 from typing import Any, NamedTuple
 
 from fastapi import HTTPException
@@ -28,6 +29,7 @@ log = logging.getLogger(__name__)
 TTL = timedelta(minutes=10)
 RESEND = timedelta(seconds=30)
 MAX_TRIES = 5
+VERIFY = "verify_email"
 NO_EMAIL = "Tài khoản chưa có email để nhận mã xác nhận. Hãy thêm email ở Trang cá nhân rồi quay lại"
 SEND_FAILED = "Không gửi được email chứa mã xác nhận. Vui lòng thử lại sau ít phút"
 DEAD = "Mã đã hết hạn hoặc bị nhập sai quá nhiều lần. Hãy bấm gửi lại mã"
@@ -84,7 +86,8 @@ def _use(db: Session, user_id: int, purpose: str, code_hash: str, payload: str) 
         raise HTTPException(400, CHANGED)
 
 
-def _send(db: Session, user_id: int, email: str | None, purpose: str, done: Done, payload: str) -> dict:
+def _send(db: Session, user_id: int, email: str | None, purpose: str, payload: str, compose: Callable[[str, int], list[EmailMessage]]) -> dict:
+    """compose(mã, số phút còn hạn) → email chứa mã"""
     if not email:
         raise HTTPException(409, NO_EMAIL)
     ready = mailer.configured()
@@ -96,14 +99,14 @@ def _send(db: Session, user_id: int, email: str | None, purpose: str, done: Done
     if last is not None and last > now - RESEND:
         wait = int((last + RESEND - now).total_seconds()) + 1
         raise HTTPException(429, f"Vui lòng chờ {wait} giây rồi lấy mã mới")
-    money_code_quota.hit(str(user_id))
+    money_code_quota.hit(f"{purpose}|{user_id}" if purpose == VERIFY else str(user_id))  # xác minh email không ăn vào lượt rút tiền
     code = new_code()
     values = {"code_hash": _sha(user_id, purpose, code), "payload_hash": payload, "attempts": 0, "created_at": now, "expires_at": now + TTL}
     db.execute(insert(MoneyCode).values(user_id=user_id, purpose=purpose, **values)
                .on_conflict_do_update(index_elements=["user_id", "purpose"], set_=values))
     db.commit()  # trả kết nối CSDL trước khi gửi email
     minutes = int(TTL.total_seconds() // 60)
-    if ready and not mailer.send_all(notify.money_code(email, purpose, code, minutes, done.bank_name, done.account_no, done.holder, done.amount)):
+    if ready and not mailer.send_all(compose(code, minutes)):
         db.execute(delete(MoneyCode).where(MoneyCode.user_id == user_id, MoneyCode.purpose == purpose,
                                            MoneyCode.code_hash == values["code_hash"]))
         db.commit()
@@ -125,7 +128,30 @@ def guard(db: Session, user: User, purpose: str, code: Any, action: Callable[[],
             db.commit()
             return done.result, True
         db.rollback()  # lần này chỉ kiểm điều kiện
-        return {"codeSent": _send(db, user_id, email, purpose, done, payload)}, False
+        return {"codeSent": _send(
+        db, user_id, email, purpose, payload,
+        lambda c, minutes: notify.money_code(email, purpose, c, minutes, done.bank_name, done.account_no, done.holder, done.amount))}, False
     except Exception:
         db.rollback()
         raise
+
+
+def verify_email(db: Session, user: User, code: Any) -> dict | None:
+    """POST /auth/verify-email. Không kèm mã: gửi mã, trả {codeSent}. Kèm mã đúng: đánh dấu đã xác minh, trả None.
+    Mã gắn với đúng địa chỉ đã gửi: đổi email giữa chừng thì mã cũ không xác minh được địa chỉ mới"""
+    user_id, email = user.id, user.email
+    if user.email_verified_at is not None:
+        raise HTTPException(409, "Email của bạn đã được xác minh")
+    given = "".join(as_str(code).split())
+    if not given:
+        return {"codeSent": _send(db, user_id, email, VERIFY, _sha(email), lambda c, minutes: notify.verify_code(email, c, minutes))}
+    code_hash = _claim(db, user_id, VERIFY, given)
+    now_email = db.scalar(select(User.email).where(User.id == user_id).with_for_update())
+    try:
+        _use(db, user_id, VERIFY, code_hash, _sha(now_email))
+    except HTTPException:
+        db.rollback()
+        raise HTTPException(400, DEAD) from None
+    db.execute(update(User).where(User.id == user_id).values(email_verified_at=func.now()))
+    db.commit()
+    return None

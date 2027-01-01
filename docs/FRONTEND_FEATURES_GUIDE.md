@@ -77,6 +77,8 @@ Tài liệu này liệt kê **toàn bộ tính năng giao diện** của TicketN
 - **Trạng thái:** lỗi dưới từng ô (bỏ trống, mật khẩu không khớp), lỗi từ API (sai mật khẩu, bị khoá tạm vì nhập sai nhiều lần), nút bị khoá trong lúc gửi.
 - **API:** `POST /auth/register`, `POST /auth/login`, `POST /auth/logout`, `GET /auth/me`, `POST /auth/forgot`, `POST /auth/reset`. Phiên lưu trong cookie httpOnly `tn_session`, frontend không tự lưu token.
 
+- **Xác minh email (migration 0039):** `user.emailVerified` có trong mọi API trả `user`. `POST /auth/verify-email` không kèm `code` → 202 `{codeSent}` (mã 6 số, hạn 10 phút, 5 lần thử); kèm `code` → `{user}`. Giao diện: `components/auth/VerifyEmail.jsx` (nhãn ở trang tài khoản, dòng nhắc ở Vé của tôi). Đổi email thì phải xác minh lại; chỉ nhắc, không chặn mua vé.
+
 ### 1.2 Trang chủ và tìm kiếm
 
 - **UI:** `HomePage.jsx` gồm các khối trong `frontend/src/components/sections/`: `HeroBanner`, `FeaturedEvents`, `TrendingEvents`, `CategoryRow` (mỗi danh mục một hàng), `StarBadges`, `PosterBoard`, `ResaleMarket`, `MemberPasses`, `CouponBanner`, `WeekendSchedule`, `CityExplorer`, `CommunityEvents` (sự kiện của BTC), `BlogSection`, `FilterResults` (kết quả khi đang lọc danh mục hoặc tìm từ khoá). Thẻ sự kiện nằm ở `frontend/src/components/cards/` (`EventCard`, `TicketCard`, `PosterCard`, `SquareEventCard`, `TrendingCard`, `ResaleCard`, `Postcard`, `MemberPass`, `StarBadge`). Header ở `frontend/src/components/layout/header/` (`SearchBar`, `CategoryBar`, `MobileMenu`, `LanguageSwitcher`).
