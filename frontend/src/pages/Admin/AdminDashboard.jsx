@@ -95,6 +95,7 @@ function AdminDesk() {
   const signupBadge = queue.items.filter((i) => i.kind === 'signup').length
   const bankBadge = useApiQuery('/admin/bank-transactions', { status: 'open', page: 1, r: refresh }).data?.openCount || 0 // tiền về mà không ra vé
   const reported = useApiQuery('/admin/event-reports', { r: refresh })
+  const twoFactor = useApiQuery('/admin/totp', {}).data
   const reportBadge = reported.data?.openCount || 0
   const abuseBadge = queue.items.filter((i) => i.kind === 'abuse').length
 
@@ -203,6 +204,12 @@ function AdminDesk() {
               <b className="text-xl font-semibold tabular-nums">{abuseBadge}</b> tin bán lại đáng ngờ
             </span>
           </p>
+          {twoFactor?.enabled === false && (
+            <p className="mt-4 text-sm text-danger">
+              Tài khoản này chưa bật xác thực 2 lớp.{' '}
+              <Link to="/tai-khoan" className="font-semibold underline underline-offset-2">Bật ngay</Link>
+            </p>
+          )}
         </section>
         <div className="flex flex-wrap items-start gap-8">
           <div className="min-w-0 flex-[999_1_560px]">

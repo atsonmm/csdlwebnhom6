@@ -19,8 +19,11 @@ export const AUDIT_ACTIONS = {
   organizer_reject: 'Trả lại đăng ký BTC',
   money_refund: 'Hoàn tiền chuyển khoản',
   money_ignore: 'Bỏ qua khoản chuyển',
+  report_resolve: 'Xử lý báo cáo',
+  totp_enable: 'Bật xác thực 2 lớp',
+  totp_disable: 'Tắt xác thực 2 lớp',
 }
-const DANGER = new Set(['event_cancel', 'user_lock', 'listing_remove', 'event_reject', 'withdraw_reject', 'resale_withdraw_reject', 'organizer_reject'])
+const DANGER = new Set(['event_cancel', 'user_lock', 'listing_remove', 'event_reject', 'withdraw_reject', 'resale_withdraw_reject', 'organizer_reject', 'totp_disable'])
 
 /** Vài dòng mới nhất cho cột phải của Bàn làm việc */
 export function AuditFeed({ onMore, refresh }) {

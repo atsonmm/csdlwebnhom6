@@ -10,7 +10,9 @@ COPY . .
 RUN npm run build
 
 # ---- giai đoạn 2: phục vụ file tĩnh
-FROM nginx:1.27-alpine
+FROM nginx:1.30-alpine
+# Ảnh gốc ra chậm hơn bản vá của Alpine
+RUN apk upgrade --no-cache
 # Ảnh nginx tự thay ${BACKEND_URL} trong /etc/nginx/templates/*.template khi khởi động
 COPY nginx/app.inc.template /etc/nginx/templates/app.inc.template
 COPY nginx/http.conf.template nginx/https.conf.template /etc/nginx/variants/
