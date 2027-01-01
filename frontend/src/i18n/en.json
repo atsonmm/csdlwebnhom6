@@ -1144,5 +1144,12 @@
   "Giữ và kéo để dời chỗ": "Hold and drag to move",
   "Tìm vé giúp bạn nhé?": "Need help finding tickets?",
   "Ê, cuối tuần": "Hey, going out",
-  "đi quẩy không?": "this weekend?"
+  "đi quẩy không?": "this weekend?",
+  "Sửa giá": "Change price",
+  "Sửa giá tin {{id}}": "Change price of listing {{id}}",
+  "Lưu giá mới": "Save new price",
+  "Giá mới mỗi vé": "New price per ticket",
+  "Đã đổi giá tin": "Listing price changed",
+  "Giá mới chỉ áp dụng cho vé chưa bán. Tiền của vé đã bán giữ nguyên.": "The new price only applies to unsold tickets. Money from sold tickets stays the same.",
+  "Đang có người giữ chỗ để mua nên chưa đổi giá được. Bạn thử lại sau ít phút nhé.": "Someone is holding a ticket to buy it, so the price can't be changed yet. Please try again in a few minutes."
 }

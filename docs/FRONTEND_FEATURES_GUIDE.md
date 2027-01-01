@@ -663,9 +663,10 @@ tổ chức. Mã vé (= mã check-in) không bao giờ xuất hiện ở API cô
 | GET | `/api/resale/mine` (đăng nhập) | — | `{eligible:[{slug,title,posterUrl,showId,start,startTime,venue,tierId,tierName,color,tickets:[{code,price,orderId,seat:{row,num}\|null}]}], listings:[Listing], earnedTotal, feePct, cutoffHours}` |
 | GET | `/api/resale/events` | — | `{events:[{slug,title,city,venue,posterUrl,bannerUrl,start,startTime,resaleCount,minPrice}]}`: mọi sự kiện đang có vé bán lại, xếp theo ngày diễn (trang `/ve-ban-lai`) |
 | POST | `/api/resale/listings` | `{ticketCodes:[…], price, allowPartial}` | 201 `{listing: Listing}` |
+| PATCH | `/api/resale/listings/{id}` | `{price}` | `{listing}`; 409 khi đang có người giữ chỗ hoặc tin đã đóng |
 | DELETE | `/api/resale/listings/{id}` | `{}` (bắt buộc gửi JSON) | `{listing}` (status `cancelled`) |
 | GET | `/api/events/{slug}/resale` | `?show=&tier=&sort=price_asc\|price_desc\|newest&partial=true` | `{event:{slug,title,posterUrl,venue,address,city,start,startTime,endTime}, shows:[{id,start,startTime}], tiers:[{id,name,color}], listings:[Listing]}` |
-| POST | `/api/resale/listings/{id}/hold` (đăng nhập) | `{qty?}` hoặc `{seatIds?}` | 201 `{hold}` (như `POST /orders/hold`: đơn `pending` `kind:"resale"` giữ 15 phút, thêm `resale:{listingId,price,originalPrice,discountPct}`; ghế lấy từ vé đang giữ) |
+| POST | `/api/resale/listings/{id}/hold` (đăng nhập) | `{qty?}` hoặc `{seatIds?}`, kèm `price?` (giá đang thấy, khác giá tin → 409) | 201 `{hold}` (như `POST /orders/hold`: đơn `pending` `kind:"resale"` giữ 15 phút, thêm `resale:{listingId,price,originalPrice,discountPct}`; ghế lấy từ vé đang giữ) |
 | POST | `/api/resale/listings/{id}/buy` | — | **410** (đã bỏ mua một bước, dùng `/hold`) |
 
 `Listing` = `{id (RSL+9 số), slug, title, tier:{id,name,color\|null}, allowPartial, qty (còn bán), soldQty, seats:[{id,row,num}],

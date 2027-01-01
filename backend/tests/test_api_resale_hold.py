@@ -230,6 +230,44 @@ def test_listing_max_buy_reflects_account_cap(c, logged_customer, api_db):
     assert c.get("/api/resale/mine").json()["listings"][0]["maxBuy"] is None  # tin của chính mình
 
 
+def test_seller_changes_price(c, logged_customer, api_db):
+    """Giá mới theo luật lúc đăng; người khác không đổi được; có người giữ chỗ thì chặn; tiền đã bán giữ theo giá cũ"""
+    lst, _codes = _price_listing(c, api_db)
+    url = f"{URL}/{lst['id']}"
+    login(c, "khach@x.vn")
+    assert c.patch(url, json={"price": 90000}).status_code == 404  # không phải người bán
+    assert hold(c, lst["id"], qty=1, price=99999).json() == {"error": "Giá vé vừa thay đổi, bạn xem lại giá mới rồi mua nhé"}
+    oid = hold(c, lst["id"], qty=1, price=100000).json()["hold"]["id"]
+
+    login(c, "ban-gia@x.vn")
+    r = c.patch(url, json={"price": 90000})
+    assert r.status_code == 409 and "giữ chỗ" in r.json()["error"]
+    login(c, "khach@x.vn")
+    assert _confirm(c, oid).status_code == 200
+
+    login(c, "ban-gia@x.vn")
+    before = c.get("/api/resale/mine").json()["earnedTotal"]
+    assert before > 0
+    for bad in (9999, lst["originalPrice"] + 1, "90000", True, None):
+        assert c.patch(url, json={"price": bad}).status_code == 400, bad
+    r = c.patch(url, json={"price": 90000})
+    assert r.status_code == 200 and r.json()["listing"]["price"] == 90000 and r.json()["listing"]["createdAt"] == lst["createdAt"]
+    mine = c.get("/api/resale/mine").json()
+    assert mine["earnedTotal"] == before == mine["balance"]["held"]  # vé đã bán vẫn tính theo giá cũ
+
+    c.request("DELETE", url, json={})
+    assert c.patch(url, json={"price": 80000}).json() == {"error": "Tin đã đóng, không đổi giá được nữa"}
+
+
+def _price_listing(c, api_db):
+    seller = make_customer(api_db, "ban-gia@x.vn")
+    _o, codes = buy(api_db, seller, n=2)
+    login(c, "ban-gia@x.vn")
+    r = c.post(URL, json={"ticketCodes": codes, "price": 100000, "allowPartial": True})
+    assert r.status_code == 201, r.text
+    return r.json()["listing"], codes
+
+
 def test_event_cancelled_while_ticket_held_expires_the_order(c, logged_customer, api_db):
     """(đặt CUỐI tệp: huỷ sự kiện để lại sự kiện đã huỷ cho phần còn lại của module)"""
     from app.services import org_events

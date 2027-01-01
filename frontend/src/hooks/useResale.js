@@ -38,6 +38,14 @@ export function useResaleMine(enabled = true) {
     },
     [reload],
   )
+  const changePrice = useCallback(
+    async (id, price) => {
+      const res = await api(`/resale/listings/${encodeURIComponent(id)}`, { method: 'PATCH', body: { price } })
+      reload()
+      return res.listing
+    },
+    [reload],
+  )
   const cancelListing = useCallback(
     async (id) => {
       const res = await api(`/resale/listings/${encodeURIComponent(id)}`, { method: 'DELETE', body: {} })
@@ -46,7 +54,7 @@ export function useResaleMine(enabled = true) {
     },
     [reload],
   )
-  return { data, loading, error, reload, createListing, cancelListing }
+  return { data, loading, error, reload, createListing, changePrice, cancelListing }
 }
 
 /** Trang người bán: GET /resale/earnings → { balance:{held,settled,pending,paid,available}, ledger, withdrawals } */

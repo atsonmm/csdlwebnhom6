@@ -80,7 +80,7 @@ export default function EventResalePage() {
   // Giữ chỗ 15 phút rồi đi tiếp luồng đặt vé thường (/dat-ve/:orderId/cau-hoi → thanh-toan); lỗi (vừa bị người khác giữ…) → báo + tải lại danh sách
   const holdAndGo = async (listing, choice) => {
     try {
-      const hold = await holdResale(listing.id, choice)
+      const hold = await holdResale(listing.id, { ...choice, price: listing.price }) // kèm giá đang thấy: người bán vừa đổi giá thì máy chủ báo lại
       rememberPick(hold.id, `${slugPath(slug)}/ban-lai`)
       navigate(`/dat-ve/${hold.id}/cau-hoi`)
     } catch (err) {

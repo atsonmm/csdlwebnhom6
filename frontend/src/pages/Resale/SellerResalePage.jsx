@@ -4,6 +4,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '@/context/AuthProvider'
 import { priceError, tierColor, toPrice, useResaleMine } from '@/hooks/useResale'
 import LoginGate from '@/components/auth/LoginGate'
+import ChangePriceDialog from '@/components/resale/ChangePriceDialog'
 import ResaleEarnings from '@/components/resale/ResaleEarnings'
 import ResaleListingCard, { showLabel } from '@/components/resale/ResaleListingCard'
 import Button from '@/components/common/Button'
@@ -262,11 +263,12 @@ export default function SellerResalePage() {
   const { t: tr } = useTranslation()
   usePageTitle(tr('Bán lại vé'))
   const { user, ready } = useAuth()
-  const { data, loading, error, reload, createListing, cancelListing } = useResaleMine(Boolean(user))
+  const { data, loading, error, reload, createListing, changePrice, cancelListing } = useResaleMine(Boolean(user))
   const toast = useToast()
   const navigate = useNavigate()
   const wanted = useLocation().state?.ticket // mã vé khách vừa bấm "Bán lại vé này"
   const [cancelling, setCancelling] = useState(null) // tin đang chờ xác nhận gỡ
+  const [pricing, setPricing] = useState(null) // tin đang đổi giá
   const [cancelBusy, setCancelBusy] = useState(false)
 
   if (!ready) return <Container className="py-20 text-center text-sm text-muted">{tr('Đang tải…')}</Container>
@@ -354,14 +356,24 @@ export default function SellerResalePage() {
                     <ResaleListingCard
                       listing={l}
                       action={
-                        <button
-                          type="button"
-                          aria-label={tr('Gỡ tin {{id}}', { id: l.id })}
-                          onClick={() => setCancelling(l)}
-                          className="h-11 rounded-sm border border-danger font-bold text-danger transition hover:bg-danger hover:text-white"
-                        >
-                          {tr('Gỡ tin')}
-                        </button>
+                        <div className="grid grid-cols-2 gap-2">
+                          <button
+                            type="button"
+                            aria-label={tr('Sửa giá tin {{id}}', { id: l.id })}
+                            onClick={() => setPricing(l)}
+                            className="h-11 rounded-sm border border-line font-bold transition hover:border-ink"
+                          >
+                            {tr('Sửa giá')}
+                          </button>
+                          <button
+                            type="button"
+                            aria-label={tr('Gỡ tin {{id}}', { id: l.id })}
+                            onClick={() => setCancelling(l)}
+                            className="h-11 rounded-sm border border-danger font-bold text-danger transition hover:bg-danger hover:text-white"
+                          >
+                            {tr('Gỡ tin')}
+                          </button>
+                        </div>
                       }
                     />
                   </div>
@@ -386,6 +398,16 @@ export default function SellerResalePage() {
             </section>
           )}
         </>
+      )}
+      {pricing && (
+        <ChangePriceDialog
+          listing={pricing}
+          onClose={() => setPricing(null)}
+          onSave={async (price) => {
+            await changePrice(pricing.id, price)
+            toast(tr('Đã đổi giá tin'))
+          }}
+        />
       )}
       {cancelling && (
         <ConfirmCancelDialog

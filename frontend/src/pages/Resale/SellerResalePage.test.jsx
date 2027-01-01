@@ -201,3 +201,28 @@ test('coming from a ticket that can no longer be sold says so', async () => {
   openFrom('ZZZZ-9999')
   expect(await screen.findByRole('alert')).toHaveTextContent('hiện không bán lại được')
 })
+
+test('change the price of a live listing: checks it, shows what the seller gets, keeps the dialog on a server error', async () => {
+  renderPage(<SellerResalePage />)
+  await userEvent.click(await screen.findByRole('button', { name: 'Sửa giá tin RSL123456789' }))
+  const dialog = screen.getByRole('dialog', { name: 'Sửa giá' })
+  const input = within(dialog).getByLabelText('Giá mới mỗi vé')
+  const save = within(dialog).getByRole('button', { name: 'Lưu giá mới' })
+  expect(save).toBeDisabled() // chưa đổi gì
+  await userEvent.clear(input)
+  await userEvent.type(input, '950000')
+  expect(dialog).toHaveTextContent('không được cao hơn giá gốc')
+  expect(save).toBeDisabled()
+  await userEvent.clear(input)
+  await userEvent.type(input, '700000')
+  expect(dialog).toHaveTextContent(/Bạn nhận được mỗi vé: 700\.000/)
+
+  postResult = () => { throw new Error('Đang có người giữ chỗ') }
+  await userEvent.click(save)
+  expect(await within(dialog).findByRole('alert')).toHaveTextContent('Đang có người giữ chỗ')
+  postResult = () => ({ listing: { ...LISTING, price: 700000 } })
+  await userEvent.click(save)
+  await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+  expect(api).toHaveBeenCalledWith('/resale/listings/RSL123456789', { method: 'PATCH', body: { price: 700000 } })
+  expect(await screen.findByText('Đã đổi giá tin')).toBeInTheDocument()
+})

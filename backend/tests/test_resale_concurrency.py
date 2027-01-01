@@ -92,3 +92,17 @@ def test_two_holds_last_ticket(api, api_db, auth_db, engine, monkeypatch):
     with Session(engine) as s:
         row = s.scalar(select(ResaleListingTicket).where(ResaleListingTicket.ticket_code == codes[0]))
         assert row.status == "held" and row.held_order_id == win.value
+
+
+def test_change_price_vs_hold(api, api_db, auth_db, engine, monkeypatch):
+    """Người bán đổi giá đúng lúc có người giữ chỗ: một bên thắng, không đơn nào giữ theo giá khác giá tin"""
+    seller = make_customer(api_db, "ban-doi-gia@x.vn")
+    lid, _codes = _listing(api_db, seller)
+    buyer = _buyer(api_db, "mua-doi-gia@x.vn")
+    outs = race(engine, lambda s: resale.update_price(s, s.get(User, seller.id), lid, 90000).price,
+                lambda s: resale.hold(s, s.get(User, buyer), lid, None, None, 100000).id, module=resale, hold=HOLD, monkeypatch=monkeypatch)
+    _win, lose = winner_loser(outs)
+    assert lose.value == 409
+    with Session(engine) as s:
+        price = s.get(ResaleListing, lid).price
+        assert all(o.total == price for o in s.scalars(select(Order).where(Order.user_id == buyer)))

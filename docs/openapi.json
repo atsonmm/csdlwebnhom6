@@ -669,6 +669,9 @@
       },
       "HoldIn": {
         "properties": {
+          "price": {
+            "title": "Price"
+          },
           "qty": {
             "title": "Qty"
           },
@@ -1081,6 +1084,15 @@
           }
         },
         "title": "PayoutAccountIn",
+        "type": "object"
+      },
+      "PriceIn": {
+        "properties": {
+          "price": {
+            "title": "Price"
+          }
+        },
+        "title": "PriceIn",
         "type": "object"
       },
       "ProfileIn": {
@@ -6713,6 +6725,59 @@
         "tags": [
           "Bán lại vé"
         ]
+      },
+      "patch": {
+        "description": "Đổi giá tin đang bán {price} (chỉ người bán): giá ≤ giá gốc; 409 khi đang có người giữ chỗ mua",
+        "operationId": "update_price_api_resale_listings__listing_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "listing_id",
+            "required": true,
+            "schema": {
+              "title": "Listing Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PriceIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Update Price Api Resale Listings  Listing Id  Patch",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Update Price",
+        "tags": [
+          "Bán lại vé"
+        ]
       }
     },
     "/api/resale/listings/{listing_id}/buy": {
@@ -6762,7 +6827,7 @@
     },
     "/api/resale/listings/{listing_id}/hold": {
       "post": {
-        "description": "Giữ chỗ mua lại {qty? | seatIds?}: đơn 'pending' kind 'resale' hạn 15 phút, rồi thanh toán bằng /orders/{id}/confirm",
+        "description": "Giữ chỗ mua lại {qty? | seatIds?, price?}: đơn 'pending' kind 'resale' hạn 15 phút, rồi thanh toán bằng /orders/{id}/confirm",
         "operationId": "hold_api_resale_listings__listing_id__hold_post",
         "parameters": [
           {

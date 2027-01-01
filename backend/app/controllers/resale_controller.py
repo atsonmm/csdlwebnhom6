@@ -3,7 +3,7 @@ from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
 
 from app.models.users import User
-from app.schemas.resale import HoldIn, ListingIn, ResaleWithdrawalIn
+from app.schemas.resale import HoldIn, ListingIn, PriceIn, ResaleWithdrawalIn
 from app.services import booking, money_codes, resale, resale_payouts
 
 
@@ -40,9 +40,16 @@ def cancel(listing_id: str, user: User, db: Session) -> dict:
     return _commit(db, build)
 
 
+def update_price(listing_id: str, body: PriceIn, user: User, db: Session) -> dict:
+    def build():
+        listing = resale.update_price(db, user, listing_id, body.price)
+        return {"listing": resale.listing_json(db, [listing], user.id)[0]}
+    return _commit(db, build)
+
+
 def hold(listing_id: str, body: HoldIn, user: User, db: Session) -> dict:
     def build():
-        order = resale.hold(db, user, listing_id, body.qty, body.seatIds)
+        order = resale.hold(db, user, listing_id, body.qty, body.seatIds, body.price)
         return {"hold": booking.hold_json(db, order)}
     return _commit(db, build)
 
