@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowRight, Loader2, Repeat } from 'lucide-react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
+import AccountLayout from '@/components/layout/AccountLayout'
 import { useAuth } from '@/context/AuthProvider'
 import { priceError, tierColor, toPrice, useResaleMine } from '@/hooks/useResale'
 import LoginGate from '@/components/auth/LoginGate'
@@ -297,131 +298,132 @@ export default function SellerResalePage() {
   const done = (data?.listings || []).filter((l) => l.status !== 'listed')
 
   return (
-    <Container className="space-y-8 py-8 md:py-12">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.1em] text-accent uppercase">
-            <Repeat className="size-3.5" /> {tr('CHỢ VÉ SANG TAY')}
-          </p>
-          <h1 className="mt-1 font-display text-4xl font-medium tracking-tight">{tr('Bán lại vé')}</h1>
-          <p className="mt-2 max-w-xl text-sm text-muted">
-            {tr('Bận đột xuất? Đăng bán vé với giá không cao hơn giá gốc. Khi có người mua, mã QR cũ của bạn bị huỷ và người mua nhận mã mới.')}
-          </p>
-          <BuyLink />
+    <AccountLayout title={tr('Bán lại vé')}>
+      <div className="space-y-8">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.1em] text-accent uppercase">
+              <Repeat className="size-3.5" /> {tr('CHỢ VÉ SANG TAY')}
+            </p>
+            <p className="mt-2 max-w-xl text-sm text-muted">
+              {tr('Bận đột xuất? Đăng bán vé với giá không cao hơn giá gốc. Khi có người mua, mã QR cũ của bạn bị huỷ và người mua nhận mã mới.')}
+            </p>
+            <BuyLink />
+          </div>
+          <div className="rounded-sm border border-line bg-ok px-5 py-3 text-bg">
+            <p className="text-xs font-bold">{tr('Tổng bán lại (kể cả phần đang giữ)')}</p>
+            <p className="font-display text-2xl font-medium">{formatVND(data?.earnedTotal ?? 0)}</p>
+          </div>
         </div>
-        <div className="rounded-sm border border-line bg-ok px-5 py-3 text-bg">
-          <p className="text-xs font-bold">{tr('Tổng bán lại (kể cả phần đang giữ)')}</p>
-          <p className="font-display text-2xl font-medium">{formatVND(data?.earnedTotal ?? 0)}</p>
-        </div>
-      </div>
 
-      {loading && !data ? (
-        <p className="text-sm text-muted">{tr('Đang tải…')}</p>
-      ) : error ? (
-        <div className="rounded-sm border border-danger bg-danger/10 p-4 text-sm">
-          {error}{' '}
-          <button type="button" className="font-bold underline" onClick={reload}>
-            {tr('Thử lại')}
-          </button>
-        </div>
-      ) : (
-        <>
-          <section className="space-y-3">
-            <h2 className="font-display text-2xl font-medium">{tr('Vé có thể bán lại')}</h2>
-            {wanted && !data.eligible.some((g) => g.tickets.some((t) => t.code === wanted)) && (
-              <p role="alert" className="rounded-sm border border-danger bg-danger/10 px-3 py-2 text-sm font-semibold text-danger">
-                {tr('Vé bạn vừa chọn hiện không bán lại được: có thể vé đã đăng bán, đã vào cổng hoặc suất diễn sắp bắt đầu.')}
-              </p>
-            )}
-            {data.eligible.length === 0 ? (
-              <p className="rounded-sm border border-dashed border-line p-6 text-center text-sm text-muted">
-                {tr('Bạn chưa có vé nào bán lại được (vé chưa soát, suất chưa diễn, chưa đăng bán).')}
-              </p>
-            ) : (
-              data.eligible.map((g) => (
-                <GroupForm key={`${g.slug}|${g.showId}|${g.tierId}`} group={g} feePct={data?.feePct} cutoffHours={data?.cutoffHours} preselect={wanted} onSubmit={(body) => run(() => sell(body), tr('Đã đăng bán vé'))} />
-              ))
-            )}
-          </section>
-
-          <section className="space-y-3">
-            <h2 className="font-display text-2xl font-medium">{tr('Tin đang bán')}</h2>
-            {open.length === 0 ? (
-              <p className="text-sm text-muted">{tr('Chưa có tin nào đang bán.')}</p>
-            ) : (
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                {open.map((l) => (
-                  <div key={l.id} className="flex flex-col">
-                    <p className="mb-1.5 truncate text-sm font-semibold">{l.title}</p>
-                    <ResaleListingCard
-                      listing={l}
-                      action={
-                        <div className="grid grid-cols-2 gap-2">
-                          <button
-                            type="button"
-                            aria-label={tr('Sửa giá tin {{id}}', { id: l.id })}
-                            onClick={() => setPricing(l)}
-                            className="h-11 rounded-sm border border-line font-bold transition hover:border-ink"
-                          >
-                            {tr('Sửa giá')}
-                          </button>
-                          <button
-                            type="button"
-                            aria-label={tr('Gỡ tin {{id}}', { id: l.id })}
-                            onClick={() => setCancelling(l)}
-                            className="h-11 rounded-sm border border-danger font-bold text-danger transition hover:bg-danger hover:text-white"
-                          >
-                            {tr('Gỡ tin')}
-                          </button>
-                        </div>
-                      }
-                    />
-                  </div>
-                ))}
-              </div>
-            )}
-          </section>
-
-          <ResaleEarnings />
-
-          {done.length > 0 && (
+        {loading && !data ? (
+          <p className="text-sm text-muted">{tr('Đang tải…')}</p>
+        ) : error ? (
+          <div className="rounded-sm border border-danger bg-danger/10 p-4 text-sm">
+            {error}{' '}
+            <button type="button" className="font-bold underline" onClick={reload}>
+              {tr('Thử lại')}
+            </button>
+          </div>
+        ) : (
+          <>
             <section className="space-y-3">
-              <h2 className="font-display text-2xl font-medium">{tr('Đã bán / đã đóng')}</h2>
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                {done.map((l) => (
-                  <div key={l.id} className="flex flex-col">
-                    <p className="mb-1.5 truncate text-sm font-semibold">{l.title}</p>
-                    <ResaleListingCard listing={l} />
-                  </div>
-                ))}
-              </div>
+              <h2 className="font-display text-2xl font-medium">{tr('Vé có thể bán lại')}</h2>
+              {wanted && !data.eligible.some((g) => g.tickets.some((t) => t.code === wanted)) && (
+                <p role="alert" className="rounded-sm border border-danger bg-danger/10 px-3 py-2 text-sm font-semibold text-danger">
+                  {tr('Vé bạn vừa chọn hiện không bán lại được: có thể vé đã đăng bán, đã vào cổng hoặc suất diễn sắp bắt đầu.')}
+                </p>
+              )}
+              {data.eligible.length === 0 ? (
+                <p className="rounded-sm border border-dashed border-line p-6 text-center text-sm text-muted">
+                  {tr('Bạn chưa có vé nào bán lại được (vé chưa soát, suất chưa diễn, chưa đăng bán).')}
+                </p>
+              ) : (
+                data.eligible.map((g) => (
+                  <GroupForm key={`${g.slug}|${g.showId}|${g.tierId}`} group={g} feePct={data?.feePct} cutoffHours={data?.cutoffHours} preselect={wanted} onSubmit={(body) => run(() => sell(body), tr('Đã đăng bán vé'))} />
+                ))
+              )}
             </section>
-          )}
-        </>
-      )}
-      {pricing && (
-        <ChangePriceDialog
-          listing={pricing}
-          onClose={() => setPricing(null)}
-          onSave={async (price) => {
-            await changePrice(pricing.id, price)
-            toast(tr('Đã đổi giá tin'))
-          }}
-        />
-      )}
-      {cancelling && (
-        <ConfirmCancelDialog
-          listing={cancelling}
-          busy={cancelBusy}
-          onClose={() => setCancelling(null)}
-          onConfirm={async () => {
-            setCancelBusy(true)
-            await run(() => cancelListing(cancelling.id), tr('Đã gỡ tin, vé đã mở khoá'))
-            setCancelBusy(false)
-            setCancelling(null)
-          }}
-        />
-      )}
-    </Container>
+
+            <section className="space-y-3">
+              <h2 className="font-display text-2xl font-medium">{tr('Tin đang bán')}</h2>
+              {open.length === 0 ? (
+                <p className="text-sm text-muted">{tr('Chưa có tin nào đang bán.')}</p>
+              ) : (
+                <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                  {open.map((l) => (
+                    <div key={l.id} className="flex flex-col">
+                      <p className="mb-1.5 truncate text-sm font-semibold">{l.title}</p>
+                      <ResaleListingCard
+                        listing={l}
+                        action={
+                          <div className="grid grid-cols-2 gap-2">
+                            <button
+                              type="button"
+                              aria-label={tr('Sửa giá tin {{id}}', { id: l.id })}
+                              onClick={() => setPricing(l)}
+                              className="h-11 rounded-sm border border-line font-bold transition hover:border-ink"
+                            >
+                              {tr('Sửa giá')}
+                            </button>
+                            <button
+                              type="button"
+                              aria-label={tr('Gỡ tin {{id}}', { id: l.id })}
+                              onClick={() => setCancelling(l)}
+                              className="h-11 rounded-sm border border-danger font-bold text-danger transition hover:bg-danger hover:text-white"
+                            >
+                              {tr('Gỡ tin')}
+                            </button>
+                          </div>
+                        }
+                      />
+                    </div>
+                  ))}
+                </div>
+              )}
+            </section>
+
+            <ResaleEarnings />
+
+            {done.length > 0 && (
+              <section className="space-y-3">
+                <h2 className="font-display text-2xl font-medium">{tr('Đã bán / đã đóng')}</h2>
+                <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                  {done.map((l) => (
+                    <div key={l.id} className="flex flex-col">
+                      <p className="mb-1.5 truncate text-sm font-semibold">{l.title}</p>
+                      <ResaleListingCard listing={l} />
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
+          </>
+        )}
+        {pricing && (
+          <ChangePriceDialog
+            listing={pricing}
+            onClose={() => setPricing(null)}
+            onSave={async (price) => {
+              await changePrice(pricing.id, price)
+              toast(tr('Đã đổi giá tin'))
+            }}
+          />
+        )}
+        {cancelling && (
+          <ConfirmCancelDialog
+            listing={cancelling}
+            busy={cancelBusy}
+            onClose={() => setCancelling(null)}
+            onConfirm={async () => {
+              setCancelBusy(true)
+              await run(() => cancelListing(cancelling.id), tr('Đã gỡ tin, vé đã mở khoá'))
+              setCancelBusy(false)
+              setCancelling(null)
+            }}
+          />
+        )}
+      </div>
+    </AccountLayout>
   )
 }

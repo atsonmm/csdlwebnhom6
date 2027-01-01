@@ -226,3 +226,11 @@ test('change the price of a live listing: checks it, shows what the seller gets,
   expect(api).toHaveBeenCalledWith('/resale/listings/RSL123456789', { method: 'PATCH', body: { price: 700000 } })
   expect(await screen.findByText('Đã đổi giá tin')).toBeInTheDocument()
 })
+
+test('sits in the account frame: the left menu stays and marks "Bán lại vé"', async () => {
+  renderPage(<SellerResalePage />, { path: '/ban-lai-ve', route: '/ban-lai-ve' })
+  const menu = await screen.findByRole('navigation', { name: 'Menu tài khoản' })
+  expect(within(menu).getByRole('link', { name: 'Bán lại vé' })).toHaveAttribute('aria-current', 'page')
+  expect(within(menu).getByRole('link', { name: 'Đơn hàng của tôi' })).not.toHaveAttribute('aria-current')
+  expect(screen.getAllByRole('heading', { level: 1 }).map((h) => h.textContent)).toEqual(['Bán lại vé'])
+})
