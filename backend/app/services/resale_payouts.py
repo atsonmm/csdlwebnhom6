@@ -95,8 +95,17 @@ def ledger(db: Session, user_id: int) -> list[dict]:
     return out
 
 
+def code_of(withdrawal_id: int) -> str:
+    """RB (rút tiền bán lại), khác RT của Ban tổ chức: hai bảng trùng số id, sao kê phải phân biệt được"""
+    return f"RB-{withdrawal_id:06d}"
+
+
+def memo_of(withdrawal_id: int) -> str:
+    return code_of(withdrawal_id).replace("-", "")
+
+
 def to_json(w: ResaleWithdrawal, user_name: str | None = None) -> dict:
-    out = {"id": w.id, "amount": w.amount, "bankName": w.bank_name, "accountNo": w.account_no,
+    out = {"id": w.id, "code": code_of(w.id), "amount": w.amount, "bankName": w.bank_name, "accountNo": w.account_no,
            "accountName": w.account_name, "status": w.status, "note": w.note,
            "createdAt": iso_vn(w.created_at), "processedAt": iso_vn(w.processed_at)}
     if user_name is not None:
@@ -137,7 +146,14 @@ def admin_list(db: Session, status: str) -> list[dict]:
          else q.order_by(ResaleWithdrawal.created_at.desc(), ResaleWithdrawal.id.desc()))
     rows = db.execute(q).all()
     bal = balances(db, list({w.user_id for w, _ in rows})) if rows else {}
-    return [to_json(w, name) | {"userId": w.user_id, "userAvailable": bal[w.user_id]["available"]} for w, name in rows]
+    return [to_json(w, name) | {"userId": w.user_id, "userAvailable": bal[w.user_id]["available"],
+                                "covered": _covered(bal[w.user_id]), "userBalance": bal[w.user_id]}
+            | ({"transfer": withdrawals.transfer(w, memo_of(w.id))} if w.status == "pending" else {}) for w, name in rows]
+
+
+def _covered(b: dict) -> bool:
+    """Tiền đã giải ngân còn đủ trả các yêu cầu đang chờ? (available bị chặn ở 0 nên không cho biết thiếu)"""
+    return b["settled"] - b["paid"] >= b["pending"]
 
 
 def decide(db: Session, admin: Any, withdrawal_id: int, decision: Any, note: Any) -> dict:
