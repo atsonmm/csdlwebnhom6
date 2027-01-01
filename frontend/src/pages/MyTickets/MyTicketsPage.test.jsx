@@ -184,3 +184,41 @@ test('không tải được đơn: nói rõ là lỗi mạng và cho thử lại
   await userEvent.click(screen.getByRole('button', { name: 'Thử lại' }))
   expect(await screen.findByText('Đêm Nhạc Đang Bán')).toBeInTheDocument()
 })
+
+/* ---------- Tìm kiếm đơn ---------- */
+const other = (over = {}) => customerOrder({ id: 'TNVUOTNUI1', title: 'Anh Em Vượt Núi', tickets: [{ ...customerOrder().tickets[0], code: 'NUIN-0001' }], ...over })
+
+test('search filters orders as you type, without accents; clearing brings all back', async () => {
+  orders = [customerOrder(), other()]
+  renderPage(<MyTicketsPage />)
+  await userEvent.type(await screen.findByRole('searchbox', { name: 'Tìm đơn' }), 'vuot nui')
+  expect(screen.getByText('Anh Em Vượt Núi')).toBeInTheDocument()
+  expect(screen.queryByText('Đêm Nhạc Đang Bán')).toBeNull()
+  expect(screen.getAllByRole('tab')[0]).toHaveTextContent('1')
+  await userEvent.click(screen.getByRole('button', { name: 'Xoá nội dung tìm kiếm' }))
+  expect(screen.getByText('Đêm Nhạc Đang Bán')).toBeInTheDocument()
+})
+
+test('match only in the other tab → a button goes there', async () => {
+  orders = [customerOrder(), other({ start: '2020-01-01T19:30:00+07:00' })]
+  renderPage(<MyTicketsPage />)
+  await userEvent.type(await screen.findByRole('searchbox', { name: 'Tìm đơn' }), 'vuot nui')
+  await userEvent.click(screen.getByRole('button', { name: 'Xem 1 đơn ở mục “Đã kết thúc”' }))
+  expect(screen.getByText('Anh Em Vượt Núi')).toBeInTheDocument()
+})
+
+test('no match anywhere → says so and can clear the search', async () => {
+  renderPage(<MyTicketsPage />)
+  await userEvent.type(await screen.findByRole('searchbox', { name: 'Tìm đơn' }), 'khong co')
+  expect(screen.getByText('Không tìm thấy đơn nào khớp')).toBeInTheDocument()
+  expect(screen.queryByText('Chưa có vé nào')).toBeNull()
+  await userEvent.click(screen.getByRole('button', { name: 'Xoá tìm kiếm' }))
+  expect(screen.getByText('Đêm Nhạc Đang Bán')).toBeInTheDocument()
+})
+
+test('account without orders has no search box', async () => {
+  orders = []
+  renderPage(<MyTicketsPage />)
+  await screen.findByText('Chưa có vé nào')
+  expect(screen.queryByRole('searchbox', { name: 'Tìm đơn' })).toBeNull()
+})
