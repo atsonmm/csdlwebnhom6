@@ -6,6 +6,7 @@ import { useEventResale } from '@/hooks/useResale'
 import { holdResale, rememberPick } from '@/services/checkout'
 import ResaleBuyDialog from '@/components/resale/ResaleBuyDialog'
 import ResaleListingCard, { showLabel } from '@/components/resale/ResaleListingCard'
+import Breadcrumb from '@/components/common/Breadcrumb'
 import Button from '@/components/common/Button'
 import Container from '@/components/common/Container'
 import { useToast } from '@/components/common/Toast'
@@ -119,6 +120,10 @@ export default function EventResalePage() {
         />
       )}
       <Container className="py-6 md:py-10">
+        <Breadcrumb
+          parents={[{ label: tr('Vé đang bán lại'), to: '/ve-ban-lai' }, { label: data.event.title, to: slugPath(data.event.slug), long: true }]}
+          current={tr('Vé bán lại')}
+        />
         <EventTicket event={data.event} />
       </Container>
 

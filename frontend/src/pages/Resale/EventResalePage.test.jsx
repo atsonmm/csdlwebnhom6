@@ -159,3 +159,12 @@ test('with no listings and no filter the page does not blame the filter', async 
   await userEvent.click(screen.getByRole('checkbox', { name: 'Chỉ tin cho mua lẻ' }))
   expect(await screen.findByText('Chưa có vé bán lại phù hợp.')).toBeInTheDocument()
 })
+
+test('breadcrumb leads to home, all resale tickets and the event', async () => {
+  open()
+  const nav = await screen.findByRole('navigation', { name: 'Breadcrumb' })
+  expect(within(nav).getAllByRole('link').map((a) => [a.textContent, a.getAttribute('href')])).toEqual([
+    ['Trang chủ', '/'], ['Vé đang bán lại', '/ve-ban-lai'], ['Đêm Nhạc', '/su-kien/dem-nhac'],
+  ])
+  expect(within(nav).getByText('Vé bán lại')).toHaveAttribute('aria-current', 'page')
+})

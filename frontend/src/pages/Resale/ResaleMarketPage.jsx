@@ -7,6 +7,7 @@ import { usePageTitle } from '@/hooks/usePageTitle'
 import { formatEventDate, slugPath } from '@/utils/eventFormat'
 import { formatVND } from '@/utils/format'
 import { normalizeVi } from '@/utils/utils'
+import Breadcrumb from '@/components/common/Breadcrumb'
 import Button from '@/components/common/Button'
 import Container from '@/components/common/Container'
 import ImagePlaceholder from '@/components/common/ImagePlaceholder'
@@ -67,6 +68,7 @@ export default function ResaleMarketPage() {
 
   return (
     <Container className="py-6 md:py-10">
+      <Breadcrumb current={t('Vé đang bán lại')} />
       <h1 className="font-display text-4xl font-medium tracking-tight md:text-5xl">{t('Vé đang bán lại')}</h1>
       <p className="mt-2 max-w-xl text-sm text-muted">{t('Vé do khách khác nhượng lại, giá không cao hơn giá gốc. Mua xong bạn nhận mã vé mới.')}</p>
 
