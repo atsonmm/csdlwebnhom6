@@ -25,6 +25,16 @@ class ConfirmIn(BaseModel):
     coupon: Any = ""
 
 
+class RefundIn(BaseModel):
+    """Xin hoàn cả đơn: reason = date_changed | event_changed | payment_error | other, mô tả và tài khoản nhận tiền"""
+
+    reason: Any = ""
+    detail: Any = ""
+    bankName: Any = None
+    accountNo: Any = None
+    accountName: Any = None
+
+
 class AnswersIn(BaseModel):
     """Bước Bảng câu hỏi: người nhận vé + {mã câu hỏi: câu trả lời}"""
 

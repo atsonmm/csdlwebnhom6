@@ -1,6 +1,7 @@
 import { Printer } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import RefundOrder from '@/components/booking/RefundOrder'
 import Button from '@/components/common/Button'
 import { Stamp } from '@/components/common/widgets'
 import { PAYMENT_METHOD_LABEL } from '@/constants/rules'
@@ -156,7 +157,12 @@ export default function OrderDetailPage() {
       title={t('Đơn hàng {{id}}', { id: orderId })}
       action={() => <Button variant="light" onClick={() => window.print()}><Printer aria-hidden className="size-4" /> {t('In hoá đơn')}</Button>}
     >
-      {(order) => <Invoice order={order} />}
+      {(order) => (
+        <>
+          <RefundOrder order={order} />
+          <Invoice order={order} />
+        </>
+      )}
     </OrderGate>
   )
 }

@@ -91,6 +91,9 @@ def cancel_event(db: Session, organizer_id: int | None, event_id: int, reason: A
     _expire_pending_orders(db, ev.id)
     event_queue.clear_event(db, ev.id)
     n, amount = _refund_paid_orders(db, ev.id)
+    from app.services import refunds  # import muộn như trên
+
+    refunds.close_event(db, ev.id)
     db.refresh(ev)
     return {"deleted": False, "refundedOrders": n, "refundedAmount": amount, "event": manage.event_summaries(db, [ev])[0]}
 

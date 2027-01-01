@@ -5,7 +5,7 @@ from app.models.users import User
 from app.middlewares.errors import not_found
 from sqlalchemy import select
 from app.models.catalog import Event
-from app.services import admin_tools, bank_ledger, checkin, manage, notify, org_events, org_orders, org_reports, resale_payouts, withdrawals
+from app.services import admin_tools, bank_ledger, checkin, manage, notify, org_events, org_orders, org_reports, refunds, resale_payouts, withdrawals
 from app.controllers.organizer_controller import parse_event_id
 from app.schemas.organizer import CancelIn, DecideWithdrawalIn, LockIn, ReasonIn, ResolveMoneyIn
 from app.services.org_orders import ID_RE
@@ -81,6 +81,29 @@ def admin_decide_withdrawal(withdrawal_id: str, body: DecideWithdrawalIn, admin:
         db.rollback()
         raise
     notify.withdrawal_decided(tasks, db, w, False)
+    return result
+
+
+def admin_refund_requests(status: str, _admin: User, db: Session) -> dict:
+    # GET /admin/refund-requests
+    return {"refunds": refunds.admin_list(db, status)}
+
+
+def admin_decide_refund(request_id: str, body: DecideWithdrawalIn, admin: User, db: Session, tasks: BackgroundTasks) -> dict:
+    # POST /admin/refund-requests/{id}/decide — yêu cầu + đơn + kho + nhật ký trong MỘT transaction
+    if not ID_RE.match(request_id) or int(request_id) > 2_147_483_647:
+        raise not_found(refunds.NOT_FOUND)
+    try:
+        r = refunds.decide(db, admin, int(request_id), body.decision, body.note)
+        paid = r.status == "paid"
+        admin_tools.log(db, admin, "order_refund" if paid else "order_refund_reject", "order", r.order_id,
+                        f"{'Hoàn' if paid else 'Từ chối hoàn'} {r.amount:,} ₫ đơn {r.order_id}".replace(",", ".") + (f": {r.note}" if r.note else ""))
+        result = {"id": r.id, "status": r.status}
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
+    notify.refund_decided(tasks, db, r)
     return result
 
 

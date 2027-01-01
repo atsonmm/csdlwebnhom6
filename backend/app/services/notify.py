@@ -19,6 +19,7 @@ from app.config.settings import settings
 from app.models.applications import OrganizerApplication
 from app.models.catalog import Event, Show
 from app.models.payouts import ResaleWithdrawal, Withdrawal
+from app.models.refunds import RefundRequest
 from app.models.resale import ResaleListing, ResaleListingTicket
 from app.models.sales import Order
 from app.models.users import Organizer, User
@@ -186,6 +187,36 @@ def event_cancelled(db: Session, event_id: int) -> list[EmailMessage]:
     if ev.cancelled_by == "admin":
         out += _mail(_email_of(db, ev.organizer_id), f"Sự kiện bị gỡ khỏi sàn: {ev.title}", "Quản trị sàn đã gỡ sự kiện của bạn.",
                      [("Sự kiện", ev.title), ("Lý do", ev.cancel_reason or "")], link=("Mở trang Ban tổ chức", "/ban-to-chuc"), alert=True)
+    return out
+
+
+def _refund_rows(r: RefundRequest, title: str) -> list[tuple[str, str]]:
+    return [("Sự kiện", title), ("Mã đơn", r.order_id), ("Số tiền", _money(r.amount)), ("Ngân hàng", r.bank_name),
+            ("Tài khoản", f"•••• {r.account_no[-4:]}")]
+
+
+@_notice
+def refund_requested(db: Session, r: RefundRequest, email: str | None) -> list[EmailMessage]:
+    """Biên nhận cho chủ tài khoản, cũng là cảnh báo nếu người khác gửi; kèm một thư báo Quản trị có việc mới"""
+    title = db.scalar(select(Event.title).join(Order, Order.event_id == Event.id).where(Order.id == r.order_id))
+    return _mail(email, "TicketNow đã nhận yêu cầu hoàn tiền", "TicketNow đang xem xét yêu cầu của bạn. Trong lúc chờ, vé của đơn tạm khoá.",
+                 _refund_rows(r, title), link=("Xem đơn", f"/ve-cua-toi/{r.order_id}"),
+                 note="Nếu không phải bạn gửi yêu cầu này, hãy rút yêu cầu trong trang đơn hàng và đổi mật khẩu ngay.") + _mail(
+        settings.smtp_user, f"Yêu cầu hoàn tiền đơn {r.order_id}", "Khách vừa gửi yêu cầu hoàn tiền cần duyệt.",
+        _refund_rows(r, title), link=("Mở danh sách", "/quan-tri?muc=money&tab=refunds"))
+
+
+@_notice
+def refund_decided(db: Session, r: RefundRequest) -> list[EmailMessage]:
+    """Báo kết quả tới email trên đơn và email tài khoản (nếu khác nhau)"""
+    order = db.get(Order, r.order_id)
+    title, paid = db.scalar(select(Event.title).where(Event.id == order.event_id)), r.status == "paid"
+    rows = _refund_rows(r, title) + ([("Ghi chú" if paid else "Lý do", r.note)] if r.note else [])
+    subject = f"Đã hoàn {_money(r.amount)} cho đơn {r.order_id}" if paid else f"Yêu cầu hoàn tiền đơn {r.order_id} bị từ chối"
+    intro = "TicketNow đã chuyển khoản hoàn tiền. Vé của đơn không còn hiệu lực." if paid else "TicketNow chưa thể hoàn tiền đơn này. Vé của bạn dùng lại bình thường."
+    out: list[EmailMessage] = []
+    for to in sorted({e for e in (order.buyer_email, _email_of(db, order.user_id)) if e}):
+        out += _mail(to, subject, intro, rows, link=("Xem đơn", f"/ve-cua-toi/{r.order_id}"), alert=not paid)
     return out
 
 

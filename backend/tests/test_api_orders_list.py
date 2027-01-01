@@ -13,7 +13,7 @@ LIST = next(e for e in LEGACY if e["layout"] == "list")
 SEATS = next(e for e in LEGACY if e["layout"] == "seats")
 KEYS = {"id", "slug", "title", "showId", "start", "startTime", "endTime", "venue", "address", "isOnline", "giftFrom", "joinInfo", "items", "tickets",
         "subtotal", "discount", "coupon", "total", "method", "status", "kind", "buyer", "createdAt",
-        "refundedAt", "refundAmount", "eventStatus", "cancelReason", "cancelledBy"}  # Task D1: khách biết đơn bị hoàn do huỷ sự kiện
+        "refundedAt", "refundAmount", "refundRequest", "eventStatus", "cancelReason", "cancelledBy"}  # Task D1: khách biết đơn bị hoàn do huỷ sự kiện
 
 
 def test_orders_requires_login(api, c):

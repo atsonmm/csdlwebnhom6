@@ -116,6 +116,9 @@ def orders_json(db: Session, orders: list[Order]) -> list[dict]:
     for lst in tickets.values():
         for t in lst:
             t["resale"], t["giftedTo"] = info.get(t["code"]), given.get(t["code"])
+    from app.services import refunds  # import muộn: refunds import booking
+
+    asked = refunds.latest(db, ids)
 
     out = []
     for o in orders:
@@ -124,12 +127,13 @@ def orders_json(db: Session, orders: list[Order]) -> list[dict]:
             "id": o.id, "slug": ev.slug, "title": ev.title, "showId": o.show_id,
             "start": iso_vn(show.starts_at), "startTime": hhmm(show.starts_at), "endTime": hhmm(show.end_time),
             "venue": ev.venue, "address": public_address(ev), "isOnline": bool(ev.is_online),
-            "joinInfo": join_info(ev) if o.status == "paid" and any(usable(t) for t in tickets[o.id]) else None,
+            "joinInfo": join_info(ev) if o.status == "paid" and (asked.get(o.id) or {}).get("status") != "pending" and any(usable(t) for t in tickets[o.id]) else None,
             "items": items[o.id], "tickets": tickets[o.id],
             "subtotal": o.subtotal, "discount": o.discount, "coupon": o.coupon_code, "total": o.total,
             "method": o.method, "status": o.status, "kind": o.kind, "refundedAt": iso_vn(o.refunded_at),
             "giftFrom": next((received[t["code"]] for t in tickets[o.id] if t["code"] in received), None),
             "refundAmount": (o.total if o.refund_amount is None else o.refund_amount) if o.status == "refunded" else None,
+            "refundRequest": asked.get(o.id),
             "eventStatus": ev.status, "cancelReason": ev.cancel_reason, "cancelledBy": ev.cancelled_by,
             "buyer": {"name": o.buyer_name, "email": o.buyer_email, "phone": o.buyer_phone},
             "createdAt": iso_vn(o.created_at),

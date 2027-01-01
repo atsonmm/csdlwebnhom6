@@ -145,7 +145,7 @@ POLICIES = {
     "limit": f"Mỗi đơn tối đa {MAX_PER_ORDER} vé và chỉ một hạng vé; mỗi tài khoản còn bị giới hạn theo từng hạng vé của từng suất.",
     "resale": f"Có thể đăng bán lại vé chưa dùng khi suất còn ít nhất {RESALE_CUTOFF_HOURS} giờ nữa mới bắt đầu; người bán trả phí "
               f"{RESALE_FEE_PCT}% giá tin; tiền về sau khi sự kiện đã diễn.",
-    "refund": "Nếu Ban tổ chức huỷ sự kiện, đơn đã thanh toán được hoàn tiền đầy đủ. Trường hợp khác xem trang Chính sách của sàn.",
+    "refund": "Nếu Ban tổ chức huỷ sự kiện, đơn đã thanh toán được hoàn tiền đầy đủ. Trường hợp khác (đổi ngày, đổi địa điểm, lỗi thanh toán): vào Vé của tôi, mở Chi tiết đơn và bấm Yêu cầu hoàn tiền trước giờ diễn, sàn sẽ xét duyệt. Không hoàn vì lý do cá nhân.",
 }
 
 

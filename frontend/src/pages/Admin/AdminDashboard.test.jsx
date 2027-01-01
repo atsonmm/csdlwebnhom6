@@ -32,7 +32,10 @@ const REPORT = {
   byOrganizer: [],
 }
 
+let REFUNDS
+
 beforeEach(() => {
+  REFUNDS = []
   WITHDRAWALS = []
   LISTINGS = []
   api.mockReset()
@@ -45,6 +48,7 @@ beforeEach(() => {
     '/admin/organizer-applications*': { pending: 0, applications: [] },
     '/admin/withdrawals*': () => ({ withdrawals: WITHDRAWALS }),
     '/admin/resale-withdrawals*': { withdrawals: [] },
+    '/admin/refund-requests*': () => ({ refunds: REFUNDS }),
     '/admin/resale-listings*': () => ({ listings: LISTINGS }),
     '/admin/audit*': { items: [{ id: 1, action: 'user_lock', targetType: 'user', targetId: '5', summary: 'Khoá tài khoản bad@x.vn', adminName: 'Quản trị', createdAt: '2026-11-22T10:00:00+07:00' }], total: 1, page: 1, pageSize: 20 },
     '/admin/users*': { users: [{ id: 5, name: 'Người Xấu', email: 'bad@x.vn', phone: null, role: 'customer', orgName: null, createdAt: '2026-11-20T10:00:00+07:00', locked: false, lockedReason: null }], total: 1, page: 1, pageSize: 20 },
@@ -177,4 +181,13 @@ test('resale listings tab removes a flagged listing with a reason', async () => 
   await userEvent.type(screen.getByLabelText('Lý do gỡ tin'), 'Giá bất thường')
   await userEvent.click(screen.getByRole('button', { name: 'Xác nhận gỡ' }))
   await waitFor(() => expect(api).toHaveBeenCalledWith('/admin/resale-listings/RSL000000001/remove', expect.objectContaining({ body: { reason: 'Giá bất thường' } })))
+})
+
+test('a refund request shows on the desk and opens the refund tab', async () => {
+  REFUNDS = [{ id: 8, orderId: 'TNP9A4A8DA', userName: 'Lê Thu Hà', eventTitle: 'Đêm Nhạc', startsAt: '2027-02-01T19:30:00+07:00', reason: 'other', detail: 'Mô tả lý do',
+    amount: 900000, bankName: 'ACB', accountNo: '9876543210', accountName: 'LE THU HA', status: 'pending', note: null, createdAt: '2026-12-08T10:15:00+07:00', processedAt: null }]
+  renderPage(<AdminDashboard />)
+  expect(await screen.findByText(/đơn TNP9A4A8DA · Lê Thu Hà/)).toBeInTheDocument()
+  await userEvent.click(screen.getByRole('button', { name: 'Xử lý' }))
+  expect(await screen.findByRole('list', { name: 'Yêu cầu hoàn tiền' })).toHaveTextContent('9876543210')
 })

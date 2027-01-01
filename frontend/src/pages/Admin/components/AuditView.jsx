@@ -19,8 +19,10 @@ export const AUDIT_ACTIONS = {
   organizer_reject: 'Trả lại đăng ký BTC',
   money_refund: 'Hoàn tiền chuyển khoản',
   money_ignore: 'Bỏ qua khoản chuyển',
+  order_refund: 'Hoàn tiền đơn',
+  order_refund_reject: 'Từ chối hoàn tiền',
 }
-const DANGER = new Set(['event_cancel', 'user_lock', 'listing_remove', 'event_reject', 'withdraw_reject', 'resale_withdraw_reject', 'organizer_reject'])
+const DANGER = new Set(['event_cancel', 'user_lock', 'listing_remove', 'event_reject', 'withdraw_reject', 'resale_withdraw_reject', 'organizer_reject', 'order_refund_reject'])
 
 /** Vài dòng mới nhất cho cột phải của Bàn làm việc */
 export function AuditFeed({ onMore, refresh }) {

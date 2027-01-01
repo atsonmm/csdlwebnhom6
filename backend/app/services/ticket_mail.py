@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 from app.middlewares.ratelimit import ticket_mail_quota
 from app.models.sales import Order
 from app.models.users import User
-from app.services import booking, mailer, notify
+from app.services import booking, mailer, notify, refunds
 
 log = logging.getLogger("ticketnow.mail")
 SEND_FAILED = "Chưa gửi được email. Vui lòng thử lại sau ít phút."
@@ -31,6 +31,8 @@ def resend(db: Session, user: User, order_id: str, to: str) -> str:
         raise HTTPException(404, "Không tìm thấy đơn hàng")
     order = booking.orders_json(db, [row])[0]
     tickets = [t for t in order["tickets"] if booking.usable(t) and not t["checkedInAt"]]
+    if (order["refundRequest"] or {}).get("status") == "pending":
+        raise HTTPException(409, refunds.WAITING)
     if order["status"] != "paid" or not tickets or _over(order):
         raise HTTPException(409, "Đơn này không còn vé nào dùng được để gửi")
     email = user.email if to == "account" else order["buyer"]["email"]

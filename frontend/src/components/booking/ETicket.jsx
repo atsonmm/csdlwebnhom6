@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom'
 import { eventPath, formatEventDate, isOver, slugPath } from '@/utils/eventFormat'
 import { formatVND } from '@/utils/format'
 import { joinLink } from '@/utils/joinLink'
-import { downloadTicketImage, savableTickets } from '@/utils/ticketImage'
+import { downloadTicketImage, savableTickets, waitingRefund } from '@/utils/ticketImage'
 import { cn } from '@/utils/utils'
 import { PAYMENT_METHOD_LABEL } from '@/constants/rules'
 import { useEventImage } from '@/hooks/useEventImage'
@@ -110,11 +110,11 @@ function EventImage({ order, start, dim }) {
   )
 }
 
-/** Nhãn của vé không còn là của mình, hoặc đang đăng bán */
-const lockedLabel = (ticket, tr) => (ticket.giftedTo ? tr('Đã tặng') : ticket.transferredAt ? tr('Đã bán lại') : tr('Đang bán lại'))
+/** Nhãn của vé không còn là của mình, đang đăng bán hoặc đang chờ hoàn tiền */
+const lockedLabel = (order, ticket, tr) => (ticket.giftedTo ? tr('Đã tặng') : ticket.transferredAt ? tr('Đã bán lại') : waitingRefund(order) ? tr('Chờ hoàn tiền') : tr('Đang bán lại'))
 
 /** Vé đã tặng / bán lại (hết hiệu lực) hoặc đang đăng bán (tạm khoá): không hiện QR / mã — chỉ trạng thái */
-function LockedPanel({ ticket }) {
+function LockedPanel({ order, ticket }) {
   const { t: tr } = useTranslation()
   const sold = Boolean(ticket.transferredAt)
   return (
@@ -126,6 +126,14 @@ function LockedPanel({ ticket }) {
         </>
       ) : sold ? (
         <p className="text-sm font-semibold text-ok">{tr('Đã bán lại')}{ticket.resale?.price ? tr(' · nhận {{v0}}', { v0: formatVND(ticket.resale.price) }) : ''}</p>
+      ) : waitingRefund(order) ? (
+        <>
+          <p className="text-sm font-semibold text-accent">{tr('Chờ hoàn tiền')}</p>
+          <p className="text-xs text-muted">{tr('Mã QR tạm ẩn trong lúc TicketNow xét yêu cầu.')}</p>
+          <Link to={`/ve-cua-toi/${order.id}`} className="inline-flex min-h-11 w-fit items-center text-xs font-semibold underline decoration-ink underline-offset-4 hover:text-accent hover:decoration-accent">
+            {tr('Xem yêu cầu')}
+          </Link>
+        </>
       ) : (
         <>
           <p className="text-sm font-semibold text-accent">{tr('Đang bán lại ·')} {ticket.resale.listingId}</p>
@@ -282,7 +290,7 @@ function CardHead({ order, chip, extra, linked }) {
 /** MỘT vé = MỘT thẻ (mẫu C): ảnh sự kiện | thông tin vé | cuống QR lớn */
 function TicketCard({ order, ticket, index, total, start, isPast }) {
   const { t: tr } = useTranslation()
-  const locked = Boolean(ticket.transferredAt) || ticket.resale?.status === 'listed'
+  const locked = Boolean(ticket.transferredAt) || ticket.resale?.status === 'listed' || waitingRefund(order)
   const used = Boolean(ticket.checkedInAt)
   const [showCode, setShowCode] = useState(false)
   const opener = useRef(null) // nút vừa bấm: đóng mã thì trả con trỏ về đúng nút đó
@@ -302,7 +310,7 @@ function TicketCard({ order, ticket, index, total, start, isPast }) {
           <CardHead
             order={order}
             linked
-            chip={isPast ? <Chip>{tr('Đã diễn')}</Chip> : locked ? <Chip>{lockedLabel(ticket, tr)}</Chip> : used ? <Chip>{tr('Đã check-in')}</Chip> : <Chip tone="ok">{tr('Hợp lệ')}</Chip>}
+            chip={isPast ? <Chip>{tr('Đã diễn')}</Chip> : locked ? <Chip>{lockedLabel(order, ticket, tr)}</Chip> : used ? <Chip>{tr('Đã check-in')}</Chip> : <Chip tone="ok">{tr('Hợp lệ')}</Chip>}
             extra={
               <>
                 {tr('VÉ')} {index + 1}/{total} · {tr('MÃ ĐƠN ·')} {order.id}
@@ -329,7 +337,7 @@ function TicketCard({ order, ticket, index, total, start, isPast }) {
           )}
           {index === 0 && <><OrderSummary order={order} /><OrderLinks order={order} /></>}
         </div>
-        {locked ? <LockedPanel ticket={ticket} /> : <QrPanel order={order} ticket={ticket} size={220} dim={isPast} online={order.isOnline} onShow={openCode} className="md:col-span-2 lg:col-span-1 lg:border-l lg:border-t-0" />}
+        {locked ? <LockedPanel order={order} ticket={ticket} /> : <QrPanel order={order} ticket={ticket} size={220} dim={isPast} online={order.isOnline} onShow={openCode} className="md:col-span-2 lg:col-span-1 lg:border-l lg:border-t-0" />}
       {showCode && <TicketQrSheet ticket={ticket} order={order} onClose={closeCode} />}
       </div>
     </article>

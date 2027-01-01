@@ -1132,6 +1132,30 @@
         "title": "ReasonIn",
         "type": "object"
       },
+      "RefundIn": {
+        "description": "Xin hoàn cả đơn: reason = date_changed | event_changed | payment_error | other, mô tả và tài khoản nhận tiền",
+        "properties": {
+          "accountName": {
+            "title": "Accountname"
+          },
+          "accountNo": {
+            "title": "Accountno"
+          },
+          "bankName": {
+            "title": "Bankname"
+          },
+          "detail": {
+            "default": "",
+            "title": "Detail"
+          },
+          "reason": {
+            "default": "",
+            "title": "Reason"
+          }
+        },
+        "title": "RefundIn",
+        "type": "object"
+      },
       "RegisterIn": {
         "description": "Nhận mọi kiểu rồi tự kiểm tra, để câu báo lỗi giống hệt bản Node",
         "properties": {
@@ -2446,6 +2470,107 @@
         "summary": "Admin Overview",
         "tags": [
           "Ban tổ chức & Quản trị"
+        ]
+      }
+    },
+    "/api/admin/refund-requests": {
+      "get": {
+        "description": "Yêu cầu hoàn tiền đơn của khách: status = pending | paid | rejected | cancelled | all",
+        "operationId": "admin_refund_requests_api_admin_refund_requests_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "default": "pending",
+              "title": "Status",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Admin Refund Requests Api Admin Refund Requests Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Admin Refund Requests",
+        "tags": [
+          "Quản trị sàn — vận hành"
+        ]
+      }
+    },
+    "/api/admin/refund-requests/{request_id}/decide": {
+      "post": {
+        "description": "paid: Admin đã chuyển khoản → đơn hoàn, vé hết hiệu lực, chỗ mở bán lại. rejected (kèm lý do): vé dùng lại được",
+        "operationId": "admin_decide_refund_api_admin_refund_requests__request_id__decide_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "request_id",
+            "required": true,
+            "schema": {
+              "title": "Request Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DecideWithdrawalIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Admin Decide Refund Api Admin Refund Requests  Request Id  Decide Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Admin Decide Refund",
+        "tags": [
+          "Quản trị sàn — vận hành"
         ]
       }
     },
@@ -4867,6 +4992,104 @@
           }
         },
         "summary": "Start Payment",
+        "tags": [
+          "Đặt vé"
+        ]
+      }
+    },
+    "/api/orders/{order_id}/refund-request": {
+      "delete": {
+        "description": "Rút yêu cầu hoàn tiền đang chờ: vé dùng lại được ngay",
+        "operationId": "withdraw_refund_api_orders__order_id__refund_request_delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "order_id",
+            "required": true,
+            "schema": {
+              "title": "Order Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Withdraw Refund Api Orders  Order Id  Refund Request Delete",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Withdraw Refund",
+        "tags": [
+          "Đặt vé"
+        ]
+      },
+      "post": {
+        "description": "Xin hoàn tiền cả đơn, Admin xét duyệt. Trong lúc chờ, vé của đơn bị khoá; tối đa 5 lần mỗi giờ",
+        "operationId": "request_refund_api_orders__order_id__refund_request_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "order_id",
+            "required": true,
+            "schema": {
+              "title": "Order Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefundIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Request Refund Api Orders  Order Id  Refund Request Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Request Refund",
         "tags": [
           "Đặt vé"
         ]

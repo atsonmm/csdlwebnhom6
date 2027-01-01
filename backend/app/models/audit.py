@@ -9,7 +9,7 @@ from app.config.database import Base
 ACTIONS = ("event_approve", "event_reject", "event_cancel", "withdraw_paid", "withdraw_reject",
            "resale_withdraw_paid", "resale_withdraw_reject", "user_lock", "user_unlock", "listing_remove",
            "money_refund", "money_ignore",
-           "organizer_approve", "organizer_reject")
+           "organizer_approve", "organizer_reject", "order_refund", "order_refund_reject")
 
 
 class AdminAudit(Base):

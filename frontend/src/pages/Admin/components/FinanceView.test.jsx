@@ -91,3 +91,25 @@ test('Bán lại vé tab lists resale sellers and decides via resale endpoint', 
   expect(decided).toEqual([{ decision: 'paid' }])
   expect(api).toHaveBeenCalledWith('/admin/resale-withdrawals/5/decide', expect.objectContaining({ method: 'POST' }))
 })
+
+test('refund requests: reason is shown, approving asks once more, no balance line', async () => {
+  const REFUND = { id: 8, orderId: 'TNP9A4A8DA', userName: 'Lê Thu Hà', eventTitle: 'Đêm Nhạc', startsAt: '2027-02-01T19:30:00+07:00', reason: 'date_changed',
+    detail: 'Ngày mới tôi bận', amount: 900000, bankName: 'ACB', accountNo: '9876543210', accountName: 'LE THU HA', status: 'pending', note: null,
+    createdAt: '2026-12-08T10:15:00+07:00', processedAt: null }
+  api.mockImplementation(fakeApi({
+    '/auth/me': { user: null }, '/orders': { orders: [] },
+    '/admin/refund-requests?status=pending': () => ({ refunds: decided.length ? [] : [REFUND] }),
+    '/admin/refund-requests/8/decide': (path, opts) => { decided.push(opts.body); return { id: 8, status: 'paid' } },
+  }))
+  renderPage(<FinanceView refunds />)
+  const list = await screen.findByRole('list', { name: 'Yêu cầu hoàn tiền' })
+  for (const text of ['TNP9A4A8DA', 'Sự kiện đổi ngày', 'Ngày mới tôi bận', '9876543210']) expect(list).toHaveTextContent(text)
+  expect(list).not.toHaveTextContent('Khả dụng')
+  expect(screen.queryByRole('button', { name: 'Ban tổ chức' })).toBeNull()
+  await userEvent.click(screen.getByRole('button', { name: 'Đã hoàn tiền' }))
+  expect(decided).toEqual([])
+  expect(screen.getByRole('alertdialog')).toHaveTextContent('LE THU HA')
+  await userEvent.click(screen.getByRole('button', { name: 'Xác nhận đã hoàn' }))
+  expect(decided).toEqual([{ decision: 'paid' }])
+  expect(await screen.findByText('Không có yêu cầu nào chờ xử lý.')).toBeInTheDocument()
+})

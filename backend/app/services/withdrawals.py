@@ -111,7 +111,11 @@ def _amount(body: dict) -> int:
 
 def _validate(body: dict) -> dict:
     """Số tiền + tài khoản gõ tay — chỉ còn dùng cho rút tiền BÁN LẠI VÉ (resale_payouts)"""
-    amount = _amount(body)
+    return {"amount": _amount(body), **bank_account(body)}
+
+
+def bank_account(body: dict) -> dict:
+    """Tài khoản nhận tiền gõ tay: rút tiền bán lại và hoàn tiền đơn"""
     bank = _text(body.get("bankName"), 2, 60)
     if bank is None:
         raise HTTPException(400, BANK_MSG)
@@ -121,7 +125,7 @@ def _validate(body: dict) -> dict:
     acc_name = _text(body.get("accountName"), 2, 60)
     if acc_name is None:
         raise HTTPException(400, ACCOUNT_NAME_MSG)
-    return {"amount": amount, "bank_name": bank, "account_no": acc_no.strip(), "account_name": acc_name}
+    return {"bank_name": bank, "account_no": acc_no.strip(), "account_name": acc_name}
 
 
 def request(db: Session, organizer_id: int, body: Any) -> Withdrawal:

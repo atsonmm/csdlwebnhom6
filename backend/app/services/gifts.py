@@ -13,7 +13,7 @@ from app.models.catalog import Event, Show, TicketTier
 from app.models.gifts import TicketGift
 from app.models.sales import Order, OrderItem, SeatHold, Ticket
 from app.models.users import User
-from app.services import booking, manage, resale
+from app.services import booking, manage, refunds, resale
 from app.utils.validators import EMAIL_MAX, as_str, is_email
 
 NOT_FOUND = "Không tìm thấy vé"
@@ -55,6 +55,8 @@ def give(db: Session, user: User, order_id: str, code: str, raw_email: Any) -> O
         raise HTTPException(409, "Suất diễn đã bắt đầu, không tặng được")
     if resale.locked_codes(db, [code]):
         raise HTTPException(409, "Vé đang đăng bán lại. Hãy gỡ tin trước khi tặng.")
+    if refunds.waiting(db, order_id):
+        raise HTTPException(409, refunds.WAITING)
     tier = db.get(TicketTier, (event_id, old.tier_id))
     cap = booking.tier_cap(tier)
     if booking.held_by_tier(db, to.id, event_id, order.show_id).get(old.tier_id, 0) >= cap:

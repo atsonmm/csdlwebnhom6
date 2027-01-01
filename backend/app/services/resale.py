@@ -18,6 +18,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.models.catalog import Event, MapGroup, MapSeat, Show, TicketTier
+from app.models.refunds import RefundRequest
 from app.models.resale import ResaleListing, ResaleListingTicket
 from app.models.sales import Order, OrderItem, SeatHold, Ticket
 from app.config.rules import RESALE_CUTOFF_HOURS, RESALE_FEE_PCT
@@ -120,6 +121,10 @@ def create_listing(db: Session, user: User, ticket_codes: Any, price: Any, allow
         raise HTTPException(400, f"Giá bán lại không được cao hơn giá gốc {_vnd(face)}")
     if locked_codes(db, codes):
         raise HTTPException(409, ALREADY_LISTED)
+    from app.services import refunds  # import muộn: refunds dùng resale
+
+    if any(refunds.waiting(db, oid) for oid in {o.id for _t, o, _s, _e in rows}):
+        raise HTTPException(409, refunds.WAITING)
 
     t0, o0 = rows[0][0], rows[0][1]
     listing = ResaleListing(id=_new_listing_id(db), seller_id=user.id, event_id=t0.event_id, show_id=o0.show_id,
@@ -240,7 +245,8 @@ def mine(db: Session, user: User) -> dict:
         .outerjoin(seat_alias, (seat_alias.map_id == Event.map_id) & (seat_alias.id == Ticket.seat_id))
         .where(Order.user_id == user.id, Order.status == "paid", Order.kind != "gift", Event.status != "cancelled",
                Ticket.checked_in_at.is_(None), Ticket.transferred_at.is_(None),
-               Show.starts_at > func.now() + timedelta(hours=RESALE_CUTOFF_HOURS), ~_listed_ticket_exists())
+               Show.starts_at > func.now() + timedelta(hours=RESALE_CUTOFF_HOURS), ~_listed_ticket_exists(),
+               ~exists().where(RefundRequest.order_id == Order.id, RefundRequest.status == "pending"))
         .order_by(Show.starts_at, Event.id, TicketTier.sort_order, seat_alias.sort_order, Ticket.code)).all()
     groups: dict[tuple, dict] = {}
     for t, o, s, e, tier, color, seat in rows:

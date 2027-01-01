@@ -2,8 +2,8 @@
 from fastapi import BackgroundTasks, HTTPException
 from sqlalchemy.orm import Session
 from app.models.users import User
-from app.schemas.booking import AnswersIn, ConfirmIn
-from app.services import booking, event_queue, gifts, notify, payments
+from app.schemas.booking import AnswersIn, ConfirmIn, RefundIn
+from app.services import booking, event_queue, gifts, notify, payments, refunds
 
 
 def my_orders(user: User, db: Session) -> dict:
@@ -40,6 +40,31 @@ def give_ticket(order_id: str, code: str, email, user: User, db: Session, tasks:
         raise
     notify.ticket_given(tasks, db, gift, giver_email)
     return {"email": gift["buyer"]["email"]}
+
+
+def request_refund(order_id: str, body: RefundIn, user: User, db: Session, tasks: BackgroundTasks) -> dict:
+    # POST /orders/{id}/refund-request
+    email = user.email
+    try:
+        r = refunds.create(db, user, order_id, body)
+        result = refunds.latest(db, [order_id])[order_id]
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
+    notify.refund_requested(tasks, db, r, email)
+    return {"refundRequest": result}
+
+
+def withdraw_refund(order_id: str, user: User, db: Session) -> dict:
+    # DELETE /orders/{id}/refund-request
+    try:
+        refunds.withdraw(db, user, order_id)
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
+    return {"ok": True}
 
 
 def hold(body: booking.OrderIn, user: User, db: Session) -> dict:

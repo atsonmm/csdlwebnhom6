@@ -1,7 +1,7 @@
 """Đăng ký mọi model vào Base.metadata (Alembic và create_all cần import đủ)"""
 from app.config.database import Base
 from app.models import (  # noqa: F401
-    applications, audit, catalog, gifts, locations, money_codes, payments, payouts, questions, queue, reports, resale, sales, saved, users,
+    applications, audit, catalog, gifts, locations, money_codes, payments, payouts, questions, queue, refunds, reports, resale, sales, saved, users,
 )
 from app.models.comments import TABLE_COMMENTS
 

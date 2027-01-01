@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 from app.middlewares.auth import require_user
 from app.config.database import get_db
 from app.models.users import User
-from app.schemas.booking import AnswersIn, ConfirmIn
+from app.schemas.booking import AnswersIn, ConfirmIn, RefundIn
 from app.services import booking, ticket_mail
 from app.controllers import orders_controller as ctrl
 from app.controllers import payments_controller
@@ -104,3 +104,15 @@ def give_ticket(order_id: str, code: str, body: GiftIn, tasks: BackgroundTasks, 
                 db: Session = Depends(get_db)) -> dict:
     """Tặng một vé cho tài khoản có email này: mã cũ hết hiệu lực, người nhận có vé mã mới. Không tự lấy lại được."""
     return ctrl.give_ticket(order_id, code, body.email, user, db, tasks)
+
+
+@router.post("/{order_id}/refund-request", status_code=201)
+def request_refund(order_id: str, body: RefundIn, tasks: BackgroundTasks, user: User = Depends(require_user), db: Session = Depends(get_db)) -> dict:
+    """Xin hoàn tiền cả đơn, Admin xét duyệt. Trong lúc chờ, vé của đơn bị khoá; tối đa 5 lần mỗi giờ"""
+    return ctrl.request_refund(order_id, body, user, db, tasks)
+
+
+@router.delete("/{order_id}/refund-request")
+def withdraw_refund(order_id: str, user: User = Depends(require_user), db: Session = Depends(get_db)) -> dict:
+    """Rút yêu cầu hoàn tiền đang chờ: vé dùng lại được ngay"""
+    return ctrl.withdraw_refund(order_id, user, db)
