@@ -1,10 +1,8 @@
 import { useMemo, useState } from 'react'
 import { useApiQuery } from '@/hooks/useOrgOrders'
-import { api } from '@/services/api'
 import { formatVND } from '@/utils/format'
 import { cn } from '@/utils/utils'
 import Button from '@/components/common/Button'
-import { useToast } from '@/components/common/Toast'
 
 const LIMIT = 10 // quá nhiều việc thì chỉ hiện 10 dòng đầu, còn lại bấm "Xem thêm"
 const KINDS = [
@@ -30,8 +28,8 @@ const ago = (iso) => {
 /**
  * Hàng đợi việc cần quyết định của Admin — gom từ 6 nguồn có sẵn (không có API riêng):
  * đăng ký Ban tổ chức, hồ sơ chờ duyệt, yêu cầu rút tiền BTC + bán lại, tin bán lại giá thấp, sự kiện ế đơn.
- * Việc cần nhập lý do (từ chối, gỡ tin) mở sang màn tương ứng; việc một chạm (Duyệt, Đã chuyển tiền bán lại) làm ngay tại dòng;
- * chuyển tiền cho BTC cần quét mã QR nên mở sang mục Rút tiền.
+ * Việc cần nhập lý do (từ chối, gỡ tin) mở sang màn tương ứng; Duyệt sự kiện làm ngay tại dòng;
+ * mọi yêu cầu rút tiền mở sang mục Rút tiền để đối chiếu số tài khoản rồi mới xác nhận.
  */
 export function useDeskQueue({ pending, stale, refresh }) {
   const btc = useApiQuery('/admin/withdrawals', { status: 'pending', r: refresh })
@@ -59,28 +57,15 @@ export function useDeskQueue({ pending, stale, refresh }) {
   return { items, loading, error, reload }
 }
 
-function Row({ it, onPreview, onDecideEvent, onGo, onDone }) {
-  const toast = useToast()
+function Row({ it, onPreview, onDecideEvent, onGo }) {
   const [busy, setBusy] = useState(false)
   const tag = TAG[it.kind]
-
-  const pay = async () => {
-    setBusy(true)
-    try {
-      await api(`/admin/resale-withdrawals/${it.w.id}/decide`, { method: 'POST', body: { decision: 'paid' } })
-      toast(`Đã đánh dấu chuyển ${formatVND(it.w.amount)}`)
-    } catch (err) {
-      toast(err.message)
-    }
-    setBusy(false)
-    onDone()
-  }
 
   let title, sub, actions
   if (it.kind === 'approve') {
     const p = it.event
     title = p.title
-    sub = `${p.venue}, ${p.city} · ${p.date.split('-').reverse().join('/')} · ${p.orgName} · gửi ${ago(p.createdAt)}`
+    sub = `${p.venue}, ${p.city} · ${p.date ? p.date.split('-').reverse().join('/') : 'chưa có suất diễn'} · ${p.orgName} · gửi ${ago(p.createdAt)}`
     actions = (
       <>
         <Button size="sm" variant="light" onClick={() => onPreview(p.id)}>
@@ -106,19 +91,10 @@ function Row({ it, onPreview, onDecideEvent, onGo, onDone }) {
     sub = it.scope === 'btc'
       ? `${w.code} · ${w.bankName} · còn lại ${formatVND(w.orgAvailable)}${w.covered ? ' · hợp lệ' : ' · KHÔNG ĐỦ SỐ DƯ'}`
       : `${w.bankName} · khả dụng ${formatVND(w.userAvailable)}`
-    actions = it.scope === 'btc' ? (
-      <Button size="sm" variant="accent" onClick={() => onGo('money', 'withdrawals')}>
+    actions = (
+      <Button size="sm" variant="accent" onClick={() => (it.scope === 'btc' ? onGo('money', 'withdrawals') : onGo('money', 'withdrawals', null, 'resale'))}>
         Xử lý
       </Button>
-    ) : (
-      <>
-        <Button size="sm" variant="light" onClick={() => onGo('money', 'withdrawals')}>
-          Từ chối…
-        </Button>
-        <Button size="sm" variant="accent" disabled={busy} onClick={pay}>
-          {busy ? 'Đang lưu…' : 'Đã chuyển'}
-        </Button>
-      </>
     )
   } else if (it.kind === 'abuse') {
     const l = it.l
@@ -194,7 +170,7 @@ export default function DeskQueue({ queue, onPreview, onDecideEvent, onGo }) {
       ) : (
         <ul className="divide-y divide-ink/[0.07]">
           {shown.map((it) => (
-            <Row key={it.key} it={it} onPreview={onPreview} onDecideEvent={onDecideEvent} onGo={onGo} onDone={reload} />
+            <Row key={it.key} it={it} onPreview={onPreview} onDecideEvent={onDecideEvent} onGo={onGo} />
           ))}
         </ul>
       )}

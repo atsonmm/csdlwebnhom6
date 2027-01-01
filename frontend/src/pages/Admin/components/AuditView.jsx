@@ -39,7 +39,7 @@ export function AuditFeed({ onMore, refresh }) {
         <ul className="space-y-3 text-[13px] leading-snug">
           {items.map((a) => (
             <li key={a.id}>
-              <span className="tabular-nums text-muted">{new Date(a.createdAt).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })}</span>{' '}
+              <span className="tabular-nums text-muted">{fmtTime(a.createdAt)}</span>{' '}
               {a.adminName || 'Admin'} · <b className={DANGER.has(a.action) ? 'font-semibold text-danger' : 'font-semibold'}>{AUDIT_ACTIONS[a.action]}</b>
               <span className="block text-muted">{a.summary}</span>
             </li>
