@@ -169,7 +169,7 @@ def admin_list(db: Session, status: str) -> list[dict]:
     bal = balances(db, list({w.organizer_id for w, _, _ in rows})) if rows else {}
     return [to_json(w, name) | {"organizerId": w.organizer_id, "orgAvailable": bal[w.organizer_id]["available"],
                                    "covered": _covered(bal[w.organizer_id]), "orgBalance": bal[w.organizer_id], "processedBy": by}
-            | ({"transfer": _transfer(w)} if w.status == "pending" else {}) for w, name, by in rows]
+            | ({"transfer": transfer(w, memo_of(w.id))} if w.status == "pending" else {}) for w, name, by in rows]
 
 
 def _covered(b: dict) -> bool:
@@ -177,11 +177,12 @@ def _covered(b: dict) -> bool:
     return b["settledNet"] - b["paid"] >= b["pending"]
 
 
-def _transfer(w: Withdrawal) -> dict:
-    """Để Admin chuyển khoản không phải gõ tay: nội dung + mã VietQR theo tài khoản chụp trong yêu cầu (ngân hàng lạ → qr None)"""
+def transfer(w: Any, memo: str) -> dict:
+    """Để Admin chuyển khoản không phải gõ tay: nội dung + mã VietQR theo tài khoản chụp trong yêu cầu (ngân hàng lạ → qr None).
+    Dùng chung cho yêu cầu của Ban tổ chức và của người bán lại vé (resale_payouts)."""
     from app.services import payments, payout_accounts  # import muộn: payout_accounts → payments → booking
 
-    bank_bin, memo = payout_accounts.bin_of(w.bank_name), memo_of(w.id)
+    bank_bin = payout_accounts.bin_of(w.bank_name)
     return {"memo": memo, "qr": payments.vietqr(bank_bin, w.account_no, w.amount, memo) if bank_bin else None}
 
 

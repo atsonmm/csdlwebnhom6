@@ -649,6 +649,12 @@ def active_hold(db: Session, user: User, slug: str) -> Order | None:
                                          Order.expires_at > func.now()).order_by(Order.created_at.desc()).limit(1))
 
 
+def active_holds(db: Session, user: User) -> list[Order]:
+    """Mọi đơn đang giữ (còn hạn) của người dùng, đơn sắp hết giờ trước. Chỉ đọc: đơn quá hạn bị bỏ qua, việc nhả để vòng nền lo."""
+    return list(db.scalars(select(Order).where(Order.user_id == user.id, Order.status == "pending", Order.expires_at > func.now())
+                           .order_by(Order.expires_at, Order.id)))
+
+
 def hold_json(db: Session, order: Order) -> dict:
     """JSON đơn đang giữ chỗ cho trang Bảng câu hỏi / Thanh toán. serverNow lấy từ cùng CSDL với expiresAt:
     giao diện đếm lùi theo (expiresAt - serverNow), không dựa vào đồng hồ máy khách."""

@@ -138,7 +138,7 @@ export default function EventPreview({ eventId, paused = false, onClose, onRevie
                           <Button variant="accent" className="flex-1" disabled={busy || locked} onClick={approve}>
                             {busy && !dialog ? 'Đang duyệt…' : 'Đóng dấu duyệt'}
                           </Button>
-                          <Button variant="light" className="flex-1" disabled={busy} onClick={() => setDialog('reject')}>
+                          <Button variant="dangerLight" className="flex-1" disabled={busy} onClick={() => setDialog('reject')}>
                             Trả lại
                           </Button>
                         </div>
@@ -146,7 +146,7 @@ export default function EventPreview({ eventId, paused = false, onClose, onRevie
                       </>
                     )}
                     {CANCELLABLE.includes(summary.phase) && (
-                      <Button variant="dangerLight" className="w-full" disabled={busy} onClick={() => onCancel(summary)}>
+                      <Button variant="danger" className="w-full" disabled={busy} onClick={() => onCancel(summary)}>
                         Gỡ sự kiện
                       </Button>
                     )}

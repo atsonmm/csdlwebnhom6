@@ -1,10 +1,11 @@
 import { useRef, useState } from 'react'
-import { CalendarDays, MapPin, Video, QrCode as QrIcon, Ticket } from 'lucide-react'
+import { CalendarDays, MapPin, Video, QrCode as QrIcon, ReceiptText, Ticket } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { eventPath, formatEventDate, isOver, slugPath } from '@/utils/eventFormat'
 import { formatVND } from '@/utils/format'
 import { joinLink } from '@/utils/joinLink'
 import { cn } from '@/utils/utils'
+import { PAYMENT_METHOD_LABEL } from '@/constants/rules'
 import { useEventImage } from '@/hooks/useEventImage'
 import ImagePlaceholder from '@/components/common/ImagePlaceholder'
 import QrCode from './QrCode'
@@ -19,8 +20,6 @@ const checkedTime = (iso) => {
   const d = new Date(iso)
   return `${pad(d.getHours())}:${pad(d.getMinutes())} ${pad(d.getDate())}/${pad(d.getMonth() + 1)}`
 }
-
-const METHOD_LABEL = { qr: 'QR ngân hàng', wallet: 'Ví điện tử', card: 'Thẻ ATM / Visa' }
 
 /** Nhãn nhỏ viền 1px ở đầu thẻ vé */
 function Chip({ tone = 'muted', children }) {
@@ -182,13 +181,23 @@ function Facts({ order, ticket, start }) {
   )
 }
 
+/** Mở trang chi tiết đơn / hoá đơn: mỗi đơn một nút */
+function DetailLink({ order }) {
+  const { t: tr } = useTranslation()
+  return (
+    <Link to={`/ve-cua-toi/${order.id}`} className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-accent hover:underline">
+      <ReceiptText aria-hidden className="size-4" /> {tr('Chi tiết đơn')}
+    </Link>
+  )
+}
+
 /** Dòng tổng đơn (chỉ hiện ở thẻ đầu tiên của đơn): tổng tiền, phương thức, mã giảm giá */
 function OrderSummary({ order }) {
   const { t: tr } = useTranslation()
   return (
     <p className="mt-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-t border-line pt-3 text-xs text-muted">
       <span>
-        {tr(METHOD_LABEL[order.method])}
+        {tr(PAYMENT_METHOD_LABEL[order.method])}
         {order.discount > 0 && (
           <span className="text-ok">
             {' '}
@@ -269,7 +278,7 @@ function TicketCard({ order, ticket, index, total, start, isPast }) {
               <TicketInfo ticket={ticket} />
             </div>
           )}
-          {index === 0 && <OrderSummary order={order} />}
+          {index === 0 && <><OrderSummary order={order} /><DetailLink order={order} /></>}
         </div>
         {locked ? <LockedPanel ticket={ticket} /> : <QrPanel ticket={ticket} size={220} dim={isPast} online={order.isOnline} onShow={openCode} className="md:col-span-2 xl:col-span-1 xl:border-l xl:border-t-0" />}
       {showCode && <TicketQrSheet ticket={ticket} order={order} onClose={closeCode} />}
@@ -294,6 +303,7 @@ function VoidCard({ order, start }) {
             <p className="text-lg font-semibold text-danger">{voidNotice(order)}</p>
             {order.cancelReason && <p className="mt-1 text-sm">{tr('Lý do:')} {order.cancelReason}</p>}
             <p className="mt-1 text-xs text-muted">{tr('Vé của đơn này không còn giá trị check-in.')}</p>
+            <DetailLink order={order} />
           </div>
         </div>
       </div>

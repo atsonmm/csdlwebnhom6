@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { PendingHoldsProvider } from '@/context/PendingHoldsProvider'
 import ChatWidget from '../common/ChatWidget'
 import Footer from './Footer'
 import Header from './header/Header'
@@ -13,29 +14,31 @@ export default function Layout({ children, activeCategory, query, onCategoryChan
   const setLang = (code) => i18n.changeLanguage(code.toLowerCase())
 
   return (
-    <div className="flex min-h-dvh flex-col overflow-x-clip">
-      <a
-        href="#main"
-        className="sr-only z-[60] rounded-sm border border-line bg-accent px-4 py-2 font-semibold text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
-      >
-        {t('Bỏ qua đến nội dung chính')}
-      </a>
+    <PendingHoldsProvider>
+      <div className="flex min-h-dvh flex-col overflow-x-clip">
+        <a
+          href="#main"
+          className="sr-only z-[60] rounded-sm border border-line bg-accent px-4 py-2 font-semibold text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
+        >
+          {t('Bỏ qua đến nội dung chính')}
+        </a>
 
-      <Header
-        lang={lang}
-        onLangChange={setLang}
-        activeCategory={activeCategory}
-        query={query}
-        onCategoryChange={onCategoryChange}
-        onSearch={onSearch}
-      />
+        <Header
+          lang={lang}
+          onLangChange={setLang}
+          activeCategory={activeCategory}
+          query={query}
+          onCategoryChange={onCategoryChange}
+          onSearch={onSearch}
+        />
 
-      <main id="main" className="flex-1">
-        {children}
-      </main>
+        <main id="main" className="flex-1">
+          {children}
+        </main>
 
-      <Footer />
-      <ChatWidget />
-    </div>
+        <Footer />
+        <ChatWidget />
+      </div>
+    </PendingHoldsProvider>
   )
 }

@@ -52,7 +52,8 @@ export function StatRow({ stats }) {
   )
 }
 
-export function OrderList({ orders }) {
+/** linked: mã đơn dẫn tới trang chi tiết (chỉ ở trang tài khoản của chính mình). Đơn đang giữ chỗ dẫn tới khối Chờ thanh toán; đơn hết hạn không có gì để xem */
+export function OrderList({ orders, linked = false }) {
   const { t } = useTranslation()
   if (!orders.length) return <p className="text-sm text-muted">{t('Chưa có đơn hàng nào.')}</p>
   return (
@@ -63,7 +64,12 @@ export function OrderList({ orders }) {
           <li key={o.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-sm">
             <span className="min-w-0">
               <Link to={`/su-kien/${o.slug}`} className="block truncate py-2 font-semibold hover:underline md:py-0">{o.event}</Link>
-              <span className="text-xs text-muted">#{o.id} · {fmtDate(o.createdAt)}</span>
+              <span className="text-xs text-muted">
+                {linked && o.status !== 'expired' ? (
+                  <Link to={o.status === 'pending' ? '/ve-cua-toi' : `/ve-cua-toi/${o.id}`} className="inline-flex min-h-11 items-center font-semibold text-accent hover:underline md:min-h-0">#{o.id}</Link>
+                ) : `#${o.id}`}{' '}
+                · {fmtDate(o.createdAt)}
+              </span>
             </span>
             <span className="flex items-center gap-2">
               <span className="tabular-nums">{formatVND(o.total)}</span>
@@ -270,7 +276,7 @@ export default function ProfilePage() {
               </Box>
             )}
             <Box title={t('Đơn hàng gần đây')} action={<Link to="/ve-cua-toi" className="inline-flex min-h-11 items-center text-sm font-semibold text-accent hover:underline">{t('Tất cả →')}</Link>}>
-              <OrderList orders={data.recentOrders} />
+              <OrderList orders={data.recentOrders} linked />
             </Box>
           </div>
         </>

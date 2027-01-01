@@ -11,7 +11,7 @@ from app.models.catalog import Event
 from app.models.payouts import ResaleEarning, ResaleWithdrawal
 from app.models.sales import Order
 from app.models.users import User
-from app.services import manage, org_events, resale, resale_payouts
+from app.services import manage, org_events, payments, payout_accounts, resale, resale_payouts
 from tests.api_helpers import with_code
 from tests.booking_helpers import event_id, login, make_customer
 from tests.concurrency import race, winner_loser
@@ -167,6 +167,14 @@ def test_http_earnings_withdraw_and_admin(c, api, api_db, auth_db, monkeypatch):
     rows = c.get("/api/admin/resale-withdrawals").json()["withdrawals"]
     mine = [w for w in rows if w["id"] == wid]  # các test trước còn để lại yêu cầu của người khác
     assert len(mine) == 1 and mine[0]["userId"] == seller.id and mine[0]["userAvailable"] == net - 50000
+    # QR điền sẵn cho Admin: mã RB… để không lẫn với RT… của Ban tổ chức (hai bảng trùng số id)
+    memo = f"RB{wid:06d}"
+    assert mine[0]["code"] == f"RB-{wid:06d}" and mine[0]["covered"] is True
+    assert mine[0]["userBalance"]["settled"] == net and mine[0]["userBalance"]["pending"] == 50000
+    assert mine[0]["transfer"] == {"memo": memo, "qr": payments.vietqr(payout_accounts.bin_of(BANK["bankName"]), BANK["accountNo"], 50000, memo)}
+    api_db.get(ResaleWithdrawal, wid).bank_name = "Ngân hàng lạ"
+    api_db.commit()
+    assert [w for w in c.get("/api/admin/resale-withdrawals").json()["withdrawals"] if w["id"] == wid][0]["transfer"]["qr"] is None
     d = c.post(f"/api/admin/resale-withdrawals/{wid}/decide", json={"decision": "paid"})
     assert d.status_code == 200 and d.json()["withdrawal"]["status"] == "paid"
     assert c.post(f"/api/admin/resale-withdrawals/{wid}/decide", json={"decision": "paid"}).status_code == 409

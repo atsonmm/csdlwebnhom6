@@ -18,6 +18,9 @@ export const getHold = (id) => api(`/orders/${id}/hold`).then((d) => d.hold)
 /** Đơn đang giữ (còn hạn) mới nhất của tôi ở sự kiện này → hold hoặc null */
 export const getActiveHold = (slug) => api(`/orders/hold/active?slug=${encodeURIComponent(slug)}`).then((d) => d.hold)
 
+/** Mọi đơn đang giữ (còn hạn) của tôi, đơn sắp hết giờ trước → [hold] */
+export const getActiveHolds = () => api('/orders/holds').then((d) => d.holds)
+
 /** Lưu người nhận vé + câu trả lời bảng câu hỏi (thay lần lưu trước) → hold mới */
 export const saveAnswers = (id, { buyer, answers }) =>
   api(`/orders/${id}/answers`, { method: 'POST', body: { buyer, answers } }).then((d) => d.hold)

@@ -13,18 +13,29 @@ mình làm; người kiểm tra được xếp vòng tròn nên không ai tự k
 \begin{tabular}{|p{2.5cm}|p{2.0cm}|p{4.2cm}|p{1.9cm}|p{2.6cm}|p{1.4cm}|}
 \hline
 \textbf{Họ tên / GitHub} & \textbf{Vai trò} & \textbf{Hạng mục phụ trách} & \textbf{Người kiểm tra} & \textbf{Sản phẩm bàn giao} & \textbf{Minh chứng}\\\hline
-Thanh Tùng (nhóm trưởng) \newline \todo{họ tên đầy đủ, GitHub} & Trưởng nhóm, frontend &
-Giao diện cho ba nhóm quyền (khách, ban tổ chức, Admin); web trên điện thoại chỉ có chức năng quét QR check-in; trạng thái tải, rỗng, lỗi; tổng hợp tính năng cả nhóm, kiến trúc, repository &
+Nguyễn Thanh Tùng (nhóm trưởng) \newline \code{Atsonmm2005} & Trưởng nhóm, frontend &
+Giao diện cho ba nhóm quyền (khách, ban tổ chức, Admin); giao diện dùng được trên máy tính và điện thoại, quét QR check-in bằng camera; trạng thái tải, rỗng, lỗi; tổng hợp tính năng cả nhóm, kiến trúc, repository &
 Nguyễn Khắc Thái & Mã nguồn frontend, bản phác giao diện, ảnh màn hình thật & \todo{Issue/PR}\\\hline
-Quang Tùng \newline \todo{họ tên đầy đủ, GitHub} & Backend: khách và người mua &
+Nguyễn Quang Tùng \newline \code{qtunggg} & Backend: khách và người mua &
 Đăng ký, đăng nhập, phân quyền; tìm sự kiện; chọn ghế, thanh toán, voucher; vé của tôi, đánh giá; nối API cho Admin. SQL: giao dịch đồng thời (giữ ghế, chống bán trùng) &
-Nguyễn Đăng Vinh & API luồng mua vé, kiểm thử giao dịch đồng thời & \todo{Issue/PR}\\\hline
-Nguyễn Khắc Thái \newline \code{khacthai88} & Backend: ban tổ chức &
-Tạo, sửa sự kiện, suất diễn, hạng vé; đơn hàng của ban tổ chức; báo cáo doanh thu; API check-in (quét QR đổi trạng thái vé). SQL: truy vấn báo cáo doanh thu, check-in và chỉ mục tương ứng &
-Quang Tùng & API ban tổ chức và check-in, truy vấn báo cáo & \todo{Issue/PR}\\\hline
-Nguyễn Đăng Vinh \newline \todo{GitHub} & Cơ sở dữ liệu &
-Thiết kế ER, lược đồ, migration; dữ liệu mẫu lớn; chỉ mục, EXPLAIN trước và sau, hiệu năng; truy vấn thống kê toàn sàn cho Admin; sao lưu và khôi phục &
-Thanh Tùng & Lược đồ và migration, ERD, bộ dữ liệu lớn, bảng EXPLAIN, quy trình sao lưu & \todo{Issue/PR}\\\hline
+Nguyễn Đăng Vinh & API luồng mua vé, kiểm thử giao dịch đồng thời & \href{https://github.com/atsonmm/csdlwebnhom6/pull/7}{PR \#7} \newline \href{https://github.com/atsonmm/csdlwebnhom6/commit/8395606}{\code{8395606}} \newline \href{https://github.com/atsonmm/csdlwebnhom6/commit/685277d}{\code{685277d}} \newline \href{https://github.com/atsonmm/csdlwebnhom6/commit/744ecb2}{\code{744ecb2}} \newline \href{https://github.com/atsonmm/csdlwebnhom6/commit/5659a88}{\code{5659a88}}\\\hline
+Nguyễn Khắc Thái \newline \code{khacthai88} & Backend: ban tổ chức và quản trị (Admin) &
+Tạo, sửa sự kiện, suất diễn, hạng vé; đơn hàng của ban tổ chức; báo cáo doanh thu; API check-in (quét QR đổi trạng thái vé). Phân hệ quản trị: xét duyệt hồ sơ Ban tổ chức, đối soát giao dịch, sổ đơn hàng, doanh thu và phí theo sự kiện, xử lý yêu cầu rút tiền. SQL: truy vấn báo cáo doanh thu, check-in và chỉ mục tương ứng &
+Nguyễn Quang Tùng & API ban tổ chức và check-in, truy vấn báo cáo & \todo{Issue/PR}\\\hline
+Nguyễn Đăng Vinh \newline \code{dangvinh06} & Cơ sở dữ liệu &
+Thiết kế ER, lược đồ, migration; dữ liệu mẫu lớn; chỉ mục, EXPLAIN trước và sau, hiệu năng; phân tích yêu cầu và đề xuất chức năng cho phân hệ quản trị (Admin); truy vấn thống kê toàn sàn; sao lưu và khôi phục &
+Nguyễn Thanh Tùng & Lược đồ và migration, ERD, bộ dữ liệu lớn, bảng EXPLAIN, quy trình sao lưu & \todo{Issue/PR}\\\hline
 Hoàn thiện báo cáo LaTeX & \multicolumn{5}{l|}{Nguyễn Khắc Thái (ghép nội dung từng chương do các thành viên cung cấp)}\\\hline
 \end{tabular}
 \end{center}
+
+\noindent\textbf{Minh chứng của Nguyễn Quang Tùng} (bấm vào mã để mở trên GitHub):
+\begin{itemize}
+\item Bổ sung bản dịch tiếng Anh, cập nhật phụ lục triển khai: \href{https://github.com/atsonmm/csdlwebnhom6/pull/7}{PR \#7} (đã gộp 30/12/2026).
+\item Đăng ký xác nhận email bằng mã 6 số (API và form): \href{https://github.com/atsonmm/csdlwebnhom6/commit/8395606}{\code{8395606}}, \href{https://github.com/atsonmm/csdlwebnhom6/commit/638d51c}{\code{638d51c}}.
+\item Đăng nhập bằng Google, kiểm tra ID token ở máy chủ: \href{https://github.com/atsonmm/csdlwebnhom6/commit/685277d}{\code{685277d}}, \href{https://github.com/atsonmm/csdlwebnhom6/commit/7f88e28}{\code{7f88e28}}.
+\item Thanh toán VietQR, tự xác nhận đơn bằng webhook SePay: \href{https://github.com/atsonmm/csdlwebnhom6/commit/744ecb2}{\code{744ecb2}}, \href{https://github.com/atsonmm/csdlwebnhom6/commit/7c1797c}{\code{7c1797c}}.
+\item Gửi vé kèm mã QR qua email: \href{https://github.com/atsonmm/csdlwebnhom6/commit/c108294}{\code{c108294}}.
+\item Kiểm thử đồng thời trên 2 kết nối (yêu cầu rút tiền), minh chứng transaction: \href{https://github.com/atsonmm/csdlwebnhom6/commit/5659a88}{\code{5659a88}}, \href{https://github.com/atsonmm/csdlwebnhom6/commit/efc56fa}{\code{efc56fa}}.
+\item Lọc ký tự rác, từ chối ảnh giả hoặc hỏng: \href{https://github.com/atsonmm/csdlwebnhom6/commit/e1f9384}{\code{e1f9384}}, \href{https://github.com/atsonmm/csdlwebnhom6/commit/a1d5e85}{\code{a1d5e85}}.
+\end{itemize}

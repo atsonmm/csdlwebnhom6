@@ -18,13 +18,15 @@ export default function AccountLayout({ title, children }) {
   const { t } = useTranslation()
   const { user } = useAuth()
   const { pathname } = useLocation()
-  const current = MENU.find((m) => m.to === pathname)
+  // Trang con (vd. /ve-cua-toi/<mã đơn>) vẫn sáng mục cha
+  const inside = (to) => pathname === to || pathname.startsWith(`${to}/`)
+  const current = MENU.find((m) => inside(m.to))
 
   return (
     <Container className="py-6 md:py-10">
       <nav aria-label={t('Đường dẫn trang')} className="flex flex-wrap items-center gap-2 text-xs text-muted">
         <Link to="/" className="inline-flex min-h-11 items-center hover:text-ink hover:underline">{t('Trang chủ')}</Link>
-        {current && t(current.label) !== title && <><ChevronRight className="size-3.5" aria-hidden /><span>{t(current.label)}</span></>}
+        {current && t(current.label) !== title && <><ChevronRight className="size-3.5" aria-hidden />{current.to === pathname ? <span>{t(current.label)}</span> : <Link to={current.to} className="inline-flex min-h-11 items-center hover:text-ink hover:underline">{t(current.label)}</Link>}</>}
         <ChevronRight className="size-3.5" aria-hidden />
         <span aria-current="page" className="font-semibold text-ink">{title}</span>
       </nav>
@@ -40,12 +42,12 @@ export default function AccountLayout({ title, children }) {
           </div>
           <nav aria-label={t('Menu tài khoản')} className="mt-4 grid grid-cols-4 gap-1 border-b border-line pb-2 lg:block lg:space-y-1 lg:border-0 lg:pb-0">
             {MENU.map(({ icon: Icon, label, to, page }) => {
-              const active = to === pathname
+              const active = inside(to)
               return (
                 <div key={to} className="min-w-0">
                   <Link
                     to={to}
-                    aria-current={active ? 'page' : undefined}
+                    aria-current={to === pathname ? 'page' : active ? 'true' : undefined}
                     className={cn(
                       'flex h-full min-h-11 flex-col items-center justify-center gap-1 rounded-sm px-1 py-2 text-center text-xs font-semibold leading-tight transition-colors sm:text-sm lg:h-11 lg:flex-row lg:justify-start lg:gap-2.5 lg:px-3 lg:text-left',
                       active ? 'bg-accent/10 text-accent' : 'text-ink hover:bg-line/60',

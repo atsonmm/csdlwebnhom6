@@ -18,12 +18,12 @@ const FILTERS = [
 
 /** Đối chiếu số dư: các dòng cộng trừ ra đúng số còn lại sau khi chuyển */
 function BalanceCheck({ w }) {
-  const b = w.orgBalance
+  const b = w.orgBalance ?? { ...w.userBalance, settledNet: w.userBalance.settled }
   const others = b.pending - w.amount
   const left = b.settledNet - b.paid - b.pending
   const rows = [
-    ['Đã quyết toán (đã trừ phí sàn)', b.settledNet],
-    ['Đã chuyển trước đó', -b.paid],
+    [w.orgBalance ? 'Đã quyết toán (đã trừ phí sàn)' : 'Tiền bán lại đã giải ngân (đã trừ phí)', b.settledNet],
+    ['Đã chuyển trước đó', 0 - b.paid],
     ...(others > 0 ? [['Yêu cầu khác đang chờ', -others]] : []),
     ['Phiếu chi này', -w.amount],
   ]
@@ -46,7 +46,7 @@ function BalanceCheck({ w }) {
   )
 }
 
-/** Phiếu chi cho Ban tổ chức: quét QR hoặc chép từng dòng để chuyển, rồi xác nhận hai bước (không phải gõ gì) */
+/** Phiếu chi cho Ban tổ chức hoặc người bán lại vé: quét QR hoặc chép từng dòng để chuyển, rồi xác nhận hai bước (không phải gõ gì) */
 function PayoutVoucher({ w, who, busy, onPaid, onClose }) {
   const [confirming, setConfirming] = useState(false)
   const { qr, memo } = w.transfer
@@ -123,7 +123,7 @@ function PayoutVoucher({ w, who, busy, onPaid, onClose }) {
 function Row({ w, onDone, base, who }) {
   const toast = useToast()
   const [rejecting, setRejecting] = useState(false)
-  const [paying, setPaying] = useState(false) // BTC (có w.transfer): mở phiếu chi; bán lại vé: hỏi lại một lần
+  const [paying, setPaying] = useState(false) // mở phiếu chi
   const [note, setNote] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -173,32 +173,16 @@ function Row({ w, onDone, base, who }) {
         <Stamp tone={st.tone}>{st.label}</Stamp>
         {w.status === 'pending' && !rejecting && !paying && (
           <div className="flex gap-2">
-            <Button size="sm" variant="light" className="text-ok" disabled={busy} onClick={() => setPaying(true)}>
-              {w.transfer ? 'Chuyển tiền' : 'Đã chuyển'}
+            <Button size="sm" variant="accent" disabled={busy} onClick={() => setPaying(true)}>
+              Chuyển tiền
             </Button>
-            <Button size="sm" variant="light" disabled={busy} onClick={() => setRejecting(true)}>
+            <Button size="sm" variant="dangerLight" disabled={busy} onClick={() => setRejecting(true)}>
               Từ chối
             </Button>
           </div>
         )}
       </div>
-      {paying && w.transfer && <PayoutVoucher w={w} who={who} busy={busy} onPaid={() => decide('paid')} onClose={() => setPaying(false)} />}
-      {paying && !w.transfer && (
-        <div role="alertdialog" aria-label="Xác nhận đã chuyển khoản" className="space-y-3 rounded-sm border border-line bg-bg p-4">
-          <p className="text-sm font-semibold">
-            Ngân hàng đã báo chuyển thành công {formatVND(w.amount)} đến {w.accountName} ({w.bankName}, STK {w.accountNo})?
-          </p>
-          <p className="text-sm">Xác nhận rồi không hoàn tác được.</p>
-          <div className="flex flex-wrap gap-2">
-            <Button size="sm" variant="accent" disabled={busy} onClick={() => decide('paid')}>
-              {busy ? 'Đang lưu…' : 'Xác nhận đã chuyển'}
-            </Button>
-            <Button size="sm" variant="light" disabled={busy} onClick={() => setPaying(false)}>
-              Kiểm tra lại
-            </Button>
-          </div>
-        </div>
-      )}
+      {paying && <PayoutVoucher w={w} who={who} busy={busy} onPaid={() => decide('paid')} onClose={() => setPaying(false)} />}
       {rejecting && (
         <div className="flex flex-wrap gap-2">
           <input
