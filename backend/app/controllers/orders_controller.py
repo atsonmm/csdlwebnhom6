@@ -68,6 +68,11 @@ def active_hold(slug: str, user: User, db: Session) -> dict:
         raise
 
 
+def active_holds(user: User, db: Session) -> dict:
+    # GET /orders/holds — mọi đơn chờ thanh toán của tôi (khối "Chờ thanh toán" ở trang Vé của tôi)
+    return {"holds": [booking.hold_json(db, o) for o in booking.active_holds(db, user)]}
+
+
 def cancel_hold(order_id: str, user: User, db: Session) -> None:
     # DELETE /orders/{id}/hold
     try:

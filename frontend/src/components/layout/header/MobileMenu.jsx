@@ -7,6 +7,7 @@ import { cn } from '@/utils/utils'
 import AuthButton from '@/components/auth/AuthButton'
 import IconButton from '@/components/common/IconButton'
 import Logo from '@/components/common/Logo'
+import PendingDot from '../PendingDot'
 import { CategoryPill } from './CategoryBar'
 import SearchBar from './SearchBar'
 
@@ -64,7 +65,7 @@ export default function MobileMenu({ open, onClose, lang, onLangChange, activeCa
                     onClick={onClose}
                     className="group flex items-center justify-between py-3.5 font-display text-2xl font-medium tracking-tight transition-colors hover:text-accent"
                   >
-                    {t(item.label)}
+                    <span className="flex items-center gap-2">{t(item.label)}{item.href === '/ve-cua-toi' && <PendingDot />}</span>
                     <ArrowUpRight className="size-5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
                   </Link>
                 </li>

@@ -39,6 +39,12 @@ def active_hold(slug: str, user: User = Depends(require_user), db: Session = Dep
     return ctrl.active_hold(slug, user, db)
 
 
+@router.get("/holds")
+def active_holds(user: User = Depends(require_user), db: Session = Depends(get_db)) -> dict:
+    """Mọi đơn đang giữ chỗ (còn hạn) của tôi ở tất cả sự kiện, đơn sắp hết giờ trước: {"holds": [...]}."""
+    return ctrl.active_holds(user, db)
+
+
 @router.get("/{order_id}/hold")
 def get_hold(order_id: str, user: User = Depends(require_user), db: Session = Depends(get_db)) -> dict:
     """Đọc lại đơn đang giữ (tải lại trang vẫn tiếp tục được). Hết hạn / không còn giữ → 410."""
