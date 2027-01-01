@@ -15,7 +15,7 @@ from fastapi.testclient import TestClient
 from tests.auth_helpers import REGISTER, add_phone_user, sign_up
 from tests.test_mailer import smtp  # noqa: F401  (fixture SMTP giả)
 
-BODY = {"name": "An", "identifier": "an@x.vn", "password": "matkhau1"}
+BODY = {"name": "An", "identifier": "an@x.vn", "password": "ve-thu-01"}
 
 
 def ask(c, **over):
@@ -61,7 +61,7 @@ def test_phone_cannot_sign_up_but_old_account_still_logs_in(c, auth_db):
     r = ask(c, identifier="0912345678")
     assert r.status_code == 400 and "đăng ký bằng email" in r.json()["error"]
     add_phone_user(auth_db)
-    assert c.post("/api/auth/login", json={"identifier": "0912345678", "password": "matkhau2"}).status_code == 200
+    assert c.post("/api/auth/login", json={"identifier": "0912345678", "password": "ve-thu-02"}).status_code == 200
 
 
 def test_wrong_codes_run_out(c, auth_db):

@@ -8,7 +8,7 @@ from app.utils.security import verify_password
 from tests.auth_helpers import sign_up
 
 REG = "/api/auth/register"
-OK = {"name": " Nguyễn An ", "identifier": " An@X.VN ", "password": "matkhau1"}
+OK = {"name": " Nguyễn An ", "identifier": " An@X.VN ", "password": "ve-thu-01"}
 
 
 def test_register_email_creates_user_and_logs_in(c):
@@ -47,7 +47,7 @@ def test_register_empty_body_object(c):
 def test_password_stored_as_scrypt(c, auth_db):
     sign_up(c)
     h = auth_db.scalar(select(User.password_hash).where(User.email == "an@x.vn"))
-    assert h.startswith("scrypt$") and verify_password("matkhau1", h)
+    assert h.startswith("scrypt$") and verify_password("ve-thu-01", h)
 
 
 def test_me_anonymous_is_null(c):

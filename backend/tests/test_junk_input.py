@@ -70,7 +70,7 @@ def test_no_junk_body_crashes_the_server(c, api_db, auth_db, role):
 
 
 FORMS = {
-    "register": ("POST", "/api/auth/register", {"name": "An Nguyễn", "identifier": "pha2@x.vn", "password": "matkhau1", "code": "123456"}),
+    "register": ("POST", "/api/auth/register", {"name": "An Nguyễn", "identifier": "pha2@x.vn", "password": "ve-thu-01", "code": "123456"}),
     "profile": ("PATCH", "/api/auth/profile", {"name": "An Nguyễn", "email": "btc@x.vn", "phone": "0912345699", "birthDate": "2000-01-01", "gender": "male"}),
     "event": ("POST", "/api/organizer/events", {
         "title": "Rac Thu Nghiem", "category": "nhac-song", "city": "Hà Nội", "venue": "Nhà hát Lớn", "address": "1 Tràng Tiền", "date": "2030-01-05",
@@ -80,7 +80,7 @@ FORMS = {
     "map": ("POST", "/api/organizer/venue-maps", {
         "version": 3, "name": "Sơ đồ rác", "height": 600, "groups": [{"label": "A", "color": "#2a86a8", "maxPerOrder": 4, "perks": ""}], "decor": [],
         "zones": [{"label": "Khu A", "group": 0, "kind": "standing", "points": [[100, 100], [300, 100], [300, 300]], "capacity": 100}]}),
-    "payout": ("PUT", "/api/organizer/payout", {"bankName": "Vietcombank", "accountNumber": "0123456789", "accountHolder": "NGUYEN VAN A", "password": "matkhau1"}),
+    "payout": ("PUT", "/api/organizer/payout", {"bankName": "Vietcombank", "accountNumber": "0123456789", "accountHolder": "NGUYEN VAN A", "password": "ve-thu-01"}),
 }
 
 

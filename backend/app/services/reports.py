@@ -10,6 +10,7 @@ from app.middlewares.ratelimit import report_quota
 from app.models.catalog import Event
 from app.models.reports import REASONS, EventReport
 from app.models.users import Organizer, User
+from app.services import admin_tools
 from app.services.catalog import public_events_query
 from app.utils.timefmt import iso_vn
 from app.utils.validators import as_str
@@ -60,4 +61,6 @@ def resolve(db: Session, admin: User, event_id: int, up_to: Any) -> int:
                       .values(resolved_at=func.now(), resolved_by=admin.id)).rowcount
     if not done:
         raise HTTPException(409, "Các báo cáo này đã được xử lý")
+    title = db.scalar(select(Event.title).where(Event.id == event_id))
+    admin_tools.log(db, admin, "report_resolve", "event", event_id, f"Xử lý {done} báo cáo của sự kiện “{title}”")
     return done

@@ -14,10 +14,15 @@ from pathlib import Path
 
 from fastapi import HTTPException
 from PIL import Image
+from sqlalchemy import delete, func, select
+from sqlalchemy.orm import Session
 
 from app.config.settings import settings
+from app.models.security import UploadedFile
+from app.models.users import User
 
 MAX_BYTES = 2 * 1024 * 1024
+USER_MAX_BYTES = 200 * 1024 * 1024  # tổng ảnh của một tài khoản; ảnh không còn dùng: python -m app.clean_uploads
 KINDS = ("poster", "banner", "logo", "map", "intro")  # logo Ban tổ chức 275×275 (migration 0010)
 NAME_RE = re.compile(r"^[0-9a-f]{32}\.(jpg|png|webp)$")
 URL_RE = re.compile(r"^/api/uploads/[0-9a-f]{32}\.(jpg|png|webp)$")
@@ -25,6 +30,7 @@ MEDIA_TYPE = {"jpg": "image/jpeg", "png": "image/png", "webp": "image/webp"}
 
 BAD_TYPE = "Chỉ nhận ảnh JPG, PNG hoặc WebP"
 TOO_BIG = "Ảnh tối đa 2 MB"
+FULL = f"Tài khoản đã dùng hết {USER_MAX_BYTES // 1024 // 1024} MB dung lượng ảnh. Vui lòng liên hệ quản trị sàn"
 BROKEN = "Không đọc được ảnh này, tệp có thể bị hỏng. Hãy chọn ảnh khác"
 MIN_SIDE, MAX_PIXELS = 32, 25_000_000  # giải mã 25 triệu điểm ảnh tốn khoảng 100 MB bộ nhớ
 TOO_SMALL = f"Ảnh quá nhỏ, mỗi cạnh cần ít nhất {MIN_SIDE} điểm ảnh"
@@ -71,6 +77,23 @@ def save_image(data: bytes) -> str:
     name = f"{secrets.token_hex(16)}.{ext}"
     (folder / name).write_bytes(data)
     return f"/api/uploads/{name}"
+
+
+def save_for_user(db: Session, user_id: int, data: bytes) -> str:
+    """save_image + tính vào dung lượng của tài khoản (người gọi commit). Khoá dòng users: hai lần tải song song không cùng lọt qua hạn mức"""
+    db.execute(select(User.id).where(User.id == user_id).with_for_update())
+    used = db.scalar(select(func.coalesce(func.sum(UploadedFile.bytes), 0)).where(UploadedFile.user_id == user_id))
+    if used + len(data) > USER_MAX_BYTES:
+        raise HTTPException(413, FULL)
+    url = save_image(data)
+    db.add(UploadedFile(name=url.rsplit("/", 1)[-1], user_id=user_id, bytes=len(data)))
+    db.flush()
+    return url
+
+
+def forget(db: Session, url: str | None) -> None:
+    """Trả lại dung lượng của ảnh sắp xoá"""
+    db.execute(delete(UploadedFile).where(UploadedFile.name == (url or "").rsplit("/", 1)[-1]))
 
 
 def delete_image(url: str | None) -> None:

@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 from starlette.concurrency import run_in_threadpool
 
 from app.config.database import get_db
-from app.middlewares.auth import current_user, require_role
+from app.middlewares.auth import COOKIE, current_user, require_role, sha256_hex
 from app.middlewares.ratelimit import LoginLimiter, get_login_limiter, upload_quota
 from app.models.users import User
 from app.services import notify, profiles, uploads
@@ -62,7 +62,7 @@ def patch_profile(body: ProfileIn, tasks: BackgroundTasks, user: User | None = D
 async def post_avatar(request: Request, user: User | None = Depends(current_user), db: Session = Depends(get_db)) -> dict:
     """Đổi ảnh đại diện: multipart, trường `file`, ≤ 2 MB, JPG / PNG / WebP"""
     _login(user)
-    upload_quota.hit(str(user.id))
+    await run_in_threadpool(upload_quota.hit, str(user.id))
     form = await request.form(max_files=1, max_fields=2)
     file = form.get("file")
     if file is None or isinstance(file, str):
@@ -72,8 +72,10 @@ async def post_avatar(request: Request, user: User | None = Depends(current_user
 
 
 @router.post("/auth/password")
-def post_password(body: PasswordIn, tasks: BackgroundTasks, user: User | None = Depends(current_user), db: Session = Depends(get_db)) -> dict:
-    out = profiles.change_password(db, _login(user), body)
+def post_password(body: PasswordIn, request: Request, tasks: BackgroundTasks, user: User | None = Depends(current_user), db: Session = Depends(get_db),
+                  limiter: LoginLimiter = Depends(get_login_limiter)) -> dict:
+    """Đổi mật khẩu; phiên trên các thiết bị khác bị đăng xuất"""
+    out = profiles.change_password(db, _login(user), body, limiter, sha256_hex(request.cookies[COOKIE]))
     db.commit()
     notify.password_changed(tasks, db, user.email)
     return out

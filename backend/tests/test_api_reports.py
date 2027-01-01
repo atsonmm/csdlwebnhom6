@@ -46,6 +46,7 @@ def test_report_reaches_admin_and_is_resolved(c, api_db, event):
     _login_as(api_db, c, "sep2@x.vn", "admin")
     done = f"{ADMIN_URL}/{event.id}/resolve"
     assert c.post(done, json={"upTo": item["upTo"]}).json() == {"resolved": 2}
+    assert c.get("/api/admin/audit?action=report_resolve").json()["items"][0]["summary"].startswith("Xử lý 2 báo cáo của sự kiện")
     assert c.post(done, json={"upTo": item["upTo"]}).status_code == 409
     [left] = c.get(ADMIN_URL).json()["events"]
     assert [r["reason"] for r in left["reports"]] == ["wrong_info"]
