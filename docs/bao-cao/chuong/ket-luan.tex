@@ -8,28 +8,30 @@
       tiền, tin bán lại, rút tiền) được thực thi ngay trong CSDL.
 \item Ba luồng nghiệp vụ hoàn chỉnh (đặt vé có giữ chỗ; vòng đời sự kiện và rút tiền; chợ vé bán lại có escrow) với ba nhóm quyền kiểm
       soát ở backend; mọi màn hình đọc dữ liệu thật qua API.
-\item Bộ dữ liệu lớn sinh bằng script: 100\,000 đơn, 255\,908 vé, 133\,190 dòng đơn, 12\,061 người dùng, 7\,983 tin bán lại.
+\item Bộ dữ liệu lớn sinh bằng script: 100\,000 đơn, 255\,908 vé, 133\,190 dòng đơn, 12\,060 người dùng, 7\,983 tin bán lại.
 \item Chín truy vấn nghiệp vụ dùng JOIN, CTE, hàm cửa sổ, \code{EXISTS}, \code{FILTER}, phân trang; hai báo cáo trên giao diện.
 \item Transaction và đồng thời được chứng minh bằng test rollback giữa chừng và chín kịch bản tranh chấp hai kết nối thật.
 \item Hai chỉ mục đo bằng \code{EXPLAIN (ANALYZE, BUFFERS)}: truy vấn tìm đơn nhanh khoảng 180 lần (116,8 $\rightarrow$ 0,65\,ms).
 \item Sao lưu và khôi phục đã chạy thử, khớp số dòng và checksum; đóng gói Docker ba dịch vụ; chatbot trả lời bằng dữ liệu của hệ thống
       có kiểm soát quyền.
+\item Triển khai trên ba máy ảo Azure với tên miền và HTTPS; chịu được 400 khách cùng lúc trong phép thử tải, không bán quá vé.
+\item Thanh toán chuyển khoản VietQR: tiền về thì vé tự sinh, đã thử bằng giao dịch thật.
 \end{itemize}
 
 \section*{Hạn chế}
 \begin{itemize}
-\item \textbf{Chưa có cổng thanh toán thật và dịch vụ email/SMS}: thanh toán là mô phỏng; liên kết đặt lại mật khẩu ghi vào log máy chủ.
-\item \textbf{Ba máy ảo}: \todo{ghi tình trạng thật -- đã dựng và có minh chứng, hay mới chạy Docker trên một máy}.
+\item \textbf{Thanh toán} chỉ có chuyển khoản VietQR, mỗi đơn thu tối đa 5\,000\,đ; chưa có thẻ, ví điện tử. Hoàn tiền phải chuyển tay. Chưa có SMS.
+\item \textbf{Triển khai} còn làm thủ công; mỗi tầng chỉ có một máy nên một máy hỏng thì web ngừng. Điểm nghẽn khi đông khách là CPU của máy backend.
 \item \textbf{Chỉ mục bán lại} \code{ix\_resale\_listings\_browse} được dùng nhưng gần như không nhanh hơn (4,5 $\rightarrow$ 3,8\,ms) vì bảng
       chỉ khoảng 8\,000 dòng; lợi ích chỉ rõ khi bảng lớn hơn nhiều.
-\item \textbf{Chatbot} được kiểm tự động bằng client giả (vòng gọi công cụ, phân quyền, lỗi API); chất lượng câu chữ với mô hình thật cần
-      kiểm tay khi có khoá API.
+\item \textbf{Chatbot} trên bản đang chạy dùng bộ luật dự phòng vì chưa cấu hình khoá API; phần gọi mô hình mới được kiểm tự động bằng client giả, chưa
+      kiểm tay với mô hình thật.
 \item \textbf{Dữ liệu mẫu có ngày cố định}, nên một số test phụ thuộc thời gian phải cập nhật ngày định kỳ.
 \item Bộ dữ liệu lớn chưa sinh tin bán lại ở trạng thái ``đã bán'' (kéo theo đơn mua lại và sổ escrow) và để trống các bảng nhật ký, câu
       hỏi, rút tiền bán lại.
 \end{itemize}
 
 \section*{Hướng phát triển}
-Tích hợp cổng thanh toán và email; chạy các kịch bản đồng thời ở quy mô lớn hơn trên nhiều tiến trình (giới hạn đăng nhập sai hiện đếm
+Tích hợp cổng thanh toán thẻ và ví điện tử, hoàn tiền tự động; chạy các kịch bản đồng thời ở quy mô lớn hơn trên nhiều tiến trình (giới hạn đăng nhập sai hiện đếm
 trong bộ nhớ từng tiến trình); tách tác vụ nền dọn giữ chỗ khỏi từng worker; sinh thêm dữ liệu bán lại đã bán để đo truy vấn số dư
-escrow ở quy mô lớn; bổ sung tên miền, HTTPS và quy trình CI/CD triển khai tự động.
+escrow ở quy mô lớn; bật triển khai tự động qua CI/CD và chạy nhiều máy backend.
