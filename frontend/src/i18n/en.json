@@ -1057,5 +1057,12 @@
   "Không tìm thấy đơn nào khớp": "No matching orders",
   "Từ khoá: “{{query}}”": "Keyword: “{{query}}”",
   "Xem {{n}} đơn ở mục “{{tab}}”": "View {{n}} in “{{tab}}”",
-  "Xoá tìm kiếm": "Clear search"
+  "Xoá tìm kiếm": "Clear search",
+  "Tải ảnh vé": "Save ticket image",
+  "Chưa tải được ảnh vé, vui lòng thử lại": "Could not save the ticket image, please try again",
+  "In vé / Lưu PDF": "Print / Save PDF",
+  "In vé {{id}}": "Print tickets {{id}}",
+  "Đơn này không có vé nào in được.": "This order has no tickets to print.",
+  "Mỗi vé in trên một trang. Muốn có file PDF, chọn “Lưu dưới dạng PDF” ở mục máy in.": "Each ticket prints on its own page. For a PDF file, choose “Save as PDF” as the printer.",
+  "Mã chỉ vào cổng được một lần. Không chia sẻ cho người khác.": "This code works once at the gate. Do not share it."
 }

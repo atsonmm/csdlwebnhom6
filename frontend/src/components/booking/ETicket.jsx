@@ -1,12 +1,14 @@
 import { useRef, useState } from 'react'
-import { CalendarDays, MapPin, Video, QrCode as QrIcon, ReceiptText, Ticket } from 'lucide-react'
+import { CalendarDays, Download, MapPin, Printer, Video, QrCode as QrIcon, ReceiptText, Ticket } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { eventPath, formatEventDate, isOver, slugPath } from '@/utils/eventFormat'
 import { formatVND } from '@/utils/format'
 import { joinLink } from '@/utils/joinLink'
+import { downloadTicketImage, savableTickets } from '@/utils/ticketImage'
 import { cn } from '@/utils/utils'
 import { PAYMENT_METHOD_LABEL } from '@/constants/rules'
 import { useEventImage } from '@/hooks/useEventImage'
+import { useToast } from '@/components/common/Toast'
 import ImagePlaceholder from '@/components/common/ImagePlaceholder'
 import QrCode from './QrCode'
 import TicketQrSheet from './TicketQrSheet'
@@ -41,14 +43,36 @@ function TicketInfo({ ticket }) {
   )
 }
 
+/** Lưu vé thành ảnh PNG: mở được khi ở cổng không có mạng */
+function SaveImage({ order, ticket }) {
+  const { t: tr } = useTranslation()
+  const toast = useToast()
+  const [busy, setBusy] = useState(false)
+  const save = async () => {
+    setBusy(true)
+    try {
+      await downloadTicketImage(order, ticket, tr)
+    } catch {
+      toast(tr('Chưa tải được ảnh vé, vui lòng thử lại'))
+    }
+    setBusy(false)
+  }
+  return (
+    <button type="button" onClick={save} disabled={busy} className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-accent hover:underline disabled:opacity-50">
+      <Download aria-hidden className="size-4" /> {tr('Tải ảnh vé')}
+    </button>
+  )
+}
+
 /** Cuống QR (đường đứt nét bên trái): QR lớn, dễ quét */
-function QrPanel({ ticket, size, dim, online, className, onShow }) {
+function QrPanel({ order, ticket, size, dim, online, className, onShow }) {
   const { t: tr } = useTranslation()
   return (
     <div className={cn('flex flex-col items-center justify-center gap-3 border-t border-dashed border-line bg-bg/60 p-6 md:border-l md:border-t-0', className)}>
       <QrCode value={ticket.code} size={size} className={cn('shrink-0 bg-white', dim && 'opacity-40')} />
       <p className="text-center text-[11px] font-semibold uppercase tracking-[0.1em] text-muted">{online ? tr('Sự kiện Online') : tr('Quét mã tại cổng')}</p>
       <button type="button" onClick={onShow} className="h-11 w-full rounded-sm border border-ink px-4 text-sm font-semibold transition-colors hover:bg-ink hover:text-bg">{tr('Hiện mã')}</button>
+      {savableTickets(order).includes(ticket) && <SaveImage order={order} ticket={ticket} />}
     </div>
   )
 }
@@ -181,13 +205,17 @@ function Facts({ order, ticket, start }) {
   )
 }
 
-/** Mở trang chi tiết đơn / hoá đơn: mỗi đơn một nút */
-function DetailLink({ order }) {
+/** Mở trang chi tiết đơn / hoá đơn và trang in vé: mỗi đơn một lần */
+function OrderLinks({ order }) {
   const { t: tr } = useTranslation()
+  const cls = 'inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-accent hover:underline'
   return (
-    <Link to={`/ve-cua-toi/${order.id}`} className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-accent hover:underline">
-      <ReceiptText aria-hidden className="size-4" /> {tr('Chi tiết đơn')}
-    </Link>
+    <div className="flex flex-wrap gap-x-6">
+      <Link to={`/ve-cua-toi/${order.id}`} className={cls}><ReceiptText aria-hidden className="size-4" /> {tr('Chi tiết đơn')}</Link>
+      {savableTickets(order).length > 0 && (
+        <Link to={`/ve-cua-toi/${order.id}/in-ve`} className={cls}><Printer aria-hidden className="size-4" /> {tr('In vé / Lưu PDF')}</Link>
+      )}
+    </div>
   )
 }
 
@@ -277,9 +305,9 @@ function TicketCard({ order, ticket, index, total, start, isPast }) {
               <TicketInfo ticket={ticket} />
             </div>
           )}
-          {index === 0 && <><OrderSummary order={order} /><DetailLink order={order} /></>}
+          {index === 0 && <><OrderSummary order={order} /><OrderLinks order={order} /></>}
         </div>
-        {locked ? <LockedPanel ticket={ticket} /> : <QrPanel ticket={ticket} size={220} dim={isPast} online={order.isOnline} onShow={openCode} className="md:col-span-2 lg:col-span-1 lg:border-l lg:border-t-0" />}
+        {locked ? <LockedPanel ticket={ticket} /> : <QrPanel order={order} ticket={ticket} size={220} dim={isPast} online={order.isOnline} onShow={openCode} className="md:col-span-2 lg:col-span-1 lg:border-l lg:border-t-0" />}
       {showCode && <TicketQrSheet ticket={ticket} order={order} onClose={closeCode} />}
       </div>
     </article>
@@ -302,7 +330,7 @@ function VoidCard({ order, start }) {
             <p className="text-lg font-semibold text-danger">{voidNotice(order)}</p>
             {order.cancelReason && <p className="mt-1 text-sm">{tr('Lý do:')} {order.cancelReason}</p>}
             <p className="mt-1 text-xs text-muted">{tr('Vé của đơn này không còn giá trị check-in.')}</p>
-            <DetailLink order={order} />
+            <OrderLinks order={order} />
           </div>
         </div>
       </div>
