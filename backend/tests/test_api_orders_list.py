@@ -11,7 +11,7 @@ from tests.booking_helpers import LEGACY, event_id, insert_order, login, make_cu
 
 LIST = next(e for e in LEGACY if e["layout"] == "list")
 SEATS = next(e for e in LEGACY if e["layout"] == "seats")
-KEYS = {"id", "slug", "title", "showId", "start", "startTime", "endTime", "venue", "address", "items", "tickets",
+KEYS = {"id", "slug", "title", "showId", "start", "startTime", "endTime", "venue", "address", "isOnline", "joinInfo", "items", "tickets",
         "subtotal", "discount", "coupon", "total", "method", "status", "kind", "buyer", "createdAt",
         "refundedAt", "refundAmount", "eventStatus", "cancelReason", "cancelledBy"}  # Task D1: khách biết đơn bị hoàn do huỷ sự kiện
 

@@ -1050,5 +1050,12 @@
   "Giữ lại đơn": "Keep order",
   "Đang giữ chỗ": "On hold",
   "Hết hạn": "Expired",
-  "Có đơn chờ thanh toán": "You have an order awaiting payment"
+  "Có đơn chờ thanh toán": "You have an order awaiting payment",
+  "Tìm đơn": "Search orders",
+  "Tìm theo sự kiện, mã đơn, mã vé, địa điểm, ghế": "Search by event, order ID, ticket code, venue, seat",
+  "Không có đơn khớp trong mục này": "No matching orders in this tab",
+  "Không tìm thấy đơn nào khớp": "No matching orders",
+  "Từ khoá: “{{query}}”": "Keyword: “{{query}}”",
+  "Xem {{n}} đơn ở mục “{{tab}}”": "View {{n}} in “{{tab}}”",
+  "Xoá tìm kiếm": "Clear search"
 }
