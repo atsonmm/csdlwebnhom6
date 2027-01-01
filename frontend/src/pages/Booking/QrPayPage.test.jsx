@@ -3,10 +3,12 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach, expect, test, vi } from 'vitest'
 import { api } from '@/services/api'
 import { fakeApi, renderPage } from '@/test/renderApp'
+import { savePaymentImage } from '@/utils/ticketImage'
 import { USER, makeHold } from './checkoutFixtures'
 import QrPayPage from './QrPayPage'
 
 vi.mock('@/services/api', () => ({ api: vi.fn() }))
+vi.mock('@/utils/ticketImage', async (real) => ({ ...(await real()), savePaymentImage: vi.fn() }))
 
 const BUYER = { name: 'Khách A', email: 'a@x.vn', phone: '0912345678' }
 const PAID = {
@@ -99,4 +101,20 @@ test('no real bank account on the server: this page hands over to the payment pa
   open({ hold: { payment: null } })
   expect(await screen.findByText('TRANG THANH TOAN')).toBeInTheDocument()
   await waitFor(() => expect(started).toEqual([]))
+})
+
+test('the QR can be saved as a picture with the transfer details; a failure suggests a screenshot', async () => {
+  savePaymentImage.mockResolvedValueOnce(true).mockRejectedValueOnce(new Error('x'))
+  open()
+  const button = await screen.findByRole('button', { name: 'Lưu ảnh QR' })
+  await userEvent.click(button)
+  expect(await screen.findByText('Đã lưu ảnh QR')).toBeInTheDocument()
+  const info = savePaymentImage.mock.calls[0][0]
+  expect(info).toMatchObject({ memo: 'TNHOLD0001', qr: '000201QRTHAT' })
+  const rows = Object.fromEntries(info.rows)
+  expect(rows).toMatchObject({ 'Ngân hàng': 'BIDV', 'Số tài khoản': '0123456789', 'Nội dung': 'TNHOLD0001' })
+  expect(rows['Số tiền']).toMatch(/^5\.000/)
+  expect(rows['Chỉ chuyển trước']).toMatch(/^\d\d:\d\d, /)
+  await userEvent.click(button)
+  expect(await screen.findByText(/chụp màn hình mã QR/)).toBeInTheDocument()
 })

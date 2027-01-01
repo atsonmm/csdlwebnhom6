@@ -45,8 +45,12 @@ export function wrapText(ctx, text, width) {
   return [...lines, line]
 }
 
-/** Vẽ vé lên canvas: tính hết vị trí trước để biết chiều cao, rồi mới vẽ */
-export function drawTicket(canvas, order, ticket, t) {
+/** Vẽ vé lên canvas */
+export const drawTicket = (canvas, order, ticket, t) =>
+  drawCard(canvas, { title: order.title, rows: ticketRows(order, ticket, t), qr: ticket.code, code: ticket.code, foot: t('Mã chỉ vào cổng được một lần. Không chia sẻ cho người khác.') })
+
+/** Vẽ thẻ tiêu đề + các dòng [nhãn, giá trị] + mã QR: tính hết vị trí trước để biết chiều cao, rồi mới vẽ. code: chữ lớn dưới mã QR (không bắt buộc) */
+export function drawCard(canvas, { title, rows, qr: content, code, foot }) {
   const ctx = canvas.getContext('2d')
   const texts = []
   let y = PAD
@@ -60,9 +64,9 @@ export function drawTicket(canvas, order, ticket, t) {
 
   write('TicketNow', sans(32, 600), MUTED, 32)
   y += 20
-  write(order.title, serif(64), INK, 72)
+  write(title, serif(64), INK, 72)
   y += 12
-  for (const [label, value] of ticketRows(order, ticket, t)) {
+  for (const [label, value] of rows) {
     y += 20
     write(label, sans(26), MUTED, 32)
     write(value, sans(36, 600), INK, 46)
@@ -70,14 +74,14 @@ export function drawTicket(canvas, order, ticket, t) {
   y += 44
   const cut = y
   y += 24
-  const { modules } = QRCodeLib.create(String(ticket.code), { errorCorrectionLevel: 'M' })
+  const { modules } = QRCodeLib.create(String(content), { errorCorrectionLevel: 'M' })
   const cell = Math.floor(780 / (modules.size + QUIET * 2)) // số nguyên: ô vuông sắc nét, dễ quét
   const box = cell * (modules.size + QUIET * 2)
   const qr = { x: Math.round((WIDTH - box) / 2) + cell * QUIET, y: y + cell * QUIET }
   y += box
-  write(ticket.code, sans(64, 700), INK, 64, true)
+  if (code) write(code, sans(64, 700), INK, 64, true)
   y += 20
-  write(t('Mã chỉ vào cổng được một lần. Không chia sẻ cho người khác.'), sans(28), MUTED, 40, true)
+  write(foot, sans(28), MUTED, 40, true)
 
   canvas.width = WIDTH
   canvas.height = y + PAD
@@ -99,17 +103,44 @@ export function drawTicket(canvas, order, ticket, t) {
   }
 }
 
+/** iPhone / iPad: tải file về thì ảnh nằm trong Tệp, ứng dụng ngân hàng không thấy → mở bảng chia sẻ để lưu vào thư viện ảnh */
+const isIos = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+
+/** Ảnh thông tin chuyển khoản. info = { memo, rows, qr, foot }. Trả false nếu khách đóng bảng chia sẻ; không tạo được → ném lỗi */
+export async function savePaymentImage({ memo, title, rows, qr, foot }) {
+  const blob = await toPng((canvas) => drawCard(canvas, { title, rows, qr, foot }))
+  const name = `thanh-toan-${memo}.png`
+  const files = [new File([blob], name, { type: 'image/png' })]
+  if (isIos() && navigator.canShare?.({ files })) {
+    try {
+      await navigator.share({ files })
+    } catch (err) {
+      if (err.name === 'AbortError') return false
+      throw err
+    }
+  } else saveBlob(blob, name)
+  return true
+}
+
 /** Tạo ảnh PNG của vé và lưu về máy (ve-<mã vé>.png). Không tạo được → ném lỗi */
 export async function downloadTicketImage(order, ticket, t) {
+  saveBlob(await toPng((canvas) => drawTicket(canvas, order, ticket, t)), `ve-${ticket.code}.png`)
+}
+
+async function toPng(draw) {
   await document.fonts?.ready // đợi font của trang, không thì ảnh ra font mặc định
   const canvas = document.createElement('canvas')
-  drawTicket(canvas, order, ticket, t)
+  draw(canvas)
   const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'))
   if (!blob) throw new Error('toBlob: null')
+  return blob
+}
+
+function saveBlob(blob, name) {
   const url = URL.createObjectURL(blob)
   const a = document.createElement('a')
   a.href = url
-  a.download = `ve-${ticket.code}.png`
+  a.download = name
   a.click()
   setTimeout(() => URL.revokeObjectURL(url), 10_000) // Safari cần thời gian đọc ảnh trước khi bỏ địa chỉ tạm
 }

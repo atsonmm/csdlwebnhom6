@@ -770,7 +770,7 @@
   "Liên kết và đăng nhập": "Link and sign in",
   "Mật khẩu không đúng": "Incorrect password",
   "Web đồ án: đơn {{total}} nhưng bạn chỉ cần chuyển {{amount}}. Đây là tiền thật, sự kiện là dữ liệu mẫu.": "Student project: the order is {{total}} but you only transfer {{amount}}. This is real money; the events are sample data.",
-  "Đang dùng điện thoại? Chụp màn hình mã QR rồi chọn ảnh đó trong mục quét QR của ứng dụng ngân hàng.": "On your phone? Take a screenshot of the QR code and pick that image in your banking app's QR scanner.",
+  "Đang dùng điện thoại? Lưu ảnh QR rồi chọn ảnh đó trong mục quét QR của ứng dụng ngân hàng.": "On your phone? Save the QR image, then pick it in the QR scanner of your banking app.",
   "Tôi đã chuyển khoản {{v0}}": "I have transferred {{v0}}",
   "Chủ tài khoản": "Account holder",
   "Đã sao chép": "Copied",
@@ -1117,5 +1117,10 @@
   "Đang dùng": "In use",
   "Dùng mã {{code}}": "Use code {{code}}",
   "Dùng": "Use",
-  "Bỏ mã": "Remove code"
+  "Bỏ mã": "Remove code",
+  "Chỉ chuyển trước": "Only transfer before",
+  "Giữ nguyên số tiền và nội dung. Mỗi đơn chỉ chuyển một lần.": "Keep the amount and the note as they are. Transfer only once per order.",
+  "Đã lưu ảnh QR": "QR image saved",
+  "Chưa lưu được ảnh. Bạn hãy chụp màn hình mã QR.": "Couldn't save the image. Please take a screenshot of the QR code.",
+  "Lưu ảnh QR": "Save QR image"
 }
