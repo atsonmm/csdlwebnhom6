@@ -3,7 +3,7 @@ from fastapi import BackgroundTasks, HTTPException
 from sqlalchemy.orm import Session
 from app.models.users import User
 from app.schemas.booking import AnswersIn, ConfirmIn
-from app.services import booking, event_queue, notify, payments
+from app.services import booking, event_queue, gifts, notify, payments
 
 
 def my_orders(user: User, db: Session) -> dict:
@@ -27,6 +27,19 @@ def create(body: booking.OrderIn, user: User, db: Session, tasks: BackgroundTask
         raise
     notify.order_paid(tasks, db, result["order"])
     return result
+
+
+def give_ticket(order_id: str, code: str, email, user: User, db: Session, tasks: BackgroundTasks) -> dict:
+    # POST /orders/{id}/tickets/{code}/gift — JSON dựng trước khi commit (cùng lý do với create)
+    try:
+        gift = booking.orders_json(db, [gifts.give(db, user, order_id, code, email)])[0]
+        giver_email = user.email
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
+    notify.ticket_given(tasks, db, gift, giver_email)
+    return {"email": gift["buyer"]["email"]}
 
 
 def hold(body: booking.OrderIn, user: User, db: Session) -> dict:

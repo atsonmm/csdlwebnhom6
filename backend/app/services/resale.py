@@ -102,7 +102,9 @@ def create_listing(db: Session, user: User, ticket_codes: Any, price: Any, allow
         if o.status != "paid" or e.status == "cancelled":
             raise HTTPException(400, "Vé thuộc đơn đã hoàn tiền hoặc sự kiện đã huỷ")
         if t.transferred_at is not None:
-            raise HTTPException(400, "Vé đã được bán lại cho người khác")
+            raise HTTPException(400, "Vé đã được chuyển cho người khác")
+        if o.kind == "gift":
+            raise HTTPException(400, "Vé được tặng không bán lại được")
         if t.checked_in_at is not None:
             raise HTTPException(400, "Vé đã soát vào cổng, không bán lại được")
         if s.starts_at <= now:
@@ -236,7 +238,7 @@ def mine(db: Session, user: User) -> dict:
         .join(TicketTier, (TicketTier.event_id == Ticket.event_id) & (TicketTier.id == Ticket.tier_id))
         .outerjoin(MapGroup, (MapGroup.map_id == Event.map_id) & (MapGroup.id == TicketTier.group_id))
         .outerjoin(seat_alias, (seat_alias.map_id == Event.map_id) & (seat_alias.id == Ticket.seat_id))
-        .where(Order.user_id == user.id, Order.status == "paid", Event.status != "cancelled",
+        .where(Order.user_id == user.id, Order.status == "paid", Order.kind != "gift", Event.status != "cancelled",
                Ticket.checked_in_at.is_(None), Ticket.transferred_at.is_(None),
                Show.starts_at > func.now() + timedelta(hours=RESALE_CUTOFF_HOURS), ~_listed_ticket_exists())
         .order_by(Show.starts_at, Event.id, TicketTier.sort_order, seat_alias.sort_order, Ticket.code)).all()

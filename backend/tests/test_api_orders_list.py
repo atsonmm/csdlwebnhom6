@@ -11,7 +11,7 @@ from tests.booking_helpers import LEGACY, event_id, insert_order, login, make_cu
 
 LIST = next(e for e in LEGACY if e["layout"] == "list")
 SEATS = next(e for e in LEGACY if e["layout"] == "seats")
-KEYS = {"id", "slug", "title", "showId", "start", "startTime", "endTime", "venue", "address", "isOnline", "joinInfo", "items", "tickets",
+KEYS = {"id", "slug", "title", "showId", "start", "startTime", "endTime", "venue", "address", "isOnline", "giftFrom", "joinInfo", "items", "tickets",
         "subtotal", "discount", "coupon", "total", "method", "status", "kind", "buyer", "createdAt",
         "refundedAt", "refundAmount", "eventStatus", "cancelReason", "cancelledBy"}  # Task D1: khách biết đơn bị hoàn do huỷ sự kiện
 
@@ -50,7 +50,7 @@ def test_order_json_shape_matches_node(api, api_db, c):
     assert (body["refundedAt"], body["eventStatus"], body["cancelReason"], body["cancelledBy"]) == (None, "approved", None, None)
     assert body["tickets"][0] | {"code": "x"} == {"code": "x", "tierId": tier["id"], "name": tier["name"],
                                                     "price": tier["price"], "seat": None, "checkedInAt": None,
-                                                    "transferredAt": None, "resale": None}
+                                                    "transferredAt": None, "resale": None, "giftedTo": None}
     assert body["subtotal"] == body["total"] == 2 * tier["price"] and body["discount"] == 0 and body["coupon"] is None
     assert body["method"] == "qr" and body["status"] == "paid"
     assert body["buyer"] == {"name": "Người nhận", "email": "nhan@x.vn", "phone": "0912345678"}

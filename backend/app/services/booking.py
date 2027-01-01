@@ -5,11 +5,12 @@ from datetime import datetime, timedelta, timezone
 from typing import Any
 
 from fastapi import HTTPException
-from sqlalchemy import delete, func, select, tuple_, update
+from sqlalchemy import delete, func, or_, select, tuple_, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
 from app.models.catalog import Event, MapSeat, Show, TicketTier
+from app.models.gifts import TicketGift
 from app.models.questions import OrderAnswer
 from app.models.sales import Coupon, Order, OrderItem, SeatHold, Ticket, TierStock
 from app.models.users import User
@@ -108,10 +109,13 @@ def orders_json(db: Session, orders: list[Order]) -> list[dict]:
                                     "transferredAt": iso_vn(t.transferred_at)})
     from app.services.resale import ticket_resale_info  # import muộn: resale import booking
 
-    info = ticket_resale_info(db, [t["code"] for lst in tickets.values() for t in lst])
+    codes = [t["code"] for lst in tickets.values() for t in lst]
+    info = ticket_resale_info(db, codes)
+    gifts = db.scalars(select(TicketGift).where(or_(TicketGift.ticket_code.in_(codes), TicketGift.new_ticket_code.in_(codes)))).all()
+    given, received = {g.ticket_code: g.to_email for g in gifts}, {g.new_ticket_code: g.from_contact for g in gifts}
     for lst in tickets.values():
         for t in lst:
-            t["resale"] = info.get(t["code"])
+            t["resale"], t["giftedTo"] = info.get(t["code"]), given.get(t["code"])
 
     out = []
     for o in orders:
@@ -124,6 +128,7 @@ def orders_json(db: Session, orders: list[Order]) -> list[dict]:
             "items": items[o.id], "tickets": tickets[o.id],
             "subtotal": o.subtotal, "discount": o.discount, "coupon": o.coupon_code, "total": o.total,
             "method": o.method, "status": o.status, "kind": o.kind, "refundedAt": iso_vn(o.refunded_at),
+            "giftFrom": next((received[t["code"]] for t in tickets[o.id] if t["code"] in received), None),
             "refundAmount": (o.total if o.refund_amount is None else o.refund_amount) if o.status == "refunded" else None,
             "eventStatus": ev.status, "cancelReason": ev.cancel_reason, "cancelledBy": ev.cancelled_by,
             "buyer": {"name": o.buyer_name, "email": o.buyer_email, "phone": o.buyer_phone},

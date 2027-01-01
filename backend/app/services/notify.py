@@ -133,7 +133,7 @@ def ticket_mail(order: dict, to: str | None, tickets: list[dict], lead: str) -> 
     rows = [("Sự kiện", order["title"]), ("Thời gian", _when(datetime.fromisoformat(order["start"]))),
             ("Địa điểm", ", ".join(x for x in (order["venue"], order["address"]) if x)),
             *([("Tham gia", order["joinInfo"])] if order["joinInfo"] else []), ("Mã đơn", order["id"]),
-            ("Tổng tiền", _money(order["total"]))]
+            *([] if order["kind"] == "gift" else [("Tổng tiền", _money(order["total"]))])]
     intro = lead + (" Link tham gia nằm trong vé của bạn trên TicketNow." if order["isOnline"]
              else " Đưa mã QR dưới đây cho nhân viên soát vé tại cổng.")
     return _mail(to, f"Vé của bạn: {order['title']}", intro, rows, tickets=tickets, link=("Xem vé của tôi", "/ve-cua-toi"),
@@ -157,6 +157,15 @@ def order_paid(db: Session, order: dict) -> list[EmailMessage]:
 
 
 @_notice
+def ticket_given(db: Session, gift: dict, giver_email: str | None) -> list[EmailMessage]:
+    """gift: đơn 'gift' của người nhận. Người nhận có vé mới; người tặng có thư xác nhận (phòng khi người khác dùng tài khoản)"""
+    return ticket_mail(gift, gift["buyer"]["email"], gift["tickets"], f"Bạn được {gift['giftFrom']} tặng một vé.") + _mail(
+        giver_email, f"Đã tặng vé: {gift['title']}", "Vé của bạn đã chuyển cho người nhận. Mã vé cũ không còn hiệu lực.",
+        [("Sự kiện", gift["title"]), ("Người nhận", gift["buyer"]["email"])], link=("Xem vé của tôi", "/ve-cua-toi"),
+        note="Nếu không phải bạn thực hiện, hãy đổi mật khẩu và liên hệ hỗ trợ ngay.")
+
+
+@_notice
 def event_cancelled(db: Session, event_id: int) -> list[EmailMessage]:
     """Mỗi đơn được hoàn một email cho người mua; Quản trị gỡ sự kiện thì báo cả Ban tổ chức"""
     ev = db.get(Event, event_id)
@@ -165,6 +174,11 @@ def event_cancelled(db: Session, event_id: int) -> list[EmailMessage]:
         select(Order, Show.starts_at).join(Show, (Show.event_id == Order.event_id) & (Show.id == Order.show_id))
         .where(Order.event_id == event_id, Order.status == "refunded").order_by(Order.id)
     ):
+        if o.kind == "gift":  # tiền hoàn về người đã mua, không về người được tặng
+            out += _mail(o.buyer_email, f"Sự kiện đã huỷ: {ev.title}", "Rất tiếc, sự kiện bạn được tặng vé đã bị huỷ. Vé không còn hiệu lực.",
+                         [("Sự kiện", ev.title), ("Thời gian", _when(starts_at)), ("Lý do", ev.cancel_reason or ""), ("Mã đơn", o.id)],
+                         link=("Xem đơn của tôi", "/ve-cua-toi"), alert=True)
+            continue
         amount = o.total if o.refund_amount is None else o.refund_amount
         out += _mail(o.buyer_email, f"Sự kiện đã huỷ: {ev.title}", "Rất tiếc, sự kiện bạn đã mua vé đã bị huỷ. Vé không còn hiệu lực và đơn được hoàn tiền.",
                      [("Sự kiện", ev.title), ("Thời gian", _when(starts_at)), ("Lý do", ev.cancel_reason or ""), ("Mã đơn", o.id),

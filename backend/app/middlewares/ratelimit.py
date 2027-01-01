@@ -90,4 +90,5 @@ money_code_quota = RequestQuota(10, timedelta(hours=1))  # theo TÀI KHOẢN: m�
 contact_quota = RequestQuota(5, timedelta(hours=1))  # theo TÀI KHOẢN: mỗi câu hỏi là một email tới Ban tổ chức
 report_quota = RequestQuota(10, timedelta(hours=1))  # theo TÀI KHOẢN: báo cáo hàng loạt sự kiện
 ticket_mail_quota = RequestQuota(5, timedelta(hours=1))  # theo TÀI KHOẢN: mỗi lần gửi lại vé là một email
-QUOTAS = (ticket_mail_quota, report_quota, contact_quota, money_code_quota, upload_quota, login_quota, forgot_quota, register_quota, chatbot_quota)
+gift_quota = RequestQuota(10, timedelta(hours=1))  # theo TÀI KHOẢN: tặng vé; cũng chặn dò email nào đã có tài khoản
+QUOTAS = (gift_quota, ticket_mail_quota, report_quota, contact_quota, money_code_quota, upload_quota, login_quota, forgot_quota, register_quota, chatbot_quota)

@@ -10,6 +10,7 @@ import { PAYMENT_METHOD_LABEL } from '@/constants/rules'
 import { useEventImage } from '@/hooks/useEventImage'
 import { useToast } from '@/components/common/Toast'
 import ImagePlaceholder from '@/components/common/ImagePlaceholder'
+import GiftTicket from './GiftTicket'
 import QrCode from './QrCode'
 import ResendTickets from './ResendTickets'
 import TicketQrSheet from './TicketQrSheet'
@@ -80,6 +81,7 @@ function QrPanel({ order, ticket, size, dim, online, className, onShow }) {
 
 /** Đơn không còn hiệu lực (sự kiện bị huỷ → hoàn tiền, hoặc đơn bị huỷ): dòng thông báo thay cho vé */
 function voidNotice(order) {
+  if (order.kind === 'gift') return order.eventStatus === 'cancelled' ? tx('Sự kiện đã huỷ') : tx('Đơn đã huỷ')
   if (order.status === 'refunded') {
     const who = order.cancelledBy === 'admin' ? tx('Sàn đã gỡ sự kiện') : order.eventStatus === 'cancelled' ? tx('Sự kiện đã huỷ') : tx('Đơn đã hoàn tiền')
     return `${who} · ${tx('Đã hoàn')} ${formatVND(order.refundAmount ?? order.total)}`
@@ -107,13 +109,21 @@ function EventImage({ order, start, dim }) {
   )
 }
 
-/** Vé đã bán lại (hết hiệu lực) hoặc đang đăng bán (tạm khoá): không hiện QR / mã — chỉ trạng thái */
+/** Nhãn của vé không còn là của mình, hoặc đang đăng bán */
+const lockedLabel = (ticket, tr) => (ticket.giftedTo ? tr('Đã tặng') : ticket.transferredAt ? tr('Đã bán lại') : tr('Đang bán lại'))
+
+/** Vé đã tặng / bán lại (hết hiệu lực) hoặc đang đăng bán (tạm khoá): không hiện QR / mã — chỉ trạng thái */
 function LockedPanel({ ticket }) {
   const { t: tr } = useTranslation()
   const sold = Boolean(ticket.transferredAt)
   return (
     <div className="flex flex-col items-center justify-center gap-1.5 border-t border-dashed border-line bg-bg/60 p-6 text-center md:col-span-2 lg:col-span-1 lg:border-l lg:border-t-0">
-      {sold ? (
+      {ticket.giftedTo ? (
+        <>
+          <p className="text-sm font-semibold text-ok">{tr('Đã tặng')}</p>
+          <p className="break-all text-xs text-muted">{ticket.giftedTo}</p>
+        </>
+      ) : sold ? (
         <p className="text-sm font-semibold text-ok">{tr('Đã bán lại')}{ticket.resale?.price ? tr(' · nhận {{v0}}', { v0: formatVND(ticket.resale.price) }) : ''}</p>
       ) : (
         <>
@@ -177,7 +187,7 @@ function Facts({ order, ticket, start }) {
               {ticket.seat && <span className="block text-xs font-normal text-muted">{ticket.seat}</span>}
             </dd>
           </div>
-          {typeof ticket.price === 'number' && (
+          {typeof ticket.price === 'number' && order.kind !== 'gift' && (
             <div>
               <dt className="text-[11px] font-semibold uppercase tracking-[0.1em] text-muted">{tr('Giá vé')}</dt>
               <dd className="mt-1 text-sm font-semibold leading-snug tabular-nums">{formatVND(ticket.price)}</dd>
@@ -196,10 +206,12 @@ function Facts({ order, ticket, start }) {
               ))}
             </dd>
           </div>
-          <div>
-            <dt className="text-[11px] font-semibold uppercase tracking-[0.1em] text-muted">{tr('Đã thanh toán')}</dt>
-            <dd className="mt-1 text-sm font-semibold leading-snug tabular-nums">{formatVND(order.total)}</dd>
-          </div>
+          {order.kind !== 'gift' && (
+            <div>
+              <dt className="text-[11px] font-semibold uppercase tracking-[0.1em] text-muted">{tr('Đã thanh toán')}</dt>
+              <dd className="mt-1 text-sm font-semibold leading-snug tabular-nums">{formatVND(order.total)}</dd>
+            </div>
+          )}
         </>
       )}
     </dl>
@@ -224,6 +236,9 @@ function OrderLinks({ order }) {
 /** Dòng tổng đơn (chỉ hiện ở thẻ đầu tiên của đơn): tổng tiền, phương thức, mã giảm giá */
 function OrderSummary({ order }) {
   const { t: tr } = useTranslation()
+  if (order.kind === 'gift') {
+    return <p className="mt-4 break-words border-t border-line pt-3 text-xs text-muted">{tr('Vé được tặng bởi {{from}}', { from: order.giftFrom || '—' })}</p>
+  }
   return (
     <p className="mt-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-t border-line pt-3 text-xs text-muted">
       <span>
@@ -286,11 +301,11 @@ function TicketCard({ order, ticket, index, total, start, isPast }) {
           <CardHead
             order={order}
             linked
-            chip={isPast ? <Chip>{tr('Đã diễn')}</Chip> : locked ? <Chip>{ticket.transferredAt ? tr('Đã bán lại') : tr('Đang bán lại')}</Chip> : used ? <Chip>{tr('Đã check-in')}</Chip> : <Chip tone="ok">{tr('Hợp lệ')}</Chip>}
+            chip={isPast ? <Chip>{tr('Đã diễn')}</Chip> : locked ? <Chip>{lockedLabel(ticket, tr)}</Chip> : used ? <Chip>{tr('Đã check-in')}</Chip> : <Chip tone="ok">{tr('Hợp lệ')}</Chip>}
             extra={
               <>
                 {tr('VÉ')} {index + 1}/{total} · {tr('MÃ ĐƠN ·')} {order.id}
-                {order.kind === 'resale' ? tr(' · MUA LẠI') : ''}
+                {order.kind === 'resale' ? tr(' · MUA LẠI') : order.kind === 'gift' ? tr(' · ĐƯỢC TẶNG') : ''}
               </>
             }
           />
@@ -305,6 +320,7 @@ function TicketCard({ order, ticket, index, total, start, isPast }) {
           {!locked && (
             <div className="mt-5 border-t border-dashed border-line pt-4">
               <TicketInfo ticket={ticket} />
+              <GiftTicket order={order} ticket={ticket} />
             </div>
           )}
           {index === 0 && <><OrderSummary order={order} /><OrderLinks order={order} /></>}

@@ -118,7 +118,7 @@ function Invoice({ order }) {
           ]}
         />
         <Info
-          title={t('Người mua')}
+          title={order.kind === 'gift' ? t('Người nhận') : t('Người mua')}
           rows={[
             [t('Họ và tên'), order.buyer.name],
             ['Email', order.buyer.email],
@@ -129,8 +129,9 @@ function Invoice({ order }) {
           title={t('Thanh toán')}
           rows={[
             [t('Đặt lúc'), fullTime(order.createdAt)],
-            [t('Hình thức'), t(PAYMENT_METHOD_LABEL[order.method])],
-            [t('Loại đơn'), order.kind === 'resale' && t('Mua lại từ khách khác')],
+            [t('Hình thức'), order.kind !== 'gift' && t(PAYMENT_METHOD_LABEL[order.method])],
+            [t('Loại đơn'), order.kind === 'resale' ? t('Mua lại từ khách khác') : order.kind === 'gift' && t('Vé được tặng')],
+            [t('Người tặng'), order.giftFrom],
             [t('Hoàn tiền lúc'), order.refundedAt && fullTime(order.refundedAt)],
             [t('Lý do huỷ'), order.status !== 'paid' && order.cancelReason],
           ]}

@@ -1,6 +1,6 @@
 """API đơn hàng — giống /api/orders của server Node
 Router chỉ khai báo đường dẫn + quyền; xử lý nằm ở app/controllers/orders_controller.py"""
-from typing import Literal
+from typing import Any, Literal
 
 from fastapi import APIRouter, BackgroundTasks, Depends, Response
 from pydantic import BaseModel
@@ -93,3 +93,14 @@ class TicketMailIn(BaseModel):
 def resend_tickets(order_id: str, body: TicketMailIn, user: User = Depends(require_user), db: Session = Depends(get_db)) -> dict:
     """Gửi lại các vé còn dùng được tới email trên đơn ("order") hoặc email tài khoản ("account"); tối đa 5 lần mỗi giờ"""
     return {"email": ticket_mail.resend(db, user, order_id, body.to)}
+
+
+class GiftIn(BaseModel):
+    email: Any = ""
+
+
+@router.post("/{order_id}/tickets/{code}/gift")
+def give_ticket(order_id: str, code: str, body: GiftIn, tasks: BackgroundTasks, user: User = Depends(require_user),
+                db: Session = Depends(get_db)) -> dict:
+    """Tặng một vé cho tài khoản có email này: mã cũ hết hiệu lực, người nhận có vé mã mới. Không tự lấy lại được."""
+    return ctrl.give_ticket(order_id, code, body.email, user, db, tasks)

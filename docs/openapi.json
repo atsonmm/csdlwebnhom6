@@ -614,6 +614,16 @@
         "title": "ForgotIn",
         "type": "object"
       },
+      "GiftIn": {
+        "properties": {
+          "email": {
+            "default": "",
+            "title": "Email"
+          }
+        },
+        "title": "GiftIn",
+        "type": "object"
+      },
       "GoogleIn": {
         "properties": {
           "credential": {
@@ -4857,6 +4867,70 @@
           }
         },
         "summary": "Start Payment",
+        "tags": [
+          "Đặt vé"
+        ]
+      }
+    },
+    "/api/orders/{order_id}/tickets/{code}/gift": {
+      "post": {
+        "description": "Tặng một vé cho tài khoản có email này: mã cũ hết hiệu lực, người nhận có vé mã mới. Không tự lấy lại được.",
+        "operationId": "give_ticket_api_orders__order_id__tickets__code__gift_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "order_id",
+            "required": true,
+            "schema": {
+              "title": "Order Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "code",
+            "required": true,
+            "schema": {
+              "title": "Code",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GiftIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Give Ticket Api Orders  Order Id  Tickets  Code  Gift Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Give Ticket",
         "tags": [
           "Đặt vé"
         ]

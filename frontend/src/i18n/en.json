@@ -1071,5 +1071,17 @@
   "Gửi tới": "Send to",
   "Email trên đơn hàng": "Email on the order",
   "Email tài khoản": "Account email",
-  "Thư chỉ gồm các vé còn dùng được. Ai có mã vé đều vào cổng được, đừng chuyển tiếp cho người lạ.": "The email only includes tickets that can still be used. Anyone with a ticket code can get in, so don't forward it to strangers."
+  "Thư chỉ gồm các vé còn dùng được. Ai có mã vé đều vào cổng được, đừng chuyển tiếp cho người lạ.": "The email only includes tickets that can still be used. Anyone with a ticket code can get in, so don't forward it to strangers.",
+  "Đã tặng vé cho {{email}}": "Ticket given to {{email}}",
+  "Tặng vé": "Give ticket",
+  "Tặng vé này": "Give this ticket",
+  "Email tài khoản TicketNow của người nhận": "Recipient's TicketNow account email",
+  "Người nhận có vé với mã mới trong mục Vé của tôi. Mã của bạn hết hiệu lực ngay. Vé được tặng không bán lại được; nếu sự kiện bị huỷ, tiền vẫn hoàn về cho người đã mua.": "The recipient gets the ticket with a new code under My tickets. Your code stops working right away. Gifted tickets can't be resold; if the event is cancelled, the refund still goes to the buyer.",
+  "Tôi đã kiểm tra đúng email {{email}} và hiểu rằng không tự lấy lại vé được.": "I checked that {{email}} is correct and understand I can't take the ticket back myself.",
+  "Đã tặng": "Given away",
+  " · ĐƯỢC TẶNG": " · GIFT",
+  "Vé được tặng bởi {{from}}": "Ticket given by {{from}}",
+  "Người nhận": "Recipient",
+  "Vé được tặng": "Gifted ticket",
+  "Người tặng": "Given by"
 }
