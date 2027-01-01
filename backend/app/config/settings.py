@@ -29,6 +29,7 @@ class Settings(BaseSettings):
     smtp_user: str = ""
     smtp_password: SecretStr = SecretStr("")
     smtp_from: str = ""  # để trống = SMTP_USER
+    alert_email: str = ""  # nhận cảnh báo truy cập bất thường (services/alerts.py); để trống = chỉ ghi log
     # Đăng nhập bằng Google: OAuth Client ID (công khai, không phải khoá bí mật). Để trống → không hiện nút Google.
     google_client_id: str = ""
     # Chuyển khoản VietQR (services/payments.py). Để trống BANK_ACCOUNT → thanh toán mô phỏng.

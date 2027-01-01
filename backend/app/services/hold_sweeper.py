@@ -10,6 +10,7 @@ from typing import Callable
 from sqlalchemy.orm import Session
 
 from app.config.database import SessionLocal
+from app.middlewares import ratelimit
 from app.services import booking, event_queue, saved
 
 log = logging.getLogger("ticketnhip.hold_sweeper")
@@ -20,6 +21,7 @@ def sweep_once(session_factory: Callable[[], Session] = SessionLocal) -> int:
     with session_factory() as db:
         released = booking.release_expired(db)
         db.commit()
+        ratelimit.sweep(db)
         event_queue.sweep(db)  # dòng phòng chờ đã hết hạn / bỏ đi
         db.commit()
         return len(released)

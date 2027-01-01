@@ -226,7 +226,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\"name\": \"Khách Postman\", \"identifier\": \"postman@ticketnhip.vn\", \"password\": \"matkhau123\"}",
+              "raw": "{\"name\": \"Khách Postman\", \"identifier\": \"postman@ticketnhip.vn\", \"password\": \"ve-thu-123\"}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -260,7 +260,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\"name\": \"Khách Postman\", \"identifier\": \"postman@ticketnow.vn\", \"password\": \"matkhau123\", \"code\": \"{{signupCode}}\"}",
+              "raw": "{\"name\": \"Khách Postman\", \"identifier\": \"postman@ticketnow.vn\", \"password\": \"ve-thu-123\", \"code\": \"{{signupCode}}\"}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -345,7 +345,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\"identifier\": \"postman@ticketnhip.vn\", \"password\": \"matkhau123\"}",
+              "raw": "{\"identifier\": \"postman@ticketnhip.vn\", \"password\": \"ve-thu-123\"}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -445,7 +445,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\"token\": \"{{resetToken}}\", \"password\": \"matkhau123\"}",
+              "raw": "{\"token\": \"{{resetToken}}\", \"password\": \"ve-thu-123\"}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -607,7 +607,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\"identifier\": \"postman@ticketnhip.vn\", \"password\": \"matkhau123\"}",
+              "raw": "{\"identifier\": \"postman@ticketnhip.vn\", \"password\": \"ve-thu-123\"}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -816,7 +816,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\"identifier\": \"postman@ticketnhip.vn\", \"password\": \"matkhau123\"}",
+              "raw": "{\"identifier\": \"postman@ticketnhip.vn\", \"password\": \"ve-thu-123\"}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -892,7 +892,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\"identifier\": \"postman@ticketnhip.vn\", \"password\": \"matkhau123\"}",
+              "raw": "{\"identifier\": \"postman@ticketnhip.vn\", \"password\": \"ve-thu-123\"}",
               "options": {
                 "raw": {
                   "language": "json"

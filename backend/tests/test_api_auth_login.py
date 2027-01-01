@@ -7,7 +7,7 @@ from app.middlewares.ratelimit import LoginLimiter, get_login_limiter
 from tests.auth_helpers import add_phone_user, sign_up
 
 LOGIN = "/api/auth/login"
-RIGHT = {"identifier": "an@x.vn", "password": "matkhau1"}
+RIGHT = {"identifier": "an@x.vn", "password": "ve-thu-01"}
 WRONG = {"identifier": "an@x.vn", "password": "sai-mat-khau"}
 BAD_CREDENTIALS = {"error": "Email/số điện thoại hoặc mật khẩu không đúng"}
 
@@ -41,13 +41,13 @@ def registered(c, auth_db):
 
 
 def test_login_with_email_any_case(c, clock, registered):
-    r = c.post(LOGIN, json={"identifier": " AN@X.VN ", "password": "matkhau1"})
+    r = c.post(LOGIN, json={"identifier": " AN@X.VN ", "password": "ve-thu-01"})
     assert r.status_code == 200 and r.json()["user"]["email"] == "an@x.vn"
     assert c.get("/api/auth/me").json()["user"]["email"] == "an@x.vn"
 
 
 def test_login_with_phone_any_format(c, clock, registered):
-    r = c.post(LOGIN, json={"identifier": "+84 912 345 678", "password": "matkhau2"})
+    r = c.post(LOGIN, json={"identifier": "+84 912 345 678", "password": "ve-thu-02"})
     assert r.status_code == 200 and r.json()["user"]["phone"] == "0912345678"
 
 
@@ -92,18 +92,18 @@ def test_lock_is_per_identifier(c, clock, registered):
     for _ in range(5):
         c.post(LOGIN, json=WRONG)
     assert c.post(LOGIN, json=RIGHT).status_code == 429
-    assert c.post(LOGIN, json={"identifier": "0912345678", "password": "matkhau2"}).status_code == 200
+    assert c.post(LOGIN, json={"identifier": "0912345678", "password": "ve-thu-02"}).status_code == 200
 
 
 def test_same_account_any_format_shares_lock(c, clock, registered):
     for _ in range(5):
         c.post(LOGIN, json={"identifier": "0912345678", "password": "sai"})
-    assert c.post(LOGIN, json={"identifier": "+84 912 345 678", "password": "matkhau2"}).status_code == 429
+    assert c.post(LOGIN, json={"identifier": "+84 912 345 678", "password": "ve-thu-02"}).status_code == 429
 
 
 def test_unknown_user_still_runs_scrypt(c, clock, monkeypatch):
     calls = []
     real = auth_controller.verify_password
     monkeypatch.setattr(auth_controller, "verify_password", lambda pw, h: calls.append(h) or real(pw, h))
-    c.post(LOGIN, json={"identifier": "khongco@x.vn", "password": "matkhau1"})
+    c.post(LOGIN, json={"identifier": "khongco@x.vn", "password": "ve-thu-01"})
     assert len(calls) == 1 and calls[0].startswith("scrypt$")

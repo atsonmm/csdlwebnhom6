@@ -31,8 +31,8 @@ def test_check_password_messages(pw, msg):
 
 
 def test_check_password_accepts_8_to_128():
-    check_password("12345678")
-    check_password("x" * 128)
+    check_password("ve-thu-1")
+    check_password("ve-thu-1" * 16)
 
 
 def test_as_str():

@@ -17,6 +17,7 @@ from app.models.users import User, UserSession
 
 COOKIE = "tn_session"
 SESSION_TTL = timedelta(days=30)
+ADMIN_SESSION_TTL = timedelta(hours=12)  # phiên Quản trị bị lộ gây hại lớn hơn nhiều nên sống ngắn
 
 NEED_LOGIN = "Vui lòng đăng nhập để tiếp tục"
 FORBIDDEN = "Tài khoản của bạn không có quyền truy cập khu vực này"
@@ -44,10 +45,11 @@ def _cookie_kwargs() -> dict:
 
 def create_session(db: Session, response: Response, user_id: int) -> None:
     token = new_token()
+    ttl = ADMIN_SESSION_TTL if db.scalar(select(User.role).where(User.id == user_id)) == "admin" else SESSION_TTL
     db.add(UserSession(token_hash=sha256_hex(token), user_id=user_id,
-                       expires_at=datetime.now(timezone.utc) + SESSION_TTL))
+                       expires_at=datetime.now(timezone.utc) + ttl))
     db.flush()
-    response.set_cookie(COOKIE, token, max_age=int(SESSION_TTL.total_seconds()), **_cookie_kwargs())
+    response.set_cookie(COOKIE, token, max_age=int(ttl.total_seconds()), **_cookie_kwargs())
 
 
 def destroy_session(db: Session, request: Request, response: Response) -> None:

@@ -1,9 +1,7 @@
-def test_health_reports_postgres_18(client):
+def test_health_does_not_reveal_versions(client):
     r = client.get("/api/health")
     assert r.status_code == 200
-    body = r.json()
-    assert body["ok"] is True
-    assert body["postgres"].startswith("18")
+    assert r.json() == {"ok": True}
 
 
 def test_health_db_down_returns_503_vietnamese(client_bad_db):

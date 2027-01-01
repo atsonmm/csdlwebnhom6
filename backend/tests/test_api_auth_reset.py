@@ -57,13 +57,13 @@ def test_reset_changes_password_and_logs_in(c, registered):
     assert r.status_code == 200 and r.json()["user"]["email"] == "an@x.vn"
     assert c.get("/api/auth/me").json()["user"]["email"] == "an@x.vn"
     other = TestClient(app)
-    assert other.post(LOGIN, json={"identifier": "an@x.vn", "password": "matkhau1"}).status_code == 401
+    assert other.post(LOGIN, json={"identifier": "an@x.vn", "password": "ve-thu-01"}).status_code == 401
     assert other.post(LOGIN, json={"identifier": "an@x.vn", "password": "matkhaumoi"}).status_code == 200
 
 
 def test_reset_invalidates_other_sessions(c, registered):
     other = TestClient(app)
-    other.post(LOGIN, json={"identifier": "an@x.vn", "password": "matkhau1"})
+    other.post(LOGIN, json={"identifier": "an@x.vn", "password": "ve-thu-01"})
     assert other.get("/api/auth/me").json()["user"] is not None
     c.post(RESET, json={"token": reset_token(c), "password": "matkhaumoi"})
     assert other.get("/api/auth/me").json() == {"user": None}
