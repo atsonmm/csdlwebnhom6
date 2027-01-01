@@ -27,6 +27,7 @@ SHOW = LIST["shows"][0]["id"]
 def no_key(monkeypatch):
     """Mặc định chạy chế độ dự phòng; test AI tự đặt khoá giả"""
     monkeypatch.setattr(settings, "anthropic_api_key", "")
+    chatbot._cache.clear()
 
 
 def ask(client, message: str, **extra) -> dict:
@@ -163,7 +164,7 @@ def say(text):
 def test_ai_answers_from_tool_result(alice, monkeypatch):
     c, _, o = alice
     fake = use_fake(monkeypatch, [[call("order_status", order_code=o.id)], [say("Đơn của bạn đã thanh toán.")]])
-    r = ask(c, f"Đơn {o.id} sao rồi?")
+    r = ask(c, f"Đơn {o.id} của mình diễn ra ở đâu, mấy giờ?")
     assert r["mode"] == "ai" and r["reply"] == "Đơn của bạn đã thanh toán." and r["tools"] == ["order_status"]
     assert fake.tool_results()[0]["found"] is True and fake.tool_results()[0]["id"] == o.id
     assert fake.calls[0]["model"] == settings.chatbot_model and len(fake.calls[0]["tools"]) == len(chatbot.TOOLS)
@@ -195,7 +196,7 @@ def test_ai_cannot_escalate_to_revenue_or_pick_user(alice, monkeypatch):
 
 def test_ai_guest_gets_login_required_from_private_tools(api, monkeypatch):
     fake = use_fake(monkeypatch, [[call("my_orders")], [say("Bạn cần đăng nhập.")]])
-    ask(api, "đơn của tôi")
+    ask(api, "mình đã mua những gì")
     assert fake.tool_results() == [{"error": "login_required"}]
 
 
@@ -212,8 +213,8 @@ def test_ai_api_error_falls_back_to_rules(api, monkeypatch):
 
     monkeypatch.setattr(settings, "anthropic_api_key", "sk-test")
     monkeypatch.setattr(chatbot, "_make_client", boom)
-    r = ask(api, "Vé được giữ chỗ bao lâu?")
-    assert r["mode"] == "offline" and "15 phút" in r["reply"]
+    r = ask(api, f"tìm sự kiện {LIST['title']}")
+    assert r["mode"] == "offline" and LIST["title"] in r["reply"]
 
 
 def test_ai_tool_loop_is_bounded(alice, monkeypatch):
@@ -261,6 +262,7 @@ def test_search_only_returns_events_still_to_come(api, api_db, monkeypatch):
     ask(api, "sắp tới có gì?")
     assert fake.tool_results()[0] == {"events": []}
     _move_shows(api_db, LIST["slug"], timedelta(days=3))
+    chatbot._cache.clear()  # hỏi lại đúng câu cũ trong 10 phút thì được trả lời từ bộ nhớ
     ask(api, "sắp tới có gì?")
     found = fake.tool_results()[-1]["events"]
     assert [e["title"] for e in found] == [LIST["title"]]
@@ -328,3 +330,61 @@ def test_availability_by_name_prefers_the_edition_still_to_come(api, api_db, mon
     finally:
         other.search_text = old
         api_db.commit()
+
+
+# ------------------------------------------------------------------ tiết kiệm token
+@pytest.mark.parametrize("question,expect", [("Xin chào!", "Chào bạn"), ("cảm ơn bạn", "Không có gì"), ("Vé được giữ chỗ bao lâu?", "15 phút"),
+                                             ("Chính sách hoàn vé thế nào", "hoàn tiền"), ("Có bán lại vé được không?", "bán lại"),
+                                             ("Mỗi đơn mua tối đa mấy vé", "tối đa"), ("đơn của tôi", "đăng nhập"), ("Đơn TNABC123 thế nào rồi?", "đăng nhập")])
+def test_simple_questions_never_call_the_ai(api, monkeypatch, question, expect):
+    fake = use_fake(monkeypatch, [])
+    r = ask(api, question)
+    assert expect.lower() in r["reply"].lower() and r["mode"] == "offline" and fake.calls == []
+
+
+@pytest.mark.parametrize("question", ["sự kiện nào ở quận Hoàn Kiếm tuần này", "doanh thu 7 ngày qua",
+                                      "Nếu sự kiện bị dời ngày mà mình không đi được thì có hoàn tiền hay phải bán lại vé cho người khác"])
+def test_other_questions_still_go_to_the_ai(api, monkeypatch, question):
+    fake = use_fake(monkeypatch, [[say("ok")]])
+    assert ask(api, question)["mode"] == "ai" and len(fake.calls) == 1
+
+
+def test_shared_answer_is_remembered_then_expires(api, monkeypatch):
+    fake = use_fake(monkeypatch, [[call("search_events", query="nhạc")], [say("Có 2 sự kiện.")], [say("Có 3 sự kiện.")]])
+    first = ask(api, "Cuối tuần có nhạc gì hay?")
+    assert ask(api, "  cuối tuần có nhạc gì hay ") == first and len(fake.calls) == 2
+    later = chatbot.time.monotonic() + chatbot.CACHE_SECONDS + 1
+    monkeypatch.setattr(chatbot, "time", SimpleNamespace(monotonic=lambda: later))
+    assert ask(api, "Cuối tuần có nhạc gì hay?")["reply"] == "Có 3 sự kiện."
+
+
+def test_private_answer_is_never_remembered(api, alice, monkeypatch):
+    c, _, o = alice
+    from fastapi.testclient import TestClient
+
+    from app.main import app
+
+    fake = use_fake(monkeypatch, [[call("my_orders")], [say(f"Bạn có đơn {o.id}.")], [say("Bạn cần đăng nhập.")]])
+    assert o.id in ask(c, "mình đã mua những gì")["reply"]
+    assert o.id not in ask(TestClient(app), "mình đã mua những gì")["reply"] and len(fake.calls) == 3
+
+
+def test_follow_up_question_is_not_answered_from_memory(api, monkeypatch):
+    use_fake(monkeypatch, [[say("một")], [say("hai")]])
+    assert ask(api, "còn cái kia thì sao")["reply"] == "một"
+    hist = [{"role": "user", "content": "hỏi 1"}, {"role": "assistant", "content": "đáp 1"}]
+    assert ask(api, "còn cái kia thì sao", history=hist)["reply"] == "hai"
+
+
+def test_daily_cap_switches_to_rules(api, monkeypatch):
+    fake = use_fake(monkeypatch, [[say("một")], [say("hai")]])
+    monkeypatch.setattr(chatbot.chatbot_daily_quota, "max_calls", 1)
+    assert ask(api, "câu lạ thứ nhất")["mode"] == "ai"
+    r = ask(api, f"tìm sự kiện {LIST['title']}")
+    assert r["mode"] == "offline" and LIST["title"] in r["reply"] and len(fake.calls) == 1
+
+
+def test_running_out_of_tokens_before_any_text_falls_back(api, monkeypatch):
+    fake = use_fake(monkeypatch, [])
+    fake.messages = SimpleNamespace(create=lambda **kw: SimpleNamespace(stop_reason="max_tokens", content=[block(type="thinking", thinking="")]))
+    assert ask(api, f"tìm sự kiện {LIST['title']}")["mode"] == "offline"

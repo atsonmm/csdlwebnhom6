@@ -12,13 +12,17 @@ Nguyên tắc an toàn (mục "Kiểm chứng và an toàn" của đề tài):
 import json
 import logging
 import re
+import threading
+import time
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta, timezone
 
+from fastapi import HTTPException
 from sqlalchemy.orm import Session
 
 from app.config.rules import MAX_PER_ORDER, RESALE_CUTOFF_HOURS, RESALE_FEE_PCT
 from app.config.settings import settings
+from app.middlewares.ratelimit import chatbot_daily_quota
 from app.models.users import User
 from app.services import booking, catalog, org_reports
 from app.utils.textnorm import normalize_vi
@@ -29,8 +33,8 @@ log = logging.getLogger("ticketnhip.chatbot")
 MAX_LEN = 300  # độ dài tối đa một câu hỏi
 MAX_HISTORY = 6  # số lượt hội thoại trước API nhận từ giao diện
 HISTORY_SENT = 4  # số lượt gần nhất thật sự gửi cho mô hình (lịch sử tính tiền lại ở mỗi lượt gọi)
-MAX_ROUNDS = 5  # số vòng gọi công cụ tối đa cho một câu hỏi
-MAX_TOKENS = 2000  # trần token trả về mỗi lượt (gồm cả phần suy nghĩ); câu trả lời thường dưới 300
+MAX_ROUNDS = 3  # số vòng gọi công cụ tối đa cho một câu hỏi
+MAX_TOKENS = 800  # trần token trả về mỗi lượt (gồm cả phần suy nghĩ); câu trả lời thường dưới 300
 LOGIN_HINT = "Bạn cần đăng nhập để xem thông tin này."
 ORDER_CODE = re.compile(r"\btn[a-z0-9]{6,10}\b")  # sau normalize_vi đã là chữ thường
 STATUS_VI = {"paid": "đã thanh toán", "pending": "đang giữ chỗ, chưa thanh toán", "refunded": "đã hoàn tiền",
@@ -232,6 +236,47 @@ def _run_tool(db: Session, user: User | None, name: str, args: dict) -> dict:
         return {"error": "tool_failed"}
 
 
+# ----------------------------------------------------------------------------- tiết kiệm token: nhớ câu trả lời chung
+CACHE_SECONDS = 600
+CACHE_MAX = 500
+PUBLIC_TOOLS = {"search_events", "event_availability", "policy"}  # kết quả giống nhau với mọi người hỏi
+_cache: dict[str, tuple[float, str, list[str]]] = {}  # câu hỏi → (hết hạn lúc, câu trả lời, công cụ đã dùng)
+_cache_lock = threading.Lock()
+
+
+def _cache_key(message: str) -> str:
+    return " ".join(message.lower().split()).rstrip(" ?!.")
+
+
+def _remember(message: str, history: list[dict], used: list[str], text: str) -> None:
+    """Chỉ nhớ câu hỏi đầu cuộc trò chuyện và chỉ khi mọi công cụ đã dùng đều công khai: không để dữ liệu riêng sang người khác"""
+    if history or not set(used) <= PUBLIC_TOOLS:
+        return
+    now = time.monotonic()
+    with _cache_lock:
+        if len(_cache) >= CACHE_MAX:
+            for k in [k for k, v in _cache.items() if v[0] <= now] or list(_cache)[:CACHE_MAX // 5]:
+                del _cache[k]
+        _cache[_cache_key(message)] = (now + CACHE_SECONDS, text, list(used))
+
+
+def _recall(message: str, history: list[dict]) -> Reply | None:
+    if history:
+        return None
+    with _cache_lock:
+        hit = _cache.get(_cache_key(message))
+    return Reply(hit[1], "ai", list(hit[2])) if hit and hit[0] > time.monotonic() else None
+
+
+def _ai_allowed() -> bool:
+    """Trần số câu dùng AI mỗi ngày (giờ Việt Nam) cho CẢ trang web; hết thì trả lời bằng bộ luật"""
+    try:
+        chatbot_daily_quota.hit(f"{datetime.now(VN):%Y-%m-%d}")
+        return True
+    except HTTPException:
+        return False
+
+
 def _ai_answer(db: Session, user: User | None, message: str, history: list[dict]) -> Reply:
     client = _make_client()
     messages = [*history, {"role": "user", "content": message}]
@@ -244,6 +289,10 @@ def _ai_answer(db: Session, user: User | None, message: str, history: list[dict]
         calls = [b for b in resp.content if b.type == "tool_use"]
         if resp.stop_reason != "tool_use" or not calls:
             text = "".join(b.text for b in resp.content if b.type == "text")
+            if resp.stop_reason == "max_tokens" and not text.strip():
+                raise RuntimeError("hết token trước khi có câu trả lời")  # answer() chuyển sang bộ luật
+            if resp.stop_reason == "end_turn" and text.strip():
+                _remember(message, history, used, _plain(text))
             return Reply(_plain(text) or "Mình chưa có câu trả lời phù hợp.", "ai", used)
         messages.append({"role": "assistant", "content": resp.content})  # giữ nguyên khối (kể cả thinking)
         results = []
@@ -332,6 +381,27 @@ def _offline_answer(db: Session, user: User | None, message: str) -> Reply:
                 "bán lại; Ban tổ chức và Admin hỏi được doanh thu. Bạn hỏi cụ thể hơn nhé.")
 
 
+# ----------------------------------------------------------------------------- câu đơn giản: trả lời bằng luật, không gọi AI
+_HELLO = {"chao", "xin chao", "chao ban", "xin chao ban", "hello", "hi", "alo"}
+_THANKS = {"cam on", "cam on ban", "cam on nhe", "cam on nhieu", "thanks", "ok", "ok cam on", "tam biet"}
+_SIMPLE = re.compile(r"hoan tien|hoan ve|chinh sach hoan|ban lai ve|nhuong ve|giu (cho|ve) (trong )?(bao lau|may phut)"
+                     r"|toi da (may|bao nhieu) ve|^(cho (minh|toi) )?(xem )?(don|ve) cua toi$")
+_ORDER_ONLY = re.compile(r"(xem|kiem tra|tra cuu|tra)?\s*(trang thai)?\s*(don hang|don|ma don)?\s*tn[a-z0-9]{6,10}\s*"
+                         r"(the nao|sao|ra sao|trang thai|thanh toan chua)?( roi)?")
+
+
+def _quick_answer(db: Session, user: User | None, message: str) -> Reply | None:
+    """Chào hỏi, chính sách, tra mã đơn: bộ luật trả lời đủ. Câu dài hoặc hỏi thêm ý khác → None (để AI)"""
+    msg = " ".join(re.sub(r"[^a-z0-9]+", " ", normalize_vi(message)).split())
+    if msg in _HELLO:
+        return Reply("Chào bạn! Mình tra được đơn và vé của bạn, tìm sự kiện, xem còn vé không và giải đáp chính sách. Bạn cần gì?", "offline", [])
+    if msg in _THANKS:
+        return Reply("Không có gì, bạn cần thêm gì cứ hỏi mình nhé.", "offline", [])
+    if len(msg) <= 60 and (_SIMPLE.search(msg) or _ORDER_ONLY.fullmatch(msg)):
+        return _offline_answer(db, user, message)
+    return None
+
+
 # ----------------------------------------------------------------------------- điểm vào
 def clean_history(history: list[dict] | None) -> list[dict]:
     out: list[dict] = []
@@ -348,8 +418,13 @@ def answer(db: Session, user: User | None, message: str, history: list[dict] | N
     if not message:
         return Reply("Bạn muốn hỏi gì về đơn hàng, vé hoặc sự kiện?", "offline", []).json()
     if _api_key():
+        turns = clean_history(history)
         try:
-            return _ai_answer(db, user, message, clean_history(history)).json()
+            ready = _quick_answer(db, user, message) or _recall(message, turns)
+            if ready:
+                return ready.json()
+            if _ai_allowed():
+                return _ai_answer(db, user, message, turns).json()
         except Exception as exc:  # hết hạn mức, mạng, khoá sai...: dùng bộ luật thay vì báo lỗi cho khách
             # chỉ ghi loại lỗi + mã HTTP (không ghi thông điệp / request): không để khoá hay dữ liệu người dùng lọt vào log
             log.warning("chatbot AI failed (%s, status=%s), falling back to rules", type(exc).__name__,

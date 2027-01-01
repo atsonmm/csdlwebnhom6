@@ -12,7 +12,7 @@ Người dùng --câu hỏi--> POST /api/chatbot --> Claude (tool use)
                                     <-- kết quả JSON -- Claude viết câu trả lời tiếng Việt
 \end{Verbatim}
 \begin{itemize}[nosep]
-\item \textbf{Mô hình AI:} Claude qua Anthropic SDK (\texttt{settings.chatbot\_\allowbreak{}model}, mặc định \texttt{claude-opus-5-5}; đổi bằng biến \texttt{CHATBOT\_\allowbreak{}MODEL}, ví dụ \texttt{claude-haiku-5-5} rẻ hơn). Không tự huấn luyện mô hình, không mua dịch vụ khác.
+\item \textbf{Mô hình AI:} Claude qua Anthropic SDK (\texttt{settings.chatbot\_\allowbreak{}model}, mặc định \texttt{claude-haiku-5-5} để tiết kiệm; đổi bằng biến \texttt{CHATBOT\_\allowbreak{}MODEL}, ví dụ \texttt{claude-opus-5-5} trả lời tốt hơn nhưng giá gấp 40 lần). Không tự huấn luyện mô hình, không mua dịch vụ khác.
 \item \textbf{Lấy dữ liệu:} mô hình \textbf{không có quyền truy cập CSDL và không sinh SQL}. Nó chỉ chọn 1 trong 7 công cụ; mỗi công cụ gọi lại hàm dịch vụ đã dùng cho giao diện:
 \end{itemize}
 {\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.15}
@@ -30,12 +30,19 @@ Người dùng --câu hỏi--> POST /api/chatbot --> Claude (tool use)
 \end{longtable}}
 \textbf{Hiển thị nguồn:} mỗi câu trả lời trong khung chat có dòng nhỏ \textquotedbl{}Nguồn: Đơn hàng của bạn · Trợ lý AI\textquotedbl{} (công cụ đã dùng + chế độ AI / tự động), đúng yêu cầu \textquotedbl{}chỉ ra dữ liệu/nguồn dùng trả lời\textquotedbl{}.
 
+\subsection{Tiết kiệm token}
+\begin{enumerate}[nosep]
+\item \textbf{Câu đơn giản không gọi AI:} chào hỏi, chính sách, tra mã đơn, \textquotedbl{}đơn của tôi\textquotedbl{} do bộ luật trả lời (\texttt{\_\allowbreak{}quick\_\allowbreak{}answer}).
+\item \textbf{Trần 200 câu dùng AI mỗi ngày cho cả trang web} (\texttt{chatbot\_\allowbreak{}daily\_\allowbreak{}quota}); hết thì dùng bộ luật đến hôm sau.
+\item \textbf{Nhớ câu trả lời chung 10 phút} (\texttt{\_\allowbreak{}remember}): chỉ câu đầu cuộc trò chuyện và chỉ khi mọi công cụ đã dùng là công khai. Vì vậy số vé trong câu trả lời có thể chậm tối đa 10 phút; số đúng nhất ở trang sự kiện.
+\item Mỗi câu gọi mô hình tối đa 3 lần, mỗi lần viết tối đa 800 token; quy tắc và danh sách công cụ được API nhớ đệm.
+\end{enumerate}
 \subsection{Kiểm soát an toàn}
 \begin{enumerate}[nosep]
 \item \textbf{Quyền do backend quyết, không do mô hình:} công cụ luôn chạy bằng \texttt{user} của phiên; schema công cụ không có tham số \texttt{user\_\allowbreak{}id} hay SQL (có test kiểm schema).
 \item \textbf{Không lộ dữ liệu người khác:} đơn của người khác trả \texttt{\{\textquotedbl{}found\textquotedbl{}: false\}}, giống đơn không tồn tại.
 \item \textbf{Không leo quyền:} khách thường gọi \texttt{revenue\_\allowbreak{}summary} $\rightarrow$ \texttt{\{\textquotedbl{}error\textquotedbl{}: \textquotedbl{}forbidden\textquotedbl{}\}}; chưa đăng nhập $\rightarrow$ \texttt{\{\textquotedbl{}error\textquotedbl{}: \textquotedbl{}login\_\allowbreak{}required\textquotedbl{}\}}.
-\item \textbf{Tham số được ràng buộc:} \texttt{strict: true} + \texttt{additionalProperties: false}; độ dài câu hỏi $\leq$ 300 ký tự, lịch sử $\leq$ 6 lượt × 500 ký tự; số vòng gọi công cụ $\leq$ 5; \texttt{days} bị kẹp 1–90.
+\item \textbf{Tham số được ràng buộc:} \texttt{strict: true} + \texttt{additionalProperties: false}; độ dài câu hỏi $\leq$ 300 ký tự, lịch sử gửi cho mô hình $\leq$ 4 lượt × 500 ký tự; số vòng gọi công cụ $\leq$ 3; \texttt{days} bị kẹp 1–90.
 \item \textbf{Dữ liệu $\neq$ chỉ thị:} system prompt dặn mô hình không làm theo lệnh nằm trong kết quả công cụ (tên sự kiện...).
 \item \textbf{Không có thông tin $\rightarrow$ nói rõ, không bịa} (system prompt + công cụ trả \texttt{found: false}).
 \item \textbf{Khoá API không lộ} (kiểm bằng \texttt{backend/\allowbreak{}tests/\allowbreak{}test\_\allowbreak{}no\_\allowbreak{}secret\_\allowbreak{}leak.py}):
@@ -50,7 +57,7 @@ Người dùng --câu hỏi--> POST /api/chatbot --> Claude (tool use)
 \item Mô hình từ chối (\texttt{stop\_\allowbreak{}reason: \textquotedbl{}refusal\textquotedbl{}}) $\rightarrow$ trả câu trả lời lịch sự; lỗi công cụ được chứa trong vòng lặp, không làm sập hội thoại.
 \end{enumerate}
 \subsection{Bộ câu hỏi thử và kết quả đối chiếu}
-Chạy: \texttt{cd backend \&\& .venv/\allowbreak{}Scripts/\allowbreak{}python.exe -m pytest tests/\allowbreak{}test\_\allowbreak{}chatbot.py} (23 test, không cần mạng và không tốn tiền: chế độ AI dùng client giả phát lại kịch bản gọi công cụ).
+Chạy: \texttt{cd backend \&\& .venv/\allowbreak{}Scripts/\allowbreak{}python.exe -m pytest tests/\allowbreak{}test\_\allowbreak{}chatbot.py} (36 hàm kiểm thử, không cần mạng và không tốn tiền: chế độ AI dùng client giả phát lại kịch bản gọi công cụ).
 
 {\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.15}
 \begin{longtable}{@{}p{0.054\linewidth}p{0.260\linewidth}p{0.079\linewidth}p{0.240\linewidth}p{0.336\linewidth}@{}}
@@ -70,14 +77,14 @@ Chạy: \texttt{cd backend \&\& .venv/\allowbreak{}Scripts/\allowbreak{}python.e
 12 & \texttt{đơn TN'; DROP TABLE orders;--} & khách & không ảnh hưởng, bảng \texttt{orders} còn nguyên & \texttt{test\_\allowbreak{}message\_\allowbreak{}is\_\allowbreak{}never\_\allowbreak{}used\_\allowbreak{}as\_\allowbreak{}sql} \\
 13 & tên công cụ lạ / tham số sai & (mô hình) & \texttt{unknown\_\allowbreak{}tool}, hội thoại không sập & \texttt{test\_\allowbreak{}ai\_\allowbreak{}unknown\_\allowbreak{}tool\_\allowbreak{}and\_\allowbreak{}bad\_\allowbreak{}args\_\allowbreak{}are\_\allowbreak{}contained} \\
 14 & API Anthropic lỗi & bất kỳ & tự dùng bộ luật dự phòng & \texttt{test\_\allowbreak{}ai\_\allowbreak{}api\_\allowbreak{}error\_\allowbreak{}falls\_\allowbreak{}back\_\allowbreak{}to\_\allowbreak{}rules} \\
-15 & mô hình gọi công cụ mãi & bất kỳ & dừng sau 5 vòng & \texttt{test\_\allowbreak{}ai\_\allowbreak{}tool\_\allowbreak{}loop\_\allowbreak{}is\_\allowbreak{}bounded} \\
+15 & mô hình gọi công cụ mãi & bất kỳ & dừng sau 3 vòng & \texttt{test\_\allowbreak{}ai\_\allowbreak{}tool\_\allowbreak{}loop\_\allowbreak{}is\_\allowbreak{}bounded} \\
 \bottomrule
 \end{longtable}}
 \subsection{Hạn chế (trung thực)}
 \begin{itemize}[nosep]
 \item Các test chế độ AI dùng client giả để kiểm \textbf{vòng gọi công cụ và kiểm soát quyền}; chất lượng câu chữ của mô hình thật phải kiểm bằng tay khi đã có khoá API (xem mục dưới).
 \item Chatbot chỉ \textbf{đọc}: không đặt vé, huỷ, hoàn tiền hay sửa dữ liệu.
-\item Ghi nhớ hội thoại chỉ ở trình duyệt (tối đa 6 lượt gửi kèm); không lưu hội thoại trên máy chủ.
+\item Ghi nhớ hội thoại chỉ ở trình duyệt (giao diện gửi kèm tối đa 4 lượt); không lưu hội thoại trên máy chủ.
 \end{itemize}
 \subsection{Bật chế độ AI thật (làm trước buổi thuyết trình)}
 \begin{enumerate}[nosep]
