@@ -67,3 +67,36 @@ def test_accepted_requests_always_have_a_database_connection():
     """Pool phải dư chỗ cho /api/health và vòng dọn đơn giữ chỗ chạy nền"""
     assert engine.pool.size() + engine.pool._max_overflow >= settings.max_active_requests + 5
     assert any(m.cls is OverloadGate for m in real_app.user_middleware)
+
+def test_stuck_query_is_cancelled_and_answers_503():
+    """Câu lệnh treo bị PostgreSQL huỷ thay vì giữ kết nối mãi; khách nhận câu "thử lại", không phải lỗi 500"""
+    from fastapi.testclient import TestClient
+    from sqlalchemy import text
+
+    from app.config.database import make_engine
+    from app.middlewares.errors import BUSY_RETRY, install_error_handlers
+
+    eng = make_engine(settings.test_database_url, "-c statement_timeout=100")
+    app = FastAPI()
+    install_error_handlers(app)
+
+    @app.get("/treo")
+    def treo():
+        with eng.connect() as c:
+            c.execute(text("SELECT pg_sleep(5)"))
+
+    r = TestClient(app).get("/treo")
+    eng.dispose()
+    assert r.status_code == 503 and r.json() == {"error": BUSY_RETRY} and r.headers["retry-after"] == "2"
+
+
+def test_web_connections_have_timeouts():
+    from sqlalchemy import text
+
+    from app.config.database import WEB_TIMEOUTS, make_engine
+
+    eng = make_engine(settings.test_database_url, WEB_TIMEOUTS)
+    with eng.connect() as c:
+        got = [c.scalar(text(f"SHOW {n}")) for n in ("statement_timeout", "lock_timeout", "idle_in_transaction_session_timeout")]
+    eng.dispose()
+    assert got == ["15s", "8s", "1min"]

@@ -70,6 +70,21 @@ def test_show_time_is_stored_as_correct_instant(seeded):
     assert s.id == local.strftime("%Y%m%d-%H%M")
 
 
+def test_reseed_survives_more_sold_than_catalog_capacity(seeded):
+    """Đã tăng sức chứa rồi bán vượt mức của catalog: nạp lại khi khởi động không được làm sập máy chủ"""
+    stock = seeded.scalars(select(TierStock)).first()
+    key, old = (stock.event_id, stock.show_id, stock.tier_id), stock.capacity
+    stock.capacity, stock.sold = old + 50, old + 50 - stock.presold
+    sold = stock.sold
+    seeded.commit()
+
+    load_catalog(seeded, CAT)
+    seeded.commit()
+    seeded.expire_all()
+    again = seeded.get(TierStock, key)
+    assert again.sold == sold and again.capacity == again.presold + sold
+
+
 def test_reseed_preserves_ids_and_real_sales(seeded):
     ev = seeded.scalar(select(Event).where(Event.slug == TINH_HA))
     ev_id = ev.id

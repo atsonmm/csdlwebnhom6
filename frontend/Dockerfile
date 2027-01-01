@@ -14,6 +14,9 @@ FROM nginx:1.30-alpine
 # Ảnh gốc ra chậm hơn bản vá của Alpine
 RUN apk upgrade --no-cache
 # Ảnh nginx tự thay ${BACKEND_URL} trong /etc/nginx/templates/*.template khi khởi động
+COPY nginx/00-limits.conf /etc/nginx/conf.d/00-limits.conf
+# 1024 kết nối mỗi tiến trình là quá ít khi có người cố giữ kết nối
+RUN sed -i 's/worker_connections .*/worker_connections  8192;/; s/^worker_processes.*/&\nworker_rlimit_nofile 16384;/' /etc/nginx/nginx.conf
 COPY nginx/app.inc.template /etc/nginx/templates/app.inc.template
 COPY nginx/http.conf.template nginx/https.conf.template /etc/nginx/variants/
 COPY nginx/15-https.sh /docker-entrypoint.d/15-https.sh

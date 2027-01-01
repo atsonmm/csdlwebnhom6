@@ -268,9 +268,11 @@ def _escape_like(word: str) -> str:
 
 
 def list_events(db: Session, *, q: str | None = None, category: str | None = None, city: str | None = None,
-                organizer: bool = False, sort: Literal["start", "reviewed"] = "start", limit: int = 60) -> list[EventCard]:
-    """Danh sách sự kiện công khai. q: tìm không dấu, mọi từ phải xuất hiện trong search_text."""
+                organizer: bool = False, sort: Literal["start", "reviewed"] = "start", limit: int = 60, upcoming: bool = False) -> list[EventCard]:
+    """Danh sách sự kiện công khai. q: tìm không dấu, mọi từ phải xuất hiện trong search_text.
+    upcoming: chỉ sự kiện còn suất chưa diễn, xếp và ghi ngày theo suất SẮP DIỄN gần nhất (không phải suất đầu tiên)."""
     stmt = public_events_query()
+    now = datetime.now(timezone.utc)
     for word in normalize_vi(q or "").split():
         stmt = stmt.where(Event.search_text.ilike(f"%{_escape_like(word)}%", escape="\\"))
     if category:
@@ -282,10 +284,17 @@ def list_events(db: Session, *, q: str | None = None, category: str | None = Non
     if sort == "reviewed":
         stmt = stmt.order_by(Event.reviewed_at.desc().nulls_last(), Event.id.desc())
     else:
-        first_start = (select(func.min(Show.starts_at)).where(Show.event_id == Event.id, Show.active)
+        first_start = (select(func.min(Show.starts_at)).where(Show.event_id == Event.id, Show.active, *([Show.starts_at > now] if upcoming else []))
                        .correlate(Event).scalar_subquery())
         stmt = stmt.order_by(first_start, Event.id)
-    return _cards(db, list(db.scalars(stmt.limit(limit))))
+    if not upcoming:
+        return _cards(db, list(db.scalars(stmt.limit(limit))))
+    events = list(db.scalars(stmt.where(select(Show.id).where(Show.event_id == Event.id, Show.active, Show.starts_at > now)
+                                        .correlate(Event).exists()).limit(limit)))
+    nexts = dict(db.execute(select(Show.event_id, func.min(Show.starts_at)).where(
+        Show.event_id.in_([e.id for e in events]), Show.active, Show.starts_at > now).group_by(Show.event_id)).all())
+    return [c.model_copy(update={"start": iso_vn(nexts[e.id]), "start_time": hhmm(nexts[e.id])})
+            for e, c in zip(events, _cards(db, events), strict=True)]
 
 
 # ---------------------------------------------------------------- trang chủ

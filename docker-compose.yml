@@ -3,10 +3,16 @@
 #   Tách 3 máy ảo:            xem docs/TRIEN_KHAI_DOCKER.md (mỗi máy chạy 1 dịch vụ với --no-deps)
 name: ticketnow
 
+# Bị dội request thì log phình rất nhanh: giữ tối đa 5 file 20 MB mỗi dịch vụ để không đầy đĩa
+x-logging: &logging
+  driver: json-file
+  options: { max-size: "20m", max-file: "5" }
+
 services:
   db:
     image: postgres:18-alpine
     restart: unless-stopped
+    logging: *logging
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-ticketnow}
       POSTGRES_USER: ${POSTGRES_USER:-ticketnow}
@@ -25,6 +31,7 @@ services:
   backend:
     build: ./backend
     restart: unless-stopped
+    logging: *logging
     environment:
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-ticketnow}:${POSTGRES_PASSWORD}@${DB_HOST:-db}:${DB_HOST_PORT:-5432}/${POSTGRES_DB:-ticketnow}
       ENV: ${APP_ENV:-prod}
@@ -47,6 +54,7 @@ services:
       SEED_CATALOG: ${SEED_CATALOG:-1}
       UVICORN_WORKERS: ${UVICORN_WORKERS:-2}
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}   # chatbot AI; để trống = bộ luật dự phòng. Chỉ backend nhận, frontend thì không
+      CHATBOT_MODEL: ${CHATBOT_MODEL:-claude-haiku-5-5}   # rẻ nhất; đặt claude-opus-5-5 trong .env nếu cần trả lời tốt hơn
       UPLOAD_DIR: /data/uploads                # ảnh poster / banner (wizard tạo sự kiện, migration 0009)
     volumes:
       - uploads-data:/data/uploads             # máy ảo lưu trữ: ảnh do Ban tổ chức upload
@@ -59,9 +67,12 @@ services:
   frontend:
     build: ./frontend
     restart: unless-stopped
+    logging: *logging
     environment:
       BACKEND_URL: ${BACKEND_URL:-http://backend:8000}
       HTTPS_DOMAIN: ${HTTPS_DOMAIN:-}          # ten.duckdns.org; để trống = chỉ HTTP
+    ulimits:
+      nofile: 32768
     volumes:
       - certs:/etc/nginx/certs:ro
     depends_on:
@@ -76,6 +87,7 @@ services:
     image: neilpang/acme.sh:latest
     profiles: ["https"]
     restart: unless-stopped
+    logging: *logging
     command: daemon
     environment:
       DuckDNS_Token: ${DUCKDNS_TOKEN:-}
