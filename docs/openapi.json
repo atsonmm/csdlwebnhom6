@@ -6602,6 +6602,30 @@
         ]
       }
     },
+    "/api/resale/events": {
+      "get": {
+        "description": "Mọi sự kiện đang có vé bán lại (công khai): số vé, giá thấp nhất, suất gần nhất có vé",
+        "operationId": "events_api_resale_events_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Events Api Resale Events Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Events",
+        "tags": [
+          "Bán lại vé"
+        ]
+      }
+    },
     "/api/resale/listings": {
       "post": {
         "description": "Đăng bán {ticketCodes, price, allowPartial}: vé của mình, cùng suất + hạng, giá ≤ giá gốc",

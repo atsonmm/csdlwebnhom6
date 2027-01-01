@@ -54,6 +54,11 @@ export function useResaleEarnings() {
   return useGet('/resale/earnings')
 }
 
+/** Trang Vé đang bán lại: GET /resale/events → { events:[{slug,title,city,venue,posterUrl,bannerUrl,start,startTime,resaleCount,minPrice}] } */
+export function useResaleEvents() {
+  return useGet('/resale/events')
+}
+
 /** Câu query cho GET /events/{slug}/resale: { show, tier, sort, partial } (bỏ giá trị rỗng) */
 export function resaleQuery({ show, tier, sort, partial } = {}) {
   const q = new URLSearchParams()

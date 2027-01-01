@@ -18,6 +18,10 @@ def _commit(db: Session, build):
     return result
 
 
+def events(db: Session) -> dict:
+    return {"events": resale.resale_events(db)}
+
+
 def mine(user: User, db: Session) -> dict:
     return resale.mine(db, user)
 

@@ -661,6 +661,7 @@ tổ chức. Mã vé (= mã check-in) không bao giờ xuất hiện ở API cô
 | Method | Path | Body / query | Trả về |
 |---|---|---|---|
 | GET | `/api/resale/mine` (đăng nhập) | — | `{eligible:[{slug,title,posterUrl,showId,start,startTime,venue,tierId,tierName,color,tickets:[{code,price,orderId,seat:{row,num}\|null}]}], listings:[Listing], earnedTotal, feePct, cutoffHours}` |
+| GET | `/api/resale/events` | — | `{events:[{slug,title,city,venue,posterUrl,bannerUrl,start,startTime,resaleCount,minPrice}]}`: mọi sự kiện đang có vé bán lại, xếp theo ngày diễn (trang `/ve-ban-lai`) |
 | POST | `/api/resale/listings` | `{ticketCodes:[…], price, allowPartial}` | 201 `{listing: Listing}` |
 | DELETE | `/api/resale/listings/{id}` | `{}` (bắt buộc gửi JSON) | `{listing}` (status `cancelled`) |
 | GET | `/api/events/{slug}/resale` | `?show=&tier=&sort=price_asc\|price_desc\|newest&partial=true` | `{event:{slug,title,posterUrl,venue,address,city,start,startTime,endTime}, shows:[{id,start,startTime}], tiers:[{id,name,color}], listings:[Listing]}` |

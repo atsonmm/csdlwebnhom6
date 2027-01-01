@@ -445,6 +445,26 @@ def resale_counts(db: Session, event_ids: list[int]) -> dict[int, int]:
     return {eid: int(n) for eid, n in rows}
 
 
+def resale_events(db: Session) -> list[dict]:
+    """Trang Vé đang bán lại (công khai): mỗi sự kiện còn vé bán lại một thẻ — số vé, giá thấp nhất, suất gần nhất có vé"""
+    from app.services import booking  # import muộn
+    from app.services.catalog import public_events_query
+
+    if booking.release_expired(db):  # nhả lười đơn giữ chỗ quá hạn → vé 'held' hiện lại
+        db.commit()
+    found = (select(ResaleListing.event_id, func.count().label("n"), func.min(ResaleListing.price).label("low"),
+                    func.min(Show.starts_at).label("start"))
+             .join(ResaleListingTicket, (ResaleListingTicket.listing_id == ResaleListing.id)
+                   & (ResaleListingTicket.status == "listed"))
+             .join(Show, (Show.event_id == ResaleListing.event_id) & (Show.id == ResaleListing.show_id))
+             .where(ResaleListing.status == "listed", Show.starts_at > func.now())
+             .group_by(ResaleListing.event_id).subquery())
+    rows = db.execute(public_events_query().join(found, found.c.event_id == Event.id)
+                      .add_columns(found.c.n, found.c.low, found.c.start).order_by(found.c.start, Event.id))
+    return [{"slug": e.slug, "title": e.title, "city": e.city, "venue": e.venue, "posterUrl": e.poster_url, "bannerUrl": e.banner_url,
+             "start": iso_vn(start), "startTime": hhmm(start), "resaleCount": int(n), "minPrice": int(low)} for e, n, low, start in rows]
+
+
 def event_listings(db: Session, slug: str, show: Any, tier: Any, sort: Any, partial: Any,
                    viewer_id: int | None) -> dict | None:
     """Trang vé bán lại của một sự kiện (công khai): thẻ sự kiện + suất / hạng có tin + danh sách tin đã lọc"""

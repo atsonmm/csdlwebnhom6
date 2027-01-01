@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Loader2, Repeat } from 'lucide-react'
+import { ArrowRight, Loader2, Repeat } from 'lucide-react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '@/context/AuthProvider'
 import { priceError, tierColor, toPrice, useResaleMine } from '@/hooks/useResale'
@@ -247,6 +247,16 @@ function GroupForm({ group: g, feePct = 0, cutoffHours = 2, preselect, onSubmit 
   )
 }
 
+/** Lối sang trang vé đang bán lại, cho người vào đây để mua */
+function BuyLink() {
+  const { t } = useTranslation()
+  return (
+    <Link to="/ve-ban-lai" className="mt-1 inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-accent underline-offset-4 hover:underline">
+      {t('Mua vé bán lại')} <ArrowRight aria-hidden className="size-4" />
+    </Link>
+  )
+}
+
 /** Trang /ban-lai-ve — người bán: vé có thể bán lại, tin đang bán, tin đã đóng, tiền đã nhận */
 export default function SellerResalePage() {
   const { t: tr } = useTranslation()
@@ -264,6 +274,7 @@ export default function SellerResalePage() {
     return (
       <Container className="py-12">
         <LoginGate title={tr('Đăng nhập để bán lại vé')} desc={tr('Bạn đăng bán được vé đã mua trong tài khoản, giá không cao hơn giá gốc.')} />
+        <p className="text-center"><BuyLink /></p>
       </Container>
     )
   }
@@ -294,6 +305,7 @@ export default function SellerResalePage() {
           <p className="mt-2 max-w-xl text-sm text-muted">
             {tr('Bận đột xuất? Đăng bán vé với giá không cao hơn giá gốc. Khi có người mua, mã QR cũ của bạn bị huỷ và người mua nhận mã mới.')}
           </p>
+          <BuyLink />
         </div>
         <div className="rounded-sm border border-line bg-ok px-5 py-3 text-bg">
           <p className="text-xs font-bold">{tr('Tổng bán lại (kể cả phần đang giữ)')}</p>

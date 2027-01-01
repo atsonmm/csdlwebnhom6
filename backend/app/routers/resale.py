@@ -12,6 +12,12 @@ from app.schemas.resale import HoldIn, ListingIn, ResaleWithdrawalIn
 router = APIRouter(prefix="/resale", tags=["Bán lại vé"])
 
 
+@router.get("/events")
+def events(db: Session = Depends(get_db)) -> dict:
+    """Mọi sự kiện đang có vé bán lại (công khai): số vé, giá thấp nhất, suất gần nhất có vé"""
+    return ctrl.events(db)
+
+
 @router.get("/mine")
 def mine(user: User = Depends(require_user), db: Session = Depends(get_db)) -> dict:
     """Vé có thể bán lại, các tin của tôi, tổng tiền đã nhận"""

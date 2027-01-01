@@ -1122,5 +1122,14 @@
   "Giữ nguyên số tiền và nội dung. Mỗi đơn chỉ chuyển một lần.": "Keep the amount and the note as they are. Transfer only once per order.",
   "Đã lưu ảnh QR": "QR image saved",
   "Chưa lưu được ảnh. Bạn hãy chụp màn hình mã QR.": "Couldn't save the image. Please take a screenshot of the QR code.",
-  "Lưu ảnh QR": "Save QR image"
+  "Lưu ảnh QR": "Save QR image",
+  "Vé đang bán lại": "Resale tickets available",
+  "Mua vé bán lại": "Buy resale tickets",
+  "Sắp diễn trước": "Soonest first",
+  "Vé do khách khác nhượng lại, giá không cao hơn giá gốc. Mua xong bạn nhận mã vé mới.": "Tickets passed on by other customers, never above face value. You get a new ticket code after buying.",
+  "Hiện chưa có vé nào đang bán lại.": "No resale tickets right now.",
+  "Tìm theo tên sự kiện": "Search by event name",
+  "Tất cả thành phố": "All cities",
+  "Không có vé bán lại nào khớp bộ lọc.": "No resale tickets match these filters.",
+  "{{n}} vé": "{{n}} tickets"
 }
