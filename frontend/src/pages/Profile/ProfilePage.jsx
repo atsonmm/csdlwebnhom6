@@ -3,6 +3,7 @@ import { Camera, CircleCheck, Loader2 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import Avatar from '@/components/auth/Avatar'
+import TwoFactorBox from '@/components/auth/TwoFactorBox'
 import LoginGate from '@/components/auth/LoginGate'
 import { TextField } from '@/components/auth/fields'
 import Button from '@/components/common/Button'
@@ -243,9 +244,14 @@ export default function ProfilePage() {
                   <TextField showLabel label="Mật khẩu hiện tại" type="password" autoComplete="current-password" value={pw.current} onChange={(e) => setPw((p) => ({ ...p, current: e.target.value }))} />
                   <TextField showLabel error={pwError.password} label="Mật khẩu mới" type="password" autoComplete="new-password" value={pw.password} onChange={(e) => setPw((p) => ({ ...p, password: e.target.value }))} />
                   <TextField showLabel error={pwError.confirm} label="Nhập lại mật khẩu mới" type="password" autoComplete="new-password" value={pw.confirm} onChange={(e) => setPw((p) => ({ ...p, confirm: e.target.value }))} />
-                  <p className="text-xs text-muted">{t('Mật khẩu mới cần ít nhất 8 ký tự.')}</p>
+                  <p className="text-xs text-muted">{t('Mật khẩu mới cần ít nhất 8 ký tự. Đổi xong, các thiết bị khác sẽ bị đăng xuất.')}</p>
                   <Button type="submit" variant="dark" disabled={busy === 'pw' || !pw.current || !pw.password || !pw.confirm}>{busy === 'pw' ? t('Đang đổi…') : t('Đổi mật khẩu')}</Button>
                 </form>
+              </Box>
+            )}
+            {user.role === 'admin' && (
+              <Box title={t('Xác thực 2 lớp')}>
+                <TwoFactorBox />
               </Box>
             )}
             <Box title={t('Hoạt động')}>

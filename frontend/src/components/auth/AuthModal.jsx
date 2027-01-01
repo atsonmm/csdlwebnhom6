@@ -69,6 +69,23 @@ function useSubmit() {
   return { loading, error, setError, run }
 }
 
+/** Ô nhập mã của ứng dụng Authenticator (tài khoản bật xác thực 2 lớp) */
+function OtpField({ value, onChange }) {
+  const { t: tr } = useTranslation()
+  return (
+    <TextField
+      label={tr('Mã xác thực 6 số')}
+      hint={tr('Mở ứng dụng Authenticator trên điện thoại để lấy mã.')}
+      inputMode="numeric"
+      autoComplete="one-time-code"
+      maxLength={7}
+      autoFocus
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+    />
+  )
+}
+
 /* ==================== Google ==================== */
 /** Form thường, bên dưới là nút Google; email đã có tài khoản mật khẩu (409) → hỏi mật khẩu một lần để liên kết. children: form thường, ẩn khi đang liên kết */
 function WithGoogle({ onViewChange, onSuccess, children }) {
@@ -76,12 +93,18 @@ function WithGoogle({ onViewChange, onSuccess, children }) {
   const toast = useToast()
   const [credential, setCredential] = useState(null) // khác null: đang chờ mật khẩu để liên kết
   const [password, setPassword] = useState('')
+  const [otp, setOtp] = useState(null) // khác null: máy chủ đang đòi mã xác thực 2 lớp
   const { loading, error, setError, run } = useSubmit()
 
   const signIn = (token, pass) =>
     run(async () => {
       try {
-        const { user, mailed } = await api('/auth/google', { method: 'POST', body: { credential: token, password: pass } })
+        const { user, mailed, otpRequired } = await api('/auth/google', { method: 'POST', body: { credential: token, password: pass, ...(otp && { otp }) } })
+        if (otpRequired) {
+          setCredential(token)
+          setOtp('')
+          return
+        }
         onSuccess(user, mailed)
         toast(tr('Xin chào, {{name}}! 🎉', { name: user.name }))
       } catch (err) {
@@ -90,6 +113,7 @@ function WithGoogle({ onViewChange, onSuccess, children }) {
       }
     })
 
+  const ready = otp === null ? password : otp
   if (credential) {
     return (
       <form
@@ -97,14 +121,18 @@ function WithGoogle({ onViewChange, onSuccess, children }) {
         className="space-y-4"
         onSubmit={(e) => {
           e.preventDefault()
-          if (password) signIn(credential, password)
+          if (ready) signIn(credential, password)
         }}
       >
-        <p className="text-sm text-muted">{tr('Email này đã có tài khoản. Nhập mật khẩu của tài khoản để liên kết với Google.')}</p>
+        {otp === null && <p className="text-sm text-muted">{tr('Email này đã có tài khoản. Nhập mật khẩu của tài khoản để liên kết với Google.')}</p>}
         <FormError message={error} />
-        <TextField label={tr('Nhập mật khẩu')} type="password" autoComplete="current-password" autoFocus value={password} onChange={(e) => { setPassword(e.target.value); setError('') }} />
-        <SubmitButton disabled={!password} loading={loading}>
-          {loading ? tr('Đang đăng nhập…') : tr('Liên kết và đăng nhập')}
+        {otp === null ? (
+          <TextField label={tr('Nhập mật khẩu')} type="password" autoComplete="current-password" autoFocus value={password} onChange={(e) => { setPassword(e.target.value); setError('') }} />
+        ) : (
+          <OtpField value={otp} onChange={(v) => { setOtp(v); setError('') }} />
+        )}
+        <SubmitButton disabled={!ready} loading={loading}>
+          {loading ? tr('Đang đăng nhập…') : otp === null ? tr('Liên kết và đăng nhập') : tr('Tiếp tục')}
         </SubmitButton>
         <button type="button" onClick={() => onViewChange('forgot')} className="mx-auto block text-sm font-semibold text-muted hover:text-ink">
           {tr('Quên mật khẩu?')}
@@ -126,6 +154,7 @@ function LoginForm({ onViewChange, onSuccess }) {
   const { t: tr } = useTranslation()
   const toast = useToast()
   const [form, setForm] = useState({ id: '', password: '' })
+  const [otp, setOtp] = useState(null) // khác null: máy chủ đang đòi mã xác thực 2 lớp
   const [touched, setTouched] = useState({})
   const { loading, error, setError, run } = useSubmit()
 
@@ -141,7 +170,8 @@ function LoginForm({ onViewChange, onSuccess }) {
     setTouched({ id: true, password: true })
     if (errors.id || errors.password) return
     run(async () => {
-      const { user } = await api('/auth/login', { method: 'POST', body: { identifier: form.id, password: form.password } })
+      const { user, otpRequired } = await api('/auth/login', { method: 'POST', body: { identifier: form.id, password: form.password, ...(otp && { otp }) } })
+      if (otpRequired) return setOtp('')
       onSuccess(user)
       toast(tr('Xin chào, {{name}}! 🎉', { name: user.name }))
     })
@@ -161,7 +191,8 @@ function LoginForm({ onViewChange, onSuccess }) {
         error={touched.id && errors.id}
       />
       <TextField label={tr('Nhập mật khẩu')} type="password" autoComplete="current-password" value={form.password} onChange={set('password')} onBlur={blur('password')} error={touched.password && errors.password} />
-      <SubmitButton disabled={!form.id || !form.password} loading={loading}>
+      {otp !== null && <OtpField value={otp} onChange={(v) => { setOtp(v); setError('') }} />}
+      <SubmitButton disabled={!form.id || !form.password || otp === ''} loading={loading}>
         {loading ? tr('Đang đăng nhập…') : tr('Tiếp tục')}
       </SubmitButton>
 
@@ -374,6 +405,10 @@ function ResetForm({ token, onViewChange, onSuccess }) {
     if (errors.password || errors.confirm) return
     run(async () => {
       const { user } = await api('/auth/reset', { method: 'POST', body: { token, password: form.password } })
+      if (!user) {
+        toast(tr('Đã đổi mật khẩu. Hãy đăng nhập lại kèm mã xác thực'))
+        return onViewChange('login')
+      }
       onSuccess(user)
       toast(tr('Đã đổi mật khẩu và đăng nhập thành công'))
     })
