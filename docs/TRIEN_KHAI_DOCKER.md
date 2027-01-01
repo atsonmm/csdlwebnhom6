@@ -82,7 +82,7 @@ curl -I http://<VM-FE>:8080/                  # phải có X-Frame-Options, X-Co
 - Kết quả chạy thử:
   - cả 3 container *healthy*;
   - backend tự chạy migration 0001 → 0008 và nạp danh mục;
-  - qua nginx `:8080`: `/api/health` → `{"ok":true,"postgres":"18.6"}`, trang React mở đúng (kể cả đường dẫn sâu như `/ban-to-chuc`);
+  - qua nginx `:8080`: `/api/health` → `{"ok":true}`, trang React mở đúng (kể cả đường dẫn sâu như `/ban-to-chuc`);
   - đăng nhập: cookie `tn_session` có `HttpOnly` và `SameSite=lax`, không có `Secure` (`COOKIE_SECURE=false`), và được gửi lại ở các request sau;
   - đăng ký → đặt vé → "Vé của tôi" → Admin tra mã vé → đăng xuất đều đúng.
 - `docker compose down` giữ lại volume `ticketnow_db-data`. Muốn xoá sạch dữ liệu thì dùng `docker compose down -v`.

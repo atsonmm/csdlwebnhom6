@@ -28,6 +28,9 @@ def fresh_quotas():
 
     for q in QUOTAS:
         q.reset()
+    from app.services.alerts import watcher
+
+    watcher.reset()
 
 
 @pytest.fixture(autouse=True)
@@ -35,6 +38,7 @@ def no_real_email(monkeypatch):
     """Test không bao giờ gửi email thật, kể cả khi backend/.env đã cấu hình SMTP"""
     monkeypatch.setattr(settings, "smtp_host", "")
     monkeypatch.setattr(settings, "public_url", "")
+    monkeypatch.setattr(settings, "alert_email", "")
     monkeypatch.setattr(settings, "google_client_id", "")
 
 

@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict 10hpthk5pLNHGMw79YwMUxRSGsHKKOBRoUvIpkEjQ2fRxgUxliAkupgrpMe119s
+\restrict cqbLLUC7aO6ENoMBvFyKcb3UZtp0dVPGvu08WMB6Gyz0IMciG8n5kVdzeDeOLBk
 
 -- Dumped from database version 18.7
 -- Dumped by pg_dump version 18.7
@@ -49,7 +49,7 @@ CREATE TABLE public.admin_audit_log (
     target_id character varying(40) NOT NULL,
     summary text NOT NULL,
     created_at timestamp with time zone DEFAULT now() NOT NULL,
-    CONSTRAINT ck_admin_audit_action CHECK (((action)::text = ANY ((ARRAY['event_approve'::character varying, 'event_reject'::character varying, 'event_cancel'::character varying, 'withdraw_paid'::character varying, 'withdraw_reject'::character varying, 'resale_withdraw_paid'::character varying, 'resale_withdraw_reject'::character varying, 'user_lock'::character varying, 'user_unlock'::character varying, 'listing_remove'::character varying, 'money_refund'::character varying, 'money_ignore'::character varying, 'organizer_approve'::character varying, 'organizer_reject'::character varying])::text[])))
+    CONSTRAINT ck_admin_audit_action CHECK (((action)::text = ANY ((ARRAY['event_approve'::character varying, 'event_reject'::character varying, 'event_cancel'::character varying, 'withdraw_paid'::character varying, 'withdraw_reject'::character varying, 'resale_withdraw_paid'::character varying, 'resale_withdraw_reject'::character varying, 'user_lock'::character varying, 'user_unlock'::character varying, 'listing_remove'::character varying, 'money_refund'::character varying, 'money_ignore'::character varying, 'organizer_approve'::character varying, 'organizer_reject'::character varying, 'report_resolve'::character varying, 'totp_enable'::character varying, 'totp_disable'::character varying])::text[])))
 );
 
 
@@ -720,6 +720,24 @@ COMMENT ON TABLE public.provinces IS 'Tỉnh / thành phố sau sáp nhập 01/0
 
 
 --
+-- Name: rate_counters; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.rate_counters (
+    key character varying(64) NOT NULL,
+    hits integer NOT NULL,
+    until timestamp with time zone NOT NULL
+);
+
+
+--
+-- Name: TABLE rate_counters; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON TABLE public.rate_counters IS 'Bộ đếm hạn mức gọi API và khoá đăng nhập, chung cho mọi tiến trình; key là SHA-256 nên không lộ IP hay email';
+
+
+--
 -- Name: resale_earnings; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -1061,6 +1079,26 @@ COMMENT ON TABLE public.tier_stock IS 'Kho vé theo suất + hạng: presold (b�
 
 
 --
+-- Name: uploaded_files; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.uploaded_files (
+    name character varying(40) NOT NULL,
+    user_id integer,
+    bytes integer NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT ck_uploaded_files_bytes CHECK ((bytes > 0))
+);
+
+
+--
+-- Name: TABLE uploaded_files; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON TABLE public.uploaded_files IS 'Ảnh người dùng đã tải lên và dung lượng, để giới hạn tổng dung lượng mỗi tài khoản';
+
+
+--
 -- Name: users; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -1078,10 +1116,14 @@ CREATE TABLE public.users (
     avatar_url text,
     birth_date date,
     gender character varying(6),
+    totp_secret character varying(64),
+    totp_enabled_at timestamp with time zone,
+    totp_last_step bigint,
     CONSTRAINT ck_users_contact CHECK (((email IS NOT NULL) OR (phone IS NOT NULL))),
     CONSTRAINT ck_users_gender CHECK (((gender)::text = ANY ((ARRAY['male'::character varying, 'female'::character varying, 'other'::character varying])::text[]))),
     CONSTRAINT ck_users_locked_reason CHECK (((locked_at IS NOT NULL) OR (locked_reason IS NULL))),
-    CONSTRAINT ck_users_role CHECK (((role)::text = ANY ((ARRAY['customer'::character varying, 'organizer'::character varying, 'admin'::character varying])::text[])))
+    CONSTRAINT ck_users_role CHECK (((role)::text = ANY ((ARRAY['customer'::character varying, 'organizer'::character varying, 'admin'::character varying])::text[]))),
+    CONSTRAINT ck_users_totp CHECK (((totp_enabled_at IS NULL) OR (totp_secret IS NOT NULL)))
 );
 
 
@@ -1517,6 +1559,14 @@ ALTER TABLE ONLY public.provinces
 
 
 --
+-- Name: rate_counters rate_counters_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.rate_counters
+    ADD CONSTRAINT rate_counters_pkey PRIMARY KEY (key);
+
+
+--
 -- Name: resale_earnings resale_earnings_order_id_key; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -1626,6 +1676,14 @@ ALTER TABLE ONLY public.tickets
 
 ALTER TABLE ONLY public.tier_stock
     ADD CONSTRAINT tier_stock_pkey PRIMARY KEY (event_id, show_id, tier_id);
+
+
+--
+-- Name: uploaded_files uploaded_files_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.uploaded_files
+    ADD CONSTRAINT uploaded_files_pkey PRIMARY KEY (name);
 
 
 --
@@ -1829,6 +1887,13 @@ CREATE INDEX ix_organizer_follows_organizer_id ON public.organizer_follows USING
 
 
 --
+-- Name: ix_rate_counters_until; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_rate_counters_until ON public.rate_counters USING btree (until);
+
+
+--
 -- Name: ix_resale_earnings_event; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -1896,6 +1961,13 @@ CREATE INDEX ix_sessions_user_id ON public.sessions USING btree (user_id);
 --
 
 CREATE INDEX ix_tickets_order_id ON public.tickets USING btree (order_id);
+
+
+--
+-- Name: ix_uploaded_files_user_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_uploaded_files_user_id ON public.uploaded_files USING btree (user_id);
 
 
 --
@@ -2446,6 +2518,14 @@ ALTER TABLE ONLY public.tier_stock
 
 
 --
+-- Name: uploaded_files uploaded_files_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.uploaded_files
+    ADD CONSTRAINT uploaded_files_user_id_fkey FOREIGN KEY (user_id) REFERENCES public.users(id) ON DELETE SET NULL;
+
+
+--
 -- Name: wards wards_province_code_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -2473,5 +2553,5 @@ ALTER TABLE ONLY public.withdrawals
 -- PostgreSQL database dump complete
 --
 
-\unrestrict 10hpthk5pLNHGMw79YwMUxRSGsHKKOBRoUvIpkEjQ2fRxgUxliAkupgrpMe119s
+\unrestrict cqbLLUC7aO6ENoMBvFyKcb3UZtp0dVPGvu08WMB6Gyz0IMciG8n5kVdzeDeOLBk
 

@@ -12,8 +12,8 @@ nằm trong ràng buộc và khoá của PostgreSQL. Giao diện được kiểm
 \begin{tabular}{|p{4.2cm}|p{3.6cm}|p{5.6cm}|}
 \hline
 \textbf{Bộ test} & \textbf{Kết quả} & \textbf{Lệnh}\\\hline
-Backend (API và CSDL thật) & 1\,608 passed, 0 lỗi & \code{cd backend \&\& pytest}\\\hline
-Giao diện (Vitest) & 636 passed, 0 lỗi (94 file) & \code{cd frontend \&\& npm test}\\\hline
+Backend (API và CSDL thật) & 1\,654 passed, 0 lỗi & \code{cd backend \&\& pytest}\\\hline
+Giao diện (Vitest) & 645 passed, 0 lỗi (95 file) & \code{cd frontend \&\& npm test}\\\hline
 \end{tabular}
 \end{table}
 
@@ -33,7 +33,7 @@ Các nhóm kiểm thử chính:
 Ngoài test tự động, bộ sưu tập Postman (\code{backend/postman}) dùng để thử tay các API không có giao diện riêng.
 
 \section{Kiểm thử bảo mật}\label{sec:pentest}
-Ứng dụng được kiểm theo checklist pentest của học phần (18 nhóm, 35 lỗ hổng tối thiểu) trên máy phát triển. Các phép thử chính: gọi mọi API
+Ứng dụng được kiểm theo checklist pentest của học phần (18 nhóm, 35 lỗ hổng tối thiểu) trên máy phát triển, và kiểm thêm header, TLS, file nhạy cảm, cổng trên web thật. Các phép thử chính: gọi mọi API
 riêng tư khi chưa đăng nhập, gọi mọi API Ban tổ chức và Quản trị bằng tài khoản khách, đọc đơn của người khác, 13 chuỗi tấn công injection,
 chèn thẻ HTML, sửa giá, và gửi yêu cầu song song.
 Những điểm yếu tìm thấy và đã vá trong đợt này:
@@ -42,12 +42,18 @@ Những điểm yếu tìm thấy và đã vá trong đợt này:
 \item liên kết đặt lại mật khẩu lấy tên miền từ header \code{Host}: đã thêm cấu hình \code{PUBLIC\_URL};
 \item ký tự NUL trong dữ liệu gửi lên gây lỗi 500: nay trả lỗi 400;
 \item đăng nhập sai và truy cập trái quyền không có log: đã ghi log, không kèm mật khẩu hay token;
-\item Vite 8.3 có lỗ hổng nghiêm trọng: đã nâng phiên bản; \code{npm audit} và \code{pip-audit} đều báo 0 lỗ hổng.
+\item Vite 8.3 có lỗ hổng nghiêm trọng: đã nâng phiên bản;
+\item trang chưa có Content-Security-Policy, HSTS chỉ 7 ngày, lộ phiên bản nginx và PostgreSQL: đã thêm và ẩn;
+\item Quản trị chỉ có mật khẩu và phiên 30 ngày: đã thêm xác thực 2 lớp (TOTP), phiên còn 12 giờ;
+\item hạn mức đếm riêng từng tiến trình: nay đếm chung trong bảng \code{rate\_counters}; mỗi tài khoản tải tối đa 200 MB ảnh;
+\item có log nhưng không ai được báo: nay gửi email khi một IP gây nhiều sự kiện bảo mật;
+\item image Docker có gói lỗi thời: đã nâng nginx và gói hệ thống, quét bằng Trivy không còn lỗ hổng mức cao nào đã có bản vá.
 \end{itemize}
-Nhóm cũng đã tăng mật khẩu tối thiểu lên 8 ký tự, gửi liên kết đặt lại mật khẩu qua email thay vì ghi ra log (bản trên Azure gửi qua Gmail SMTP), và giới hạn 10 ảnh giới thiệu mỗi sự
-kiện. Rủi ro còn lại gồm chưa chặn mật khẩu phổ biến và chưa có SMS cho tài khoản chỉ có số điện thoại. Checklist này chạy trên máy phát triển; HTTPS và
-cổng mở của bản trên Azure được kiểm riêng ở mục~\ref{sec:bamay} và mục~\ref{sec:https}, bốn header bảo mật
-(\code{X-Content-Type-Options}, \code{X-Frame-Options}, \code{Referrer-Policy}, \code{Strict-Transport-Security}) đã có trên bản đang chạy. Bảng kết quả đầy đủ nằm trong \code{docs/KIEM\_THU\_BAO\_MAT.md}.
+Nhóm cũng đã tăng mật khẩu tối thiểu lên 8 ký tự và chặn mật khẩu phổ biến, gửi liên kết đặt lại mật khẩu qua email thay vì ghi ra log (bản trên Azure gửi qua Gmail SMTP), và giới hạn 10 ảnh giới thiệu mỗi sự
+kiện. HTTPS và cổng mở của bản trên Azure được kiểm riêng ở mục~\ref{sec:bamay} và mục~\ref{sec:https}; bản này chỉ nhận TLS 1.2 và 1.3, và đã có bốn header bảo mật
+(\code{X-Content-Type-Options}, \code{X-Frame-Options}, \code{Referrer-Policy}, \code{Strict-Transport-Security}). Các bản vá đợt 2 (từ mục CSP trở xuống trong danh sách trên) đã thử
+trên bản Docker đầy đủ ở máy phát triển, có hiệu lực trên Azure sau lần triển khai kế tiếp. Rủi ro còn lại gồm chưa có SMS cho tài khoản chỉ có số điện thoại,
+và Pillow có một lỗ hổng chưa có bản vá (không khai thác được ở dự án này). Bảng kết quả đầy đủ nằm trong \code{docs/KIEM\_THU\_BAO\_MAT.md}.
 
 \section{Migration trên CSDL đã có dữ liệu}
 Migration 0006 (huỷ sự kiện) được chạy trên CSDL đang có đơn và vé bằng \code{backend/scripts/migrate\_with\_proof.py}: script chụp số dòng
@@ -174,7 +180,7 @@ $\geq$ 8 truy vấn đủ kỹ thuật, $\geq$ 1 view dùng (M3) & 9 truy vấn,
 Transaction, rollback, đồng thời 2 kết nối (M4) & test rollback giữa chừng, 9 kịch bản hai kết nối -- Bảng~\ref{tab:tranhchap} & Đạt\\\hline
 Chỉ mục + EXPLAIN trước/sau (M4) & 2 chỉ mục, Q1 nhanh $\sim$180 lần -- Bảng~\ref{tab:explain} & Đạt\\\hline
 Migration có dữ liệu, sao lưu/khôi phục (M5) & 0006 có biên bản; khôi phục khớp số dòng và checksum & Đạt\\\hline
-Kiểm thử tự động (M5) & 1\,608 + 636 test -- Bảng~\ref{tab:kiemthu} & Đạt\\\hline
+Kiểm thử tự động (M5) & 1\,654 + 645 test -- Bảng~\ref{tab:kiemthu} & Đạt\\\hline
 3 VM + Docker (bắt buộc) & ba máy ảo Azure, CSDL không mở ra Internet -- Bảng~\ref{tab:bamay} & Đạt\\\hline
 Không dữ liệu giả trên giao diện & mọi màn hình đọc API & Đạt\\\hline
 Điểm cộng: LaTeX & báo cáo này (XeLaTeX, nộp kèm mã nguồn) & Đạt\\\hline

@@ -16,7 +16,7 @@ URL = "/api/auth/google"
 CLIENT_ID = "thu.apps.googleusercontent.com"
 KEY = rsa.generate_private_key(public_exponent=65537, key_size=2048)
 OTHER_KEY = rsa.generate_private_key(public_exponent=65537, key_size=2048)
-PASSWORD = "matkhau1"
+PASSWORD = "ve-thu-01"
 
 
 @pytest.fixture(autouse=True)
@@ -93,7 +93,7 @@ def test_google_account_has_no_password_until_reset(c, monkeypatch):
     assert c.get("/api/auth/profile").json()["user"]["hasPassword"] is False
     for guess in ("", PASSWORD):  # chưa có mật khẩu: không đoán được, cũng không đổi được
         assert c.post("/api/auth/login", json={"identifier": "an@x.vn", "password": guess}).status_code in (400, 401)
-        assert c.post("/api/auth/password", json={"current": guess, "password": "matkhau2"}).status_code == 400
+        assert c.post("/api/auth/password", json={"current": guess, "password": "ve-thu-02"}).status_code == 400
     monkeypatch.setattr(settings, "env", "dev")
     url = c.post("/api/auth/forgot", json={"identifier": "an@x.vn"}).json()["devResetUrl"]
     assert c.post("/api/auth/reset", json={"token": url.split("reset=")[1], "password": PASSWORD}).status_code == 200

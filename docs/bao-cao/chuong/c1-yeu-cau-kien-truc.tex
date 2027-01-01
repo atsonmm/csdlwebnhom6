@@ -118,7 +118,7 @@ Mỗi API đi qua bốn lớp để tách trách nhiệm:
 \item \textbf{Router} (\code{app/routers}): khai báo đường dẫn, schema vào/ra và quyền (\code{require\_user}, \code{require\_role}).
 \item \textbf{Controller} (\code{app/controllers}): điều phối, mở và kết thúc transaction (\code{commit} một lần, \code{rollback} khi lỗi).
 \item \textbf{Service} (\code{app/services}): quy tắc nghiệp vụ (đặt vé, giữ chỗ, bán lại, rút tiền, báo cáo) và các câu SQL quyết định.
-\item \textbf{Model} (\code{app/models}): ánh xạ 38 bảng; ràng buộc quan trọng nằm \emph{trong CSDL}, không chỉ trong mã.
+\item \textbf{Model} (\code{app/models}): ánh xạ 40 bảng; ràng buộc quan trọng nằm \emph{trong CSDL}, không chỉ trong mã.
 \end{enumerate}
 Ngoài ra có các \emph{middleware}: giới hạn kích thước thân yêu cầu (chỉ nhận JSON trừ API tải ảnh, tối đa 20\,KB, riêng lưu sơ đồ chỗ 512\,KB), giới hạn
 số lần đăng nhập sai, chuẩn hoá lỗi, và giới hạn số yêu cầu xử lý cùng lúc: khi quá đông, yêu cầu vượt mức phải xếp hàng, chờ quá lâu thì nhận mã 503

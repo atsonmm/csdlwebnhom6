@@ -10,7 +10,8 @@ WORKDIR /app/backend
 
 # Cài thư viện trước (tận dụng cache khi chỉ đổi mã nguồn)
 COPY requirements.txt .
-RUN pip install -r requirements.txt
+# Cài xong thì gỡ pip: lúc chạy không cần, và pip kèm theo bản setuptools cũ có lỗ hổng (CVE-2025-47273)
+RUN pip install -r requirements.txt && pip uninstall -y pip
 
 COPY . .
 

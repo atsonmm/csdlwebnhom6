@@ -620,6 +620,10 @@
             "default": "",
             "title": "Credential"
           },
+          "otp": {
+            "default": "",
+            "title": "Otp"
+          },
           "password": {
             "default": "",
             "title": "Password"
@@ -813,6 +817,10 @@
           "identifier": {
             "default": "",
             "title": "Identifier"
+          },
+          "otp": {
+            "default": "",
+            "title": "Otp"
           },
           "password": {
             "default": "",
@@ -1441,6 +1449,20 @@
           "remaining"
         ],
         "title": "TierRemaining",
+        "type": "object"
+      },
+      "TotpIn": {
+        "properties": {
+          "code": {
+            "default": "",
+            "title": "Code"
+          },
+          "password": {
+            "default": "",
+            "title": "Password"
+          }
+        },
+        "title": "TotpIn",
         "type": "object"
       },
       "Turn": {
@@ -2771,6 +2793,159 @@
         ]
       }
     },
+    "/api/admin/totp": {
+      "get": {
+        "operationId": "status_api_admin_totp_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Status Api Admin Totp Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Status",
+        "tags": [
+          "Xác thực 2 lớp"
+        ]
+      }
+    },
+    "/api/admin/totp/disable": {
+      "post": {
+        "operationId": "disable_api_admin_totp_disable_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TotpIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Disable Api Admin Totp Disable Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Disable",
+        "tags": [
+          "Xác thực 2 lớp"
+        ]
+      }
+    },
+    "/api/admin/totp/enable": {
+      "post": {
+        "operationId": "enable_api_admin_totp_enable_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TotpIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Enable Api Admin Totp Enable Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Enable",
+        "tags": [
+          "Xác thực 2 lớp"
+        ]
+      }
+    },
+    "/api/admin/totp/setup": {
+      "post": {
+        "description": "Sinh khoá mới → {secret, uri}; uri hiện thành mã QR. Chưa có hiệu lực cho tới khi gọi /enable",
+        "operationId": "setup_api_admin_totp_setup_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TotpIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Setup Api Admin Totp Setup Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Setup",
+        "tags": [
+          "Xác thực 2 lớp"
+        ]
+      }
+    },
     "/api/admin/users": {
       "get": {
         "description": "Danh sách tài khoản: tìm tên / email / SĐT, lọc vai trò và trạng thái khoá",
@@ -3273,6 +3448,7 @@
     },
     "/api/auth/password": {
       "post": {
+        "description": "Đổi mật khẩu; phiên trên các thiết bị khác bị đăng xuất",
         "operationId": "post_password_api_auth_password_post",
         "requestBody": {
           "content": {

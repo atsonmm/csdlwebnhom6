@@ -1,6 +1,6 @@
 # HTTPS kết thúc tại nginx này. Chứng chỉ do dịch vụ acme lấy từ Let's Encrypt, nằm ở volume certs.
-# HSTS 7 ngày, không kèm includeSubDomains: lỡ phải quay về HTTP thì trình duyệt không bị kẹt lâu.
-map $scheme $hsts { https "max-age=604800"; default ""; }
+# HSTS 180 ngày, không kèm includeSubDomains. Trình duyệt đã vào web sẽ không mở bản HTTP trong thời gian đó, nên phải giữ chứng chỉ còn hạn.
+map $scheme $hsts { https "max-age=15552000"; default ""; }
 
 server {
     listen 80;

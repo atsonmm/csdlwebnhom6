@@ -1,7 +1,7 @@
 """Người dùng, phiên đăng nhập, khôi phục mật khẩu, hồ sơ Ban tổ chức"""
 from datetime import date, datetime
 
-from sqlalchemy import Boolean, CheckConstraint, Date, DateTime, ForeignKey, Integer, String, Text, func
+from sqlalchemy import BigInteger, Boolean, CheckConstraint, Date, DateTime, ForeignKey, Integer, String, Text, func
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.config.database import Base
@@ -14,6 +14,7 @@ class User(Base):
         CheckConstraint("email IS NOT NULL OR phone IS NOT NULL", name="ck_users_contact"),
         CheckConstraint("locked_at IS NOT NULL OR locked_reason IS NULL", name="ck_users_locked_reason"),
         CheckConstraint("gender IN ('male','female','other')", name="ck_users_gender"),
+        CheckConstraint("totp_enabled_at IS NULL OR totp_secret IS NOT NULL", name="ck_users_totp"),
     )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
@@ -31,6 +32,10 @@ class User(Base):
     avatar_url: Mapped[str | None] = mapped_column(Text)
     birth_date: Mapped[date | None] = mapped_column(Date)
     gender: Mapped[str | None] = mapped_column(String(6))
+    # Xác thực 2 lớp của Quản trị (migration 0037, services/totp.py): có khoá nhưng enabled_at trống = đang cài dở, chưa có hiệu lực
+    totp_secret: Mapped[str | None] = mapped_column(String(64))
+    totp_enabled_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    totp_last_step: Mapped[int | None] = mapped_column(BigInteger)  # nhịp 30 giây của mã dùng gần nhất: một mã không dùng được hai lần
 
 
 class UserSession(Base):

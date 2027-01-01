@@ -5,6 +5,7 @@ from typing import Any
 
 from fastapi import HTTPException
 
+from app.utils.common_passwords import is_common
 from app.utils.textnorm import clean_text, one_line
 
 EMAIL_RE = re.compile(r"^[^\s@]+@[^\s@]+\.[^\s@]{2,}$")
@@ -76,3 +77,5 @@ def check_password(pw: str) -> None:
         raise HTTPException(400, f"Mật khẩu tối thiểu {PASSWORD_MIN} ký tự")
     if len(pw) > PASSWORD_MAX:
         raise HTTPException(400, f"Mật khẩu tối đa {PASSWORD_MAX} ký tự")
+    if is_common(pw):
+        raise HTTPException(400, "Mật khẩu này quá phổ biến, dễ bị đoán. Hãy chọn mật khẩu khác")

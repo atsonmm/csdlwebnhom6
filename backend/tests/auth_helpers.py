@@ -10,7 +10,7 @@ REGISTER = "/api/auth/register"
 CODE = "246810"
 
 
-def sign_up(client, identifier="an@x.vn", name="An", password="matkhau1", **extra):
+def sign_up(client, identifier="an@x.vn", name="An", password="ve-thu-01", **extra):
     """→ response của bước tạo tài khoản. Bước xin mã luôn chạy ở chế độ dev nếu test chưa bật SMTP"""
     body = {"name": name, "identifier": identifier, "password": password, **extra}
     with patch.object(signup_codes, "new_code", return_value=CODE):
@@ -25,7 +25,7 @@ def sign_up(client, identifier="an@x.vn", name="An", password="matkhau1", **extr
     return client.post(REGISTER, json=body | {"code": CODE})
 
 
-def add_phone_user(db, phone="0912345678", name="Bình", password="matkhau2") -> User:
+def add_phone_user(db, phone="0912345678", name="Bình", password="ve-thu-02") -> User:
     """Tài khoản cũ chỉ có số điện thoại (đăng ký mới không còn nhận số điện thoại)"""
     u = User(name=name, phone=phone, password_hash=hash_password(password))
     db.add(u)

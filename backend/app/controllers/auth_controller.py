@@ -11,7 +11,7 @@ from app.config.settings import settings
 from app.middlewares.errors import BAD_INPUT
 from app.models.users import PasswordReset, User, UserSession
 from app.middlewares.ratelimit import LoginLimiter
-from app.services import google_auth, mailer, notify, signup_codes
+from app.services import google_auth, mailer, notify, signup_codes, totp
 from app.utils.security import NO_PASSWORD, hash_password, verify_password
 from app.utils.validators import as_str, check_password, is_phone, new_email, parse_identifier, person_error, person_name, raw_str
 from app.schemas.auth import RegisterIn, LoginIn, GoogleIn, ForgotIn, ResetIn
@@ -108,12 +108,32 @@ def login(body: LoginIn, request: Request, response: Response, db: Session, limi
     if user is None or not ok:
         limiter.fail(key)
         raise HTTPException(401, BAD_CREDENTIALS)
-    limiter.clear(key)
     if user.locked_at is not None:
+        limiter.clear(key)
         raise HTTPException(403, LOCKED)
+    if _need_otp(db, user, body.otp, key, limiter):
+        response.status_code = 202
+        return OTP_REQUIRED
+    limiter.clear(key)
     create_session(db, response, user.id)
     db.commit()
     return {"user": public_user(user)}
+
+
+OTP_REQUIRED = {"otpRequired": True}
+
+
+def _need_otp(db: Session, user: User, raw_otp: object, key: str, limiter: LoginLimiter) -> bool:
+    """Tài khoản bật xác thực 2 lớp: chưa gửi mã → True (hỏi mã); mã sai → 401, tính vào số lần đăng nhập sai"""
+    if user.totp_enabled_at is None:
+        return False
+    otp = totp.clean_otp(raw_otp)
+    if not otp:
+        return True
+    if not totp.use_code(db, user, otp):
+        limiter.fail(key)
+        raise HTTPException(401, totp.BAD_OTP)
+    return False
 
 
 NEED_LINK = "Email này đã có tài khoản. Nhập mật khẩu của tài khoản để liên kết với Google."
@@ -153,6 +173,14 @@ def google(body: GoogleIn, request: Request, response: Response, db: Session, li
     except IntegrityError:  # hai yêu cầu đầu tiên của cùng một người chạy song song
         db.rollback()
         raise HTTPException(503, TRY_AGAIN) from None
+    if user.totp_enabled_at is not None:
+        key = f"{request.client.host if request.client else '?'}|{user.email or user.phone}"
+        limiter.check(key)
+        if _need_otp(db, user, body.otp, key, limiter):
+            db.rollback()  # chưa qua lớp thứ hai thì chưa lưu gì, kể cả việc liên kết Google
+            response.status_code = 202
+            return OTP_REQUIRED
+        limiter.clear(key)
     create_session(db, response, user.id)
     db.commit()
     result = {"user": public_user(user), "mailed": created and mailer.configured()}
@@ -173,7 +201,8 @@ def _link_google(user: User, sub: str, password: str, request: Request, limiter:
     if not verify_password(password, user.password_hash):
         limiter.fail(key)
         raise HTTPException(401, WRONG_PASSWORD)
-    limiter.clear(key)
+    if user.totp_enabled_at is None:  # có lớp thứ hai: chỉ xoá bộ đếm sau khi mã cũng đúng
+        limiter.clear(key)
     user.google_sub = sub
 
 
@@ -233,8 +262,11 @@ def reset(body: ResetIn, response: Response, db: Session, tasks: BackgroundTasks
     user = db.get(User, user_id)
     user.password_hash = hash_password(password)
     db.execute(delete(UserSession).where(UserSession.user_id == user.id))
-    create_session(db, response, user.id)
+    if user.totp_enabled_at is None:
+        create_session(db, response, user.id)
+        result = {"user": public_user(user)}
+    else:  # ai chiếm được hộp thư cũng không vượt qua được lớp thứ hai: phải đăng nhập lại kèm mã
+        result = {"user": None} | OTP_REQUIRED
     db.commit()
-    result = {"user": public_user(user)}
     notify.password_changed(tasks, db, user.email)
     return result

@@ -1,13 +1,14 @@
 # Kiểm thử bảo mật TicketNow
 
-Làm theo `CHECKLIST_PENTEST.docx` của thầy (18 nhóm và bảng lỗ hổng tối thiểu). Ngày chạy: **19/12/2026**.
+Làm theo `CHECKLIST_PENTEST.docx` của thầy (18 nhóm và bảng lỗ hổng tối thiểu). Đợt 1: **19/12/2026**. Đợt 2: **01/01/2027**, sau khi web đã chạy ở https://ticketnow.duckdns.org.
 
 ## Phạm vi
 
 - Chỉ kiểm ứng dụng của nhóm, trên máy phát triển. Không có tấn công từ chối dịch vụ.
 - Phần lớn phép thử là test tự động, chạy trên CSDL riêng `ticketnow_test`.
 - Một số phép thử gọi thẳng máy chủ: API chạy tạm với `ENV=prod` (chỉ đọc) và giao diện mở bằng Chrome không cửa sổ.
-- Chưa có máy ảo, tên miền hay HTTPS, nên phần hạ tầng **chưa kiểm được** và được ghi đúng như vậy.
+- Đợt 2 có kiểm thêm trên web thật, chỉ bằng yêu cầu đọc bình thường: header, TLS, file nhạy cảm, CORS, phương thức lạ, 5 cổng. Không dò mật khẩu, không gửi mã tấn công, không đổi dữ liệu.
+- Bản vá của đợt 2 được thử trên bản Docker đầy đủ (nginx, 2 tiến trình backend, PostgreSQL) chạy ở máy phát triển. **Web thật chỉ có các bản vá này sau khi nhóm gộp nhánh và triển khai**, xem mục "Phải làm khi triển khai".
 
 Cách đọc cột kết quả:
 
@@ -17,12 +18,12 @@ Cách đọc cột kết quả:
 | **Đã sửa** | Tìm ra điểm yếu trong đợt này, đã vá và có test |
 | **Còn rủi ro** | Biết là yếu, chưa sửa; xem mục "Rủi ro còn lại" |
 | **Không áp dụng** | Dự án không dùng công nghệ đó |
-| **Chưa kiểm** | Cần máy ảo hoặc HTTPS |
+| **Chưa kiểm** | Chưa thử được, ghi rõ lý do |
 
 Chạy lại:
 
 ```bash
-cd backend && .venv/Scripts/python.exe -m pytest tests/test_pentest.py tests/test_security_hardening.py -v
+cd backend && .venv/Scripts/python.exe -m pytest tests/test_pentest.py tests/test_security_hardening.py tests/test_security_checklist.py -v
 cd frontend && npm audit && npm test
 ```
 
@@ -41,40 +42,56 @@ cd frontend && npm audit && npm test
 | 9 | Liên kết đặt lại mật khẩu bị in ra log máy chủ, ai đọc được log sẽ chiếm được tài khoản | Gửi qua email, bỏ hẳn dòng log | `test_reset_link_is_emailed_over_tls_and_works`, `test_prod_without_smtp_does_not_log_the_link` |
 | 10 | Ban tổ chức tải ảnh không giới hạn, có thể làm đầy đĩa | Giảm thiểu, chưa hết hẳn (R7). Mỗi sự kiện tối đa 10 ảnh giới thiệu; mỗi tài khoản tải tối đa 60 ảnh mỗi giờ | `test_at_most_10_images_in_description_and_intro_together`, `test_upload_flood_is_limited_per_account` |
 
+### Đợt 2 (01/01/2027)
+
+| # | Điểm yếu | Cách sửa | Bằng chứng |
+|---|---|---|---|
+| 11 | Trang không có Content-Security-Policy và Permissions-Policy | Thêm ở nginx; API có CSP riêng, cấm hết | Mở 5 trang bằng Chrome: không lỗi, nút Google và bản đồ vẫn hiện, script lạ và script chèn thẳng bị chặn. `test_api_csp_blocks_everything` |
+| 12 | HSTS chỉ 7 ngày; lộ phiên bản nginx và PostgreSQL | HSTS 180 ngày, `server_tokens off`, `/api/health` chỉ trả `{"ok": true}` | `curl -I`, `test_health_does_not_reveal_versions` |
+| 13 | Mật khẩu phổ biến như `12345678` vẫn đăng ký được | Chặn mật khẩu toàn số, lặp ký tự, và từ phổ biến kể cả khi thêm số ở hai đầu (`matkhau123`) | `test_common_passwords_are_refused` |
+| 14 | Quản trị chỉ có một lớp mật khẩu | Xác thực 2 lớp bằng ứng dụng Authenticator (TOTP). Đăng nhập Google và đặt lại mật khẩu cũng không đi vòng qua được; một mã không dùng được hai lần | 7 test `totp` / `second_factor` trong `test_security_checklist.py`, thử lại trên bản Docker |
+| 15 | Phiên Quản trị sống 30 ngày; đổi mật khẩu không đăng xuất thiết bị khác | Phiên Quản trị 12 giờ; đổi mật khẩu thì đăng xuất mọi thiết bị khác | `test_admin_session_is_12_hours_and_customer_30_days`, `test_change_password_signs_out_other_devices` |
+| 16 | Ô "mật khẩu hiện tại" khi đổi mật khẩu dò được không giới hạn | Sai 5 lần thì khoá 15 phút | `test_change_password_cannot_be_brute_forced` |
+| 17 | Hạn mức đếm riêng từng tiến trình nên thực tế gấp đôi, và mất khi khởi động lại | Đếm chung ở bảng `rate_counters`; CSDL lỗi thì tạm đếm trong bộ nhớ | `test_quota_is_shared_between_processes`, `test_login_lock_is_shared_and_clears`; bản Docker 2 tiến trình khoá đúng sau 5 lần |
+| 18 | Không ai được báo khi có tấn công | Một IP gây 20 sự kiện bảo mật trong 10 phút thì ghi log mức CRITICAL và gửi email tới `ALERT_EMAIL` | `test_watcher_alerts_once_per_ip_and_caps_total`, `test_attack_sends_an_email_without_secrets` (email giả) |
+| 19 | Admin xử lý báo cáo vi phạm không để lại nhật ký | Ghi vào `admin_audit_log` | `test_report_reaches_admin_and_is_resolved` |
+| 20 | Không giới hạn tổng dung lượng ảnh, ảnh thừa không được dọn | Mỗi tài khoản 200 MB; lệnh `python -m app.clean_uploads` dọn ảnh thừa cũ hơn 8 ngày | `test_total_upload_size_is_limited`, `test_clean_uploads_removes_only_old_unused_images` |
+| 21 | Image Docker và thư viện có lỗ hổng đã có bản vá | nginx 1.27 → 1.30, cập nhật gói Alpine, gỡ `pip` khỏi image backend, nâng `parse5` | Trivy: còn 0 lỗ hổng mức cao / nghiêm trọng **có bản vá** ở cả hai image; `npm audit`: 0 |
+
 ## Kết quả theo 18 nhóm
 
 | Nhóm (mã OWASP 2025) | Đã thử | Kết quả |
 |---|---|---|
-| 1. Thu thập thông tin (A02) | Gọi `/.env`, `/.git/config`, `/backend/.env`, `/admin`, `/server-status` trên bản `ENV=prod`: không lộ file nào. Vẫn thấy `/docs`, `server: uvicorn` và phiên bản PostgreSQL ở `/api/health`. Domain, DNS, cổng: chưa có máy chủ thật | **Còn rủi ro** (R6), phần domain **chưa kiểm** |
-| 2. Xác thực (A07) | Gọi mọi API riêng tư khi chưa đăng nhập; dò mật khẩu; token đặt lại hết hạn, dùng hai lần, dùng song song. OTP/MFA không có | **Đã sửa** (1, 2, 6, 8); **còn rủi ro** R1, R2, R4 |
+| 1. Thu thập thông tin (A02) | Gọi `/.env`, `/.git/config`, `/backend/.env`, `/backup.sql`, `/server-status` trên bản `ENV=prod` và trên web thật: chỉ nhận về trang chủ, không lộ file nào. `/api/docs` và `/api/openapi.json` trả 404. Cổng 22, 5432, 5433, 8000, 8080 của web thật không kết nối được | **Đã sửa** (12) |
+| 2. Xác thực (A07) | Gọi mọi API riêng tư khi chưa đăng nhập; dò mật khẩu; token đặt lại hết hạn, dùng hai lần, dùng song song; vượt lớp thứ hai bằng Google, đặt lại mật khẩu, dùng lại mã | **Đã sửa** (1, 2, 6, 8, 13, 14, 16); **còn rủi ro** R2, R4, R9 |
 | 3. Phân quyền (A01) | Khách gọi toàn bộ API Ban tổ chức và Quản trị; Ban tổ chức gọi API Quản trị; đọc, huỷ, thanh toán đơn của người khác; sửa sự kiện, sơ đồ, soát vé của Ban tổ chức khác | **Đạt** |
-| 4. Phiên đăng nhập (A07) | Cố định phiên, phiên hết hạn, đăng xuất, thuộc tính cookie, CSRF bằng form từ trang khác. Không dùng JWT | **Đạt**; **còn rủi ro** R3 |
+| 4. Phiên đăng nhập (A07) | Cố định phiên, phiên hết hạn, đăng xuất, thuộc tính cookie, CSRF bằng form từ trang khác. Không dùng JWT | **Đạt**; **đã sửa** (15); **còn rủi ro** R3 |
 | 5. Injection (A05) | 13 chuỗi tấn công SQL, lệnh hệ điều hành, template, LDAP vào 10 lời gọi API | **Đạt**; NUL **đã sửa** (3) |
 | 6. XSS (A05) | Lưu trữ: chèn thẻ `<script>` và `onerror` vào tên, mô tả, địa điểm, lưu ý; giao diện hiện thành chữ. Phản xạ và DOM: tìm trong `frontend/src` không có chỗ nào chèn HTML thô (`innerHTML`, `dangerouslySetInnerHTML`, `eval`…) ngoài file test; 6 URL chứa mã độc mở bằng Chrome không chạy mã, nhưng các trang đó không hiện lại tham số nên đây chỉ là bằng chứng phụ | **Đạt** |
-| 7. Xử lý file (A01, A06) | Tải HTML giả ảnh, file quá 2 MB, đường dẫn `../` nhiều kiểu mã hoá | **Đạt**; số lượng ảnh đã giảm thiểu (10), **còn rủi ro** R7 |
+| 7. Xử lý file (A01, A06) | Tải HTML giả ảnh, file quá 2 MB, đường dẫn `../` nhiều kiểu mã hoá, vượt tổng dung lượng | **Đạt**; **đã sửa** (10, 20) |
 | 8. Phía máy chủ (A01, A08) | Đặt URL nội bộ, `file://`, `javascript:` làm ảnh. Mã nguồn không đọc XML, không dùng `pickle`, `eval` hay lệnh hệ điều hành | **Đạt** (SSRF); còn lại **không áp dụng** |
-| 9. Cấu hình sai (A02) | CORS từ trang lạ, phương thức lạ, header, liệt kê thư mục. Mật khẩu quản trị mặc định chỉ có tác dụng khi `ENV=dev` | **Đã sửa** (7); nginx **chưa kiểm** |
+| 9. Cấu hình sai (A02) | CORS từ trang lạ, phương thức lạ, header, liệt kê thư mục, cả ở nginx của web thật. Mật khẩu quản trị mặc định chỉ có tác dụng khi `ENV=dev` | **Đã sửa** (7, 11, 12) |
 | 10. Lộ dữ liệu (A02, A04) | Tìm trường riêng tư trong API công khai; tìm khoá API, khoá riêng, `.env`, file backup trong mã và lịch sử Git | **Đạt**; log **đã sửa** (9) |
-| 11. Mã hoá (A04) | Mật khẩu băm scrypt; token phiên và token đặt lại chỉ lưu SHA-256. HTTPS/TLS chưa có | **Đạt** phần lưu trữ; TLS **chưa kiểm** |
+| 11. Mã hoá (A04) | Mật khẩu băm scrypt; token phiên và token đặt lại chỉ lưu SHA-256. Web thật: HTTP chuyển sang HTTPS, TLS 1.0 và 1.1 bị từ chối, 1.2 và 1.3 dùng được, chứng chỉ Let's Encrypt hạn 29/03/2027 | **Đạt**; HSTS **đã sửa** (12); **còn rủi ro** R10 |
 | 12. Logic nghiệp vụ (A06) | Tự đặt giá, số lượng âm, lẻ, rất lớn; thanh toán đơn hết hạn; gửi lại yêu cầu; hai người mua vé cuối cùng | **Đạt** |
 | 13. API (A01, A06) | BOLA, BFLA, gửi thêm `role`, `status`, `total`; hạn mức; dữ liệu trả về | **Đạt** |
-| 14. Phía trình duyệt (A02) | Nhúng iframe, tham số chuyển hướng, dữ liệu trong localStorage. Không dùng WebSocket | **Đạt** ở API; header của trang do nginx **chưa kiểm** |
-| 15. Thư viện (A03) | `pip-audit`: 0 lỗ hổng. `npm audit`: 1 nghiêm trọng, đã vá, còn 0. Image Docker chưa quét | **Đã sửa** (5); image **chưa kiểm** |
+| 14. Phía trình duyệt (A02) | Nhúng iframe, tham số chuyển hướng, dữ liệu trong localStorage, script lạ. Không dùng WebSocket | **Đạt**; **đã sửa** (11) |
+| 15. Thư viện (A03) | `npm audit`: 0 lỗ hổng. `pip-audit`: còn 1 (Pillow, R11). Quét 2 image bằng Trivy | **Đã sửa** (5, 21); **còn rủi ro** R11 |
 | 16. Xử lý lỗi (A10) | Gây lỗi bất ngờ, JSON hỏng, JSON lồng 9 000 lớp, CSDL từ chối giá trị | **Đã sửa** (3) |
-| 17. Log và cảnh báo (A09) | Đọc log sau khi đăng nhập sai, truy cập trái quyền, chèn dòng log giả | **Đã sửa** (4); chưa có cảnh báo tự động (R5) |
-| 18. Tài nguyên (A06) | Trang 100 triệu dòng, thân request quá lớn, ảnh quá lớn, câu hỏi chatbot dài. Không thử tải nặng | **Đạt**; **còn rủi ro** R7 |
+| 17. Log và cảnh báo (A09) | Đọc log sau khi đăng nhập sai, truy cập trái quyền, chèn dòng log giả; gây 23 lần đăng nhập sai liên tiếp | **Đã sửa** (4, 18, 19) |
+| 18. Tài nguyên (A06) | Trang 100 triệu dòng, thân request quá lớn, ảnh quá lớn, câu hỏi chatbot dài, tổng dung lượng ảnh, hạn mức qua nhiều tiến trình. Không thử tải nặng | **Đã sửa** (6, 17, 20) |
 
 ## Bảng lỗ hổng tối thiểu (35 mục)
 
 | Lỗ hổng | Kết quả | Bằng chứng |
 |---|---|---|
 | Authentication Bypass | Đạt | `test_private_route_needs_login` |
-| Brute Force / Rate Limiting | Đã sửa | `test_fifth_failure_locks_for_15_minutes`, `test_password_spraying_across_accounts_is_limited` |
-| Weak Password Policy | Đã sửa | Tối thiểu 8 ký tự: `test_reset_short_password_400_and_token_still_usable`, `test_register_validation_messages` (xem R1) |
+| Brute Force / Rate Limiting | Đã sửa | `test_fifth_failure_locks_for_15_minutes`, `test_password_spraying_across_accounts_is_limited`, `test_login_lock_is_shared_and_clears`, `test_wrong_codes_lock_the_login` |
+| Weak Password Policy | Đã sửa | Tối thiểu 8 ký tự và không thuộc nhóm phổ biến: `test_register_validation_messages`, `test_common_passwords_are_refused` |
 | Password Reset | Đã sửa | `test_reset_link_uses_configured_site_not_host_header`, `test_reset_token_single_use`, `test_reset_token_expired`, `test_prod_never_returns_dev_reset_url` |
 | IDOR / BOLA | Đạt | `test_get_hold_of_other_user_404`, `test_confirm_other_user_404`, `test_cancel_other_users_listing_404`, `test_other_organizer_map_404`, `test_other_org_404`, `test_other_org_ticket_404` |
 | Privilege Escalation | Đạt | `test_organizer_cannot_call_admin_routes`, `test_register_ignores_role_and_id` |
-| Session Management | Đạt | `test_session_fixation_cookie_is_replaced_on_login`, `test_expired_session_is_logged_out`, `test_cookie_attributes` (xem R3) |
+| Session Management | Đã sửa | `test_session_fixation_cookie_is_replaced_on_login`, `test_expired_session_is_logged_out`, `test_cookie_attributes`, `test_change_password_signs_out_other_devices` (xem R3) |
 | JWT Security | Không áp dụng | Phiên là chuỗi ngẫu nhiên lưu ở máy chủ, không dùng JWT |
 | SQL Injection | Đạt | `test_injection_payloads_are_plain_text`, `test_message_is_never_used_as_sql` |
 | NoSQL Injection | Không áp dụng | Chỉ có PostgreSQL; toán tử `$ne` vẫn bị từ chối: `test_nosql_style_operators_do_not_log_in` |
@@ -89,39 +106,40 @@ cd frontend && npm audit && npm test
 | Unrestricted File Upload | Đạt | `test_upload_rejects_disguised_html`, `test_broken_or_fake_image_is_refused`, `test_image_size_limits`, `test_upload_too_big_413`, `test_upload_requires_organizer` |
 | Dữ liệu rác (ký tự tàng hình, emoji, Unicode hỏng, sai kiểu) | Đạt | `test_junk_input.py` gửi rác vào mọi API ghi dữ liệu, `test_clean_text.py` |
 | Sensitive Information Disclosure | Đạt | `test_public_api_never_returns_private_fields`, `test_prod_without_smtp_does_not_log_the_link` |
-| Security Misconfiguration | Chưa kiểm đủ | API đạt: `test_unexpected_methods_are_405`; máy ảo, tường lửa, nginx chưa có |
-| SSL/TLS Weakness | Chưa kiểm | Chưa có HTTPS |
-| Missing Security Headers | Đã sửa | `test_security_headers_on_every_response`; chưa có CSP và HSTS (R8) |
+| Security Misconfiguration | Đã sửa | `test_unexpected_methods_are_405`; nginx và cổng của web thật đã kiểm; tường lửa bên trong máy chủ do nhóm tự kiểm |
+| SSL/TLS Weakness | Đạt | Web thật: chỉ TLS 1.2 và 1.3, chuyển hướng 301 sang HTTPS, chứng chỉ hợp lệ |
+| Missing Security Headers | Đã sửa | `test_security_headers_on_every_response`; CSP, Permissions-Policy, HSTS 180 ngày ở nginx (11, 12) |
 | CORS Misconfiguration | Đạt | `test_no_cors_for_other_sites` |
-| Clickjacking | Đã sửa | `test_security_headers_on_every_response` (`X-Frame-Options: DENY`); trang do nginx phục vụ chưa kiểm |
+| Clickjacking | Đã sửa | `X-Frame-Options: DENY` có ở cả API và trang của web thật; thêm `frame-ancestors 'none'` |
 | Open Redirect | Đạt | `test_no_redirect_parameter_is_followed` |
-| Vulnerable Components | Đã sửa | `pip-audit` và `npm audit`: 0 lỗ hổng; image Docker chưa quét |
+| Vulnerable Components | Đã sửa một phần | `npm audit` 0; Trivy 0 lỗ hổng có bản vá; còn Pillow và gói Debian chưa có bản vá (R11) |
 | Exposed Secrets | Đạt | `test_no_api_key_in_source_or_docs`, `test_env_files_are_gitignored`; quét lịch sử hai repo: không có khoá |
 | Business Logic | Đạt | `test_bad_quantity_never_creates_an_order`, `test_client_price_and_status_are_ignored`, `test_confirm_again_after_payment_returns_the_same_order_without_new_tickets` |
 | Race Condition | Đạt | `test_parallel_buyers_never_oversell`, `test_parallel_same_seat_exactly_one_wins`, `test_two_withdrawals_cannot_overdraw` |
 | Mass Assignment | Đạt | `test_register_ignores_role_and_id`, `test_client_price_and_status_are_ignored` |
 | BFLA | Đạt | `test_customer_cannot_call_organizer_or_admin_route` (mọi API, không chọn mẫu) |
-| Unrestricted Resource Consumption | Đạt một phần | `test_huge_paging_and_inputs_are_bounded`, `test_body_over_20kb_is_413` (xem R7) |
+| Unrestricted Resource Consumption | Đã sửa | `test_huge_paging_and_inputs_are_bounded`, `test_body_over_20kb_is_413`, `test_total_upload_size_is_limited`, `test_quota_is_shared_between_processes` |
 | Improper Error Handling | Đã sửa | `test_unhandled_exception_returns_500_without_trace`, `test_nul_character_in_json_is_bad_input` |
-| Insufficient Logging & Monitoring | Đã sửa một phần | `test_failed_login_and_forbidden_are_logged_without_secrets` (xem R5) |
+| Insufficient Logging & Monitoring | Đã sửa | `test_failed_login_and_forbidden_are_logged_without_secrets`, `test_attack_sends_an_email_without_secrets` |
 
 ## Rủi ro còn lại
 
+R1, R5, R6, R7, R8 của đợt 1 đã xử lý (mục 11, 12, 13, 17, 18, 20). Riêng tài khoản tạo trước ngày vá vẫn giữ mật khẩu cũ.
+
 | # | Rủi ro | Mức | Đề xuất |
 |---|---|---|---|
-| R1 | Mật khẩu tối thiểu 8 ký tự nhưng chưa chặn mật khẩu phổ biến như `12345678`. Tài khoản tạo trước 19/12 có thể còn mật khẩu ngắn hơn | Thấp | Chặn danh sách mật khẩu phổ biến |
-| R2 | Đăng ký trùng báo "đã được dùng", nên dò được email có tài khoản hay không. Hạn mức đăng ký (90 lần gọi mỗi giờ, mỗi lần đăng ký gọi 2 lần: xin mã và nhập mã) chỉ làm chậm lại | Thấp | Chấp nhận để dễ dùng, hoặc xác minh qua email |
-| R3 | Phiên sống 30 ngày, không tự hết khi lâu không dùng | Thấp | Rút ngắn cho tài khoản Quản trị |
-| R4 | Tài khoản chỉ có số điện thoại không nhận được liên kết đặt lại mật khẩu vì chưa có SMS. Chưa gửi thử qua máy chủ email thật | Thấp | Điền `SMTP_*` rồi gửi thử; cân nhắc bắt buộc có email |
-| R5 | Có log bảo mật nhưng không ai được báo khi có tấn công | Thấp | Đặt cảnh báo khi dựng máy ảo |
-| R6 | Cổng 8000 cho xem `/docs`, tên máy chủ và phiên bản PostgreSQL. nginx chỉ chuyển `/api`, nên chỉ lộ nếu mở cổng 8000 | Thấp | Chỉ cho máy frontend gọi cổng 8000 |
-| R7 | Tải ảnh bị giới hạn theo giờ chứ không có tổng dung lượng: một tài khoản cố tình vẫn tải được khoảng 2,9 GB mỗi ngày. Hạn mức gọi API đếm riêng trong từng tiến trình, chạy 2 tiến trình thì giới hạn thực tế gần gấp đôi. Ảnh đã tải lên nhưng không dùng chưa được dọn | Trung bình | Đặt tổng dung lượng cho mỗi tài khoản; đếm chung bằng Redis hoặc ở nginx; thêm lệnh dọn ảnh thừa |
-| R8 | Chưa có CSP. HSTS đã viết sẵn trong cấu hình HTTPS của nginx, chưa chạy thử | Thấp | Thêm CSP sau khi thử với camera soát vé |
+| R2 | Đăng ký trùng báo "đã được đăng ký", nên dò được email có tài khoản hay không. Hạn mức đăng ký 90 lần gọi mỗi giờ chỉ làm chậm lại | Thấp | Chấp nhận để dễ dùng |
+| R3 | Phiên của khách và Ban tổ chức sống 30 ngày, không tự hết khi lâu không dùng | Thấp | Chấp nhận; phiên Quản trị đã rút còn 12 giờ |
+| R4 | Tài khoản chỉ có số điện thoại không nhận được liên kết đặt lại mật khẩu vì chưa có SMS | Thấp | Tài khoản mới đã bắt buộc có email |
+| R9 | Xác thực 2 lớp không tự bật: Quản trị phải tự cài, Bàn làm việc có dòng nhắc. Khoá TOTP lưu đọc được trong CSDL vì cần để tính mã | Trung bình | Bật ngay sau khi triển khai; giữ kín bản sao lưu CSDL |
+| R10 | HSTS 180 ngày: nếu chứng chỉ hết hạn, người đã vào web sẽ không mở được trang | Thấp | Dịch vụ `acme` tự gia hạn; kiểm tra lại trước 29/03/2027 |
+| R11 | Pillow 13.0.0 có CVE-2026-137940, chưa có bản vá. Lỗi nằm ở `ImageMath` với ảnh TIFF; dự án không dùng `ImageMath` và chỉ nhận JPG, PNG, WebP nên không khai thác được. Image backend còn 54 cảnh báo mức cao của gói Debian chưa có bản vá | Thấp | Build lại image định kỳ |
 
-## Phải làm khi dựng máy ảo
+## Phải làm khi triển khai
 
-1. `APP_ENV=prod`. **Không bao giờ** chạy `dev` trên máy ảo: chế độ này trả thẳng liên kết đặt lại mật khẩu của bất kỳ ai.
-2. Đổi `ADMIN_PASSWORD` và `POSTGRES_PASSWORD` trước lần chạy đầu; giá trị trong `.env.example` là công khai.
-3. Đặt `PUBLIC_URL` đúng địa chỉ người dùng gõ và điền `SMTP_*` để gửi được email đặt lại mật khẩu; `COOKIE_SECURE=true` khi có HTTPS.
-4. Tường lửa: cổng PostgreSQL chỉ cho máy backend, cổng 8000 chỉ cho máy frontend.
-5. Kiểm lại trên máy ảo: header của trang, IP thật trong log, TLS, quét cổng, quét image Docker.
+1. **Sao lưu CSDL** trước, vì có migration 0037. Migration này đăng xuất mọi tài khoản Quản trị một lần.
+2. Build lại **cả** `backend` và `frontend`: `docker compose up -d --build backend frontend`.
+3. Đổi mật khẩu Quản trị, rồi vào **Thông tin tài khoản → Xác thực 2 lớp** để bật. Mất điện thoại thì chạy `docker compose exec backend python -m app.reset_totp <email>`.
+4. Đặt `ALERT_EMAIL` trong `.env` (cần có `SMTP_*`) để nhận cảnh báo.
+5. Giữ `APP_ENV=prod`, `COOKIE_SECURE=true`, `PUBLIC_URL` đúng địa chỉ web. **Không bao giờ** chạy `dev` trên máy chủ: chế độ này trả thẳng liên kết đặt lại mật khẩu của bất kỳ ai.
+6. Kiểm lại trên web thật: `curl -I https://ticketnow.duckdns.org` phải có `Content-Security-Policy` và `Server: nginx` không kèm số phiên bản; thử quét vé bằng camera ở cổng (đợt 2 mới thử được worker đọc QR, chưa thử với camera thật).

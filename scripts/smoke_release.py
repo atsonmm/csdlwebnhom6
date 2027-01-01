@@ -39,7 +39,7 @@ def run(base: str) -> None:
 
     health = get_json(base, "/api/health")
     check(health.get("ok") is True, "/api/health không báo ok")
-    print(f"PASS /api/health (PostgreSQL {health['postgres']})")
+    print("PASS /api/health")
 
     events = get_json(base, "/api/events?limit=5")["events"]
     check(isinstance(events, list) and len(events) <= 5, "/api/events không tôn trọng limit=5")

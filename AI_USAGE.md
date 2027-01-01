@@ -11,7 +11,7 @@ Theo yêu cầu minh bạch của học phần CSDL Web. Công cụ: **Claude Co
 - Mỗi tính năng có kế hoạch viết trước (`docs/plans/`, `docs/specs/`).
 - Mỗi thay đổi đi kèm test tự động. Viết test trước, cho test thất bại, rồi mới cài đặt.
 - Mọi quyết định AI tự đưa ra khi kế hoạch chưa nói rõ đều được ghi lại kèm lý do và lập luận, để nhóm đọc lại.
-- **AI không commit mã.** Toàn bộ mã được thành viên nhóm đọc lại, chia nhánh, tạo Issue / PR và commit bằng tài khoản GitHub của chính mình.
+- **Commit và gộp mã.** Mặc định thành viên nhóm tự chia nhánh, tạo Issue / PR và commit bằng tài khoản GitHub của chính mình. Ngoại lệ: ngày 2027-01-01, theo yêu cầu của một thành viên, AI đã viết mã, commit và push thẳng lên hai nhánh `fix/ra-soat-admin` và `fix/bao-mat-checklist` bằng tài khoản Git của thành viên đó. AI không đụng vào `main`; hai nhánh này chỉ được gộp qua PR sau khi thành viên nhóm đọc lại.
 - Mỗi thành viên phải **tự giải thích được** phần SQL mình phụ trách khi vấn đáp, không có AI hỗ trợ. Các file `backend/sql/queries/*.sql` có dòng "Người phụ trách" để nhóm điền.
 
 ## AI đã hỗ trợ những gì
@@ -30,6 +30,7 @@ Theo yêu cầu minh bạch của học phần CSDL Web. Công cụ: **Claude Co
 | **Chatbot AI (thêm 2026-11-23)** | Thiết kế và viết chatbot: mô hình Claude chỉ được gọi 7 công cụ có kiểm soát quyền, bộ luật dự phòng khi chưa có khoá, khung chat `ChatWidget.jsx`, bộ test dùng client AI giả (`tests/test_chatbot.py`), test chống lộ khoá API (`tests/test_no_secret_leak.py`), tài liệu `database/docs/chatbot.md` | Nhóm chọn đưa chatbot vào đề tài, giữ và tự quản lý khoá API (không đưa vào mã), chạy tay bộ câu hỏi với mô hình thật trước buổi thuyết trình |
 | **Rà soát theo thông báo đồ án (2026-11-23)** | Đối chiếu repo với từng mục của thông báo, sinh lại ERD (29 bảng), nâng CSDL lớn lên migration 0025 và đo lại EXPLAIN, thêm test rollback khi đặt vé, test hạ / nâng toàn bộ migration, sinh tin bán lại trong dữ liệu lớn, xuất OpenAPI, soạn hướng dẫn commit vòng 12 | Nhóm quyết định việc nào làm, đọc lại và tự commit; số đo đều do lệnh thật chạy ra |
 | **Kiểm thử bảo mật (2026-12-19)** | Tấn công thử ứng dụng theo checklist pentest của thầy (18 nhóm, 35 lỗ hổng tối thiểu), vá các điểm yếu tìm thấy, viết `tests/test_pentest.py` và biên bản `docs/KIEM_THU_BAO_MAT.md` | Nhóm đã chốt: mật khẩu 8 ký tự, gửi email đặt lại mật khẩu, tối đa 10 ảnh mỗi sự kiện. Nhóm cần đọc lại các bản vá |
+| **Rà soát trang Quản trị và pentest đợt 2 (2027-01-01)** | Tìm và sửa lỗi trang Quản trị; đối chiếu lại checklist pentest, kiểm tra chỉ đọc trên web thật; viết xác thực 2 lớp, hạn mức dùng chung, cảnh báo qua email, giới hạn dung lượng ảnh (migration 0037), CSP; viết test, cập nhật biên bản và báo cáo; tự commit và push lên nhánh riêng | Nhóm yêu cầu phạm vi. Nhóm cần đọc lại mã, duyệt PR, sao lưu CSDL rồi tự triển khai |
 | **Dữ liệu demo (2026-12-19)** | Công cụ dời ngày sự kiện cũ (`app/refresh_dates.py`), tìm ảnh có giấy phép mở trên Wikimedia Commons cho 44 sự kiện (`app/seed_images.py`), trang ghi nguồn ảnh `/nguon-anh` | Nhóm yêu cầu ưu tiên ảnh Việt Nam và đổi các ảnh có ca sĩ thật |
 | **Giao diện** | Bản khung (wireframe) ban đầu. Sửa `QrCode.jsx` để sinh mã QR thật, quét được ở cổng soát vé | **Nhóm tự viết giao diện chính thức** theo Figma và theo hợp đồng API trong guide |
 

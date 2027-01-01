@@ -13,7 +13,7 @@ from app.middlewares.ratelimit import LoginLimiter
 from app.models.catalog import Event
 from app.models.money_codes import MoneyCode
 from app.models.sales import Order, Ticket
-from app.models.users import Organizer, User
+from app.models.users import Organizer, User, UserSession
 from app.services import uploads
 from app.services.catalog import _cards, public_events_query
 from app.utils.security import NO_PASSWORD, hash_password, verify_password
@@ -125,20 +125,26 @@ def update_profile(db: Session, user: User, body: Any, limiter: LoginLimiter) ->
 
 def change_avatar(db: Session, user: User, data: bytes) -> dict:
     """POST /auth/avatar — lưu ảnh mới rồi mới xoá ảnh cũ"""
-    old, user.avatar_url = user.avatar_url, uploads.save_image(data)
+    old, user.avatar_url = user.avatar_url, uploads.save_for_user(db, user.id, data)
     url = user.avatar_url
+    uploads.forget(db, old)
     db.commit()
     uploads.delete_image(old)
     return {"avatarUrl": url}
 
 
-def change_password(db: Session, user: User, body: Any) -> dict:
-    """POST /auth/password — cần mật khẩu hiện tại"""
+def change_password(db: Session, user: User, body: Any, limiter: LoginLimiter, keep_session: str) -> dict:
+    """POST /auth/password — cần mật khẩu hiện tại; đăng xuất mọi thiết bị khác"""
+    key = f"password|{user.id}"
+    limiter.check(key)
     if not verify_password(raw_str(body.current), user.password_hash):
+        limiter.fail(key)
         raise HTTPException(400, "Mật khẩu hiện tại không đúng")
     new = raw_str(body.password)
     check_password(new)
+    limiter.clear(key)
     user.password_hash = hash_password(new)
+    db.execute(delete(UserSession).where(UserSession.user_id == user.id, UserSession.token_hash != keep_session))
     db.flush()
     return {"ok": True}
 
