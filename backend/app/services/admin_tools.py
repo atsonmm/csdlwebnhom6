@@ -13,6 +13,7 @@ from app.models.catalog import Event, TicketTier
 from app.models.resale import ResaleListing, ResaleListingTicket
 from app.models.users import Organizer, User, UserSession
 from app.services import manage, resale
+from app.services.catalog import _escape_like
 from app.utils.timefmt import iso_vn
 from app.utils.validators import as_str
 
@@ -58,8 +59,8 @@ def users_list(db: Session, q: str, role: str, locked: str, page: Any) -> dict:
     conds = []
     text = " ".join((q or "").split())[:80]
     if text:
-        like = f"%{text.replace('%', '').replace('_', '')}%"
-        conds.append(or_(User.name.ilike(like), User.email.ilike(like), User.phone.ilike(like)))
+        like = f"%{_escape_like(text)}%"
+        conds.append(or_(*(col.ilike(like, escape="\\") for col in (User.name, User.email, User.phone))))
     if role:
         conds.append(User.role == role)
     if locked == "yes":
@@ -75,8 +76,10 @@ def users_list(db: Session, q: str, role: str, locked: str, page: Any) -> dict:
             "total": total, "page": p, "pageSize": PAGE_SIZE}
 
 
-def set_lock(db: Session, admin: User, user_id: int, locked: bool, reason: Any) -> dict:
+def set_lock(db: Session, admin: User, user_id: int, locked: Any, reason: Any) -> dict:
     """Khoá / mở khoá. Khoá = đặt locked_at + thu hồi mọi phiên đang mở. Không khoá admin (kể cả chính mình)."""
+    if not isinstance(locked, bool):  # thiếu / sai kiểu không được hiểu thành "mở khoá"
+        raise HTTPException(400, "Dữ liệu không hợp lệ")
     text = " ".join(as_str(reason).split())
     if locked and not 5 <= len(text) <= 300:
         raise HTTPException(400, REASON_MSG)

@@ -106,6 +106,19 @@ function AdminDesk() {
     { id: 'money', label: 'Tiền', badge: moneyBadge + bankBadge || null },
   ]
 
+  /** Duyệt nhanh ngoài danh sách: còn mục chưa đạt hoặc BTC bị khoá thì mở hồ sơ để xem, không duyệt thẳng */
+  const canApprove = async (item) => {
+    try {
+      const { review } = await api(`/admin/events/${item.id}`)
+      if (!review.organizerStats?.locked && !review.checklist.some((i) => i.status === 'fail')) return true
+      toast('Hồ sơ còn mục chưa đạt, hãy xem lại trước khi duyệt')
+      setPreviewId(item.id)
+    } catch (err) {
+      toast(err.message)
+    }
+    return false
+  }
+
   /** Gửi quyết định lên máy chủ; trả về true nếu thành công */
   const decide = async (item, kind, reason) => {
     try {
@@ -193,7 +206,7 @@ function AdminDesk() {
         </section>
         <div className="flex flex-wrap items-start gap-8">
           <div className="min-w-0 flex-[999_1_560px]">
-            <DeskQueue queue={queue} onPreview={setPreviewId} onDecideEvent={decide} onGo={go} />
+            <DeskQueue queue={queue} onPreview={setPreviewId} onDecideEvent={async (item, kind, reason) => (await canApprove(item)) && decide(item, kind, reason)} onGo={go} />
           </div>
           <div className="min-w-0 max-w-md flex-1 basis-96 space-y-7 overflow-hidden">
             <section aria-label="Doanh thu toàn sàn">
@@ -255,7 +268,7 @@ function AdminDesk() {
           ) : shownPending.length ? (
             <ul className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
               {shownPending.map((p) => (
-                <PendingCard key={p.id} item={p} onDecide={decide} onPreview={setPreviewId} />
+                <PendingCard key={p.id} item={p} canApprove={canApprove} onDecide={decide} onPreview={setPreviewId} />
               ))}
             </ul>
           ) : (
@@ -275,7 +288,7 @@ function AdminDesk() {
           <AdminOrders eventId={openEvent} query={params.get('q') || ''} onOpen={(id, q) => go('orders', null, id, q)} onBack={() => go('orders')} onMoney={(id) => go('money', null, id)} />
         </section>
       ),
-    money: tab === 'withdrawals' ? <FinanceView onChanged={refreshAll} /> : tab === 'bank' ? <BankLedgerView onChanged={() => setRefresh((n) => n + 1)} /> : (
+    money: tab === 'withdrawals' ? <FinanceView initialScope={params.get('q') === 'resale' ? 'resale' : 'org'} onChanged={refreshAll} /> : tab === 'bank' ? <BankLedgerView onChanged={() => setRefresh((n) => n + 1)} /> : (
       <ReportsView
         scope="admin"
         focusEvent={openEvent}
@@ -303,6 +316,7 @@ function AdminDesk() {
         <EventPreview
           key={`${previewId}-${refresh}`}
           eventId={previewId}
+          paused={cancelling != null}
           onClose={() => setPreviewId(null)}
           onReview={async (kind, reason) => {
             const item = pending.find((p) => p.id === previewId) || { id: previewId, title: 'sự kiện' }

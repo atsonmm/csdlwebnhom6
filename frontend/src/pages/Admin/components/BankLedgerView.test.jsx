@@ -60,3 +60,22 @@ test('already handled by another admin: message and reload', async () => {
   expect(await screen.findByText('Giao dịch này đã được xử lý')).toBeInTheDocument()
   expect(await screen.findByText('Không có khoản tiền nào cần xử lý.')).toBeInTheDocument()
 })
+
+test('resolving the last item of the last page goes back to the page that still has items', async () => {
+  const page = (items, n, total) => ({ items, total, page: n, pageSize: 20, openCount: total, openAmount: total * 2000 })
+  api.mockImplementation(fakeApi({
+    '/auth/me': { user: null },
+    '/orders': { orders: [] },
+    '/admin/bank-transactions?status=open&page=1': () => page([{ ...TX, id: 9, content: 'khoản ở trang 1' }], 1, sent.length ? 20 : 21),
+    '/admin/bank-transactions?status=open&page=2': () => (sent.length ? page([], 2, 20) : page([TX], 2, 21)),
+    '/admin/bank-transactions/4/resolve': (p, o) => (sent.push(o.body), {}),
+  }))
+  renderPage(<BankLedgerView />)
+  await userEvent.click(await screen.findByRole('button', { name: 'Sau' }))
+  await screen.findByText(/TNHOLD0001 ck/)
+  await userEvent.click(screen.getByRole('button', { name: 'Bỏ qua…' }))
+  await userEvent.type(screen.getByLabelText('Ghi chú xử lý'), 'tiền riêng')
+  await userEvent.click(screen.getByRole('button', { name: 'Xác nhận bỏ qua' }))
+  expect(await screen.findByText(/khoản ở trang 1/)).toBeInTheDocument()
+  expect(screen.queryByText('Không có khoản tiền nào cần xử lý.')).toBeNull()
+})

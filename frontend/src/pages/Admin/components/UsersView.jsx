@@ -4,6 +4,7 @@ import { api } from '@/services/api'
 import { Panel, Stamp, Toggle } from '@/components/common/widgets'
 import Button from '@/components/common/Button'
 import { useToast } from '@/components/common/Toast'
+import { useDebounced } from '@/pages/Organizer/components/OrdersView'
 import { fmtTime } from '@/pages/Organizer/components/WithdrawalsView'
 import UserDetailDrawer from './UserDetailDrawer'
 
@@ -98,10 +99,11 @@ function UserRow({ u, onDone, onView }) {
 /** Admin · Người dùng: tìm + lọc vai trò / trạng thái, khoá và mở khoá tài khoản */
 export default function UsersView() {
   const [q, setQ] = useState('')
+  const search = useDebounced(q.trim())
   const [role, setRole] = useState('')
   const [page, setPage] = useState(1)
   const [viewing, setViewing] = useState(null) // id tài khoản đang xem hồ sơ
-  const { data, error, loading, reload } = useApiQuery('/admin/users', { q, role, page })
+  const { data, error, loading, reload } = useApiQuery('/admin/users', { q: search, role, page })
   const users = data?.users || []
   const pages = data ? Math.max(1, Math.ceil(data.total / data.pageSize)) : 1
 

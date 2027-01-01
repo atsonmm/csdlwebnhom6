@@ -52,7 +52,8 @@ def admin_cancel_event(event_id: str, body: CancelIn | None, _admin: User, db: S
     try:
         title = db.scalar(select(Event.title).where(Event.id == eid))
         result = org_events.cancel_event(db, None, eid, (body or CancelIn()).reason, by="admin")
-        admin_tools.log(db, _admin, "event_cancel", "event", eid, f"Huỷ sự kiện “{title}”")
+        reason = " ".join(str(result["event"]["cancelReason"]).split())
+        admin_tools.log(db, _admin, "event_cancel", "event", eid, f"Huỷ sự kiện “{title}” — {reason}")
         db.commit()  # một transaction: đổi trạng thái sự kiện + hoàn đơn
     except Exception:
         db.rollback()
@@ -149,7 +150,7 @@ def admin_users(q: str, role: str, locked: str, page: str, _admin: User, db: Ses
 def admin_lock_user(user_id: str, body: LockIn, admin: User, db: Session) -> dict:
     # POST /admin/users/{user_id}/lock — khoá / mở khoá + thu hồi phiên + nhật ký trong MỘT transaction
     uid = withdrawals.parse_id(user_id)
-    return _commit(db, lambda: admin_tools.set_lock(db, admin, uid, body.locked is True, body.reason))
+    return _commit(db, lambda: admin_tools.set_lock(db, admin, uid, body.locked, body.reason))
 
 
 def admin_resale_listings(flag: str, status: str, _admin: User, db: Session) -> dict:

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useApiQuery } from '@/hooks/useOrgOrders'
 import { api } from '@/services/api'
 import { formatVND } from '@/utils/format'
@@ -111,6 +111,10 @@ export default function BankLedgerView({ onChanged }) {
   const { data, error, loading, reload } = useApiQuery('/admin/bank-transactions', { status, page })
   const items = data?.items || []
   const pages = Math.max(1, Math.ceil((data?.total || 0) / (data?.pageSize || 20)))
+  // Xử lý xong khoản cuối của trang cuối: lùi về trang còn dữ liệu, không báo nhầm là hết việc
+  useEffect(() => {
+    if (!loading && data && page > pages) setPage(pages)
+  }, [loading, data, page, pages])
   const done = () => {
     reload()
     onChanged?.()
@@ -132,9 +136,9 @@ export default function BankLedgerView({ onChanged }) {
             Thử lại
           </Button>
         </div>
-      ) : !data && loading ? (
+      ) : loading && (!data || data.page !== page) ? (
         <p className="py-8 text-center text-sm text-muted">Đang tải…</p>
-      ) : !items.length ? (
+      ) : !items.length && page > pages ? null : !items.length ? (
         <p className="rounded-sm border border-dashed border-line py-8 text-center text-sm text-muted">{EMPTY[status]}</p>
       ) : (
         <ul aria-label="Giao dịch chuyển khoản" className="divide-y divide-line border-y border-line">

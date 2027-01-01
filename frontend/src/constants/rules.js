@@ -9,3 +9,4 @@ export const TIER_MAX_PER_ORDER = 10
 export const HOLD_MINUTES = 15
 
 export const PAYMENT_METHODS = ['qr', 'wallet', 'card']
+export const PAYMENT_METHOD_LABEL = { qr: 'QR ngân hàng', wallet: 'Ví điện tử', card: 'Thẻ ATM / Visa' }
