@@ -14,7 +14,7 @@ Người dùng ──câu hỏi──▶ POST /api/chatbot ──▶ Claude (too
                                     ◀── kết quả JSON ── Claude viết câu trả lời tiếng Việt
 ```
 
-- **Mô hình AI:** Claude qua Anthropic SDK (`settings.chatbot_model`, mặc định `claude-opus-5-5`; đổi bằng biến `CHATBOT_MODEL`, ví dụ `claude-haiku-5-5` rẻ hơn). Không tự huấn luyện mô hình, không mua dịch vụ khác.
+- **Mô hình AI:** Claude qua Anthropic SDK (`settings.chatbot_model`, mặc định `claude-haiku-5-5` để tiết kiệm; đổi bằng biến `CHATBOT_MODEL`, ví dụ `claude-opus-5-5` trả lời tốt hơn nhưng giá gấp 40 lần). Không tự huấn luyện mô hình, không mua dịch vụ khác.
 - **Lấy dữ liệu:** mô hình **không có quyền truy cập CSDL và không sinh SQL**. Nó chỉ chọn 1 trong 7 công cụ; mỗi công cụ gọi lại hàm dịch vụ đã dùng cho giao diện:
 
 | Công cụ | Trả về | Hàm dịch vụ dùng lại | Quyền |
@@ -34,7 +34,7 @@ Người dùng ──câu hỏi──▶ POST /api/chatbot ──▶ Claude (too
 1. **Quyền do backend quyết, không do mô hình:** công cụ luôn chạy bằng `user` của phiên; schema công cụ không có tham số `user_id` hay SQL (có test kiểm schema).
 2. **Không lộ dữ liệu người khác:** đơn của người khác trả `{"found": false}`, giống đơn không tồn tại.
 3. **Không leo quyền:** khách thường gọi `revenue_summary` → `{"error": "forbidden"}`; chưa đăng nhập → `{"error": "login_required"}`.
-4. **Tham số được ràng buộc:** `strict: true` + `additionalProperties: false`; độ dài câu hỏi ≤ 300 ký tự, lịch sử ≤ 6 lượt × 500 ký tự; số vòng gọi công cụ ≤ 5; `days` bị kẹp 1–90.
+4. **Tham số được ràng buộc:** `strict: true` + `additionalProperties: false`; độ dài câu hỏi ≤ 300 ký tự, lịch sử gửi cho mô hình ≤ 4 lượt × 500 ký tự; số vòng gọi công cụ ≤ 5; `days` bị kẹp 1–90.
 5. **Dữ liệu ≠ chỉ thị:** system prompt dặn mô hình không làm theo lệnh nằm trong kết quả công cụ (tên sự kiện...).
 6. **Không có thông tin → nói rõ, không bịa** (system prompt + công cụ trả `found: false`).
 7. **Khoá API không lộ** (kiểm bằng `backend/tests/test_no_secret_leak.py`):

@@ -17,6 +17,11 @@ const SOURCE_LABELS = {
   policy: 'Chính sách của sàn',
 }
 
+/** Câu trả lời của AI hay dùng **đậm** kiểu Markdown → hiện thành chữ đậm. Dựng phần tử React, không chèn HTML thô. */
+function renderBold(text) {
+  return text.split(/\*\*([^*\n]+)\*\*/g).map((part, i) => (i % 2 ? <strong key={i}>{part}</strong> : part))
+}
+
 /**
  * Chatbot nổi góc phải dưới. Gọi POST /api/chatbot; quyền theo phiên đăng nhập (máy chủ kiểm soát).
  * Gửi kèm tối đa 6 lượt trước để chatbot hiểu ngữ cảnh. `mode`: "ai" (mô hình Claude) | "offline" (bộ luật dự phòng).
@@ -92,7 +97,7 @@ export default function ChatWidget() {
                           : 'bg-bg text-ink'
                     }`}
                   >
-                    {m.content}
+                    {m.role === 'assistant' && !m.error ? renderBold(m.content) : m.content}
                   </p>
                   {m.role === 'assistant' && !m.error && (
                     <p className="mt-1 text-xs text-ink/60">

@@ -37,7 +37,7 @@ class Settings(BaseSettings):
     hold_sweeper_seconds: float = 60.0
     # Chatbot AI (Claude): khoá chỉ đọc từ biến môi trường ANTHROPIC_API_KEY (backend/.env), KHÔNG ghi vào mã. Để trống → chatbot dùng bộ luật dự phòng.
     anthropic_api_key: SecretStr = SecretStr("")  # SecretStr: repr / log / model_dump đều hiện ********, không lộ khoá
-    chatbot_model: str = "claude-opus-5-5"  # đổi sang "claude-haiku-5-5" nếu muốn rẻ hơn
+    chatbot_model: str = "claude-haiku-5-5"  # rẻ nhất, đủ cho tra cứu; đổi sang "claude-opus-5-5" nếu cần câu trả lời tốt hơn (giá gấp 40 lần)
     upload_dir: Path = BACKEND_DIR.parent / ".data" / "uploads"
 
 

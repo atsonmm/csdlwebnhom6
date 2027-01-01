@@ -10,6 +10,8 @@ vi.mock('@/services/api', () => ({ api: vi.fn() }))
 
 const ZONES = fixture('event-zones')
 const ORG = fixture('org-event-public')
+// Ngày trong fixture là cố định nên sẽ có lúc thành "đã kết thúc"; test về giờ đóng bán cần suất còn ở tương lai
+const UPCOMING = { ...ORG, shows: ORG.shows.map((s) => ({ ...s, start: new Date(Date.now() + 30 * 864e5).toISOString() })) }
 
 beforeEach(() => {
   api.mockReset()
@@ -123,7 +125,7 @@ test('after the sale end time the buy buttons are disabled and read "Đã đóng
   api.mockImplementation(fakeApi({
     '/auth/me': { user: null },
     '/orders': { orders: [] },
-    '/events/da-dong-ban': { ...ORG, slug: 'da-dong-ban', saleEndsAt: new Date(Date.now() - 60000).toISOString() },
+    '/events/da-dong-ban': { ...UPCOMING, slug: 'da-dong-ban', saleEndsAt: new Date(Date.now() - 60000).toISOString() },
     '/events/da-dong-ban/availability*': { show: ORG.shows[0].id, tiers: ORG.tiers.map((t) => ({ id: t.id, remaining: t.remaining })) },
   }))
   renderPage(<EventPage />, { path: '/su-kien/:slug', route: '/su-kien/da-dong-ban' })
@@ -137,7 +139,7 @@ test('before the sale end time buying is still possible', async () => {
   api.mockImplementation(fakeApi({
     '/auth/me': { user: null },
     '/orders': { orders: [] },
-    '/events/con-ban': { ...ORG, slug: 'con-ban', saleEndsAt: new Date(Date.now() + 864e5).toISOString() },
+    '/events/con-ban': { ...UPCOMING, slug: 'con-ban', saleEndsAt: new Date(Date.now() + 864e5).toISOString() },
     '/events/con-ban/availability*': { show: ORG.shows[0].id, tiers: ORG.tiers.map((t) => ({ id: t.id, remaining: t.remaining })) },
   }))
   renderPage(<EventPage />, { path: '/su-kien/:slug', route: '/su-kien/con-ban' })

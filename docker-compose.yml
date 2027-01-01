@@ -40,6 +40,7 @@ services:
       SEED_CATALOG: ${SEED_CATALOG:-1}
       UVICORN_WORKERS: ${UVICORN_WORKERS:-2}
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}   # chatbot AI; để trống = bộ luật dự phòng. Chỉ backend nhận, frontend thì không
+      CHATBOT_MODEL: ${CHATBOT_MODEL:-claude-haiku-5-5}   # rẻ nhất; đặt claude-opus-5-5 trong .env nếu cần trả lời tốt hơn
       UPLOAD_DIR: /data/uploads                # ảnh poster / banner (wizard tạo sự kiện, migration 0009)
     volumes:
       - uploads-data:/data/uploads             # máy ảo lưu trữ: ảnh do Ban tổ chức upload

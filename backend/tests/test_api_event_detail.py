@@ -30,6 +30,7 @@ def test_detail_matches_legacy_event(api, legacy):
     assert r.status_code == 200
     body = r.json()
     assert body["organizer"].pop("logoUrl") is None  # migration 0010 chỉ THÊM khoá logoUrl (sự kiện của sàn: không có logo)
+    assert body["organizer"].pop("id") is None  # id để mở trang Ban tổ chức; sự kiện của sàn không có
     assert {k: body[k] for k in FIELDS} == {k: legacy[k] for k in FIELDS}
     assert body["status"] == expected_status(legacy)
     assert body["resaleCount"] == 0  # chưa có tin bán lại nào
@@ -99,6 +100,7 @@ def test_approved_org_event_uses_organizer_profile(api, api_db):
                         starts_at=datetime(2036, 12, 20, 12, 30, tzinfo=timezone.utc))
     try:
         body = api.get("/api/events/btc-da-duyet").json()
+        assert isinstance(body["organizer"].pop("id"), int)  # liên kết tới trang Ban tổ chức
         assert body["organizer"] == {"name": "Đơn vị btc-da-duyet", "bio": "Ban tổ chức trên TicketNhịp.", "logoUrl": None}
         assert body["status"] == "on-sale" and body["start"] == "2036-12-20T19:30:00+07:00"
     finally:

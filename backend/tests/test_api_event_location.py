@@ -138,6 +138,7 @@ def test_organizer_block_saved_and_public_logo(c, logged_organizer, api_db):
     _approve(api_db, eid)
     slug = api_db.get(Event, eid).slug
     pub = c.get(f"/api/events/{slug}").json()["organizer"]
+    assert pub.pop("id") == logged_organizer.id
     assert pub == {"name": ORG["orgName"], "bio": ORG["description"], "logoUrl": LOGO}
 
 

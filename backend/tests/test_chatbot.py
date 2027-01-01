@@ -241,3 +241,29 @@ def test_long_assistant_turn_in_history_is_truncated_not_rejected(api, monkeypat
     assert ask(api, "hỏi 2", history=hist)["reply"] == "ok"
     assert len(fake.calls[0]["messages"][1]["content"]) == 500
     assert api.post(CHAT, json={"message": "x", "history": [{"role": "user", "content": "y" * 6000}]}).status_code == 400
+
+
+def test_availability_by_name_has_show_date_not_show_id(api, monkeypatch):
+    """Hỏi thẳng bằng tên (đỡ một lượt tìm); mã suất không lọt ra vì mô hình đọc nhầm nó thành ngày diễn"""
+    fake = use_fake(monkeypatch, [[call("event_availability", event=LIST["title"])], [say("Còn vé.")]])
+    ask(api, "còn vé không")
+    r = fake.tool_results()[0]
+    assert r["found"] is True and r["event"] == LIST["title"] and len(r["start"]) == 16 and r["tiers"]
+    assert "show" not in r
+
+
+def test_availability_unknown_or_empty_name_is_not_found(api, monkeypatch):
+    fake = use_fake(monkeypatch, [[call("event_availability", event="khongcosukiennay")], [call("event_availability", event=" ")], [say("Không có.")]])
+    ask(api, "còn vé không")
+    # kết quả cuối danh sách là của lượt gọi cuối, đủ cả hai lần tra
+    assert fake.tool_results()[-2:] == [{"found": False}, {"found": False}]
+
+
+def test_ai_request_is_cheap(api, monkeypatch):
+    """Phần cố định được cache, chỉ gửi vài lượt lịch sử gần nhất"""
+    fake = use_fake(monkeypatch, [[say("ok")]])
+    hist = [{"role": "user" if i % 2 == 0 else "assistant", "content": f"lượt {i}"} for i in range(6)]
+    ask(api, "hỏi", history=hist)
+    sent = fake.calls[0]
+    assert sent["system"][-1]["cache_control"] == {"type": "ephemeral"}
+    assert [m["content"] for m in sent["messages"]] == ["lượt 2", "lượt 3", "lượt 4", "lượt 5", "hỏi"]
