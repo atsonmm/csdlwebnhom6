@@ -84,6 +84,33 @@ Kết quả cùng chiều: Q1 82,8 → 0,52 ms; Q2 17,4 → 5,9 ms. Kế hoạch
 
   **Nhận xét trung thực:** planner có dùng chỉ mục, nhưng cải thiện gần như không đáng kể (4,5 → 3,8 ms, nằm trong dao động giữa các lần chạy) vì `resale_listings` chỉ khoảng 864 kB (8 000 dòng) và Seq Scan đọc cả bảng vẫn rất nhanh; thời gian chủ yếu nằm ở `JOIN shows` và sắp xếp 405 dòng. Chỉ mục này chỉ thật sự có lợi khi bảng tin lớn hơn nhiều (hàng trăm nghìn tin); với quy mô đồ án, **không dùng nó làm bằng chứng tăng tốc** — hai bằng chứng chính vẫn là Q1 và Q2 ở trên.
 
+## Đo lại trên migration 0036 — `ticketnow_large` (2027-01-01)
+
+- Dữ liệu: CSDL mới, `alembic upgrade head` (0036) → `app.seed` → `seed_large --scale 1.0 --seed 42` (100 000 đơn, 133 190 dòng đơn, 255 908 vé, 12 060 khách, 7 983 tin bán lại).
+- Máy đo: Intel Core i5-13500H, RAM 15,6 GB (còn trống khoảng 4 GB lúc đo), Windows 11, PostgreSQL 18.7 trên server tạm dựng riêng, cấu hình mặc định (`shared_buffers` 128 MB, `work_mem` 4 MB). **Khác máy** với lần đo 2026-11-08 nên không so thời gian tuyệt đối giữa các lần.
+- Lệnh: `explain_bench.py --database-url …/ticketnow_large --runs 5 --out database/docs/plans/lan-do-2027-01-01`.
+- Kích thước: `orders` 16 MB; `ix_orders_buyer_trgm` 12 MB; `ix_orders_status_created` 4 MB.
+
+| Truy vấn | Đợt | Trung vị (ms) | Min | Max | Node chính trên `orders` | Shared hit |
+|---|---|---|---|---|---|---|
+| Q1 tìm đơn | trước | 116,431 | 113,499 | 133,808 | Seq Scan | 2 146 |
+| Q1 tìm đơn | **sau** | **1,079** | 0,802 | 1,461 | Bitmap Index Scan (`ix_orders_buyer_trgm`) → Bitmap Heap Scan | 59 |
+| Q2 doanh thu 7 ngày | trước | 16,499 | 15,063 | 38,698 | Bitmap Index Scan (`ix_orders_event_created`) → Bitmap Heap Scan | 2 926 |
+| Q2 doanh thu 7 ngày | **sau** | **11,577** | 10,203 | 12,316 | Index Only Scan (`ix_orders_status_created`) | 48 |
+
+Truy vấn duyệt tin bán lại (sự kiện nhiều tin nhất: 405 tin đang bán; `resale_listings` 864 kB), đo 7 lần, "trước" = bỏ chỉ mục trong transaction rồi rollback:
+
+| Truy vấn | Đợt | Trung vị (ms) | Min | Max | Node chính trên `resale_listings` |
+|---|---|---|---|---|---|
+| Q3 duyệt tin bán lại | trước | 6,048 | 4,274 | 9,883 | Seq Scan |
+| Q3 duyệt tin bán lại | **sau** | **4,042** | 3,564 | 4,773 | Bitmap Index Scan (`ix_resale_listings_browse`) → Bitmap Heap Scan |
+
+**Nhận xét:**
+
+- **Q1** nhanh hơn khoảng **108 lần**, số block đọc giảm từ 2 146 xuống 59. Đây vẫn là bằng chứng rõ nhất.
+- **Q2** chỉ nhanh hơn khoảng **1,4 lần**, thấp hơn các lần đo trước, dù số block đọc giảm khoảng **61 lần** (2 926 → 48). Khoảng 7 ngày lần này có 9 047 đơn `paid`, nên phần lớn thời gian còn lại là gom nhóm, chỉ mục không giảm được phần đó.
+- **Q3** giảm 6,0 → 4,0 ms, nhưng khoảng dao động hai đợt chồng lên nhau và bảng quá nhỏ, nên **không dùng làm bằng chứng tăng tốc**.
+
 ## Nhận xét
 
 - **Q1:** nhanh hơn khoảng **157 lần** (59,8 → 0,38 ms); số block đọc giảm từ 2 036 xuống 59.
