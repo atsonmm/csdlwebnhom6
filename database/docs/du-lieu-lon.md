@@ -1,5 +1,7 @@
 # Bộ dữ liệu lớn (học phần — mục III.2 quy mô dữ liệu)
 
+> **2027-01-01:** chạy lại trên CSDL mới ở migration **0036** (`seed_large --scale 1.0 --seed 42`, 42,6 giây): `users` 12 060, `orders` 100 000, `order_items` 133 190, `tickets` 255 908, `resale_listings` 7 983, `resale_listing_tickets` 15 307.
+>
 > **2026-11-23:** `ticketnow_large` đã nâng lên migration **0025** (từ 0008) và chạy lại `seed_large --scale 1.0 --seed 42` trong 76,5 giây; số dòng giữ nguyên như bảng bên dưới. `seed_large` nay sinh thêm **chợ vé bán lại** (`resale_listings` 7 983 dòng, `resale_listing_tickets` 15 307 dòng; 85 % đang bán, 15 % đã gỡ; không sinh tin "đã bán" vì kéo theo đơn mua lại và sổ escrow). Các bảng còn lại của 0016–0025 (câu hỏi khi đặt vé, nhật ký quản trị, rút tiền bán lại, sổ escrow) vẫn 0 dòng trên bộ lớn.
 
 Yêu cầu: ≥ 3 bảng ≥ 10 000 dòng và ≥ 1 bảng ≥ 100 000 dòng, sinh bằng script (không nhập tay).
