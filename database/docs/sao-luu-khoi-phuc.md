@@ -50,10 +50,19 @@ PostgreSQL 18.7 trên server tạm dựng riêng. Cả hai lần đều khôi ph
 | Extension `pg_trgm` | có | có |
 | Sequence `users_id_seq` / `events_id_seq` | 5 / 41 | 12060 / 441 |
 
+## Tệp tải lên
+
+Ảnh đại diện, logo, ảnh sự kiện nằm ở `UPLOAD_DIR` (mặc định `.data/uploads`, Docker là `/data/uploads`), **không nằm trong bản dump**, nên phải sao lưu riêng. `backup_restore.py` chỉ lo CSDL.
+
+Thử ngày 2027-01-01 với bộ demo: lưu 5 ảnh đại diện qua `uploads.save_image`, nén thư mục thành zip rồi giải nén sang thư mục khác.
+
+- 5/5 tệp có SHA-256 khớp.
+- 5/5 `avatar_url` trong CSDL đã khôi phục trỏ tới tệp có thật trong thư mục khôi phục.
+
 ## Kết luận & quy trình đề xuất khi triển khai (3 máy ảo)
 
 - Sao lưu và khôi phục bằng `pg_dump -Fc` / `pg_restore` đã chạy thử thành công ở hai quy mô: 5 575 dòng và 533 737 dòng. Dữ liệu, view, chỉ mục, ràng buộc, extension và sequence đều được giữ nguyên.
-- Trên máy ảo CSDL, chạy `backup` theo lịch, ví dụ hằng đêm bằng cron hoặc Task Scheduler. Chép bản `.dump` cùng file `.counts.json` sang ổ hoặc máy lưu trữ riêng.
+- Trên máy ảo CSDL, chạy `backup` theo lịch, ví dụ hằng đêm bằng cron hoặc Task Scheduler. Chép bản `.dump` cùng file `.counts.json` sang ổ hoặc máy lưu trữ riêng, kèm bản nén của thư mục tệp tải lên.
 - Khi cần khôi phục:
   1. tạo CSDL trống;
   2. chạy `restore`;
