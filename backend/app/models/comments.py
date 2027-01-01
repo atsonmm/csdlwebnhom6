@@ -38,6 +38,7 @@ TABLE_COMMENTS = {
     "bank_transactions": "Tiền chuyển khoản SePay báo về: khớp đơn nào, hay cần đối soát (thiếu tiền, trễ hạn, trùng, không rõ)",
     "ticket_gifts": "Vé đã tặng: mã cũ (hết hiệu lực) → mã mới trong đơn 'gift' của người nhận; chụp lại email hai bên",
     "refund_requests": "Khách xin hoàn tiền một đơn: chờ duyệt → Admin đã chuyển tiền (đơn hoàn) hoặc từ chối; cancelled = khách rút lại / sự kiện huỷ",
+    "notifications": "Thông báo trên web của từng tài khoản (chuông); read_at NULL là chưa đọc; quá 90 ngày tự xoá",
     "event_reports": "Khách báo cáo sự kiện vi phạm (mỗi tài khoản một lần cho mỗi sự kiện); resolved_at NULL là Admin chưa xử lý",
     "withdrawals": "Yêu cầu rút tiền của Ban tổ chức: chờ xử lý → Admin đánh dấu đã chuyển hoặc từ chối (kèm lý do)",
 }

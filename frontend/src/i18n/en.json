@@ -1151,5 +1151,11 @@
   "Giá mới mỗi vé": "New price per ticket",
   "Đã đổi giá tin": "Listing price changed",
   "Giá mới chỉ áp dụng cho vé chưa bán. Tiền của vé đã bán giữ nguyên.": "The new price only applies to unsold tickets. Money from sold tickets stays the same.",
-  "Đang có người giữ chỗ để mua nên chưa đổi giá được. Bạn thử lại sau ít phút nhé.": "Someone is holding a ticket to buy it, so the price can't be changed yet. Please try again in a few minutes."
+  "Đang có người giữ chỗ để mua nên chưa đổi giá được. Bạn thử lại sau ít phút nhé.": "Someone is holding a ticket to buy it, so the price can't be changed yet. Please try again in a few minutes.",
+  "Thông báo": "Notifications",
+  "Thông báo, {{n}} chưa đọc": "Notifications, {{n}} unread",
+  "Chưa đọc": "Unread",
+  "Đánh dấu đã đọc tất cả": "Mark all as read",
+  "Bạn chưa có thông báo nào.": "You have no notifications yet.",
+  "Chưa tải được thông báo, bạn thử lại sau nhé.": "Couldn't load notifications. Please try again later."
 }

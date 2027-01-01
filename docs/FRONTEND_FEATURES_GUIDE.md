@@ -122,6 +122,12 @@ Tài liệu này liệt kê **toàn bộ tính năng giao diện** của TicketN
 - **Hành vi:** tải lại danh sách khi mở trang và mỗi lần quay lại tab trình duyệt, để thấy ngay vé vừa được soát hoặc đơn vừa bị hoàn.
 - **API:** `GET /orders`. Mỗi đơn có `status`, `refundedAt`, `refundAmount` (số tiền thực hoàn khi `status = refunded` — đơn có vé đã bán lại chỉ được hoàn phần vé còn giữ; `null` khi chưa hoàn), `eventStatus`, `cancelReason`, `cancelledBy`, `tickets[*].checkedInAt`, `tickets[*].seat`.
 
+### 1.5b Trung tâm thông báo (migration 0038)
+
+- **UI:** `components/layout/header/NotificationBell.jsx` (chuông ở đầu trang, chỉ hiện khi đã đăng nhập). Hỏi lại mỗi 60 giây, khi đổi trang và khi quay lại tab.
+- **API:** `GET /notifications` → `{items: [{id, title, body, link, createdAt, read}], unread}` (20 dòng mới nhất); `POST /notifications/read` với `{id}` hoặc `{upTo}` → `{unread}`.
+- **Nội dung** dựng ở `backend/app/services/inbox.py`, lưu cùng lúc với email kể cả khi chưa cấu hình SMTP; quá 90 ngày tự xoá.
+
 ### 1.6 Ban tổ chức: bàn làm việc ("Sổ cái hôm nay") và tạo sự kiện
 
 - **UI:** `OrganizerDashboard.jsx` (bên trong là `OrganizerDesk`, `CreateEventForm`, ngăn kéo chi tiết sự kiện `DrawerDetail`), dùng khung `DashboardShell`. Dữ liệu lấy qua `frontend/src/hooks/useOrganizerData.js` (tự làm mới mỗi 15 giây) và `useEventDetail.js`.

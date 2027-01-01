@@ -1,7 +1,7 @@
-"""Email thông báo cho khách, người bán lại và Ban tổ chức.
+"""Email thông báo cho khách, người bán lại và Ban tổ chức; kèm thông báo trên web (services/inbox.py).
 
 Controller gọi các hàm ở đây SAU khi commit. Nội dung được dựng ngay, còn việc gửi chạy nền sau khi đã trả lời người dùng.
-Chưa cấu hình SMTP → không làm gì. Dựng nội dung lỗi → chỉ ghi log: email không bao giờ làm hỏng giao dịch đã lưu.
+Chưa cấu hình SMTP → chỉ lưu thông báo trên web. Dựng nội dung lỗi → chỉ ghi log: email không bao giờ làm hỏng giao dịch đã lưu.
 Không đưa tên người dùng tự nhập vào email gửi tới địa chỉ chưa xác minh (tránh bị lợi dụng để phát tán nội dung)."""
 import io
 import logging
@@ -23,7 +23,7 @@ from app.models.refunds import RefundRequest
 from app.models.resale import ResaleListing, ResaleListingTicket
 from app.models.sales import Order
 from app.models.users import Organizer, User
-from app.services import mail_layout, mailer
+from app.services import inbox, mail_layout, mailer
 from app.utils.timefmt import VN
 
 log = logging.getLogger("ticketnow.mail")
@@ -32,8 +32,17 @@ log = logging.getLogger("ticketnow.mail")
 def _notice(build: Callable[..., list[EmailMessage]]) -> Callable[..., None]:
     """build(db, ...) → danh sách email; hàm trả về nhận thêm tasks ở đầu và xếp việc gửi vào hàng chạy nền"""
 
+    on_web = inbox.BUILDERS.get(build.__name__)  # cùng tên thì có thêm thông báo trên web
+
     @wraps(build)
     def run(tasks: BackgroundTasks, db: Session, *args) -> None:
+        if on_web is not None:
+            try:
+                inbox.add(db, on_web(db, *args))
+                db.commit()
+            except Exception as e:
+                db.rollback()
+                log.error("Không lưu được thông báo %s: %s", build.__name__, type(e).__name__)
         if not mailer.configured():
             return
         try:

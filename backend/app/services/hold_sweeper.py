@@ -10,7 +10,7 @@ from typing import Callable
 from sqlalchemy.orm import Session
 
 from app.config.database import SessionLocal
-from app.services import booking, event_queue, saved
+from app.services import booking, event_queue, inbox, saved
 
 log = logging.getLogger("ticketnow.hold_sweeper")
 
@@ -21,6 +21,7 @@ def sweep_once(session_factory: Callable[[], Session] = SessionLocal) -> int:
         released = booking.release_expired(db)
         db.commit()
         event_queue.sweep(db)  # dòng phòng chờ đã hết hạn / bỏ đi
+        inbox.purge(db)  # thông báo cũ quá 90 ngày
         db.commit()
         return len(released)
 

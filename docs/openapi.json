@@ -1151,6 +1151,38 @@
         "title": "QueueLimitIn",
         "type": "object"
       },
+      "ReadIn": {
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "maximum": 2147483647.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "upTo": {
+            "anyOf": [
+              {
+                "maximum": 2147483647.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Upto"
+          }
+        },
+        "title": "ReadIn",
+        "type": "object"
+      },
       "ReasonIn": {
         "properties": {
           "reason": {
@@ -4523,6 +4555,74 @@
         "summary": "Venue Map",
         "tags": [
           "Danh mục"
+        ]
+      }
+    },
+    "/api/notifications": {
+      "get": {
+        "description": "20 thông báo mới nhất {items, unread}; unread đếm mọi thông báo chưa đọc",
+        "operationId": "overview_api_notifications_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Overview Api Notifications Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Overview",
+        "tags": [
+          "Thông báo"
+        ]
+      }
+    },
+    "/api/notifications/read": {
+      "post": {
+        "description": "Đánh dấu đã đọc: {id} một thông báo, {upTo} mọi thông báo tới id đó → {unread}",
+        "operationId": "read_api_notifications_read_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReadIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Read Api Notifications Read Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Read",
+        "tags": [
+          "Thông báo"
         ]
       }
     },

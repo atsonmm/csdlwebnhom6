@@ -15,7 +15,7 @@ from app.config.database import SessionLocal
 from app.models.catalog import Event, Show
 from app.models.saved import OrganizerFollow, SavedEvent, SaleReminder
 from app.models.users import Organizer, User
-from app.services import mailer, notify
+from app.services import inbox, mailer, notify
 from app.services.catalog import _cards, public_events_query
 
 log = logging.getLogger("ticketnhip.reminders")
@@ -77,6 +77,7 @@ def remind(db: Session, user: User, slug: str) -> None:
     if not user.email:
         raise HTTPException(400, "Hãy thêm email ở Trang cá nhân để nhận lời nhắc")
     # đã nhắc rồi mà Ban tổ chức dời ngày mở bán: bấm lại thì chờ lần mở bán mới
+    inbox.forget_sale_opened(db, user.id, ev.id)
     db.execute(insert(SaleReminder).values(user_id=user.id, event_id=ev.id)
                .on_conflict_do_update(index_elements=["user_id", "event_id"], set_={"sent_at": None}))
 
@@ -86,20 +87,23 @@ def cancel_reminder(db: Session, user: User, slug: str) -> None:
 
 
 def send_due(session_factory: Callable[[], Session] = SessionLocal) -> int:
-    """Gửi lời nhắc của các sự kiện vừa mở bán → số email đã gửi. Chưa cấu hình email thì để nguyên, chờ lượt sau."""
-    if not mailer.configured():
-        return 0
+    """Gửi lời nhắc của các sự kiện vừa mở bán → số email đã gửi. Thông báo trên web luôn được lưu;
+    chưa cấu hình email thì phần email để nguyên, chờ lượt sau."""
     now = datetime.now(timezone.utc)
     key = tuple_(SaleReminder.user_id, SaleReminder.event_id)
     with session_factory() as db:
-        due = (select(SaleReminder.user_id, SaleReminder.event_id)
-               .join(Event, Event.id == SaleReminder.event_id).join(User, User.id == SaleReminder.user_id)
-               .where(SaleReminder.sent_at.is_(None), Event.status == "approved", Event.active,
-                      or_(Event.sale_start.is_(None), Event.sale_start <= now),
-                      or_(Event.ticket_sale_end_at.is_(None), Event.ticket_sale_end_at > now),
-                      select(Show.id).where(Show.event_id == Event.id, Show.active, Show.starts_at > now).exists(),
-                      and_(User.email.is_not(None), User.locked_at.is_(None)))
-               .order_by(SaleReminder.created_at).limit(BATCH).with_for_update(of=SaleReminder, skip_locked=True))
+        ready = (select(SaleReminder.user_id, SaleReminder.event_id)
+                 .join(Event, Event.id == SaleReminder.event_id).join(User, User.id == SaleReminder.user_id)
+                 .where(SaleReminder.sent_at.is_(None), Event.status == "approved", Event.active,
+                        or_(Event.sale_start.is_(None), Event.sale_start <= now),
+                        or_(Event.ticket_sale_end_at.is_(None), Event.ticket_sale_end_at > now),
+                        select(Show.id).where(Show.event_id == Event.id, Show.active, Show.starts_at > now).exists(),
+                        and_(User.email.is_not(None), User.locked_at.is_(None))))
+        inbox.add_sale_opened(db, ready)
+        db.commit()
+        if not mailer.configured():
+            return 0
+        due = ready.order_by(SaleReminder.created_at).limit(BATCH).with_for_update(of=SaleReminder, skip_locked=True)
         rows = [tuple(r) for r in db.execute(due)]
         if not rows:
             return 0
