@@ -513,6 +513,9 @@ def review(db: Session, event_id: int, decision: Any, reason: Any) -> dict:
                                                   Event.status == "pending")))
         if pending and first is not None and first <= now_utc():
             raise HTTPException(409, "Đã qua giờ diễn, không thể duyệt")  # duyệt muộn: sự kiện không lên trang chủ
+        if pending and db.scalar(select(exists().where(Event.id == event_id, User.id == Event.organizer_id,
+                                                       User.locked_at.is_not(None)))):
+            raise HTTPException(409, "Tài khoản Ban tổ chức đang bị khoá, không thể duyệt")
     row = db.execute(
         update(Event)
         .where(Event.id == event_id, Event.organizer_id.is_not(None), Event.status == "pending")
