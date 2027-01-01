@@ -123,7 +123,7 @@ function PayoutVoucher({ w, who, busy, onPaid, onClose }) {
 function Row({ w, onDone, base, who }) {
   const toast = useToast()
   const [rejecting, setRejecting] = useState(false)
-  const [paying, setPaying] = useState(false) // chỉ yêu cầu của BTC (có w.transfer); bán lại vé vẫn một chạm
+  const [paying, setPaying] = useState(false) // BTC (có w.transfer): mở phiếu chi; bán lại vé: hỏi lại một lần
   const [note, setNote] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -173,8 +173,8 @@ function Row({ w, onDone, base, who }) {
         <Stamp tone={st.tone}>{st.label}</Stamp>
         {w.status === 'pending' && !rejecting && !paying && (
           <div className="flex gap-2">
-            <Button size="sm" variant="light" className="text-ok" disabled={busy} onClick={() => (w.transfer ? setPaying(true) : decide('paid'))}>
-              {busy ? 'Đang lưu…' : w.transfer ? 'Chuyển tiền' : 'Đã chuyển'}
+            <Button size="sm" variant="light" className="text-ok" disabled={busy} onClick={() => setPaying(true)}>
+              {w.transfer ? 'Chuyển tiền' : 'Đã chuyển'}
             </Button>
             <Button size="sm" variant="light" disabled={busy} onClick={() => setRejecting(true)}>
               Từ chối
@@ -182,7 +182,23 @@ function Row({ w, onDone, base, who }) {
           </div>
         )}
       </div>
-      {paying && <PayoutVoucher w={w} who={who} busy={busy} onPaid={() => decide('paid')} onClose={() => setPaying(false)} />}
+      {paying && w.transfer && <PayoutVoucher w={w} who={who} busy={busy} onPaid={() => decide('paid')} onClose={() => setPaying(false)} />}
+      {paying && !w.transfer && (
+        <div role="alertdialog" aria-label="Xác nhận đã chuyển khoản" className="space-y-3 rounded-sm border border-line bg-bg p-4">
+          <p className="text-sm font-semibold">
+            Ngân hàng đã báo chuyển thành công {formatVND(w.amount)} đến {w.accountName} ({w.bankName}, STK {w.accountNo})?
+          </p>
+          <p className="text-sm">Xác nhận rồi không hoàn tác được.</p>
+          <div className="flex flex-wrap gap-2">
+            <Button size="sm" variant="accent" disabled={busy} onClick={() => decide('paid')}>
+              {busy ? 'Đang lưu…' : 'Xác nhận đã chuyển'}
+            </Button>
+            <Button size="sm" variant="light" disabled={busy} onClick={() => setPaying(false)}>
+              Kiểm tra lại
+            </Button>
+          </div>
+        </div>
+      )}
       {rejecting && (
         <div className="flex flex-wrap gap-2">
           <input
@@ -213,9 +229,14 @@ const SCOPES = [
   { id: 'resale', label: 'Bán lại vé' },
 ]
 
-export default function FinanceView({ onChanged }) {
+export default function FinanceView({ onChanged, initialScope = 'org' }) {
+  const [scope, setScope] = useState(initialScope) // org: tiền BTC · resale: tiền người bán vé lại (escrow)
+  // key: đổi nguồn là bỏ hẳn danh sách cũ, không để dòng của BTC gửi nhầm sang API bán lại (hai bảng trùng số id)
+  return <Requests key={scope} scope={scope} setScope={setScope} onChanged={onChanged} />
+}
+
+function Requests({ scope, setScope, onChanged }) {
   const [status, setStatus] = useState('pending')
-  const [scope, setScope] = useState('org') // org: tiền BTC · resale: tiền người bán vé lại (escrow)
   const base = scope === 'org' ? '/admin/withdrawals' : '/admin/resale-withdrawals'
   const { data, error, loading, reload } = useApiQuery(base, { status })
   const list = data?.withdrawals || []

@@ -47,8 +47,12 @@ export default function TicketLookup({ onShowOrder }) {
       ? found.order.status === 'refunded'
         ? 'Đơn đã hoàn'
         : 'Đơn đã huỷ'
-      : found.ticket.checkedInAt
+      : found.ticket.transferredAt
+        ? `Đã chuyển nhượng lúc ${when(found.ticket.transferredAt)}, mã này hết hiệu lực`
+        : found.ticket.checkedInAt
         ? `Đã soát lúc ${when(found.ticket.checkedInAt)}`
+        : found.ticket.listed
+        ? 'Đang đăng bán lại, chưa vào cổng được'
         : 'Chưa soát'
 
   return (
@@ -76,7 +80,7 @@ export default function TicketLookup({ onShowOrder }) {
         <section aria-label="Kết quả tra mã vé" className="mt-5 space-y-3 rounded-sm border border-line bg-bg p-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="text-lg font-semibold tracking-[0.1em] uppercase">{found.ticket.code}</p>
-            <span className={found.order.status !== 'paid' ? 'font-bold text-danger' : found.ticket.checkedInAt ? 'font-bold text-accent' : 'font-bold text-ok'}>{state}</span>
+            <span className={found.order.status !== 'paid' || found.ticket.transferredAt || found.ticket.listed ? 'font-bold text-danger' : found.ticket.checkedInAt ? 'font-bold text-accent' : 'font-bold text-ok'}>{state}</span>
           </div>
           <p className="text-sm">
             <b>{found.ticket.tierName}</b>

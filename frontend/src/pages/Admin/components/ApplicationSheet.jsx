@@ -61,7 +61,10 @@ function Decision({ a, onDecided }) {
       toast(decision === 'approve' ? `${a.orgName} đã là Ban tổ chức` : `Đã trả lại hồ sơ của ${a.orgName}`)
       onDecided()
     } catch (err) {
-      setError(err.message)
+      if (err.status === 409 || err.status === 404) {
+        toast(err.message) // Quản trị khác vừa xử lý, hoặc tài khoản vừa bị khoá → tải lại danh sách
+        onDecided()
+      } else setError(err.message)
       setBusy(false)
     }
   }

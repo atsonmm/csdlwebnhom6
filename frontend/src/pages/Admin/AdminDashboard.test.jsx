@@ -178,3 +178,43 @@ test('resale listings tab removes a flagged listing with a reason', async () => 
   await userEvent.click(screen.getByRole('button', { name: 'Xác nhận gỡ' }))
   await waitFor(() => expect(api).toHaveBeenCalledWith('/admin/resale-listings/RSL000000001/remove', expect.objectContaining({ body: { reason: 'Giá bất thường' } })))
 })
+
+const PENDING = { id: 44, title: 'Show Chờ Duyệt', category: 'nhac-song', city: 'Hà Nội', venue: 'Nhà hát', date: '2027-03-01', startTime: '19:30', orgName: 'BTC A',
+  createdAt: '2026-12-30T10:00:00+07:00', capacity: 100, minPrice: 100000 }
+const withPending = (status, locked = false) => {
+  const real = api.getMockImplementation()
+  api.mockImplementation(async (path, opts) => {
+    if (path === '/admin/overview') return { ...OVERVIEW, pending: [PENDING] }
+    if (path === '/admin/events/44') return { event: { ...fixture('event-zones'), related: [] }, summary: { ...PENDING, phase: 'pending', sold: 0, revenue: 0 }, organizer: null,
+      review: { checklist: [{ key: 'media', label: 'Poster & banner', status, note: 'Thiếu banner' }], organizerStats: { locked }, duplicateEvents: [], previousRejection: null, detail: null } }
+    if (path === '/admin/events/44/review') return { ok: true, status: 'approved' }
+    return real(path, opts)
+  })
+}
+const reviewed = () => api.mock.calls.filter(([p]) => p === '/admin/events/44/review')
+
+test.each([['fail', false], ['pass', true]])('quick approve (check %s, locked %s) opens the file instead of approving', async (status, locked) => {
+  withPending(status, locked)
+  renderPage(<AdminDashboard />, { route: '/?muc=events' })
+  await userEvent.click(await screen.findByRole('button', { name: 'Đóng dấu duyệt' }))
+  expect(await screen.findByRole('dialog', { name: 'Xem trước hồ sơ sự kiện' })).toBeInTheDocument()
+  expect(reviewed()).toEqual([])
+})
+
+test('quick approve from the desk goes through when every check passes', async () => {
+  withPending('pass')
+  renderPage(<AdminDashboard />)
+  await userEvent.click(await screen.findByRole('button', { name: 'Duyệt' }))
+  await waitFor(() => expect(reviewed()).toHaveLength(1))
+})
+
+test('a resale withdrawal on the desk opens the resale list, without paying in one tap', async () => {
+  const real = api.getMockImplementation()
+  const w = { id: 5, amount: 80000, bankName: 'ACB', accountNo: '9876543210', accountName: 'A', status: 'pending', createdAt: '2026-11-08T10:15:00+07:00', userName: 'Khách Bán Lại', userAvailable: 0 }
+  api.mockImplementation(async (path, opts) => (path.startsWith('/admin/resale-withdrawals') ? { withdrawals: [w] } : real(path, opts)))
+  renderPage(<AdminDashboard />)
+  await userEvent.click(await screen.findByRole('button', { name: 'Xử lý' }))
+  expect(await screen.findByRole('tab', { name: 'Bán lại vé' })).toHaveAttribute('aria-selected', 'true')
+  expect(await screen.findByText(/STK 9876543210/)).toBeInTheDocument()
+  expect(api).not.toHaveBeenCalledWith('/admin/resale-withdrawals/5/decide', expect.anything())
+})

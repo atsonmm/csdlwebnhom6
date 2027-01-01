@@ -88,6 +88,19 @@ test('Bán lại vé tab lists resale sellers and decides via resale endpoint', 
   expect(list).toHaveTextContent('Khách Bán Lại')
   expect(list).toHaveTextContent('Khả dụng hiện tại: 120.000 ₫')
   await userEvent.click(screen.getByRole('button', { name: 'Đã chuyển' }))
+  expect(decided).toEqual([]) // không hoàn tác được nên phải hỏi lại
+  expect(screen.getByRole('alertdialog')).toHaveTextContent('80.000 ₫ đến NGUYEN VAN A (ACB, STK 9876543210)')
+  await userEvent.click(screen.getByRole('button', { name: 'Xác nhận đã chuyển' }))
   expect(decided).toEqual([{ decision: 'paid' }])
   expect(api).toHaveBeenCalledWith('/admin/resale-withdrawals/5/decide', expect.objectContaining({ method: 'POST' }))
+})
+
+test('switching source drops the old rows at once: an organizer row never posts to the resale endpoint', async () => {
+  const real = api.getMockImplementation()
+  api.mockImplementation((path, opts) => (path.startsWith('/admin/resale-withdrawals?') ? new Promise(() => {}) : real(path, opts)))
+  renderPage(<FinanceView />)
+  await screen.findByRole('button', { name: 'Chuyển tiền' })
+  await userEvent.click(screen.getByRole('tab', { name: 'Bán lại vé' }))
+  expect(screen.queryByText(/Công ty Fixture/)).toBeNull()
+  expect(screen.getByText('Đang tải…')).toBeInTheDocument()
 })

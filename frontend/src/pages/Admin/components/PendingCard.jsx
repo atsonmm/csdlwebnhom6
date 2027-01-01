@@ -10,13 +10,20 @@ const ago = (iso) => {
 }
 
 /* ==================== Hồ sơ chờ đóng dấu ==================== */
-export default function PendingCard({ item, onDecide, onPreview }) {
+export default function PendingCard({ item, canApprove, onDecide, onPreview }) {
   const [stamped, setStamped] = useState(null)
+  const [checking, setChecking] = useState(false)
   const [rejecting, setRejecting] = useState(false)
   const [reason, setReason] = useState('')
   const cat = categories.find((c) => c.id === item.category)
 
   const decide = async (kind) => {
+    if (kind === 'approve' && canApprove) {
+      setChecking(true)
+      const ok = await canApprove(item)
+      setChecking(false)
+      if (!ok) return
+    }
     setStamped(kind)
     const ok = await onDecide(item, kind, reason)
     if (!ok) setStamped(null)
@@ -31,7 +38,7 @@ export default function PendingCard({ item, onDecide, onPreview }) {
           {item.orgName} · gửi {ago(item.createdAt)}
         </p>
         <p className="mt-2 text-xs text-muted">
-          {cat?.label} · {item.date.split('-').reverse().join('/')} {item.startTime} · {item.venue}, {item.city} · {money(item.capacity)} vé từ {money(item.minPrice)} ₫
+          {cat?.label} · {item.date ? item.date.split('-').reverse().join('/') : 'Chưa có suất diễn'} {item.startTime} · {item.venue}, {item.city} · {money(item.capacity)} vé từ {money(item.minPrice)} ₫
         </p>
         {rejecting ? (
           <div className="mt-4 space-y-2">
@@ -39,6 +46,7 @@ export default function PendingCard({ item, onDecide, onPreview }) {
               autoFocus
               value={reason}
               onChange={(e) => setReason(e.target.value)}
+              maxLength={300}
               placeholder="Lý do trả lại (BTC sẽ thấy)…"
               className="h-10 w-full rounded-sm border border-line bg-white px-3 text-sm outline-none focus:border-accent"
             />
@@ -53,8 +61,8 @@ export default function PendingCard({ item, onDecide, onPreview }) {
           </div>
         ) : (
           <div className="mt-4 flex flex-wrap gap-2">
-            <Button size="sm" variant="accent" disabled={!!stamped} onClick={() => decide('approve')}>
-              Đóng dấu duyệt
+            <Button size="sm" variant="accent" disabled={!!stamped || checking} onClick={() => decide('approve')}>
+              {checking ? 'Đang kiểm tra…' : 'Đóng dấu duyệt'}
             </Button>
             <Button size="sm" variant="light" onClick={() => onPreview(item.id)}>
               Xem hồ sơ

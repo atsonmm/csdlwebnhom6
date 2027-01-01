@@ -21,9 +21,10 @@ const TABS = [
 /**
  * Màn duyệt hồ sơ của Admin (GET /admin/events/{id}): cột trái 2 tab (hồ sơ chi tiết | xem như khán giả),
  * cột phải cố định (lý do trả lại lần trước, kiểm tra tự động, hồ sơ BTC, hành động).
+ * paused: đang mở hộp thoại khác đè lên (Gỡ sự kiện) → phím Esc chỉ đóng hộp thoại đó.
  * onReview(kind, reason) trả true nếu thành công; onCancel(summary) = Gỡ sự kiện.
  */
-export default function EventPreview({ eventId, onClose, onReview, onCancel }) {
+export default function EventPreview({ eventId, paused = false, onClose, onReview, onCancel }) {
   const toast = useToast()
   const [state, setState] = useState({ data: null, error: '' })
   const [tab, setTab] = useState('detail')
@@ -41,7 +42,7 @@ export default function EventPreview({ eventId, onClose, onReview, onCancel }) {
   }, [eventId])
 
   useEffect(() => {
-    const onKey = (e) => e.key === 'Escape' && !busy && !dialog && onClose()
+    const onKey = (e) => e.key === 'Escape' && !busy && !dialog && !paused && onClose()
     window.addEventListener('keydown', onKey)
     const prev = document.body.style.overflow
     document.body.style.overflow = 'hidden'
@@ -49,7 +50,7 @@ export default function EventPreview({ eventId, onClose, onReview, onCancel }) {
       window.removeEventListener('keydown', onKey)
       document.body.style.overflow = prev
     }
-  }, [busy, dialog, onClose])
+  }, [busy, dialog, paused, onClose])
 
   const event = useMemo(() => (state.data ? reviveEvent(state.data.event) : null), [state.data])
   const summary = state.data?.summary
@@ -73,7 +74,7 @@ export default function EventPreview({ eventId, onClose, onReview, onCancel }) {
   return (
     <div role="dialog" aria-modal="true" aria-label="Xem trước hồ sơ sự kiện" className="fixed inset-0 z-50 flex flex-col bg-bg">
       <div className="flex items-center gap-3 border-b border-line bg-dark px-4 py-2.5 text-bg">
-        <p className="flex-1 text-xs font-semibold uppercase tracking-[0.1em]">Xem trước — chưa công khai</p>
+        <p className="flex-1 text-xs font-semibold uppercase tracking-[0.1em]">{!summary || ['pending', 'rejected'].includes(summary.phase) ? 'Xem trước — chưa công khai' : 'Hồ sơ sự kiện'}</p>
         {st && <Stamp tone={st.tone}>{st.label}</Stamp>}
         <button type="button" aria-label="Đóng xem trước" onClick={onClose} disabled={busy} className="grid size-9 place-items-center rounded-full border border-line/60 hover:bg-bg/10">
           <X className="size-4" />
