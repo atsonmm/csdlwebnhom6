@@ -72,7 +72,7 @@ Chạy: `cd backend && .venv/Scripts/python.exe -m pytest tests/test_chatbot.py`
 
 - Các test chế độ AI dùng client giả để kiểm **vòng gọi công cụ và kiểm soát quyền**; chất lượng câu chữ của mô hình thật phải kiểm bằng tay khi đã có khoá API (xem mục dưới).
 - Chatbot chỉ **đọc**: không đặt vé, huỷ, hoàn tiền hay sửa dữ liệu.
-- Ghi nhớ hội thoại chỉ ở trình duyệt (tối đa 6 lượt gửi kèm); không lưu hội thoại trên máy chủ.
+- Ghi nhớ hội thoại chỉ ở trình duyệt (giao diện gửi kèm tối đa 4 lượt); không lưu hội thoại trên máy chủ.
 
 ## Bật chế độ AI thật (làm trước buổi thuyết trình)
 

@@ -4,14 +4,17 @@ Hai chế độ: (1) dự phòng bằng bộ luật — chạy với khoá API r
 cần mạng) để kiểm vòng gọi công cụ, kiểm soát quyền và xử lý lỗi. Trọng tâm an toàn: mô hình KHÔNG đọc được dữ liệu người khác,
 không có quyền Ban tổ chức / Admin nếu tài khoản không có, và lỗi API không làm hỏng câu trả lời."""
 import json
+from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 
 import pytest
 from sqlalchemy import update
 
 from app.config.settings import settings
+from app.models.catalog import Show
 from app.models.users import User
 from app.services import chatbot
+from app.utils.timefmt import VN
 from tests.booking_helpers import LEGACY, insert_order, login, make_customer
 
 CHAT = "/api/chatbot"
@@ -241,3 +244,42 @@ def test_long_assistant_turn_in_history_is_truncated_not_rejected(api, monkeypat
     assert ask(api, "hỏi 2", history=hist)["reply"] == "ok"
     assert len(fake.calls[0]["messages"][1]["content"]) == 500
     assert api.post(CHAT, json={"message": "x", "history": [{"role": "user", "content": "y" * 6000}]}).status_code == 400
+
+
+# ------------------------------------------------------------------ sự kiện sắp diễn, trả lời gọn
+def _move_shows(db, slug: str, delta: timedelta) -> None:
+    """Dời mọi suất của sự kiện về quanh thời điểm hiện tại"""
+    from tests.booking_helpers import event_id
+
+    db.execute(update(Show).where(Show.event_id == event_id(db, slug)).values(starts_at=datetime.now(timezone.utc) + delta))
+    db.commit()
+
+
+def test_search_only_returns_events_still_to_come(api, api_db, monkeypatch):
+    fake = use_fake(monkeypatch, [[call("search_events", query=LIST["title"])], [say("ok")], [call("search_events", query=LIST["title"])], [say("ok")]])
+    _move_shows(api_db, LIST["slug"], timedelta(days=-2))
+    ask(api, "sắp tới có gì?")
+    assert fake.tool_results()[0] == {"events": []}
+    _move_shows(api_db, LIST["slug"], timedelta(days=3))
+    ask(api, "sắp tới có gì?")
+    found = fake.tool_results()[-1]["events"]
+    assert [e["slug"] for e in found] == [LIST["slug"]]
+    assert datetime.fromisoformat(found[0]["start"]) > datetime.now(timezone.utc)
+
+
+def test_rules_mode_skips_past_events_too(api, api_db):
+    _move_shows(api_db, LIST["slug"], timedelta(days=-2))
+    assert LIST["title"] not in ask(api, f"tìm sự kiện {LIST['title']}")["reply"]
+
+
+def test_model_knows_today_and_the_fixed_part_is_cached(api, monkeypatch):
+    fake = use_fake(monkeypatch, [[say("ok")]])
+    ask(api, "cuối tuần này có gì?")
+    fixed, today = fake.calls[0]["system"]
+    assert fixed["cache_control"] == {"type": "ephemeral"} and "Hôm nay" not in fixed["text"]
+    assert datetime.now(VN).strftime("%d/%m/%Y") in today["text"] and "cache_control" not in today
+
+
+def test_markdown_marks_are_removed_from_the_answer(api, monkeypatch):
+    use_fake(monkeypatch, [[say("## Vé còn lại\n* **SVIP A:** hết vé\n- `VIP B`: 134")]])
+    assert ask(api, "còn vé không?")["reply"] == "Vé còn lại\n- SVIP A: hết vé\n- VIP B: 134"

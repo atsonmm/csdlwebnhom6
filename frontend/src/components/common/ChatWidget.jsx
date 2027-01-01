@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { api } from '@/services/api'
 
 const MAX_LEN = 300
-const MAX_HISTORY = 6
+const MAX_HISTORY = 4 // ít hơn mức máy chủ nhận (6) để đỡ tốn token
 const MAX_TURN = 500 // khớp giới hạn lịch sử của máy chủ
 
 /** Tên công cụ của chatbot → nhãn nguồn dữ liệu hiển thị dưới câu trả lời (IX.4: phải chỉ ra nguồn dùng trả lời) */
@@ -19,7 +19,7 @@ const SOURCE_LABELS = {
 
 /**
  * Chatbot nổi góc phải dưới. Gọi POST /api/chatbot; quyền theo phiên đăng nhập (máy chủ kiểm soát).
- * Gửi kèm tối đa 6 lượt trước để chatbot hiểu ngữ cảnh. `mode`: "ai" (mô hình Claude) | "offline" (bộ luật dự phòng).
+ * Gửi kèm tối đa 4 lượt trước để chatbot hiểu ngữ cảnh. `mode`: "ai" (mô hình Claude) | "offline" (bộ luật dự phòng).
  */
 export default function ChatWidget() {
   const { t } = useTranslation()
