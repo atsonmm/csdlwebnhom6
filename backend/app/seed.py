@@ -132,7 +132,12 @@ def _load_event(db: Session, e: dict, report: SeedReport) -> None:
         presold = {(p["showId"], p["tierId"]): p["qty"] for p in e["presold"]}
         stock = [dict(event_id=eid, show_id=s, tier_id=t["id"], capacity=t["capacity"], presold=presold.get((s, t["id"]), 0))
                  for s in show_ids for t in e["tiers"]]
-        _upsert(db, TierStock, stock, ["event_id", "show_id", "tier_id"], update=["capacity", "presold"])
+        # Chạy mỗi lần container khởi động: kho thấp hơn số đã bán sẽ vi phạm CHECK và máy chủ không lên được
+        if stock:
+            new = insert(TierStock).values(stock)
+            db.execute(new.on_conflict_do_update(index_elements=["event_id", "show_id", "tier_id"], set_={
+                "presold": new.excluded.presold,
+                "capacity": func.greatest(new.excluded.capacity, new.excluded.presold + TierStock.sold)}))
     else:
         holds = [dict(event_id=eid, show_id=p["showId"], seat_id=p["seatId"]) for p in e["presoldSeats"]]
         for i in range(0, len(holds), 1000):

@@ -46,10 +46,14 @@ def install_error_handlers(app: FastAPI) -> None:
         #   không có mã (lỗi phía client, vd. hết thời gian kết nối), 08 (kết nối), 28 (xác thực),
         #   57P (máy chủ tắt / chưa sẵn sàng)  → 503 "không kết nối được CSDL"
         #   40 (giao dịch bị huỷ: deadlock, xung đột tuần tự hoá — gặp khi đặt vé)  → 409 "thử lại"
+        #   57014 (quá statement_timeout), 55P03 (chờ khoá quá lock_timeout), xem config/database.py  → 503 "thử lại"
         #   còn lại → 500
         state = getattr(exc.orig, "sqlstate", None)
         if exc.connection_invalidated or state is None or state.startswith(("08", "28", "57P")):
             return _error(503, DB_DOWN)
+        if state in ("57014", "55P03"):
+            log.warning("CSDL huỷ câu lệnh chạy quá lâu: %s", state)
+            return _error(503, BUSY_RETRY, {"Retry-After": "2"})
         if state.startswith("40"):
             return _error(409, BUSY_RETRY)
         log.exception("Lỗi CSDL", exc_info=exc)

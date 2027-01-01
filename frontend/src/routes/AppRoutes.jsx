@@ -17,6 +17,7 @@ import EventPage from '@/pages/Event/EventPage'
 import HomePage from '@/pages/Home/HomePage'
 import MyTicketsPage from '@/pages/MyTickets/MyTicketsPage'
 import OrderDetailPage from '@/pages/MyTickets/OrderDetailPage'
+import PrintTicketsPage from '@/pages/MyTickets/PrintTicketsPage'
 import NotFoundPage from '@/pages/NotFound/NotFoundPage'
 import OrganizerDashboard from '@/pages/Organizer/OrganizerDashboard'
 import GatePage from '@/pages/Organizer/gate/GatePage'
@@ -60,6 +61,7 @@ function PublicSite() {
         <Route path="/su-kien/:slug/ban-lai" element={<EventResalePage />} />
         <Route path="/ve-cua-toi" element={<MyTicketsPage />} />
         <Route path="/ve-cua-toi/:orderId" element={<OrderDetailPage />} />
+        <Route path="/ve-cua-toi/:orderId/in-ve" element={<PrintTicketsPage />} />
         <Route path="/ban-lai-ve" element={<SellerResalePage />} />
         <Route path="/ban-lai-ve/rut-tien" element={<ResaleWithdrawPage />} />
         <Route path="/tai-khoan" element={<ProfilePage />} />

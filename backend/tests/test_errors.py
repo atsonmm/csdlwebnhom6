@@ -32,6 +32,14 @@ def _canceled() -> dict:
     raise OperationalError("SELECT ...", {}, psycopg.errors.QueryCanceled("canceling statement"))
 
 
+@probe.get("/disk_full")
+def _disk_full() -> dict:
+    import psycopg.errors
+    from sqlalchemy.exc import OperationalError
+
+    raise OperationalError("INSERT ...", {}, psycopg.errors.DiskFull("could not extend file"))
+
+
 @probe.get("/boom")
 def _boom() -> dict:
     raise RuntimeError("nổ thử")
@@ -82,6 +90,12 @@ def test_deadlock_is_409_retry_not_db_down(client_with_probe):
     assert r.status_code == 409 and r.json() == {"error": "Hệ thống đang bận, vui lòng thử lại"}
 
 
-def test_other_operational_errors_are_500_not_db_down(client_with_probe):
+def test_cancelled_query_is_503_retry(client_with_probe):
+    """Quá statement_timeout (config/database.py): bận, khách thử lại được"""
     r = client_with_probe.get("/api/_probe/canceled")
+    assert r.status_code == 503 and r.json() == {"error": "Hệ thống đang bận, vui lòng thử lại"}
+
+
+def test_other_operational_errors_are_500_not_db_down(client_with_probe):
+    r = client_with_probe.get("/api/_probe/disk_full")
     assert r.status_code == 500 and r.json() == {"error": "Lỗi máy chủ, vui lòng thử lại sau"}

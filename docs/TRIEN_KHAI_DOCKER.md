@@ -250,3 +250,17 @@ SELECT received_at, amount, order_id, status, content FROM bank_transactions WHE
 Tên miền phải trỏ tới IP công khai thì SePay mới gọi được webhook. Chạy 3 laptop qua hotspot (`192.168.137.x`) thì tiền về nhưng vé không tự hiện.
 
 Huỷ sự kiện chỉ đổi trạng thái trong hệ thống, không tự chuyển tiền lại cho khách.
+
+## K. Ngày đông khách và khi bị tấn công
+
+**Trước giờ mở bán:** Ban tổ chức đặt "Số người mua cùng lúc" của sự kiện (mặc định 50). Mọi người còn lại tự vào hàng chờ.
+
+**Web đang chậm, tìm IP dội nhiều nhất** (máy frontend):
+
+```bash
+docker compose logs --since 5m frontend | grep -oE '[0-9]+(\.[0-9]+){3} - ' | sort | uniq -c | sort -rn | head
+```
+
+- Một vài IP: nginx đã tự trả 429. Muốn chặn hẳn thì vào Azure → Network security group của máy frontend → thêm luật *Deny* cho IP đó, số ưu tiên nhỏ hơn luật mở cổng 443.
+- Hàng trăm IP (DDoS): giới hạn theo IP không đủ. Khi bảo vệ đồ án, tạm chỉ cho IP của phòng học vào cổng 80/443 bằng luật Azure. Lâu dài, mua tên miền riêng và đặt sau Cloudflare; `duckdns.org` không dùng được với Cloudflare vì nhóm không quản lý máy chủ tên miền. Khi đó phải cấu hình `real_ip` cho nginx, nếu không mọi khách bị tính chung một IP.
+- Mức giới hạn nằm ở `frontend/nginx/00-limits.conf`. Cả lớp chung một Wi-Fi là một IP; nếu khách thật bị báo "thao tác quá nhanh" thì tăng `rate` rồi build lại frontend.

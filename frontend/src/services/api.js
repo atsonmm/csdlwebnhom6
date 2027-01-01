@@ -15,14 +15,23 @@ export class ApiError extends Error {
  * Lỗi → ném ApiError(message, status); không kết nối được → status 0.
  */
 export async function api(path, { method = 'GET', body } = {}) {
-  let res
-  try {
-    res = await fetch(`/api${path}`, {
+  const send = () =>
+    fetch(`/api${path}`, {
       method,
       credentials: 'same-origin',
       headers: method === 'GET' ? undefined : { 'Content-Type': 'application/json' },
       body: method === 'GET' ? undefined : JSON.stringify(body ?? {}),
     })
+  let res
+  try {
+    res = await send()
+    // Máy chủ đang đông (nginx 429, cổng chống quá tải 503): chờ rồi tự hỏi lại một lần. Chỉ GET, lệnh ghi thì để khách tự bấm lại.
+    // Lệch ngẫu nhiên để hàng trăm trang không cùng quay lại một lúc.
+    const wait = Number(res.headers?.get?.('Retry-After'))
+    if (method === 'GET' && (res.status === 429 || res.status === 503) && wait > 0 && wait <= 5) {
+      await new Promise((done) => setTimeout(done, (wait + Math.random()) * 1000))
+      res = await send()
+    }
   } catch {
     throw new ApiError(tx('Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại nhé.'), 0)
   }

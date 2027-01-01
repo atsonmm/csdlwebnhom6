@@ -10,10 +10,44 @@ server_tokens off;  # không lộ phiên bản nginx
 set $csp "default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/ https://maps.google.com https://www.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
 set $permissions "camera=(self), microphone=(), geolocation=(), payment=(), usb=()";  # camera: quét vé ở cổng
 
+# Quá mức của 00-limits.conf → câu tiếng Việt như lỗi của API
+error_page 429 @too_many;
+location @too_many {
+    default_type application/json;
+    add_header Retry-After 2 always;
+    add_header X-Content-Type-Options "nosniff" always;
+    return 429 '{"error":"Bạn thao tác quá nhanh, vui lòng thử lại sau vài giây"}';
+}
+
+# Dữ liệu công khai, KHÔNG phụ thuộc người đăng nhập → đệm 3 giây. Không thêm vào đây API nào trả dữ liệu riêng
+# (vd. /availability có `held` của từng người). Backend lỗi thì vẫn trả bản cũ. Ảnh giữ theo Cache-Control của backend.
+location ~ ^/api/(home|categories|events|events/[a-z0-9-]+|maps/[A-Za-z0-9_-]+|locations/.+|uploads/[^/]+)$ {
+    limit_req zone=public_ip burst=400 nodelay;
+    limit_conn conn_ip 200;
+    proxy_cache public_cache;
+    proxy_cache_key $request_uri;
+    proxy_cache_valid 200 3s;
+    proxy_cache_lock on;
+    proxy_cache_use_stale error timeout updating http_500 http_502 http_503 http_504;
+    proxy_cache_background_update on;
+    add_header X-Cache $upstream_cache_status always;
+    proxy_pass ${BACKEND_URL};
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $remote_addr;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    add_header Strict-Transport-Security $hsts always;
+    proxy_read_timeout 30s;
+    client_max_body_size 64k;
+}
+
 # X-Forwarded-For GHI ĐÈ bằng IP thật ($remote_addr), không nối thêm vào giá trị client gửi lên: backend lấy IP đầu tiên
 # trong header này để khoá đăng nhập / giới hạn request, nối thêm thì kẻ dò mật khẩu tự đổi "IP" được.
 # API: cùng nguồn với trang → cookie phiên httpOnly hoạt động, không cần CORS
 location /api/ {
+    limit_req zone=api_ip burst=200 nodelay;
+    limit_conn conn_ip 200;
     proxy_pass ${BACKEND_URL};
     proxy_http_version 1.1;
     proxy_set_header Host $host;
@@ -27,6 +61,8 @@ location /api/ {
 
 # Tải ảnh lên (ảnh sự kiện: 0009, ảnh đại diện: 0027): ảnh tối đa 2 MB — backend tự kiểm tra lại
 location ~ ^/api/(organizer/upload|auth/avatar)$ {
+    limit_req zone=api_ip burst=200 nodelay;
+    limit_conn conn_ip 200;
     proxy_pass ${BACKEND_URL};
     proxy_http_version 1.1;
     proxy_set_header Host $host;
@@ -51,6 +87,7 @@ location /assets/ {
 
 # Trang sự kiện: chèn sẵn tên, mô tả, ảnh của sự kiện vào index.html (SSI) vì Facebook, Zalo… không chạy JavaScript
 location ~ ^/su-kien/(?<event_slug>[a-z0-9-]+)/?$ {
+    limit_req zone=public_ip burst=400 nodelay;
     ssi on;
     ssi_silent_errors on;
     add_header Cache-Control "no-cache";
