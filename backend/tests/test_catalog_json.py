@@ -53,3 +53,13 @@ def test_export_refuses_wrong_timezone():
                        env={**os.environ, "TZ": "UTC"}, capture_output=True, text=True, encoding="utf-8")
     assert r.returncode == 1
     assert "TZ=Asia/Ho_Chi_Minh" in r.stderr
+
+
+def test_catalog_has_online_event():
+    online = [e for e in CAT["events"] if e.get("isOnline")]
+    assert online
+    for e in online:
+        assert e["city"] == "Online"
+        assert e["layout"] == "list" and e["mapId"] is None
+        assert e["address"].startswith("https://")
+        assert (ROOT / "seed/images" / f"{e['slug']}.jpg").is_file()

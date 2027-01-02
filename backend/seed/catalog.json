@@ -15010,6 +15010,74 @@
       ],
       "presold": [],
       "presoldSeats": []
+    },
+    {
+      "slug": "workshop-online-thiet-ke-trai-nghiem-so",
+      "title": "Workshop Online: Thiết Kế Trải Nghiệm Số",
+      "searchText": "workshop online: thiet ke trai nghiem so online zoom hoi thao & workshop",
+      "categoryId": "hoi-thao",
+      "city": "Online",
+      "venue": "Zoom",
+      "address": "https://zoom.us/j/98426175304",
+      "isOnline": true,
+      "layout": "list",
+      "mapId": null,
+      "hostName": "Cộng đồng Thiết Kế Trải Nghiệm Việt",
+      "hostBio": "Đơn vị tổ chức sự kiện đối tác chính thức của TicketNow.",
+      "description": [
+        "Workshop Online: Thiết Kế Trải Nghiệm Số là buổi học và trao đổi trực tuyến qua Zoom dành cho người yêu thích thiết kế sản phẩm, giao diện web và ứng dụng di động.",
+        "Chương trình gồm hai phần chính: phân tích quy trình nghiên cứu người dùng qua tình huống thực tế và phiên hỏi đáp trực tiếp cùng diễn giả. Người tham dự có thể tương tác ngay tại phòng họp trực tuyến từ bất kỳ đâu.",
+        "Link phòng họp Zoom và hướng dẫn tham gia sẽ hiển thị trong mục Vé của tôi trên TicketNow và gửi kèm email xác nhận ngay sau khi thanh toán thành công."
+      ],
+      "notes": [
+        "Sự kiện tổ chức hoàn toàn trực tuyến qua Zoom; đường dẫn tham gia chỉ hiển thị cho người sở hữu vé hợp lệ.",
+        "Vui lòng vào phòng họp sớm 15 phút trước giờ bắt đầu để kiểm tra đường truyền và âm thanh.",
+        "Vé đã mua không hỗ trợ đổi, trả hoặc hoàn tiền (trừ trường hợp sự kiện bị huỷ).",
+        "Không chia sẻ đường dẫn phòng họp cho người không có vé để đảm bảo chất lượng buổi học."
+      ],
+      "saleStart": null,
+      "resaleCount": 0,
+      "shows": [
+        {
+          "id": "20270124-2000",
+          "startsAt": "2027-01-24T20:00:00+07:00",
+          "endTime": "22:00"
+        }
+      ],
+      "tiers": [
+        {
+          "id": "tieu-chuan",
+          "name": "Vé Tiêu chuẩn",
+          "price": 150000,
+          "capacity": 200,
+          "maxPerOrder": 4,
+          "perks": "Tham dự trực tuyến qua Zoom, đặt câu hỏi trực tiếp trong phiên Q&A và nhận tài liệu PDF sau buổi học.",
+          "groupId": null,
+          "sortOrder": 1
+        },
+        {
+          "id": "chuyen-sau",
+          "name": "Vé Chuyên sâu",
+          "price": 350000,
+          "capacity": 60,
+          "maxPerOrder": 2,
+          "perks": "Toàn bộ quyền lợi vé Tiêu chuẩn, kèm video ghi hình trọn buổi và phiên góp ý bài tập trực tiếp cùng diễn giả.",
+          "groupId": null,
+          "sortOrder": 2
+        },
+        {
+          "id": "nhom",
+          "name": "Vé Nhóm (2 người)",
+          "price": 260000,
+          "capacity": 40,
+          "maxPerOrder": 2,
+          "perks": "Gói ưu đãi cho 2 học viên cùng tham gia trực tuyến và nhận đầy đủ bộ tài liệu bài giảng.",
+          "groupId": null,
+          "sortOrder": 3
+        }
+      ],
+      "presold": [],
+      "presoldSeats": []
     }
   ],
   "homeSlots": [
@@ -15410,6 +15478,14 @@
       "section": "catalog",
       "position": 18,
       "slug": "dem-don-ca-tai-tu",
+      "meta": {
+        "cityId": "khac"
+      }
+    },
+    {
+      "section": "catalog",
+      "position": 19,
+      "slug": "workshop-online-thiet-ke-trai-nghiem-so",
       "meta": {
         "cityId": "khac"
       }

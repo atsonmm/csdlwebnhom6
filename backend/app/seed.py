@@ -76,7 +76,14 @@ def _load_maps(db: Session, maps: list[dict]) -> int:
     return seats
 
 
-def _upsert_event(db: Session, e: dict) -> int:
+def _has_column(db: Session, table: str, column: str) -> bool:
+    return bool(db.scalar(text(
+        "SELECT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = current_schema() "
+        "AND table_name = :table AND column_name = :column)"
+    ), {"table": table, "column": column}))
+
+
+def _upsert_event(db: Session, e: dict, *, has_is_online: bool = False) -> int:
     values = dict(
         slug=e["slug"], title=e["title"], search_text=e["searchText"], category_id=e["categoryId"], city=e["city"],
         venue=e["venue"], address=e["address"], layout=e["layout"], map_id=e["mapId"], host_name=e["hostName"],
@@ -84,6 +91,8 @@ def _upsert_event(db: Session, e: dict) -> int:
         sale_start=datetime.fromisoformat(e["saleStart"]) if e["saleStart"] else None,
         active=True,
     )
+    if has_is_online:
+        values["is_online"] = bool(e.get("isOnline", False))
     stmt = insert(Event).values(values)
     stmt = stmt.on_conflict_do_update(
         index_elements=["slug"],
@@ -108,8 +117,10 @@ def _prune(db: Session, model, event_id: int, keep_col, keep: list[str], referen
             db.execute(update(model).where(*where).values(active=False))
 
 
-def _load_event(db: Session, e: dict, report: SeedReport) -> None:
-    eid = _upsert_event(db, e)
+def _load_event(db: Session, e: dict, report: SeedReport, *, has_is_online: bool | None = None) -> None:
+    if has_is_online is None:
+        has_is_online = _has_column(db, "events", "is_online")
+    eid = _upsert_event(db, e, has_is_online=has_is_online)
     shows = [dict(event_id=eid, id=s["id"], starts_at=datetime.fromisoformat(s["startsAt"]),
                   end_time=time.fromisoformat(s["endTime"]), active=True) for s in e["shows"]]
     _upsert(db, Show, shows, ["event_id", "id"])
@@ -165,8 +176,9 @@ def load_catalog(db: Session, catalog: dict) -> SeedReport:
     report = SeedReport()
     _upsert(db, Category, [dict(id=c["id"], label=c["label"], dot=c["dot"], sort_order=c["sortOrder"]) for c in catalog["categories"]], ["id"])
     report.seats = _load_maps(db, catalog["maps"])
+    has_is_online = _has_column(db, "events", "is_online")
     for e in catalog["events"]:
-        _load_event(db, e, report)
+        _load_event(db, e, report, has_is_online=has_is_online)
     _retire_events(db, [e["slug"] for e in catalog["events"]])
 
     # Vị trí trang chủ: thay toàn bộ (không bảng nào tham chiếu tới)
@@ -186,9 +198,7 @@ def load_catalog(db: Session, catalog: dict) -> SeedReport:
 def _mark_seated_tiers(db: Session) -> None:
     """0014: hạng vé của sự kiện bán theo ghế → ticket_tiers.seated = true. Bỏ qua khi lược đồ chưa có cột
     (test migration nạp catalog vào lược đồ cũ trước khi nâng cấp — migration 0014 tự cập nhật cột này)."""
-    has_col = db.scalar(text("SELECT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = current_schema() "
-                             "AND table_name = 'ticket_tiers' AND column_name = 'seated')"))
-    if has_col:
+    if _has_column(db, "ticket_tiers", "seated"):
         db.execute(text("UPDATE ticket_tiers t SET seated = true FROM events e "
                         "WHERE e.id = t.event_id AND e.layout = 'seats' AND NOT t.seated"))
 

@@ -112,6 +112,15 @@ def test_sale_start_loaded_for_coming_events(seeded):
     assert ev.sale_start is not None
 
 
+def test_online_event_seeded_with_flag(seeded):
+    online = [e for e in CAT["events"] if e.get("isOnline")]
+    assert online
+    ev = seeded.scalar(select(Event).where(Event.slug == online[0]["slug"]))
+    assert ev is not None and ev.is_online is True and ev.city == "Online"
+    offline = seeded.scalar(select(Event).where(Event.slug == TINH_HA))
+    assert offline is not None and offline.is_online is False
+
+
 def test_reset_all_empties_everything(seeded):
     reset_all(seeded)
     seeded.commit()

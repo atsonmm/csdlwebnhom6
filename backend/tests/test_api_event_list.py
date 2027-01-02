@@ -17,7 +17,7 @@ def events(api, query: str = "") -> list[dict]:
 
 def test_default_lists_all_public_events_sorted_by_start(api):
     ev = events(api)
-    assert len(ev) == 41
+    assert len(ev) == 42
     assert [e["start"] for e in ev] == sorted(e["start"] for e in ev)
     assert all(e["start"].endswith("+07:00") for e in ev)
 
@@ -45,6 +45,13 @@ def test_search_without_match_returns_empty_list(api):
 def test_filter_by_category_and_city(api):
     found = events(api, "?category=san-khau&city=TP.HCM")
     assert found and all(e["category"] == "san-khau" and e["city"] == "TP.HCM" for e in found)
+
+
+def test_filter_online_event_by_city_and_detail_hides_join_link(api):
+    found = events(api, "?city=Online")
+    assert found and all(e["city"] == "Online" for e in found)
+    detail = api.get(f"/api/events/{found[0]['slug']}").json()
+    assert detail["isOnline"] is True and detail["address"] == ""
 
 
 def test_limit(api):
