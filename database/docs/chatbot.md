@@ -85,7 +85,7 @@ Chạy: `cd backend && .venv/Scripts/python.exe -m pytest tests/test_chatbot.py`
 
 ## Bật chế độ AI thật
 
-Bản trên Azure đã có khoá từ 2027-01-02. Các bước dưới dùng cho máy khác; bước 3 chưa làm.
+Bản trên Azure đã có khoá từ 2027-01-02. Các bước dưới dùng cho máy khác; bước 3 mới thử một câu ("sự kiện nào sắp có vậy", 2027-01-02, trả đúng dạng 5 sự kiện kèm nguồn).
 
 1. Tạo khoá tại console.anthropic.com, thêm `ANTHROPIC_API_KEY=...` vào `backend/.env` (không commit).
 2. Khởi động lại API; hỏi thử "Đơn TN… thế nào?" — phản hồi có `"mode": "ai"`.

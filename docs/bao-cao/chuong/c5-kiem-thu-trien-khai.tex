@@ -166,8 +166,13 @@ Chi tiết và bộ câu hỏi thử ở Phụ lục~\ref{pl:chatbot}.
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.78\linewidth]{mh-chatbot.jpg}
-\caption{Chatbot trả lời bằng sự kiện trong CSDL và ghi nguồn, chụp trên máy phát triển với dữ liệu mẫu (chế độ trả lời tự động)}\label{fig:mhchatbot}
+\begin{minipage}[c]{0.66\linewidth}\centering
+\includegraphics[width=\linewidth]{mh-chatbot.jpg}\\[2pt]{\footnotesize (a) Giao diện hiện tại, chế độ trả lời tự động}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.3\linewidth}\centering
+\includegraphics[width=\linewidth]{mh-chatbot-ai.jpg}\\[2pt]{\footnotesize (b) Mô hình AI thật trả lời (giao diện trước khi làm lại)}
+\end{minipage}
+\caption{Chatbot trả lời bằng sự kiện trong CSDL và ghi nguồn, chụp trên máy phát triển với dữ liệu mẫu}\label{fig:mhchatbot}
 \end{figure}
 
 \textbf{Kiểm soát chi phí.} Mô hình mặc định là \code{claude-haiku-5-5}. Câu đơn giản (chào hỏi, chính sách, tra mã đơn) do bộ luật trả lời, không gọi
@@ -176,7 +181,9 @@ mô hình; câu trả lời chung được nhớ 10 phút; cả trang web dùng 
 Khi máy chủ chưa có khoá API hoặc gọi mô hình bị lỗi, chatbot trả lời bằng \emph{bộ luật dự phòng}: nhận dạng ý định theo từ khoá rồi gọi đúng các công cụ
 trên, và trường \code{mode} trong phản hồi ghi \code{offline}. Thử ngày 01/01/2027 ở chế độ này khi
 chưa đăng nhập: hỏi sự kiện thì trả sự kiện lấy từ CSDL, hỏi chính sách hoàn vé thì trả đúng quy định, hỏi doanh thu thì bị yêu cầu đăng nhập. Từ ngày
-02/01/2027, bản trên Azure đã được cấu hình khoá API để dùng mô hình thật. Nhóm chưa chạy tay và ghi lại kết quả bộ câu hỏi với mô hình thật.
+02/01/2027, bản trên Azure đã được cấu hình khoá API để dùng mô hình thật. Nhóm đã thử một câu với mô hình thật trên máy phát triển
+(ngày 02/01/2027): hỏi ``sự kiện nào sắp có vậy'' thì mô hình liệt kê 5 sự kiện kèm giờ diễn và giá, ghi nguồn ``Danh sách sự kiện · Trợ lý AI''
+(Hình~\ref{fig:mhchatbot}b). Nhóm chưa chạy hết bộ câu hỏi ở phụ lục với mô hình thật.
 
 \section{Đánh giá: đã đạt yêu cầu chưa?}\label{sec:danhgia}
 Bảng~\ref{tab:danhgia} đối chiếu từng yêu cầu của Thông báo Project với minh chứng trong báo cáo.
@@ -199,7 +206,7 @@ Kiểm thử tự động (M5) & 1\,788 + 696 test -- Bảng~\ref{tab:kiemthu} &
 3 VM + Docker (bắt buộc) & ba máy ảo Azure, CSDL không mở ra Internet -- Bảng~\ref{tab:bamay} & Đạt\\\hline
 Không dữ liệu giả trên giao diện & mọi màn hình đọc API & Đạt\\\hline
 Điểm cộng: LaTeX & báo cáo này (XeLaTeX, nộp kèm mã nguồn) & Đạt\\\hline
-Điểm cộng: chatbot & 7 công cụ có phân quyền -- mục~\ref{sec:chatbot} & Đạt; chưa chạy tay bộ câu hỏi với mô hình thật\\\hline
+Điểm cộng: chatbot & 7 công cụ có phân quyền -- mục~\ref{sec:chatbot} & Đạt; mới thử một câu với mô hình thật\\\hline
 Điểm cộng: tên miền, HTTPS & \code{ticketnow.duckdns.org}, Let's Encrypt -- mục~\ref{sec:https} & Đạt\\\hline
 Điểm cộng: CI/CD & có workflow, chưa có lần triển khai tự động nào & Một phần\\\hline
 \end{tabular}
@@ -209,4 +216,4 @@ Không dữ liệu giả trên giao diện & mọi màn hình đọc API & Đạ
 \addcontentsline{toc}{section}{Kết luận chương}
 Các yêu cầu cốt lõi về CSDL (thiết kế, dữ liệu, truy vấn, transaction, hiệu năng, migration, sao lưu) đều có minh chứng chạy thật và kiểm
 thử tự động. Hệ thống đang chạy trên ba máy ảo Azure với tên miền, HTTPS và nhận chuyển khoản thật. Phần còn lại là lần triển khai tự động đầu
-tiên và chạy tay chatbot với mô hình thật.
+tiên và chạy hết bộ câu hỏi chatbot với mô hình thật.

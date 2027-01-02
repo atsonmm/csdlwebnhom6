@@ -24,8 +24,8 @@
 \item \textbf{Triển khai} còn làm thủ công; mỗi tầng chỉ có một máy nên một máy hỏng thì web ngừng. Điểm nghẽn khi đông khách là CPU của máy backend.
 \item \textbf{Chỉ mục bán lại} \code{ix\_resale\_listings\_browse} được dùng nhưng gần như không nhanh hơn (4,5 $\rightarrow$ 3,8\,ms) vì bảng
       chỉ khoảng 8\,000 dòng; lợi ích chỉ rõ khi bảng lớn hơn nhiều.
-\item \textbf{Chatbot} trên bản đang chạy đã được cấu hình khoá API, nhưng phần gọi mô hình mới được kiểm tự động bằng client giả; nhóm chưa chạy tay
-      bộ câu hỏi với mô hình thật. Chatbot chỉ tra cứu, không đặt vé hay hoàn tiền thay khách.
+\item \textbf{Chatbot} trên bản đang chạy đã được cấu hình khoá API, nhưng phần gọi mô hình chủ yếu được kiểm tự động bằng client giả; nhóm mới thử
+      tay một câu với mô hình thật, chưa chạy hết bộ câu hỏi. Chatbot chỉ tra cứu, không đặt vé hay hoàn tiền thay khách.
 \item \textbf{Dữ liệu mẫu có ngày cố định}, nên một số test phụ thuộc thời gian phải cập nhật ngày định kỳ.
 \item Bộ dữ liệu lớn chưa sinh tin bán lại ở trạng thái ``đã bán'' (kéo theo đơn mua lại và sổ escrow) và để trống các bảng nhật ký, câu
       hỏi, rút tiền bán lại.
