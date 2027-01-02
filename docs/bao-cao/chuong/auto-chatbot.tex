@@ -1,6 +1,6 @@
 \section{Chatbot AI tích hợp}
 \label{pl:chatbot}
-Chatbot nằm \textbf{trong ứng dụng}: nút  ở góc phải dưới mọi trang (\texttt{frontend/\allowbreak{}src/\allowbreak{}components/\allowbreak{}common/\allowbreak{}ChatWidget.jsx}), gọi \texttt{POST /\allowbreak{}api/\allowbreak{}chatbot} (\texttt{backend/\allowbreak{}app/\allowbreak{}routers/\allowbreak{}chatbot.py} $\rightarrow$ \texttt{backend/\allowbreak{}app/\allowbreak{}services/\allowbreak{}chatbot.py}). Nó trả lời bằng \textbf{dữ liệu của chính hệ thống} (đơn, vé, sự kiện, báo cáo), không phải hộp chat chung.
+Chatbot nằm \textbf{trong ứng dụng}: bạn robot nổi ở mép màn hình, kéo đi được và tự về mép gần nhất khi thả (\texttt{frontend/\allowbreak{}src/\allowbreak{}components/\allowbreak{}common/\allowbreak{}ChatWidget.jsx}), gọi \texttt{POST /\allowbreak{}api/\allowbreak{}chatbot} (\texttt{backend/\allowbreak{}app/\allowbreak{}routers/\allowbreak{}chatbot.py} $\rightarrow$ \texttt{backend/\allowbreak{}app/\allowbreak{}services/\allowbreak{}chatbot.py}). Nó trả lời bằng \textbf{dữ liệu của chính hệ thống} (đơn, vé, sự kiện, báo cáo), không phải hộp chat chung.
 
 \subsection{Cách hoạt động}
 \begin{Verbatim}[breaklines=true,breakanywhere=true,fontsize=\scriptsize,frame=single,framesep=2mm]
@@ -28,6 +28,8 @@ Người dùng --câu hỏi--> POST /api/chatbot --> Claude (tool use)
 \texttt{policy} & giữ chỗ / giới hạn / bán lại / hoàn tiền & hằng số trong \texttt{config/\allowbreak{}rules.py} & công khai \\
 \bottomrule
 \end{longtable}}
+\textbf{Khung chat:} ba nút hỏi nhanh (Tra đơn, Vé sắp diễn, Tìm sự kiện) và tối đa 3 thẻ sự kiện dưới câu trả lời; thẻ do máy chủ dựng từ kết quả công cụ nên luôn là sự kiện có thật.
+
 \textbf{Hiển thị nguồn:} mỗi câu trả lời trong khung chat có dòng nhỏ \textquotedbl{}Nguồn: Đơn hàng của bạn · Trợ lý AI\textquotedbl{} (công cụ đã dùng + chế độ AI / tự động), đúng yêu cầu \textquotedbl{}chỉ ra dữ liệu/nguồn dùng trả lời\textquotedbl{}.
 
 \subsection{Tiết kiệm token}
@@ -57,7 +59,7 @@ Người dùng --câu hỏi--> POST /api/chatbot --> Claude (tool use)
 \item Mô hình từ chối (\texttt{stop\_\allowbreak{}reason: \textquotedbl{}refusal\textquotedbl{}}) $\rightarrow$ trả câu trả lời lịch sự; lỗi công cụ được chứa trong vòng lặp, không làm sập hội thoại.
 \end{enumerate}
 \subsection{Bộ câu hỏi thử và kết quả đối chiếu}
-Chạy: \texttt{cd backend \&\& .venv/\allowbreak{}Scripts/\allowbreak{}python.exe -m pytest tests/\allowbreak{}test\_\allowbreak{}chatbot.py} (36 hàm kiểm thử, không cần mạng và không tốn tiền: chế độ AI dùng client giả phát lại kịch bản gọi công cụ).
+Chạy: \texttt{cd backend \&\& .venv/\allowbreak{}Scripts/\allowbreak{}python.exe -m pytest tests/\allowbreak{}test\_\allowbreak{}chatbot.py} (40 hàm kiểm thử, không cần mạng và không tốn tiền: chế độ AI dùng client giả phát lại kịch bản gọi công cụ).
 
 {\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.15}
 \begin{longtable}{@{}p{0.054\linewidth}p{0.260\linewidth}p{0.079\linewidth}p{0.240\linewidth}p{0.336\linewidth}@{}}
@@ -82,11 +84,13 @@ Chạy: \texttt{cd backend \&\& .venv/\allowbreak{}Scripts/\allowbreak{}python.e
 \end{longtable}}
 \subsection{Hạn chế (trung thực)}
 \begin{itemize}[nosep]
-\item Các test chế độ AI dùng client giả để kiểm \textbf{vòng gọi công cụ và kiểm soát quyền}; chất lượng câu chữ của mô hình thật phải kiểm bằng tay khi đã có khoá API (xem mục dưới).
+\item Các test chế độ AI dùng client giả để kiểm \textbf{vòng gọi công cụ và kiểm soát quyền}; chất lượng câu chữ của mô hình thật phải kiểm bằng tay (xem mục dưới).
 \item Chatbot chỉ \textbf{đọc}: không đặt vé, huỷ, hoàn tiền hay sửa dữ liệu.
 \item Ghi nhớ hội thoại chỉ ở trình duyệt (giao diện gửi kèm tối đa 4 lượt); không lưu hội thoại trên máy chủ.
 \end{itemize}
-\subsection{Bật chế độ AI thật (làm trước buổi thuyết trình)}
+\subsection{Bật chế độ AI thật}
+Bản trên Azure đã có khoá từ 2027-01-02. Các bước dưới dùng cho máy khác; bước 3 chưa làm.
+
 \begin{enumerate}[nosep]
 \item Tạo khoá tại console.anthropic.com, thêm \texttt{ANTHROPIC\_\allowbreak{}API\_\allowbreak{}KEY=...} vào \texttt{backend/\allowbreak{}.env} (không commit).
 \item Khởi động lại API; hỏi thử \textquotedbl{}Đơn TN\ldots{} thế nào?\textquotedbl{} — phản hồi có \texttt{\textquotedbl{}mode\textquotedbl{}: \textquotedbl{}ai\textquotedbl{}}.

@@ -2,37 +2,35 @@
 \chapter{Thiết kế cơ sở dữ liệu}\label{ch:csdl}
 
 \section{Tổng quan lược đồ}
-Lược đồ gồm \textbf{40 bảng} và \textbf{2 view}, hình thành qua \textbf{37 migration} Alembic (0001--0037). Bảng~\ref{tab:nhombang} xếp
+Lược đồ gồm \textbf{44 bảng} và \textbf{2 view}, hình thành qua \textbf{44 migration} Alembic (0001--0044). Bảng~\ref{tab:nhombang} xếp
 các bảng theo nhóm nghiệp vụ. Sơ đồ ERD (Hình~\ref{fig:erd}) được \emph{sinh tự động từ lược đồ thật} bằng
-\code{backend/scripts/generate\_erd.py}, nên luôn khớp với CSDL; mỗi bảng có chú thích tiếng Việt (migration 0002) hiện ngay trên ERD.
+\code{backend/scripts/generate\_erd.py}, nên khớp với CSDL tại phiên bản ghi trên sơ đồ; mỗi bảng có chú thích tiếng Việt (migration 0002) hiện ngay trên ERD.
 
 \begin{table}[H]
 \centering\small
-\caption{Các bảng theo nhóm nghiệp vụ (40 bảng)}\label{tab:nhombang}
+\caption{Các bảng theo nhóm nghiệp vụ (44 bảng)}\label{tab:nhombang}
 \renewcommand{\arraystretch}{1.3}
 \begin{tabular}{|p{3.4cm}|p{10.6cm}|}
 \hline
 \textbf{Nhóm} & \textbf{Bảng}\\\hline
-Tài khoản, Ban tổ chức & \code{users}, \code{sessions}, \code{password\_resets}, \code{organizers}, \code{organizer\_applications}, \code{money\_codes}, \code{signup\_codes}\\\hline
+Tài khoản, Ban tổ chức & \code{users}, \code{sessions}, \code{password\_resets}, \code{organizers}, \code{organizer\_applications}, \code{money\_codes}, \code{signup\_codes}, \code{notifications}\\\hline
 Danh mục sự kiện & \code{categories}, \code{events}, \code{shows}, \code{home\_slots}, \code{provinces}, \code{wards}\\\hline
 Hạng vé, sơ đồ chỗ & \code{ticket\_tiers}, \code{venue\_maps}, \code{map\_groups}, \code{map\_zones}, \code{map\_seats}\\\hline
-Bán vé & \code{coupons}, \code{orders}, \code{order\_items}, \code{tickets}, \code{tier\_stock}, \code{seat\_holds}, \code{event\_queue}, \code{bank\_transactions}\\\hline
+Bán vé & \code{coupons}, \code{orders}, \code{order\_items}, \code{tickets}, \code{tier\_stock}, \code{seat\_holds}, \code{event\_queue}, \code{bank\_transactions}, \code{ticket\_gifts}, \code{refund\_requests}\\\hline
 Câu hỏi khi đặt vé & \code{event\_questions}, \code{order\_answers}\\\hline
-Chợ vé bán lại & \code{resale\_listings}, \code{resale\_listing\_tickets}, \code{resale\_earnings}, \code{resale\_withdrawals}\\\hline
+Chợ vé bán lại & \code{resale\_listings}, \code{resale\_listing\_tickets}, \code{resale\_earnings}, \code{resale\_withdrawals}, \code{seller\_payout\_accounts}\\\hline
 Tài chính, quản trị & \code{withdrawals}, \code{admin\_audit\_log}, \code{event\_reports}\\\hline
 Bảo mật, hạn mức & \code{rate\_counters}, \code{uploaded\_files}\\\hline
 Lưu, theo dõi & \code{saved\_events}, \code{organizer\_follows}, \code{sale\_reminders}\\\hline
 \end{tabular}
 \end{table}
 
-\begin{landscape}
 \begin{figure}[p]
 \centering
-\includegraphics[width=\linewidth,height=0.80\textheight,keepaspectratio]{erd.pdf}
-\caption{Sơ đồ ERD của CSDL TicketNow (40 bảng, migration 0037), sinh từ lược đồ thật}
+\includegraphics[width=\linewidth,height=0.86\textheight,keepaspectratio]{erd.pdf}
+\caption{Sơ đồ ERD của CSDL TicketNow tại migration 0037 (40 bảng), sinh từ lược đồ thật. Các migration 0038--0044 thêm bốn bảng: \code{ticket\_gifts}, \code{refund\_requests}, \code{notifications}, \code{seller\_payout\_accounts}}
 \label{fig:erd}
 \end{figure}
-\end{landscape}
 
 \section{Các bảng trung tâm}
 \begin{itemize}
@@ -64,12 +62,17 @@ Lưu, theo dõi & \code{saved\_events}, \code{organizer\_follows}, \code{sale\_r
       nhắc mở bán. Cả ba dùng khoá chính ghép nên bấm hai lần không sinh hai dòng; \code{sent\_at} còn trống nghĩa là chưa gửi email nhắc.
 \item \code{event\_reports}: khách báo cáo sự kiện vi phạm, Admin xem và đánh dấu đã xử lý. \code{resolved\_at} còn trống nghĩa là
       đang chờ; việc đánh dấu không tự gỡ sự kiện.
+\item \code{refund\_requests}: yêu cầu hoàn tiền của khách cho một đơn, gồm lý do, số tiền, tài khoản nhận và trạng thái (\code{pending},
+      \code{paid}, \code{rejected}, \code{cancelled}).
+\item \code{ticket\_gifts}: sổ tặng vé, nối mã vé cũ với mã vé mới của người nhận.
+\item \code{notifications}: thông báo trên web của từng tài khoản; \code{read\_at} còn trống nghĩa là chưa đọc.
+\item \code{seller\_payout\_accounts}: tài khoản nhận tiền của người bán lại vé, mỗi người một dòng.
 \end{itemize}
 
 \section{Quy tắc được bảo vệ ngay trong CSDL}
 Nguyên tắc thiết kế: quy tắc nào CSDL diễn tả được thì đặt vào CSDL, để dữ liệu đúng kể cả khi có lỗi trong mã hoặc có người sửa tay
-bằng pgAdmin. Backend vẫn kiểm trước để trả thông điệp tiếng Việt dễ hiểu, nhưng không phải lớp bảo vệ duy nhất. Lược đồ có 72 ràng
-buộc \code{CHECK}, 11 ràng buộc \code{UNIQUE}, hai chỉ mục \code{UNIQUE} một phần và 16 khoá ngoại nhiều cột.
+bằng pgAdmin. Backend vẫn kiểm trước để trả thông điệp tiếng Việt dễ hiểu, nhưng không phải lớp bảo vệ duy nhất. Lược đồ có 81 ràng
+buộc \code{CHECK}, 13 ràng buộc \code{UNIQUE}, ba chỉ mục \code{UNIQUE} một phần và 16 khoá ngoại nhiều cột.
 
 \begin{table}[H]
 \centering\footnotesize
@@ -91,6 +94,7 @@ Sổ escrow đúng & CSDL: \code{ck\_resale\_earnings\_net} (\code{net = gross -
 Rút tiền hợp lệ & CSDL: \code{ck\_withdrawals\_amount}, \code{ck\_withdrawals\_processed}, \code{ck\_withdrawals\_reject\_note}; backend: khoá \code{organizers} \code{FOR UPDATE} & rút $\leq$ số dư & hai yêu cầu cộng lại vượt số dư $\rightarrow$ 409\\\hline
 Trạng thái, vai trò hợp lệ & CSDL: \code{ck\_orders\_status}, \code{ck\_events\_status}, \code{ck\_users\_role}, \ldots & giá trị trong danh sách & chuỗi lạ\\\hline
 Một tài khoản chỉ có một hồ sơ chờ duyệt & CSDL: \code{UNIQUE} một phần \code{uq\_org\_applications\_one\_pending} (\code{WHERE status = 'pending'}) & bị trả lại rồi nộp hồ sơ mới & nộp thêm khi đang chờ duyệt\\\hline
+Một đơn chỉ có một yêu cầu hoàn tiền đang chờ & CSDL: \code{UNIQUE} một phần \code{uq\_refund\_requests\_one\_pending} (\code{WHERE status = 'pending'}) & bị từ chối rồi gửi lại & gửi thêm khi yêu cầu trước đang chờ $\rightarrow$ 409\\\hline
 Một giao dịch ngân hàng chỉ ghi một lần & CSDL: \code{UNIQUE(provider\_id)} trên \code{bank\_transactions} & SePay báo một khoản tiền, sinh vé một lần & SePay gửi lại cùng giao dịch, không sinh thêm vé\\\hline
 Không xoá suất đã bán & CSDL: khoá ngoại \code{orders} $\rightarrow$ \code{shows} \emph{không} cascade (dữ liệu phụ thuộc khác cascade) & xoá suất chưa có đơn & xoá suất có đơn bị từ chối\\\hline
 \end{tabular}
@@ -139,6 +143,10 @@ cho sự kiện cũ, 0017 điền \code{refund\_amount} cho đơn đã hoàn); b
 0032 & mã xác nhận thao tác tiền & 0033 & lưu, theo dõi, nhắc mở bán\\\hline
 0034 & email liên hệ của sự kiện & 0035 & mã xác nhận khi đăng ký\\\hline
 0036 & báo cáo sự kiện vi phạm & 0037 & xác thực 2 lớp, hạn mức dùng chung, dung lượng ảnh\\\hline
+0038 & tặng vé, đơn loại \code{gift} & 0039 & yêu cầu hoàn tiền một đơn\\\hline
+0040 & thông báo trên web & 0041 & xác minh email\\\hline
+0042 & tài khoản nhận tiền của người bán lại & 0043 & đổi mã giảm giá thành \code{TICKETNOW88}\\\hline
+0044 & thời điểm sửa hồ sơ Ban tổ chức & & \\\hline
 \end{tabular}
 \end{table}
 

@@ -41,7 +41,7 @@ Theo yêu cầu minh bạch của học phần CSDL Web. Công cụ: **Claude Co
 - Dữ liệu sinh tự động lúc đầu quá đồng dạng (mọi email đều giống nhau), làm planner ước lượng sai khi chọn chỉ mục. Đã sửa bộ sinh để dữ liệu giống thật hơn, và chạy `VACUUM ANALYZE` trước khi đo.
 - Thông tin AI đưa ra (phiên bản thư viện, số liệu, tên test) đều được kiểm lại bằng cách chạy lệnh thật; không chép số liệu khi chưa chạy.
 - Khi sinh dữ liệu bán lại, AI đo chỉ mục `ix_resale_listings_browse` và thấy gần như không nhanh hơn (4,5 → 3,8 ms) vì bảng quá nhỏ; kết quả được ghi nguyên văn trong `database/docs/hieu-nang.md`, không dùng làm bằng chứng tăng tốc.
-- Chế độ AI thật của chatbot **chưa được thử với mô hình thật** khi viết (chưa có khoá API); các test chế độ AI dùng client giả để kiểm vòng gọi công cụ và phân quyền. Chất lượng câu chữ cần nhóm kiểm tay.
+- Chế độ AI thật của chatbot **chưa được thử với mô hình thật** khi viết (chưa có khoá API; web thật có khoá từ 2027-01-02 nhưng chưa chạy tay bộ câu hỏi); các test chế độ AI dùng client giả để kiểm vòng gọi công cụ và phân quyền. Chất lượng câu chữ cần nhóm kiểm tay.
 - Một số test cũ hết hạn theo thời gian vì dữ liệu mẫu dùng ngày cố định; AI đã dời ngày trong `seed/catalog.json` (cách vá tạm, sẽ hết hạn lại). Ngày 2026-12-19 đã thay bằng công cụ dời ngày, và test tự tính ngày theo hôm nay.
 - Khi tìm ảnh, AI từng gắn ảnh chân dung ca sĩ thật cho sự kiện hư cấu. Ảnh có giấy phép mở nhưng dễ khiến người xem hiểu nhầm là ca sĩ đó biểu diễn, nên đã đổi sang ảnh khán giả, sân khấu, pháo hoa và đèn lồng.
 - Khoá đăng nhập do AI viết lúc đầu chỉ tính theo từng cặp IP và tài khoản, không chặn được kiểu dò một mật khẩu trên nhiều tài khoản. Lỗi này chỉ lộ ra khi tấn công thử; đã thêm hạn mức theo IP.

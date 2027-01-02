@@ -15,11 +15,11 @@ TicketNow có ba nhóm người dùng, lưu ở cột \code{users.role} (ràng b
 \hline
 \textbf{Nhóm} & \textbf{Thao tác chính} & \textbf{Cách kiểm soát}\\\hline
 Khách \newline (\code{customer}) & Tìm sự kiện; chọn vé theo hạng, khu đứng hoặc từng ghế; giữ chỗ, trả lời câu hỏi, thanh toán; xem vé điện tử có
-mã QR; đăng bán lại vé chưa dùng, mua vé bán lại, rút tiền bán lại; lưu sự kiện, theo dõi Ban tổ chức, đặt nhắc mở bán; báo cáo sự kiện vi phạm & \code{require\_user}; mọi truy vấn lọc theo \code{user\_id} của phiên\\\hline
+mã QR; in vé, gửi lại vé qua email, tặng vé cho tài khoản khác; yêu cầu hoàn tiền; đăng bán lại vé chưa dùng, mua vé bán lại, rút tiền bán lại; lưu sự kiện, theo dõi Ban tổ chức, đặt nhắc mở bán; báo cáo sự kiện vi phạm & \code{require\_user}; mọi truy vấn lọc theo \code{user\_id} của phiên\\\hline
 Ban tổ chức \newline (\code{organizer}) & Nộp hồ sơ và chờ duyệt để mở quyền; tạo sự kiện qua trình hướng dẫn 4 bước, dựng sơ đồ chỗ, đặt câu hỏi cho người mua; xem sổ đơn,
 báo cáo doanh thu, top khách hàng; soát vé tại cổng; bật phòng chờ; sửa hoặc huỷ sự kiện; yêu cầu rút tiền & \code{require\_role("organizer")}; lọc theo
 \code{events.organizer\_id}\\\hline
-Quản trị \newline (\code{admin}) & Duyệt hồ sơ Ban tổ chức; xem trước và duyệt / trả lại sự kiện; gỡ sự kiện kèm hoàn tiền; xem báo cáo vi phạm; xem đơn, doanh thu và phí theo sự kiện; đối soát tiền chuyển khoản; xử lý yêu
+Quản trị \newline (\code{admin}) & Duyệt hồ sơ Ban tổ chức; xem trước và duyệt / trả lại sự kiện; gỡ sự kiện kèm hoàn tiền; xem báo cáo vi phạm; xem đơn, doanh thu và phí theo sự kiện; đối soát tiền chuyển khoản; duyệt yêu cầu hoàn tiền; xử lý yêu
 cầu rút tiền của Ban tổ chức và người bán lại; khoá tài khoản; xem nhật ký thao tác & \code{require\_role("admin")}; ghi
 \code{admin\_audit\_log}\\\hline
 \end{tabular}
@@ -42,7 +42,7 @@ báo tiền về, đơn chuyển \code{paid}, mỗi vé được sinh một mã 
 \node[st,right=of giu] (hoi) {Trả lời\\\scriptsize câu hỏi};
 \node[st,right=of hoi,fill=greenc!25] (paid) {\code{paid}\\\scriptsize sinh vé + mã QR};
 \node[st,below=of giu,fill=grayc!25] (exp) {\code{expired}\\\scriptsize trả vé về kho};
-\node[st,below=of paid,fill=amber!30] (ref) {\code{refunded}\\\scriptsize sự kiện bị huỷ};
+\node[st,below=of paid,fill=amber!30] (ref) {\code{refunded}\\\scriptsize huỷ sự kiện / duyệt hoàn};
 \draw[ar] (chon) -- node[above,font=\scriptsize]{POST hold} (giu);
 \draw[ar] (giu) -- (hoi);
 \draw[ar] (hoi) -- node[above,font=\scriptsize]{confirm} (paid);
@@ -54,7 +54,7 @@ báo tiền về, đơn chuyển \code{paid}, mỗi vé được sinh một mã 
 
 \subsection{Luồng 2 -- Vòng đời sự kiện và tiền của Ban tổ chức}
 Người dùng nộp hồ sơ đăng ký Ban tổ chức gồm 4 bước; Quản trị duyệt thì tài khoản mới có quyền \code{organizer}, bị trả lại thì có lý do và được nộp
-lại. Sau đó Ban tổ chức tạo sự kiện (trạng thái \code{pending}) $\rightarrow$ Quản trị xem trước rồi duyệt (\code{approved}) hoặc trả lại
+lại. Trong lúc chờ duyệt người nộp vẫn sửa được hồ sơ; nếu hồ sơ vừa bị sửa, Quản trị phải xem lại bản mới rồi mới quyết định được. Sau đó Ban tổ chức tạo sự kiện (trạng thái \code{pending}) $\rightarrow$ Quản trị xem trước rồi duyệt (\code{approved}) hoặc trả lại
 (\code{rejected}) $\rightarrow$ sự kiện mở bán theo \code{sale\_start} / \code{ticket\_sale\_end\_at} $\rightarrow$ soát vé tại cổng
 $\rightarrow$ sự kiện diễn xong $\rightarrow$ Ban tổ chức yêu cầu rút tiền, Quản trị đánh dấu đã chuyển hoặc từ chối. Số dư rút được chỉ
 tính trên sự kiện \emph{đã diễn}, trừ phí sàn 5\,\% doanh thu và các khoản đang chờ hoặc đã rút, nên không bao giờ âm. Mỗi lần rút tiền hoặc đổi tài
@@ -65,13 +65,21 @@ thì đổi trạng thái \code{cancelled} và hoàn tiền mọi đơn đã tha
 Người mua đăng bán lại vé chưa soát với giá không vượt giá gốc, chậm nhất 2 giờ trước giờ diễn. Vé đang được rao bị khoá (ẩn QR, cổng
 soát từ chối). Người khác giữ chỗ rồi mua; hệ thống sinh vé mới cho người mua và đánh dấu vé cũ \code{transferred\_at}. Tiền của người bán
 (trừ phí 5\,\% giá tin) được ghi vào sổ \code{resale\_earnings} và chỉ được rút sau khi sự kiện đã diễn (mô hình escrow).
+Người bán sửa được giá tin đang rao, và lưu tài khoản nhận tiền một lần; lưu tài khoản và mỗi lần rút đều phải nhập mã xác nhận gửi qua email.
 
 \subsection{Các chức năng hỗ trợ}
 \begin{itemize}
 \item \textbf{Phòng chờ theo từng sự kiện}: Ban tổ chức đặt số người được chọn vé và thanh toán cùng lúc (\code{events.queue\_limit}). Người đến sau xếp
       hàng theo thứ tự \code{event\_queue.id} và thấy còn bao nhiêu người phía trước; người trong lượt xong hoặc hết giờ thì người kế tiếp được vào. Việc
       cấp lượt dùng khoá tư vấn (\code{pg\_advisory\_xact\_lock}) của riêng sự kiện nên chỗ cuối không bị cấp hai lần.
-\item \textbf{Tài khoản}: đăng ký phải nhập mã 6 số gửi tới email; có đăng nhập bằng Google và đặt lại mật khẩu qua email.
+\item \textbf{Tài khoản}: đăng ký phải nhập mã 6 số gửi tới email; có đăng nhập bằng Google, xác minh email và đặt lại mật khẩu qua email.
+\item \textbf{Yêu cầu hoàn tiền}: khách gửi yêu cầu cho cả đơn trước giờ diễn. Trong lúc chờ, vé của đơn bị khoá (không soát, không tặng, không bán
+      lại). Quản trị chuyển khoản tay rồi duyệt: đơn thành \code{refunded}, vé hết hiệu lực, vé và ghế được mở bán lại; hoặc từ chối kèm lý do.
+\item \textbf{Tặng vé}: chuyển một vé chưa dùng cho tài khoản khác. Vé cũ hết hiệu lực, người nhận có vé mới mã mới trong một đơn 0 đồng loại
+      \code{gift}, nên doanh thu không đổi.
+\item \textbf{Mã giảm giá}: khách chọn mã trong danh sách; mỗi tài khoản dùng mỗi mã một lần, kiểm trong khoá tư vấn để hai đơn mở cùng lúc không
+      cùng dùng một mã.
+\item \textbf{Thông báo}: chuông ở đầu trang lưu thông báo của từng tài khoản trong CSDL, tạo cùng lúc với email.
 \item \textbf{Sự kiện online}: link tham gia không xuất hiện trong dữ liệu công khai, chỉ hiện trên vé của người đã mua.
 \item \textbf{Trang sự kiện}: bản đồ và chỉ đường theo địa chỉ, chia sẻ, liên hệ Ban tổ chức qua email, báo cáo sự kiện vi phạm.
 \item \textbf{Nhắc mở bán}: tác vụ nền gửi email khi sự kiện khách đã đặt nhắc bắt đầu mở bán.
@@ -118,7 +126,7 @@ Mỗi API đi qua bốn lớp để tách trách nhiệm:
 \item \textbf{Router} (\code{app/routers}): khai báo đường dẫn, schema vào/ra và quyền (\code{require\_user}, \code{require\_role}).
 \item \textbf{Controller} (\code{app/controllers}): điều phối, mở và kết thúc transaction (\code{commit} một lần, \code{rollback} khi lỗi).
 \item \textbf{Service} (\code{app/services}): quy tắc nghiệp vụ (đặt vé, giữ chỗ, bán lại, rút tiền, báo cáo) và các câu SQL quyết định.
-\item \textbf{Model} (\code{app/models}): ánh xạ 40 bảng; ràng buộc quan trọng nằm \emph{trong CSDL}, không chỉ trong mã.
+\item \textbf{Model} (\code{app/models}): ánh xạ 44 bảng; ràng buộc quan trọng nằm \emph{trong CSDL}, không chỉ trong mã.
 \end{enumerate}
 Ngoài ra có các \emph{middleware}: giới hạn kích thước thân yêu cầu (chỉ nhận JSON trừ API tải ảnh, tối đa 20\,KB, riêng lưu sơ đồ chỗ 512\,KB), giới hạn
 số lần đăng nhập sai, chuẩn hoá lỗi, và giới hạn số yêu cầu xử lý cùng lúc: khi quá đông, yêu cầu vượt mức phải xếp hàng, chờ quá lâu thì nhận mã 503
@@ -130,7 +138,7 @@ kèm \code{Retry-After} thay vì làm treo máy chủ.
       404 không tồn tại, \textbf{409 xung đột} (hết vé, ghế vừa bị người khác lấy, yêu cầu đã được xử lý), 422 sai kiểu dữ liệu.
 \item Phiên đăng nhập là cookie \code{httpOnly}; mật khẩu băm \emph{scrypt}; token phiên chỉ lưu dạng SHA-256 trong bảng \code{sessions}.
 \item Tài liệu API (OpenAPI~3) được xuất thẳng từ mã bằng \code{backend/scripts/export\_openapi.py} vào \code{docs/openapi.json}:
-      97 đường dẫn, 113 thao tác. Một test tự động báo lỗi nếu file lệch với mã. Ngoài ra có trang \code{/docs} của FastAPI và bộ
+      113 đường dẫn, 132 thao tác. Một test tự động báo lỗi nếu file lệch với mã. Ngoài ra có trang \code{/docs} của FastAPI và bộ
       sưu tập Postman trong \code{backend/postman}.
 \end{itemize}
 

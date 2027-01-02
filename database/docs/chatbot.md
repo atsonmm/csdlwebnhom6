@@ -1,6 +1,6 @@
 # Chatbot AI tích hợp (điểm cộng IX.4)
 
-Chatbot nằm **trong ứng dụng**: nút 💬 ở góc phải dưới mọi trang (`frontend/src/components/common/ChatWidget.jsx`), gọi `POST /api/chatbot`
+Chatbot nằm **trong ứng dụng**: bạn robot nổi ở mép màn hình, kéo đi được và tự về mép gần nhất khi thả (`frontend/src/components/common/ChatWidget.jsx`), gọi `POST /api/chatbot`
 (`backend/app/routers/chatbot.py` → `backend/app/services/chatbot.py`). Nó trả lời bằng **dữ liệu của chính hệ thống** (đơn, vé, sự kiện, báo cáo), không phải hộp chat chung.
 
 ## Cách hoạt động
@@ -26,6 +26,8 @@ Người dùng ──câu hỏi──▶ POST /api/chatbot ──▶ Claude (too
 | `event_availability` | vé còn lại theo hạng | `catalog.availability` | công khai |
 | `revenue_summary` | doanh thu / đơn / vé N ngày | `org_reports.report` (truy vấn Q2–Q5) | Ban tổ chức (sự kiện của mình), Admin (toàn sàn) |
 | `policy` | giữ chỗ / giới hạn / bán lại / hoàn tiền | hằng số trong `config/rules.py` | công khai |
+
+**Khung chat:** ba nút hỏi nhanh (Tra đơn, Vé sắp diễn, Tìm sự kiện) và tối đa 3 thẻ sự kiện dưới câu trả lời; thẻ do máy chủ dựng từ kết quả công cụ nên luôn là sự kiện có thật.
 
 **Hiển thị nguồn:** mỗi câu trả lời trong khung chat có dòng nhỏ "Nguồn: Đơn hàng của bạn · Trợ lý AI" (công cụ đã dùng + chế độ AI / tự động), đúng yêu cầu "chỉ ra dữ liệu/nguồn dùng trả lời".
 
@@ -55,7 +57,7 @@ Người dùng ──câu hỏi──▶ POST /api/chatbot ──▶ Claude (too
 
 ## Bộ câu hỏi thử và kết quả đối chiếu
 
-Chạy: `cd backend && .venv/Scripts/python.exe -m pytest tests/test_chatbot.py` (36 hàm kiểm thử, không cần mạng và không tốn tiền: chế độ AI dùng client giả phát lại kịch bản gọi công cụ).
+Chạy: `cd backend && .venv/Scripts/python.exe -m pytest tests/test_chatbot.py` (40 hàm kiểm thử, không cần mạng và không tốn tiền: chế độ AI dùng client giả phát lại kịch bản gọi công cụ).
 
 | # | Câu hỏi | Tài khoản | Kết quả mong đợi | Test |
 |---|---|---|---|---|
@@ -77,11 +79,13 @@ Chạy: `cd backend && .venv/Scripts/python.exe -m pytest tests/test_chatbot.py`
 
 ## Hạn chế (trung thực)
 
-- Các test chế độ AI dùng client giả để kiểm **vòng gọi công cụ và kiểm soát quyền**; chất lượng câu chữ của mô hình thật phải kiểm bằng tay khi đã có khoá API (xem mục dưới).
+- Các test chế độ AI dùng client giả để kiểm **vòng gọi công cụ và kiểm soát quyền**; chất lượng câu chữ của mô hình thật phải kiểm bằng tay (xem mục dưới).
 - Chatbot chỉ **đọc**: không đặt vé, huỷ, hoàn tiền hay sửa dữ liệu.
 - Ghi nhớ hội thoại chỉ ở trình duyệt (giao diện gửi kèm tối đa 4 lượt); không lưu hội thoại trên máy chủ.
 
-## Bật chế độ AI thật (làm trước buổi thuyết trình)
+## Bật chế độ AI thật
+
+Bản trên Azure đã có khoá từ 2027-01-02. Các bước dưới dùng cho máy khác; bước 3 chưa làm.
 
 1. Tạo khoá tại console.anthropic.com, thêm `ANTHROPIC_API_KEY=...` vào `backend/.env` (không commit).
 2. Khởi động lại API; hỏi thử "Đơn TN… thế nào?" — phản hồi có `"mode": "ai"`.

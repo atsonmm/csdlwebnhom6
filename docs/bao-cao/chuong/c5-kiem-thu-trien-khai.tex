@@ -2,18 +2,18 @@
 \chapter{Kiểm thử, triển khai và vận hành}\label{ch:vanhanh}
 
 \section{Kiểm thử tự động}
-Backend có 120 file test chạy trên PostgreSQL thật (CSDL riêng \code{ticketnow\_test}), không dùng CSDL giả lập, vì phần lớn quy tắc
+Backend có 129 file test chạy trên PostgreSQL thật (CSDL riêng \code{ticketnow\_test}), không dùng CSDL giả lập, vì phần lớn quy tắc
 nằm trong ràng buộc và khoá của PostgreSQL. Giao diện được kiểm bằng Vitest và Testing Library với dữ liệu mẫu chụp từ API thật.
 
 \begin{table}[H]
 \centering\small
-\caption{Kết quả kiểm thử tự động (máy phát triển, ngày 31/12/2026)}\label{tab:kiemthu}
+\caption{Kết quả kiểm thử tự động (GitHub Actions, commit \code{df4650b}, ngày 02/01/2027)}\label{tab:kiemthu}
 \renewcommand{\arraystretch}{1.3}
 \begin{tabular}{|p{4.2cm}|p{3.6cm}|p{5.6cm}|}
 \hline
 \textbf{Bộ test} & \textbf{Kết quả} & \textbf{Lệnh}\\\hline
-Backend (API và CSDL thật) & 1\,661 passed, 0 lỗi & \code{cd backend \&\& pytest}\\\hline
-Giao diện (Vitest) & 678 passed, 0 lỗi (99 file) & \code{cd frontend \&\& npm test}\\\hline
+Backend (API và CSDL thật) & 1\,788 ca, không ca nào lỗi & \code{cd backend \&\& pytest}\\\hline
+Giao diện (Vitest) & 696 ca, không ca nào lỗi (111 file) & \code{cd frontend \&\& npm test}\\\hline
 \end{tabular}
 \end{table}
 
@@ -54,10 +54,10 @@ Những điểm yếu tìm thấy và đã vá trong đợt này:
 từ 3,2 giây (trước khi sửa) còn dưới 1 mili giây (trung vị). Với 300 người cùng mua hạng vé còn 100 vé, hàng chờ cho 50 người vào mỗi lượt; đúng 100 người mua được, 200
 người nhận báo hết vé, không bán lố. DDoS từ hàng trăm IP vẫn cần dịch vụ chắn phía trước như Cloudflare.
 
-Nhóm cũng đã tăng mật khẩu tối thiểu lên 8 ký tự và chặn mật khẩu phổ biến, gửi liên kết đặt lại mật khẩu qua email thay vì ghi ra log (bản trên Azure gửi qua Gmail SMTP), và giới hạn 10 ảnh giới thiệu mỗi sự
-kiện. HTTPS và cổng mở của bản trên Azure được kiểm riêng ở mục~\ref{sec:bamay} và mục~\ref{sec:https}; bản này chỉ nhận TLS 1.2 và 1.3, và đã có bốn header bảo mật
-(\code{X-Content-Type-Options}, \code{X-Frame-Options}, \code{Referrer-Policy}, \code{Strict-Transport-Security}). Các bản vá đợt 2 (từ mục CSP trở xuống trong danh sách trên) đã thử
-trên bản Docker đầy đủ ở máy phát triển, có hiệu lực trên Azure sau lần triển khai kế tiếp. Rủi ro còn lại gồm chưa có SMS cho tài khoản chỉ có số điện thoại,
+Mật khẩu mới (khi đăng ký, đặt lại hoặc đổi) phải có ít nhất 8 ký tự gồm chữ in hoa, chữ số, ký tự đặc biệt và không thuộc nhóm phổ biến. Nhóm cũng đã gửi liên kết đặt lại mật khẩu qua email thay vì ghi ra log (bản trên Azure gửi qua Gmail SMTP), và giới hạn 10 ảnh giới thiệu mỗi sự
+kiện. HTTPS và cổng mở của bản trên Azure được kiểm riêng ở mục~\ref{sec:bamay} và mục~\ref{sec:https}; bản này chỉ nhận TLS 1.2 và 1.3, và đã có các header bảo mật
+(\code{X-Content-Type-Options}, \code{X-Frame-Options}, \code{Referrer-Policy}, \code{Strict-Transport-Security}, \code{Content-Security-Policy}). Các bản vá đợt 2 (từ mục CSP trở xuống trong danh sách trên) đã thử
+trên bản Docker đầy đủ ở máy phát triển rồi đưa lên Azure; ngày 02/01/2027 nhóm kiểm lại web thật thấy có CSP, HSTS 180 ngày và không còn lộ phiên bản nginx. Rủi ro còn lại gồm chưa có SMS cho tài khoản chỉ có số điện thoại,
 và Pillow có một lỗ hổng chưa có bản vá (không khai thác được ở dự án này). Bảng kết quả đầy đủ nằm trong \code{docs/KIEM\_THU\_BAO\_MAT.md}.
 
 \section{Migration trên CSDL đã có dữ liệu}
@@ -66,7 +66,7 @@ Migration 0006 (huỷ sự kiện) được chạy trên CSDL đang có đơn v�
 mất hay đổi dữ liệu; kết quả ghi thẳng vào \code{database/docs/migration-0006-proof.md}. Đường quay lui (\code{downgrade}) của mọi
 migration được kiểm bằng test tự động.
 Các migration về sau cũng chạy lần lượt trên CSDL dev, CSDL trong Docker và \code{ticketnow\_large} (0008 $\rightarrow$ 0025), luôn có bản sao
-lưu trước khi nâng. CSDL trên Azure được nâng dần từ 0029 lên 0036 trong lúc đã có tài khoản và đơn hàng, mỗi lần đều sao lưu trước và so lại
+lưu trước khi nâng. CSDL trên Azure được nâng dần từ 0029 lên 0044 trong lúc đã có tài khoản và đơn hàng, mỗi lần đều sao lưu trước và so lại
 số đơn, tài khoản và vé sau khi nâng. Biên bản ở Phụ lục~\ref{pl:migration}.
 
 \section{Sao lưu và khôi phục}
@@ -105,7 +105,7 @@ Kết quả kiểm tra, chạy lại ngày 01/01/2027:
 \item Từ Internet, tại địa chỉ công khai của hệ thống, cổng 80 và 443 mở; cổng 5433 (PostgreSQL), 8000 (API) và 2049 (NFS) đóng. Cổng 22 chỉ nhận
       địa chỉ IP của người quản trị và chỉ dùng khoá SSH.
 \item Trong mạng riêng, VM-BE kết nối được PostgreSQL trên VM-DB (cổng 5433); từ VM-FE thì cổng này và cổng NFS đều bị chặn.
-\item CSDL trên VM-DB ở migration 0036 (38 bảng), trùng với mã nguồn. \code{pg\_dump} chạy tự động mỗi ngày bằng \code{systemd timer}. Ngày 29/12 nhóm đã khôi phục
+\item CSDL trên VM-DB ở migration 0044 (44 bảng, kiểm ngày 02/01/2027), trùng với mã nguồn. \code{pg\_dump} chạy tự động mỗi ngày bằng \code{systemd timer}. Ngày 29/12 nhóm đã khôi phục
       thử một bản sao lưu sang CSDL khác: số sự kiện, người dùng, vé, kho vé và số bảng đều khớp.
 \item Chưa thử: tắt đột ngột VM-DB trong lúc đang bán vé.
 \end{itemize}
@@ -151,22 +151,32 @@ báo cáo doanh thu vẫn tính theo giá vé. Ngày 30/12/2026, một giao dị
 \item \textbf{CI/CD}: workflow \code{.github/workflows/ci.yml} chạy test backend trên PostgreSQL 18, test và build giao diện, build ảnh Docker. Bước
       triển khai qua SSH đã viết nhưng chỉ chạy khi đẩy mã vào \code{main} và bật biến \code{DEPLOY\_ENABLED}. Bản đang chạy được triển khai
       \emph{thủ công}, có giữ ảnh Docker cũ để quay lui.
-      Ngày 01/01/2027, CI chạy thành công trên nhánh \code{chore/doi-ten-ticketnow}.
+      Ngày 02/01/2027, CI chạy thành công trên nhánh \code{chore/doi-ten-ticketnow} (commit \code{df4650b}).
       \todo{Sau khi gộp vào main: chèn ảnh một lần deploy tự động thành công}
 \end{itemize}
 
 \section{Chatbot tích hợp}\label{sec:chatbot}
-Chatbot nằm trong ứng dụng (nút trò chuyện ở góc phải dưới), gọi \code{POST /api/chatbot}. Mô hình AI \emph{không có quyền truy cập CSDL và
+Chatbot nằm trong ứng dụng: một bạn robot nổi ở mép màn hình, kéo đi được và tự về mép gần nhất khi thả (Hình~\ref{fig:mhchatbot}). Khung chat có ba
+nút hỏi nhanh và hiện thẻ sự kiện có thật kèm nút lấy vé. Giao diện gọi \code{POST /api/chatbot}. Mô hình AI \emph{không có quyền truy cập CSDL và
 không sinh SQL}: nó chỉ được chọn một trong 7 công cụ, mỗi công cụ gọi lại hàm dịch vụ mà giao diện đang dùng (đơn của tôi, trạng thái
 đơn, vé sắp diễn, tìm sự kiện, vé còn lại, tóm tắt doanh thu, chính sách). Quyền do backend quyết theo người dùng của phiên: đơn của người
 khác trả ``không tìm thấy'', khách thường hỏi doanh thu bị từ chối. Tham số công cụ bị ràng buộc chặt (\code{strict}, độ dài câu hỏi, số
 vòng gọi), khoá API chỉ nằm trong container backend và được kiểm bằng test không rò rỉ. Mỗi câu trả lời ghi rõ nguồn dữ liệu đã dùng.
 Chi tiết và bộ câu hỏi thử ở Phụ lục~\ref{pl:chatbot}.
 
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.78\linewidth]{mh-chatbot.jpg}
+\caption{Chatbot trả lời bằng sự kiện trong CSDL và ghi nguồn, chụp trên máy phát triển với dữ liệu mẫu (chế độ trả lời tự động)}\label{fig:mhchatbot}
+\end{figure}
+
+\textbf{Kiểm soát chi phí.} Mô hình mặc định là \code{claude-haiku-5-5}. Câu đơn giản (chào hỏi, chính sách, tra mã đơn) do bộ luật trả lời, không gọi
+mô hình; câu trả lời chung được nhớ 10 phút; cả trang web dùng tối đa 200 câu có gọi mô hình mỗi ngày và mỗi người hỏi tối đa 20 câu mỗi phút.
+
 Khi máy chủ chưa có khoá API hoặc gọi mô hình bị lỗi, chatbot trả lời bằng \emph{bộ luật dự phòng}: nhận dạng ý định theo từ khoá rồi gọi đúng các công cụ
-trên, và trường \code{mode} trong phản hồi ghi \code{offline}. Bản trên Azure hiện chưa cấu hình khoá nên đang chạy ở chế độ này. Thử ngày 01/01/2027 khi
-chưa đăng nhập: hỏi sự kiện thì trả sự kiện lấy từ CSDL, hỏi chính sách hoàn vé thì trả đúng quy định, hỏi doanh thu thì bị yêu cầu đăng nhập. Nhóm
-chưa chạy tay bộ câu hỏi với mô hình thật.
+trên, và trường \code{mode} trong phản hồi ghi \code{offline}. Thử ngày 01/01/2027 ở chế độ này khi
+chưa đăng nhập: hỏi sự kiện thì trả sự kiện lấy từ CSDL, hỏi chính sách hoàn vé thì trả đúng quy định, hỏi doanh thu thì bị yêu cầu đăng nhập. Từ ngày
+02/01/2027, bản trên Azure đã được cấu hình khoá API để dùng mô hình thật. Nhóm chưa chạy tay và ghi lại kết quả bộ câu hỏi với mô hình thật.
 
 \section{Đánh giá: đã đạt yêu cầu chưa?}\label{sec:danhgia}
 Bảng~\ref{tab:danhgia} đối chiếu từng yêu cầu của Thông báo Project với minh chứng trong báo cáo.
@@ -179,17 +189,17 @@ Bảng~\ref{tab:danhgia} đối chiếu từng yêu cầu của Thông báo Proj
 \hline
 \textbf{Yêu cầu} & \textbf{Minh chứng} & \textbf{Mức đạt}\\\hline
 3 luồng, 2 nhóm quyền, 2 báo cáo (M1) & 3 luồng, 3 nhóm quyền, 2 màn hình báo cáo -- Chương~\ref{ch:yeucau}, mục~\ref{ch:truyvan}.3 & Đạt\\\hline
-Ràng buộc trong CSDL, ERD (M2) & 72 \code{CHECK}, FK nhiều cột, \code{UNIQUE} một phần; ERD sinh từ lược đồ -- Chương~\ref{ch:csdl} & Đạt\\\hline
+Ràng buộc trong CSDL, ERD (M2) & 81 \code{CHECK}, FK nhiều cột, \code{UNIQUE} một phần; ERD sinh từ lược đồ -- Chương~\ref{ch:csdl} & Đạt\\\hline
 $\geq$ 3 bảng 10k, $\geq$ 1 bảng 100k, có script (M3) & 5 bảng $\geq$ 10k, 3 bảng $\geq$ 100k -- Bảng~\ref{tab:sodong} & Đạt\\\hline
 $\geq$ 8 truy vấn đủ kỹ thuật, $\geq$ 1 view dùng (M3) & 9 truy vấn, \code{v\_daily\_revenue} được dùng -- Bảng~\ref{tab:truyvan} & Đạt\\\hline
 Transaction, rollback, đồng thời 2 kết nối (M4) & test rollback giữa chừng, 9 kịch bản hai kết nối -- Bảng~\ref{tab:tranhchap} & Đạt\\\hline
 Chỉ mục + EXPLAIN trước/sau (M4) & 2 chỉ mục, Q1 nhanh $\sim$180 lần -- Bảng~\ref{tab:explain} & Đạt\\\hline
 Migration có dữ liệu, sao lưu/khôi phục (M5) & 0006 có biên bản; khôi phục khớp số dòng và checksum & Đạt\\\hline
-Kiểm thử tự động (M5) & 1\,661 + 678 test -- Bảng~\ref{tab:kiemthu} & Đạt\\\hline
+Kiểm thử tự động (M5) & 1\,788 + 696 test -- Bảng~\ref{tab:kiemthu} & Đạt\\\hline
 3 VM + Docker (bắt buộc) & ba máy ảo Azure, CSDL không mở ra Internet -- Bảng~\ref{tab:bamay} & Đạt\\\hline
 Không dữ liệu giả trên giao diện & mọi màn hình đọc API & Đạt\\\hline
 Điểm cộng: LaTeX & báo cáo này (XeLaTeX, nộp kèm mã nguồn) & Đạt\\\hline
-Điểm cộng: chatbot & 7 công cụ có phân quyền -- mục~\ref{sec:chatbot} & Một phần: trên Azure đang chạy bộ luật dự phòng\\\hline
+Điểm cộng: chatbot & 7 công cụ có phân quyền -- mục~\ref{sec:chatbot} & Đạt; chưa chạy tay bộ câu hỏi với mô hình thật\\\hline
 Điểm cộng: tên miền, HTTPS & \code{ticketnow.duckdns.org}, Let's Encrypt -- mục~\ref{sec:https} & Đạt\\\hline
 Điểm cộng: CI/CD & có workflow, chưa có lần triển khai tự động nào & Một phần\\\hline
 \end{tabular}
