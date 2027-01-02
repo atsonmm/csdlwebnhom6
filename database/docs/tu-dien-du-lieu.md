@@ -133,6 +133,7 @@ Hồ sơ xin làm Ban tổ chức, chờ Admin duyệt.
 | `created_at` | timestamptz | có |  | Lúc nộp. |
 | `decided_at` | timestamptz |  |  | Lúc Admin xử lý. Trống là đang chờ. |
 | `decided_by` | integer |  | FK → `users` | Admin xử lý. |
+| `edited_at` | timestamptz |  |  | Lúc người gửi sửa hồ sơ khi còn chờ duyệt. Trống là chưa sửa. |
 
 Quy tắc đáng chú ý:
 
