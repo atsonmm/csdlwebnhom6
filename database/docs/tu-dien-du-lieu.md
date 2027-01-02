@@ -533,6 +533,32 @@ Quy tắc đáng chú ý:
 - Mỗi vé cũ chỉ tặng một lần, mỗi mã mới chỉ sinh từ một vé.
 - Xoá vé thì dòng tặng vé bị xoá theo.
 
+### `refund_requests`
+
+Yêu cầu hoàn tiền một đơn: khách gửi, Admin chuyển khoản rồi duyệt hoặc từ chối.
+
+| Cột | Kiểu | Bắt buộc | Khoá | Ý nghĩa |
+|---|---|---|---|---|
+| `id` | integer | có | PK | Mã yêu cầu. |
+| `order_id` | varchar(20) | có | FK → `orders` | Đơn xin hoàn. |
+| `reason` | varchar(20) | có |  | `date_changed` đổi lịch, `event_changed` sự kiện thay đổi, `payment_error` lỗi thanh toán, `other` lý do khác. |
+| `detail` | text |  |  | Mô tả thêm. |
+| `amount` | integer | có |  | Số tiền hoàn (đồng), lớn hơn 0. |
+| `bank_name` | text | có |  | Ngân hàng nhận tiền. |
+| `account_no` | varchar(20) | có |  | Số tài khoản nhận. |
+| `account_name` | text | có |  | Tên chủ tài khoản. |
+| `status` | varchar(10) | có |  | `pending` chờ duyệt, `paid` đã chuyển tiền, `rejected` từ chối, `cancelled` khách rút lại hoặc sự kiện huỷ. |
+| `note` | text |  |  | Ghi chú khi xử lý. |
+| `created_at` | timestamptz | có |  | Lúc gửi. |
+| `processed_at` | timestamptz |  |  | Lúc xử lý xong. |
+| `processed_by` | integer |  | FK → `users` | Admin xử lý. |
+
+Quy tắc đáng chú ý:
+
+- Mỗi đơn chỉ có một yêu cầu đang chờ.
+- Yêu cầu đang chờ thì chưa có thời điểm xử lý; các trạng thái khác bắt buộc có.
+- Từ chối thì phải ghi chú.
+- Xoá đơn thì yêu cầu bị xoá theo.
 
 ## Giữ chỗ
 
