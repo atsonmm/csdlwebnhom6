@@ -55,7 +55,7 @@ Kiểm tra nhanh sau khi dựng / deploy (chỉ đọc): `python scripts/smoke_r
 ## Máy chủ & dữ liệu
 
 - **API:** `backend/` (FastAPI). Mọi đường dẫn bắt đầu bằng `/api`; tài liệu tự sinh ở http://localhost:8000/docs.
-- **Cơ sở dữ liệu:** PostgreSQL — 40 bảng + 2 VIEW (migration 0037), có khoá ngoại / CHECK / chú thích tiếng Việt; lược đồ ở `database/schema.sql`, ERD ở `database/docs/erd.png`.
+- **Cơ sở dữ liệu:** PostgreSQL — 44 bảng + 2 VIEW (migration 0044), có khoá ngoại / CHECK / chú thích tiếng Việt; lược đồ ở `database/schema.sql`, ERD ở `database/docs/erd.png`.
   Toàn bộ danh mục sự kiện (sự kiện, suất diễn, hạng vé, sơ đồ khu/ghế, trang chủ, mã giảm giá) nằm trong CSDL.
 - **Đăng ký:** phải nhập mã 6 số gửi tới email mới tạo được tài khoản, nên máy chủ chạy thật **bắt buộc cấu hình `SMTP_*`**.
 - **Tài khoản:** mật khẩu mã hoá bằng scrypt; phiên đăng nhập lưu bằng cookie `httpOnly` (30 ngày); sai mật khẩu 5 lần thì khoá 15 phút;
