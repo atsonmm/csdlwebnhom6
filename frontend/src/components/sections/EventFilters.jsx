@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { DAYS, PRICES, STATUSES, countFilters } from '@/utils/eventFilter'
 import { cn } from '@/utils/utils'
 import Button from '@/components/common/Button'
+import DateInput from '@/components/common/DateInput'
 
 const control = 'h-11 w-full min-w-0 rounded-sm border bg-surface px-3 text-sm outline-none focus:border-accent'
 
@@ -41,7 +42,7 @@ export default function EventFilters({ value, cities, onChange }) {
   )
   const dateInput = (key, label) => (
     <Field label={t(label)}>
-      <input type="date" value={value[key]} onChange={(e) => onChange({ [key]: e.target.value })} className={cn(control, 'border-line')} />
+      <DateInput value={value[key]} onChange={(v) => onChange({ [key]: v })} className={cn(control, 'border-line')} />
     </Field>
   )
 

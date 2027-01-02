@@ -5,6 +5,7 @@ import { useApiQuery } from '@/hooks/useOrgOrders'
 import { formatVND } from '@/utils/format'
 import { cn } from '@/utils/utils'
 import { BarChart, Panel, Progress, StatCard, Toggle } from '@/components/common/widgets'
+import DateInput from '@/components/common/DateInput'
 
 const RANGES = [
   { id: '7', label: '7 ngày', days: 7 },
@@ -265,9 +266,9 @@ export default function ReportsView({ events = [], scope = 'organizer', extraFil
           ))}
           {range === 'custom' && (
             <div className="flex flex-wrap items-center gap-2">
-              <input type="date" aria-label="Từ ngày" value={custom[0]} max={custom[1]} onChange={(e) => e.target.value && setCustom([e.target.value, custom[1]])} className={input} />
+              <DateInput aria-label="Từ ngày" value={custom[0]} max={custom[1]} onChange={(v) => v && setCustom([v, custom[1]])} className={input} />
               <span className="text-sm font-semibold">đến</span>
-              <input type="date" aria-label="Đến ngày" value={custom[1]} min={custom[0]} onChange={(e) => e.target.value && setCustom([custom[0], e.target.value])} className={input} />
+              <DateInput aria-label="Đến ngày" value={custom[1]} min={custom[0]} onChange={(v) => v && setCustom([custom[0], v])} className={input} />
             </div>
           )}
         </div>
