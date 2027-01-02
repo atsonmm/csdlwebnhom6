@@ -6,6 +6,7 @@ import { useEventResale } from '@/hooks/useResale'
 import { holdResale, rememberPick } from '@/services/checkout'
 import ResaleBuyDialog from '@/components/resale/ResaleBuyDialog'
 import ResaleListingCard, { showLabel } from '@/components/resale/ResaleListingCard'
+import Breadcrumb from '@/components/common/Breadcrumb'
 import Button from '@/components/common/Button'
 import Container from '@/components/common/Container'
 import { useToast } from '@/components/common/Toast'
@@ -80,7 +81,7 @@ export default function EventResalePage() {
   // Giữ chỗ 15 phút rồi đi tiếp luồng đặt vé thường (/dat-ve/:orderId/cau-hoi → thanh-toan); lỗi (vừa bị người khác giữ…) → báo + tải lại danh sách
   const holdAndGo = async (listing, choice) => {
     try {
-      const hold = await holdResale(listing.id, choice)
+      const hold = await holdResale(listing.id, { ...choice, price: listing.price }) // kèm giá đang thấy: người bán vừa đổi giá thì máy chủ báo lại
       rememberPick(hold.id, `${slugPath(slug)}/ban-lai`)
       navigate(`/dat-ve/${hold.id}/cau-hoi`)
     } catch (err) {
@@ -119,6 +120,10 @@ export default function EventResalePage() {
         />
       )}
       <Container className="py-6 md:py-10">
+        <Breadcrumb
+          parents={[{ label: tr('Vé đang bán lại'), to: '/ve-ban-lai' }, { label: data.event.title, to: slugPath(data.event.slug), long: true }]}
+          current={tr('Vé bán lại')}
+        />
         <EventTicket event={data.event} />
       </Container>
 

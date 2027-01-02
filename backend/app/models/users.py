@@ -13,6 +13,7 @@ class User(Base):
         CheckConstraint("role IN ('customer','organizer','admin')", name="ck_users_role"),
         CheckConstraint("email IS NOT NULL OR phone IS NOT NULL", name="ck_users_contact"),
         CheckConstraint("locked_at IS NOT NULL OR locked_reason IS NULL", name="ck_users_locked_reason"),
+        CheckConstraint("email_verified_at IS NULL OR email IS NOT NULL", name="ck_users_email_verified"),
         CheckConstraint("gender IN ('male','female','other')", name="ck_users_gender"),
         CheckConstraint("totp_enabled_at IS NULL OR totp_secret IS NOT NULL", name="ck_users_totp"),
     )
@@ -36,6 +37,8 @@ class User(Base):
     totp_secret: Mapped[str | None] = mapped_column(String(64))
     totp_enabled_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     totp_last_step: Mapped[int | None] = mapped_column(BigInteger)  # nhịp 30 giây của mã dùng gần nhất: một mã không dùng được hai lần
+    # Chủ tài khoản đã chứng minh đọc được hộp thư này; đổi email thì về NULL (migration 0041)
+    email_verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 class UserSession(Base):

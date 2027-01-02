@@ -1,7 +1,7 @@
-"""Email thông báo cho khách, người bán lại và Ban tổ chức.
+"""Email thông báo cho khách, người bán lại và Ban tổ chức; kèm thông báo trên web (services/inbox.py).
 
 Controller gọi các hàm ở đây SAU khi commit. Nội dung được dựng ngay, còn việc gửi chạy nền sau khi đã trả lời người dùng.
-Chưa cấu hình SMTP → không làm gì. Dựng nội dung lỗi → chỉ ghi log: email không bao giờ làm hỏng giao dịch đã lưu.
+Chưa cấu hình SMTP → chỉ lưu thông báo trên web. Dựng nội dung lỗi → chỉ ghi log: email không bao giờ làm hỏng giao dịch đã lưu.
 Không đưa tên người dùng tự nhập vào email gửi tới địa chỉ chưa xác minh (tránh bị lợi dụng để phát tán nội dung)."""
 import io
 import logging
@@ -19,10 +19,11 @@ from app.config.settings import settings
 from app.models.applications import OrganizerApplication
 from app.models.catalog import Event, Show
 from app.models.payouts import ResaleWithdrawal, Withdrawal
+from app.models.refunds import RefundRequest
 from app.models.resale import ResaleListing, ResaleListingTicket
 from app.models.sales import Order
 from app.models.users import Organizer, User
-from app.services import mail_layout, mailer
+from app.services import inbox, mail_layout, mailer
 from app.utils.timefmt import VN
 
 log = logging.getLogger("ticketnow.mail")
@@ -31,8 +32,17 @@ log = logging.getLogger("ticketnow.mail")
 def _notice(build: Callable[..., list[EmailMessage]]) -> Callable[..., None]:
     """build(db, ...) → danh sách email; hàm trả về nhận thêm tasks ở đầu và xếp việc gửi vào hàng chạy nền"""
 
+    on_web = inbox.BUILDERS.get(build.__name__)  # cùng tên thì có thêm thông báo trên web
+
     @wraps(build)
     def run(tasks: BackgroundTasks, db: Session, *args) -> None:
+        if on_web is not None:
+            try:
+                inbox.add(db, on_web(db, *args))
+                db.commit()
+            except Exception as e:
+                db.rollback()
+                log.error("Không lưu được thông báo %s: %s", build.__name__, type(e).__name__)
         if not mailer.configured():
             return
         try:
@@ -120,6 +130,12 @@ def signup_code(email: str, code: str, minutes: int) -> list[EmailMessage]:
                  code=code, note="Không đưa mã cho bất kỳ ai. Nếu bạn không đăng ký TicketNow, hãy bỏ qua email này.")
 
 
+def verify_code(email: str, code: str, minutes: int) -> list[EmailMessage]:
+    """Mã xác minh email. Địa chỉ này chưa chắc là của người yêu cầu nên không kèm tên hay thông tin nào của tài khoản"""
+    return _mail(email, "Mã xác minh email TicketNow", f"Nhập mã này trên TicketNow để xác minh email của bạn. Mã có hiệu lực {minutes} phút.",
+                 code=code, note="Nếu bạn không yêu cầu, hãy bỏ qua email này và không đưa mã cho ai.")
+
+
 MONEY_STEPS = {"withdraw": "rút tiền bán vé", "resale_withdraw": "rút tiền bán lại vé", "payout": "đổi tài khoản nhận tiền"}
 
 
@@ -134,18 +150,22 @@ def money_code(email: str, purpose: str, code: str, minutes: int, bank: str, acc
 
 
 # ---------------------------------------------------------------- đơn vé
-@_notice
-def order_paid(db: Session, order: dict) -> list[EmailMessage]:
-    """order: JSON của booking.orders_json. Vé kèm QR cho người mua; vé bán lại thì báo thêm cho người bán"""
+def ticket_mail(order: dict, to: str | None, tickets: list[dict], lead: str) -> list[EmailMessage]:
+    """Email vé kèm QR của một đơn. order: JSON của booking.orders_json; lead: câu mở đầu"""
     rows = [("Sự kiện", order["title"]), ("Thời gian", _when(datetime.fromisoformat(order["start"]))),
             ("Địa điểm", ", ".join(x for x in (order["venue"], order["address"]) if x)),
             *([("Tham gia", order["joinInfo"])] if order["joinInfo"] else []), ("Mã đơn", order["id"]),
-            ("Tổng tiền", _money(order["total"]))]
-    intro = ("Đặt vé thành công. Link tham gia nằm trong vé của bạn trên TicketNow." if order["isOnline"]
-             else "Đặt vé thành công. Đưa mã QR dưới đây cho nhân viên soát vé tại cổng.")
-    out = _mail(order["buyer"]["email"], f"Vé của bạn: {order['title']}", intro,
-                rows, tickets=order["tickets"], link=("Xem vé của tôi", "/ve-cua-toi"),
-                note=("" if order["isOnline"] else "Mỗi mã chỉ vào cổng được một lần. ") + "Không chia sẻ email này cho người khác.")
+            *([] if order["kind"] == "gift" else [("Tổng tiền", _money(order["total"]))])]
+    intro = lead + (" Link tham gia nằm trong vé của bạn trên TicketNow." if order["isOnline"]
+             else " Đưa mã QR dưới đây cho nhân viên soát vé tại cổng.")
+    return _mail(to, f"Vé của bạn: {order['title']}", intro, rows, tickets=tickets, link=("Xem vé của tôi", "/ve-cua-toi"),
+                 note=("" if order["isOnline"] else "Mỗi mã chỉ vào cổng được một lần. ") + "Không chia sẻ email này cho người khác.")
+
+
+@_notice
+def order_paid(db: Session, order: dict) -> list[EmailMessage]:
+    """Vé kèm QR cho người mua; vé bán lại thì báo thêm cho người bán"""
+    out = ticket_mail(order, order["buyer"]["email"], order["tickets"], "Đặt vé thành công.")
     if order["kind"] == "resale":
         sold = db.execute(select(ResaleListing.seller_id, func.count())
                           .join(ResaleListingTicket, ResaleListingTicket.listing_id == ResaleListing.id)
@@ -159,6 +179,15 @@ def order_paid(db: Session, order: dict) -> list[EmailMessage]:
 
 
 @_notice
+def ticket_given(db: Session, gift: dict, giver_email: str | None) -> list[EmailMessage]:
+    """gift: đơn 'gift' của người nhận. Người nhận có vé mới; người tặng có thư xác nhận (phòng khi người khác dùng tài khoản)"""
+    return ticket_mail(gift, gift["buyer"]["email"], gift["tickets"], f"Bạn được {gift['giftFrom']} tặng một vé.") + _mail(
+        giver_email, f"Đã tặng vé: {gift['title']}", "Vé của bạn đã chuyển cho người nhận. Mã vé cũ không còn hiệu lực.",
+        [("Sự kiện", gift["title"]), ("Người nhận", gift["buyer"]["email"])], link=("Xem vé của tôi", "/ve-cua-toi"),
+        note="Nếu không phải bạn thực hiện, hãy đổi mật khẩu và liên hệ hỗ trợ ngay.")
+
+
+@_notice
 def event_cancelled(db: Session, event_id: int) -> list[EmailMessage]:
     """Mỗi đơn được hoàn một email cho người mua; Quản trị gỡ sự kiện thì báo cả Ban tổ chức"""
     ev = db.get(Event, event_id)
@@ -167,6 +196,11 @@ def event_cancelled(db: Session, event_id: int) -> list[EmailMessage]:
         select(Order, Show.starts_at).join(Show, (Show.event_id == Order.event_id) & (Show.id == Order.show_id))
         .where(Order.event_id == event_id, Order.status == "refunded").order_by(Order.id)
     ):
+        if o.kind == "gift":  # tiền hoàn về người đã mua, không về người được tặng
+            out += _mail(o.buyer_email, f"Sự kiện đã huỷ: {ev.title}", "Rất tiếc, sự kiện bạn được tặng vé đã bị huỷ. Vé không còn hiệu lực.",
+                         [("Sự kiện", ev.title), ("Thời gian", _when(starts_at)), ("Lý do", ev.cancel_reason or ""), ("Mã đơn", o.id)],
+                         link=("Xem đơn của tôi", "/ve-cua-toi"), alert=True)
+            continue
         amount = o.total if o.refund_amount is None else o.refund_amount
         out += _mail(o.buyer_email, f"Sự kiện đã huỷ: {ev.title}", "Rất tiếc, sự kiện bạn đã mua vé đã bị huỷ. Vé không còn hiệu lực và đơn được hoàn tiền.",
                      [("Sự kiện", ev.title), ("Thời gian", _when(starts_at)), ("Lý do", ev.cancel_reason or ""), ("Mã đơn", o.id),
@@ -174,6 +208,36 @@ def event_cancelled(db: Session, event_id: int) -> list[EmailMessage]:
     if ev.cancelled_by == "admin":
         out += _mail(_email_of(db, ev.organizer_id), f"Sự kiện bị gỡ khỏi sàn: {ev.title}", "Quản trị sàn đã gỡ sự kiện của bạn.",
                      [("Sự kiện", ev.title), ("Lý do", ev.cancel_reason or "")], link=("Mở trang Ban tổ chức", "/ban-to-chuc"), alert=True)
+    return out
+
+
+def _refund_rows(r: RefundRequest, title: str) -> list[tuple[str, str]]:
+    return [("Sự kiện", title), ("Mã đơn", r.order_id), ("Số tiền", _money(r.amount)), ("Ngân hàng", r.bank_name),
+            ("Tài khoản", f"•••• {r.account_no[-4:]}")]
+
+
+@_notice
+def refund_requested(db: Session, r: RefundRequest, email: str | None) -> list[EmailMessage]:
+    """Biên nhận cho chủ tài khoản, cũng là cảnh báo nếu người khác gửi; kèm một thư báo Quản trị có việc mới"""
+    title = db.scalar(select(Event.title).join(Order, Order.event_id == Event.id).where(Order.id == r.order_id))
+    return _mail(email, "TicketNow đã nhận yêu cầu hoàn tiền", "TicketNow đang xem xét yêu cầu của bạn. Trong lúc chờ, vé của đơn tạm khoá.",
+                 _refund_rows(r, title), link=("Xem đơn", f"/ve-cua-toi/{r.order_id}"),
+                 note="Nếu không phải bạn gửi yêu cầu này, hãy rút yêu cầu trong trang đơn hàng và đổi mật khẩu ngay.") + _mail(
+        settings.smtp_user, f"Yêu cầu hoàn tiền đơn {r.order_id}", "Khách vừa gửi yêu cầu hoàn tiền cần duyệt.",
+        _refund_rows(r, title), link=("Mở danh sách", "/quan-tri?muc=money&tab=refunds"))
+
+
+@_notice
+def refund_decided(db: Session, r: RefundRequest) -> list[EmailMessage]:
+    """Báo kết quả tới email trên đơn và email tài khoản (nếu khác nhau)"""
+    order = db.get(Order, r.order_id)
+    title, paid = db.scalar(select(Event.title).where(Event.id == order.event_id)), r.status == "paid"
+    rows = _refund_rows(r, title) + ([("Ghi chú" if paid else "Lý do", r.note)] if r.note else [])
+    subject = f"Đã hoàn {_money(r.amount)} cho đơn {r.order_id}" if paid else f"Yêu cầu hoàn tiền đơn {r.order_id} bị từ chối"
+    intro = "TicketNow đã chuyển khoản hoàn tiền. Vé của đơn không còn hiệu lực." if paid else "TicketNow chưa thể hoàn tiền đơn này. Vé của bạn dùng lại bình thường."
+    out: list[EmailMessage] = []
+    for to in sorted({e for e in (order.buyer_email, _email_of(db, order.user_id)) if e}):
+        out += _mail(to, subject, intro, rows, link=("Xem đơn", f"/ve-cua-toi/{r.order_id}"), alert=not paid)
     return out
 
 

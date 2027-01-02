@@ -77,6 +77,8 @@ Tài liệu này liệt kê **toàn bộ tính năng giao diện** của TicketN
 - **Trạng thái:** lỗi dưới từng ô (bỏ trống, mật khẩu không khớp), lỗi từ API (sai mật khẩu, bị khoá tạm vì nhập sai nhiều lần), nút bị khoá trong lúc gửi.
 - **API:** `POST /auth/register`, `POST /auth/login`, `POST /auth/logout`, `GET /auth/me`, `POST /auth/forgot`, `POST /auth/reset`. Phiên lưu trong cookie httpOnly `tn_session`, frontend không tự lưu token.
 
+- **Xác minh email (migration 0039):** `user.emailVerified` có trong mọi API trả `user`. `POST /auth/verify-email` không kèm `code` → 202 `{codeSent}` (mã 6 số, hạn 10 phút, 5 lần thử); kèm `code` → `{user}`. Giao diện: `components/auth/VerifyEmail.jsx` (nhãn ở trang tài khoản, dòng nhắc ở Vé của tôi). Đổi email thì phải xác minh lại; chỉ nhắc, không chặn mua vé.
+
 ### 1.2 Trang chủ và tìm kiếm
 
 - **UI:** `HomePage.jsx` gồm các khối trong `frontend/src/components/sections/`: `HeroBanner`, `FeaturedEvents`, `TrendingEvents`, `CategoryRow` (mỗi danh mục một hàng), `StarBadges`, `PosterBoard`, `ResaleMarket`, `MemberPasses`, `CouponBanner`, `WeekendSchedule`, `CityExplorer`, `CommunityEvents` (sự kiện của BTC), `BlogSection`, `FilterResults` (kết quả khi đang lọc danh mục hoặc tìm từ khoá). Thẻ sự kiện nằm ở `frontend/src/components/cards/` (`EventCard`, `TicketCard`, `PosterCard`, `SquareEventCard`, `TrendingCard`, `ResaleCard`, `Postcard`, `MemberPass`, `StarBadge`). Header ở `frontend/src/components/layout/header/` (`SearchBar`, `CategoryBar`, `MobileMenu`, `LanguageSwitcher`).
@@ -121,6 +123,12 @@ Tài liệu này liệt kê **toàn bộ tính năng giao diện** của TicketN
 - **Trạng thái mỗi vé:** "Chưa check-in · hợp lệ", hoặc "Đã check-in lúc HH:mm dd/MM" (giờ soát thật lấy từ cổng).
 - **Hành vi:** tải lại danh sách khi mở trang và mỗi lần quay lại tab trình duyệt, để thấy ngay vé vừa được soát hoặc đơn vừa bị hoàn.
 - **API:** `GET /orders`. Mỗi đơn có `status`, `refundedAt`, `refundAmount` (số tiền thực hoàn khi `status = refunded` — đơn có vé đã bán lại chỉ được hoàn phần vé còn giữ; `null` khi chưa hoàn), `eventStatus`, `cancelReason`, `cancelledBy`, `tickets[*].checkedInAt`, `tickets[*].seat`.
+
+### 1.5b Trung tâm thông báo (migration 0038)
+
+- **UI:** `components/layout/header/NotificationBell.jsx` (chuông ở đầu trang, chỉ hiện khi đã đăng nhập). Hỏi lại mỗi 60 giây, khi đổi trang và khi quay lại tab.
+- **API:** `GET /notifications` → `{items: [{id, title, body, link, createdAt, read}], unread}` (20 dòng mới nhất); `POST /notifications/read` với `{id}` hoặc `{upTo}` → `{unread}`.
+- **Nội dung** dựng ở `backend/app/services/inbox.py`, lưu cùng lúc với email kể cả khi chưa cấu hình SMTP; quá 90 ngày tự xoá.
 
 ### 1.6 Ban tổ chức: bàn làm việc ("Sổ cái hôm nay") và tạo sự kiện
 
@@ -661,10 +669,12 @@ tổ chức. Mã vé (= mã check-in) không bao giờ xuất hiện ở API cô
 | Method | Path | Body / query | Trả về |
 |---|---|---|---|
 | GET | `/api/resale/mine` (đăng nhập) | — | `{eligible:[{slug,title,posterUrl,showId,start,startTime,venue,tierId,tierName,color,tickets:[{code,price,orderId,seat:{row,num}\|null}]}], listings:[Listing], earnedTotal, feePct, cutoffHours}` |
+| GET | `/api/resale/events` | — | `{events:[{slug,title,city,venue,posterUrl,bannerUrl,start,startTime,resaleCount,minPrice}]}`: mọi sự kiện đang có vé bán lại, xếp theo ngày diễn (trang `/ve-ban-lai`) |
 | POST | `/api/resale/listings` | `{ticketCodes:[…], price, allowPartial}` | 201 `{listing: Listing}` |
+| PATCH | `/api/resale/listings/{id}` | `{price}` | `{listing}`; 409 khi đang có người giữ chỗ hoặc tin đã đóng |
 | DELETE | `/api/resale/listings/{id}` | `{}` (bắt buộc gửi JSON) | `{listing}` (status `cancelled`) |
 | GET | `/api/events/{slug}/resale` | `?show=&tier=&sort=price_asc\|price_desc\|newest&partial=true` | `{event:{slug,title,posterUrl,venue,address,city,start,startTime,endTime}, shows:[{id,start,startTime}], tiers:[{id,name,color}], listings:[Listing]}` |
-| POST | `/api/resale/listings/{id}/hold` (đăng nhập) | `{qty?}` hoặc `{seatIds?}` | 201 `{hold}` (như `POST /orders/hold`: đơn `pending` `kind:"resale"` giữ 15 phút, thêm `resale:{listingId,price,originalPrice,discountPct}`; ghế lấy từ vé đang giữ) |
+| POST | `/api/resale/listings/{id}/hold` (đăng nhập) | `{qty?}` hoặc `{seatIds?}`, kèm `price?` (giá đang thấy, khác giá tin → 409) | 201 `{hold}` (như `POST /orders/hold`: đơn `pending` `kind:"resale"` giữ 15 phút, thêm `resale:{listingId,price,originalPrice,discountPct}`; ghế lấy từ vé đang giữ) |
 | POST | `/api/resale/listings/{id}/buy` | — | **410** (đã bỏ mua một bước, dùng `/hold`) |
 
 `Listing` = `{id (RSL+9 số), slug, title, tier:{id,name,color\|null}, allowPartial, qty (còn bán), soldQty, seats:[{id,row,num}],

@@ -8,7 +8,7 @@ import { api } from './api'
 /** Giữ chỗ: payload như POST /orders nhưng chưa cần buyer / method → hold (có expiresAt, serverNow) */
 export const holdOrder = (payload) => api('/orders/hold', { method: 'POST', body: payload }).then((d) => d.hold)
 
-/** Giữ chỗ mua lại vé của một tin bán lại: choice = { qty } | { seatIds } | {} → hold (kind 'resale', có expiresAt, serverNow) */
+/** Giữ chỗ mua lại vé của một tin bán lại: choice = { qty } | { seatIds } | {}, kèm price đang thấy → hold (kind 'resale', có expiresAt, serverNow) */
 export const holdResale = (listingId, choice = {}) =>
   api(`/resale/listings/${encodeURIComponent(listingId)}/hold`, { method: 'POST', body: choice }).then((d) => d.hold)
 

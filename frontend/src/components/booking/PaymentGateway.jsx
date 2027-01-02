@@ -6,6 +6,7 @@ import { cn } from '@/utils/utils'
 import Button from '@/components/common/Button'
 import { useToast } from '@/components/common/Toast'
 import QrCode from './QrCode'
+import SaveQrImage from './SaveQrImage'
 
 /* ==========================================================================
    Trang thanh toán theo phương thức đã chọn (sau bước "Thanh toán"):
@@ -67,7 +68,7 @@ export function CopyRow({ label, value, copy: raw = value }) {
 }
 
 /** Trang 1 · Mã QR mô phỏng (ví điện tử dùng chung khung, chỉ khác tiêu đề) */
-export function QrPayment({ orderId, amount, wallet = false, busy, onConfirm, onBack }) {
+export function QrPayment({ orderId, amount, expiresAt, wallet = false, busy, onConfirm, onBack }) {
   const { t } = useTranslation()
   const code = String(orderId).replace(/[^0-9A-Za-z]/g, '').toUpperCase()
   const memo = code.startsWith('TN') ? code : `TN${code}` // nội dung chuyển khoản = mã đơn (đã có tiền tố TN)
@@ -87,9 +88,12 @@ export function QrPayment({ orderId, amount, wallet = false, busy, onConfirm, on
       </div>
 
       <div className="grid items-start gap-6 sm:grid-cols-[220px_1fr]">
-        <div className="mx-auto w-[220px] rounded-sm border border-line bg-white p-3">
-          <QrCode value={payload} size={192} className="mx-auto" />
-          <p className="mt-2 text-center text-xs font-semibold tracking-[0.1em] text-ink">{wallet ? t('QUÉT BẰNG VÍ') : 'VIETQR · NAPAS 247'}</p>
+        <div className="mx-auto w-[220px] text-center">
+          <div className="rounded-sm border border-line bg-white p-3">
+            <QrCode value={payload} size={192} className="mx-auto" />
+            <p className="mt-2 text-xs font-semibold tracking-[0.1em] text-ink">{wallet ? t('QUÉT BẰNG VÍ') : 'VIETQR · NAPAS 247'}</p>
+          </div>
+          <SaveQrImage transfer={{ bank: BANK.name, account: BANK.account, holder: BANK.holder, amount, memo, qr: payload }} expiresAt={expiresAt} />
         </div>
         <dl className="rounded-sm border border-line bg-bg px-4">
           <CopyRow label={t('Ngân hàng')} value={BANK.name} />

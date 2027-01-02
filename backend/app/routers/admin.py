@@ -97,6 +97,19 @@ def admin_decide_resale_withdrawal(withdrawal_id: str, body: DecideWithdrawalIn,
     return ctrl.admin_decide_resale_withdrawal(withdrawal_id, body, _admin, db, tasks)
 
 
+@router.get("/admin/refund-requests")
+def admin_refund_requests(status: str = "pending", _admin: User = Depends(ADMIN), db: Session = Depends(get_db)) -> dict:
+    """Yêu cầu hoàn tiền đơn của khách: status = pending | paid | rejected | cancelled | all"""
+    return ctrl.admin_refund_requests(status, _admin, db)
+
+
+@router.post("/admin/refund-requests/{request_id}/decide")
+def admin_decide_refund(request_id: str, body: DecideWithdrawalIn, tasks: BackgroundTasks, _admin: User = Depends(ADMIN),
+                        db: Session = Depends(get_db)) -> dict:
+    """paid: Admin đã chuyển khoản → đơn hoàn, vé hết hiệu lực, chỗ mở bán lại. rejected (kèm lý do): vé dùng lại được"""
+    return ctrl.admin_decide_refund(request_id, body, _admin, db, tasks)
+
+
 @router.get("/admin/bank-transactions")
 def admin_bank_transactions(status: str = "open", page: str = "1", _admin: User = Depends(ADMIN),
                             db: Session = Depends(get_db)) -> dict:

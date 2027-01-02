@@ -79,3 +79,38 @@ test('đổi email thì hỏi mật khẩu hiện tại, không đổi thì khô
   await waitFor(() => expect(updateUser).toHaveBeenCalled())
   expect(api.mock.lastCall[1].body).toMatchObject({ email: 'moi@x.vn', currentPassword: 'matkhau1' })
 })
+
+test('xác minh email: gửi mã, nhập mã, hiện Đã xác minh; đang gõ email khác thì ẩn trạng thái', async () => {
+  await open({ emailVerified: false })
+  const profileApi = api.getMockImplementation()
+  api.mockImplementation(async (path, opts) => {
+    if (path !== '/auth/verify-email') return profileApi(path, opts)
+    if (!opts.body.code) return { codeSent: { email: 'an***@x.vn', expiresIn: 600, resendIn: 30 } }
+    if (opts.body.code !== '123456') throw new Error('Mã xác nhận không đúng, còn 4 lần thử')
+    return { user: { ...user, emailVerified: true } }
+  })
+  const email = screen.getByLabelText('Email')
+  fireEvent.change(email, { target: { value: 'khac@x.vn' } })
+  expect(screen.queryByText('Chưa xác minh')).toBeNull()
+  fireEvent.change(email, { target: { value: 'an@x.vn' } })
+
+  fireEvent.click(screen.getByRole('button', { name: 'Xác minh ngay' }))
+  const code = await screen.findByLabelText('Mã xác nhận')
+  fireEvent.change(code, { target: { value: '000000' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Xác nhận' }))
+  expect(await screen.findByText('Mã xác nhận không đúng, còn 4 lần thử')).toBeInTheDocument()
+  fireEvent.change(code, { target: { value: '123456' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Xác nhận' }))
+  expect(await screen.findByText('Đã xác minh')).toBeInTheDocument()
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+  expect(updateUser).toHaveBeenCalledWith({ ...user, emailVerified: true })
+  expect(api).not.toHaveBeenCalledWith('/auth/profile', expect.objectContaining({ method: 'PATCH' }))
+})
+
+test('chưa gửi được mã: báo lỗi, không mở hộp nhập mã', async () => {
+  await open({ emailVerified: false })
+  api.mockRejectedValue(new Error('Không gửi được email chứa mã xác nhận'))
+  fireEvent.click(screen.getByRole('button', { name: 'Xác minh ngay' }))
+  expect(await screen.findByText('Không gửi được email chứa mã xác nhận')).toBeInTheDocument()
+  expect(screen.queryByRole('dialog')).toBeNull()
+})

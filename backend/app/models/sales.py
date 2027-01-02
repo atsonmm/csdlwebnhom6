@@ -80,7 +80,7 @@ class Order(Base):
                         "AND buyer_phone IS NOT NULL AND method IS NOT NULL)", name="ck_orders_buyer_known"),
         Index("ix_orders_pending_expiry", "expires_at", postgresql_where=text("status = 'pending'")),
         CheckConstraint("refunded_at IS NULL OR status = 'refunded'", name="ck_orders_refunded_at"),
-        CheckConstraint("kind IN ('primary','resale')", name="ck_orders_kind"),
+        CheckConstraint("kind IN ('primary','resale','gift')", name="ck_orders_kind"),
         CheckConstraint("refund_amount IS NULL OR (status = 'refunded' AND refund_amount BETWEEN 0 AND total)",
                         name="ck_orders_refund_amount"),
         CheckConstraint("total = subtotal - discount AND discount >= 0 AND total >= 0", name="ck_orders_total"),
@@ -108,7 +108,7 @@ class Order(Base):
     status: Mapped[str] = mapped_column(String(10), default="paid", server_default="paid")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     refunded_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))  # migration 0006
-    # 0016: primary = mua từ ban tổ chức (tính doanh thu); resale = mua lại từ khách khác (không tính)
+    # 0016: primary = mua từ ban tổ chức (tính doanh thu); resale = mua lại từ khách khác, gift = vé được tặng (0038) (đều không tính)
     kind: Mapped[str] = mapped_column(String(10), default="primary", server_default="primary")
     # 0017: số tiền thực hoàn khi huỷ sự kiện. NULL = hoàn đủ total (đơn hoàn trước 0017 / dữ liệu mẫu).
     # Đơn gốc có vé đã bán lại chỉ được hoàn phần vé người mua còn giữ — người mua lại được hoàn đơn của họ.
@@ -152,4 +152,4 @@ class Ticket(Base):
     price: Mapped[int] = mapped_column(Integer)
     seat_id: Mapped[str | None] = mapped_column(String(30))
     checked_in_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
-    transferred_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))  # 0016: đã bán lại → hết hiệu lực
+    transferred_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))  # 0016: đã bán lại hoặc tặng → hết hiệu lực

@@ -7,6 +7,7 @@ export const mainNav = [
 
 /** Các mục khám phá (hiện trong menu điện thoại) */
 export const moreNav = [
+  { label: 'Mua vé bán lại', href: '/ve-ban-lai' },
   { label: 'Blog', href: '/#blog' },
 ]
 

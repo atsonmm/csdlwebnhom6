@@ -14,7 +14,7 @@ import logging
 import re
 import threading
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta, timezone
 
 from fastapi import HTTPException
@@ -35,6 +35,7 @@ MAX_HISTORY = 6  # số lượt hội thoại trước API nhận từ giao di�
 HISTORY_SENT = 4  # số lượt gần nhất thật sự gửi cho mô hình (lịch sử tính tiền lại ở mỗi lượt gọi)
 MAX_ROUNDS = 3  # số vòng gọi công cụ tối đa cho một câu hỏi
 MAX_TOKENS = 800  # trần token trả về mỗi lượt (gồm cả phần suy nghĩ); câu trả lời thường dưới 300
+MAX_CARDS = 3  # số thẻ sự kiện tối đa dưới một câu trả lời
 LOGIN_HINT = "Bạn cần đăng nhập để xem thông tin này."
 ORDER_CODE = re.compile(r"\btn[a-z0-9]{6,10}\b")  # sau normalize_vi đã là chữ thường
 STATUS_VI = {"paid": "đã thanh toán", "pending": "đang giữ chỗ, chưa thanh toán", "refunded": "đã hoàn tiền",
@@ -114,10 +115,14 @@ def t_upcoming_tickets(db: Session, user: User | None, args: dict) -> dict:
                         key=lambda x: x["start"], default=None)}
 
 
+def _event_row(e) -> dict:
+    return {"slug": e.slug, "title": e.title, "city": e.city, "start": e.start, "min_price": e.min_price}
+
+
 def t_search_events(db: Session, user: User | None, args: dict) -> dict:
     q = str(args.get("query", ""))[:100]
     events = catalog.list_events(db, q=q, limit=5, upcoming=True)
-    return {"events": [{"title": e.title, "city": e.city, "start": _when(e.start), "min_price": e.min_price} for e in events]}
+    return {"events": [_event_row(e) for e in events]}
 
 
 def t_event_availability(db: Session, user: User | None, args: dict) -> dict:
@@ -165,7 +170,7 @@ POLICIES = {
     "limit": f"Mỗi đơn tối đa {MAX_PER_ORDER} vé và chỉ một hạng vé; mỗi tài khoản còn bị giới hạn theo từng hạng vé của từng suất.",
     "resale": f"Có thể đăng bán lại vé chưa dùng khi suất còn ít nhất {RESALE_CUTOFF_HOURS} giờ nữa mới bắt đầu; người bán trả phí "
               f"{RESALE_FEE_PCT}% giá tin; tiền về sau khi sự kiện đã diễn.",
-    "refund": "Nếu Ban tổ chức huỷ sự kiện, đơn đã thanh toán được hoàn tiền đầy đủ. Trường hợp khác xem trang Chính sách của sàn.",
+    "refund": "Nếu Ban tổ chức huỷ sự kiện, đơn đã thanh toán được hoàn tiền đầy đủ. Trường hợp khác (đổi ngày, đổi địa điểm, lỗi thanh toán): vào Vé của tôi, mở Chi tiết đơn và bấm Yêu cầu hoàn tiền trước giờ diễn, sàn sẽ xét duyệt. Không hoàn vì lý do cá nhân.",
 }
 
 
@@ -206,9 +211,18 @@ class Reply:
     text: str
     mode: str  # "ai" | "offline"
     tools: list[str]
+    found: list[dict] = field(default_factory=list)  # sự kiện công cụ search_events đã trả
 
     def json(self) -> dict:
-        return {"reply": self.text, "mode": self.mode, "tools": self.tools}
+        return {"reply": self.text, "mode": self.mode, "tools": self.tools, "events": self._cards()}
+
+    def _cards(self) -> list[dict]:
+        """Thẻ sự kiện dưới câu trả lời: chỉ sự kiện thật từ CSDL và có được nhắc tên trong câu trả lời"""
+        text, seen = self.text.casefold(), {}
+        for e in self.found:
+            if e["title"].casefold() in text:
+                seen[e["slug"]] = {"slug": e["slug"], "title": e["title"], "city": e["city"], "start": e["start"], "minPrice": e["min_price"]}
+        return list(seen.values())[:MAX_CARDS]
 
 
 # ----------------------------------------------------------------------------- chế độ AI
@@ -240,7 +254,7 @@ def _run_tool(db: Session, user: User | None, name: str, args: dict) -> dict:
 CACHE_SECONDS = 600
 CACHE_MAX = 500
 PUBLIC_TOOLS = {"search_events", "event_availability", "policy"}  # kết quả giống nhau với mọi người hỏi
-_cache: dict[str, tuple[float, str, list[str]]] = {}  # câu hỏi → (hết hạn lúc, câu trả lời, công cụ đã dùng)
+_cache: dict[str, tuple[float, str, list[str], list[dict]]] = {}  # câu hỏi → (hết hạn lúc, câu trả lời, công cụ đã dùng, sự kiện tìm được)
 _cache_lock = threading.Lock()
 
 
@@ -248,7 +262,7 @@ def _cache_key(message: str) -> str:
     return " ".join(message.lower().split()).rstrip(" ?!.")
 
 
-def _remember(message: str, history: list[dict], used: list[str], text: str) -> None:
+def _remember(message: str, history: list[dict], used: list[str], text: str, found: list[dict]) -> None:
     """Chỉ nhớ câu hỏi đầu cuộc trò chuyện và chỉ khi mọi công cụ đã dùng đều công khai: không để dữ liệu riêng sang người khác"""
     if history or not set(used) <= PUBLIC_TOOLS:
         return
@@ -257,7 +271,7 @@ def _remember(message: str, history: list[dict], used: list[str], text: str) -> 
         if len(_cache) >= CACHE_MAX:
             for k in [k for k, v in _cache.items() if v[0] <= now] or list(_cache)[:CACHE_MAX // 5]:
                 del _cache[k]
-        _cache[_cache_key(message)] = (now + CACHE_SECONDS, text, list(used))
+        _cache[_cache_key(message)] = (now + CACHE_SECONDS, text, list(used), list(found))
 
 
 def _recall(message: str, history: list[dict]) -> Reply | None:
@@ -265,7 +279,7 @@ def _recall(message: str, history: list[dict]) -> Reply | None:
         return None
     with _cache_lock:
         hit = _cache.get(_cache_key(message))
-    return Reply(hit[1], "ai", list(hit[2])) if hit and hit[0] > time.monotonic() else None
+    return Reply(hit[1], "ai", list(hit[2]), list(hit[3])) if hit and hit[0] > time.monotonic() else None
 
 
 def _ai_allowed() -> bool:
@@ -281,6 +295,7 @@ def _ai_answer(db: Session, user: User | None, message: str, history: list[dict]
     client = _make_client()
     messages = [*history, {"role": "user", "content": message}]
     used: list[str] = []
+    found: list[dict] = []
     for _ in range(MAX_ROUNDS):
         resp = client.messages.create(model=settings.chatbot_model, max_tokens=MAX_TOKENS, system=_system(), tools=TOOLS,
                                       messages=messages, output_config={"effort": "low"})
@@ -292,14 +307,20 @@ def _ai_answer(db: Session, user: User | None, message: str, history: list[dict]
             if resp.stop_reason == "max_tokens" and not text.strip():
                 raise RuntimeError("hết token trước khi có câu trả lời")  # answer() chuyển sang bộ luật
             if resp.stop_reason == "end_turn" and text.strip():
-                _remember(message, history, used, _plain(text))
-            return Reply(_plain(text) or "Mình chưa có câu trả lời phù hợp.", "ai", used)
+                _remember(message, history, used, _plain(text), found)
+            return Reply(_plain(text) or "Mình chưa có câu trả lời phù hợp.", "ai", used, found)
         messages.append({"role": "assistant", "content": resp.content})  # giữ nguyên khối (kể cả thinking)
         results = []
         for c in calls:
             used.append(c.name)
+            out = _run_tool(db, user, c.name, c.input)
+            if c.name == "search_events":
+                rows = out.get("events", [])
+                found += rows
+                if rows:  # bản gọn cho mô hình: bỏ slug, giờ viết ngắn
+                    out = {"events": [{"title": e["title"], "city": e["city"], "start": _when(e["start"]), "min_price": e["min_price"]} for e in rows]}
             results.append({"type": "tool_result", "tool_use_id": c.id,
-                            "content": json.dumps(_run_tool(db, user, c.name, c.input), ensure_ascii=False, default=str, separators=(",", ":"))})
+                            "content": json.dumps(out, ensure_ascii=False, default=str, separators=(",", ":"))})
         messages.append({"role": "user", "content": results})
     return Reply("Mình chưa xử lý xong yêu cầu này, bạn thử hỏi cụ thể hơn nhé.", "ai", used)
 
@@ -315,8 +336,8 @@ def _has(msg: str, *words: str) -> bool:
 
 def _find_events(db: Session, msg: str):
     words = [w for w in re.findall(r"[a-z0-9]+", msg) if w not in _STOP and len(w) > 1]
-    if not words:
-        return []
+    if not words:  # "Có sự kiện nào hay?": hỏi chung thì kể các sự kiện sắp diễn
+        return catalog.list_events(db, limit=5, upcoming=True) if "su kien" in msg else []
     found = catalog.list_events(db, q=" ".join(words), limit=5, upcoming=True)
     for w in sorted(set(words), key=len, reverse=True):
         if found:
@@ -376,7 +397,8 @@ def _offline_answer(db: Session, user: User | None, message: str) -> Reply:
                                                        for t in r["tiers"]) + ".")
     if events:
         used.append("search_events")
-        return done("Mình tìm được: " + "; ".join(f"{e.title} ({e.city}, {e.start[:10]}, từ {_money(e.min_price)})" for e in events[:5]) + ".")
+        text = "Mình tìm được: " + "; ".join(f"{e.title} ({e.city}, {e.start[:10]}, từ {_money(e.min_price)})" for e in events[:5]) + "."
+        return Reply(text, "offline", used, [_event_row(e) for e in events])
     return done("Mình có thể giúp: tra đơn (kèm mã đơn), xem vé sắp diễn, tìm sự kiện, xem còn vé không, chính sách giữ chỗ / hoàn / "
                 "bán lại; Ban tổ chức và Admin hỏi được doanh thu. Bạn hỏi cụ thể hơn nhé.")
 
@@ -417,10 +439,13 @@ def answer(db: Session, user: User | None, message: str, history: list[dict] | N
     message = (message or "").strip()[:MAX_LEN]
     if not message:
         return Reply("Bạn muốn hỏi gì về đơn hàng, vé hoặc sự kiện?", "offline", []).json()
+    quick = _quick_answer(db, user, message)  # cả khi chưa có khoá AI: "xin chào" không bị đem đi tìm sự kiện
+    if quick:
+        return quick.json()
     if _api_key():
         turns = clean_history(history)
         try:
-            ready = _quick_answer(db, user, message) or _recall(message, turns)
+            ready = _recall(message, turns)
             if ready:
                 return ready.json()
             if _ai_allowed():

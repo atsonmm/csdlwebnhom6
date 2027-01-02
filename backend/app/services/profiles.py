@@ -13,7 +13,7 @@ from app.middlewares.ratelimit import LoginLimiter
 from app.models.catalog import Event
 from app.models.money_codes import MoneyCode
 from app.models.sales import Order, Ticket
-from app.models.users import Organizer, User, UserSession
+from app.models.users import Organizer, PasswordReset, User, UserSession
 from app.services import uploads
 from app.services.catalog import _cards, public_events_query
 from app.utils.security import NO_PASSWORD, hash_password, verify_password
@@ -113,6 +113,9 @@ def update_profile(db: Session, user: User, body: Any, limiter: LoginLimiter) ->
             raise HTTPException(400, "Mật khẩu hiện tại không đúng")
         limiter.clear(key)
         db.execute(delete(MoneyCode).where(MoneyCode.user_id == user.id))  # mã đã gửi tới địa chỉ cũ thì bỏ
+        # liên kết đặt lại mật khẩu cũng vậy: dùng nó được tính là đã xác minh email, nên không được mang sang địa chỉ mới
+        db.execute(delete(PasswordReset).where(PasswordReset.user_id == user.id))
+        user.email_verified_at = None
     birth_date = _birth_date(body.birthDate) if "birthDate" in body.model_fields_set else user.birth_date
     gender = _gender(body.gender) if "gender" in body.model_fields_set else user.gender
     user.name, user.email, user.phone, user.birth_date, user.gender = name, email, phone, birth_date, gender

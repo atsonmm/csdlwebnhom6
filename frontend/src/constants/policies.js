@@ -178,7 +178,7 @@ Object.assign(POLICIES, {
   refund: {
     path: '/chinh-sach-doi-tra',
     title: 'Chính sách đổi trả vé',
-    updated: '06/11/2026',
+    updated: '02/01/2027',
     intro: 'Vé sự kiện gắn với một suất diễn, một khu vực hoặc một ghế cụ thể nên không thể bán lại cho người khác sau khi suất diễn đã qua. Vì vậy TicketNow áp dụng chính sách đổi trả dưới đây để cân bằng quyền lợi giữa khán giả và Ban tổ chức.',
     sections: [
       {
@@ -207,9 +207,11 @@ Object.assign(POLICIES, {
       {
         heading: '4. Cách gửi yêu cầu và thời gian hoàn tiền',
         list: [
-          `Gửi email tới ${C.email} với tiêu đề “Hoàn vé – [mã đơn hàng]”, kèm họ tên và số điện thoại đặt vé.`,
+          'Trước giờ diễn: vào “Vé của tôi”, mở “Chi tiết đơn” rồi bấm “Yêu cầu hoàn tiền”. Chọn lý do và nhập tài khoản nhận tiền. Yêu cầu áp dụng cho cả đơn và được theo dõi ngay tại trang đó.',
+          'Trong lúc chờ duyệt, vé của đơn tạm khoá. Bạn có thể rút yêu cầu để dùng vé lại.',
+          `Không gửi được trên web (ví dụ suất đã diễn): gửi email tới ${C.email} với tiêu đề “Hoàn vé – [mã đơn hàng]”, kèm họ tên và số điện thoại đặt vé.`,
           'Vé thuộc đơn hàng được hoàn sẽ bị vô hiệu ngay khi yêu cầu được chấp nhận; mã check-in của các vé đó không còn sử dụng được.',
-          'Tiền được hoàn về đúng phương thức đã thanh toán trong 7–15 ngày làm việc, tuỳ thời gian xử lý của ngân hàng hoặc ví điện tử.',
+          'Tiền được hoàn về tài khoản ngân hàng bạn đã nhập, hoặc phương thức đã thanh toán nếu sự kiện bị huỷ, trong 7–15 ngày làm việc, tuỳ thời gian xử lý của ngân hàng hoặc ví điện tử.',
           'Phí dịch vụ và phí thanh toán được hoàn đầy đủ khi sự kiện bị huỷ; các trường hợp khác hoàn theo thông báo cụ thể.',
         ],
       },

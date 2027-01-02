@@ -7,9 +7,15 @@ from app.config.database import get_db
 from app.controllers import resale_controller as ctrl
 from app.middlewares.auth import require_user
 from app.models.users import User
-from app.schemas.resale import HoldIn, ListingIn, ResaleWithdrawalIn
+from app.schemas.resale import HoldIn, ListingIn, PriceIn, ResaleWithdrawalIn
 
 router = APIRouter(prefix="/resale", tags=["Bán lại vé"])
+
+
+@router.get("/events")
+def events(db: Session = Depends(get_db)) -> dict:
+    """Mọi sự kiện đang có vé bán lại (công khai): số vé, giá thấp nhất, suất gần nhất có vé"""
+    return ctrl.events(db)
 
 
 @router.get("/mine")
@@ -22,6 +28,12 @@ def mine(user: User = Depends(require_user), db: Session = Depends(get_db)) -> d
 def create(body: ListingIn, user: User = Depends(require_user), db: Session = Depends(get_db)) -> dict:
     """Đăng bán {ticketCodes, price, allowPartial}: vé của mình, cùng suất + hạng, giá ≤ giá gốc"""
     return ctrl.create(body, user, db)
+
+
+@router.patch("/listings/{listing_id}")
+def update_price(listing_id: str, body: PriceIn, user: User = Depends(require_user), db: Session = Depends(get_db)) -> dict:
+    """Đổi giá tin đang bán {price} (chỉ người bán): giá ≤ giá gốc; 409 khi đang có người giữ chỗ mua"""
+    return ctrl.update_price(listing_id, body, user, db)
 
 
 @router.delete("/listings/{listing_id}")
@@ -38,7 +50,7 @@ def buy(listing_id: str, user: User = Depends(require_user)) -> dict:
 
 @router.post("/listings/{listing_id}/hold", status_code=201)
 def hold(listing_id: str, body: HoldIn, user: User = Depends(require_user), db: Session = Depends(get_db)) -> dict:
-    """Giữ chỗ mua lại {qty? | seatIds?}: đơn 'pending' kind 'resale' hạn 15 phút, rồi thanh toán bằng /orders/{id}/confirm"""
+    """Giữ chỗ mua lại {qty? | seatIds?, price?}: đơn 'pending' kind 'resale' hạn 15 phút, rồi thanh toán bằng /orders/{id}/confirm"""
     return ctrl.hold(listing_id, body, user, db)
 
 

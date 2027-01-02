@@ -38,6 +38,14 @@ export function useResaleMine(enabled = true) {
     },
     [reload],
   )
+  const changePrice = useCallback(
+    async (id, price) => {
+      const res = await api(`/resale/listings/${encodeURIComponent(id)}`, { method: 'PATCH', body: { price } })
+      reload()
+      return res.listing
+    },
+    [reload],
+  )
   const cancelListing = useCallback(
     async (id) => {
       const res = await api(`/resale/listings/${encodeURIComponent(id)}`, { method: 'DELETE', body: {} })
@@ -46,12 +54,17 @@ export function useResaleMine(enabled = true) {
     },
     [reload],
   )
-  return { data, loading, error, reload, createListing, cancelListing }
+  return { data, loading, error, reload, createListing, changePrice, cancelListing }
 }
 
 /** Trang người bán: GET /resale/earnings → { balance:{held,settled,pending,paid,available}, ledger, withdrawals } */
 export function useResaleEarnings() {
   return useGet('/resale/earnings')
+}
+
+/** Trang Vé đang bán lại: GET /resale/events → { events:[{slug,title,city,venue,posterUrl,bannerUrl,start,startTime,resaleCount,minPrice}] } */
+export function useResaleEvents() {
+  return useGet('/resale/events')
 }
 
 /** Câu query cho GET /events/{slug}/resale: { show, tier, sort, partial } (bỏ giá trị rỗng) */

@@ -1,4 +1,4 @@
-import { CalendarHeart, ChevronRight, Heart, Ticket, UserRound } from 'lucide-react'
+import { CalendarHeart, ChevronRight, Heart, Repeat, Ticket, UserRound } from 'lucide-react'
 import { Link, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import Avatar from '@/components/auth/Avatar'
@@ -9,6 +9,7 @@ import { cn } from '@/utils/utils'
 const MENU = [
   { icon: UserRound, label: 'Cài đặt tài khoản', to: '/tai-khoan', page: 'Thông tin tài khoản' },
   { icon: Ticket, label: 'Đơn hàng của tôi', to: '/ve-cua-toi', page: 'Vé của tôi' },
+  { icon: Repeat, label: 'Bán lại vé', to: '/ban-lai-ve' },
   { icon: Heart, label: 'Đã lưu', to: '/da-luu' },
   { icon: CalendarHeart, label: 'Sự kiện của tôi', to: '/ban-to-chuc?muc=events' },
 ]
@@ -40,7 +41,7 @@ export default function AccountLayout({ title, children }) {
               <p className="truncate font-bold">{user.name}</p>
             </div>
           </div>
-          <nav aria-label={t('Menu tài khoản')} className="mt-4 grid grid-cols-4 gap-1 border-b border-line pb-2 lg:block lg:space-y-1 lg:border-0 lg:pb-0">
+          <nav aria-label={t('Menu tài khoản')} className="mt-4 grid grid-cols-5 gap-0.5 sm:gap-1 border-b border-line pb-2 lg:block lg:space-y-1 lg:border-0 lg:pb-0">
             {MENU.map(({ icon: Icon, label, to, page }) => {
               const active = inside(to)
               return (
@@ -49,7 +50,7 @@ export default function AccountLayout({ title, children }) {
                     to={to}
                     aria-current={to === pathname ? 'page' : active ? 'true' : undefined}
                     className={cn(
-                      'flex h-full min-h-11 flex-col items-center justify-center gap-1 rounded-sm px-1 py-2 text-center text-xs font-semibold leading-tight transition-colors sm:text-sm lg:h-11 lg:flex-row lg:justify-start lg:gap-2.5 lg:px-3 lg:text-left',
+                      'flex h-full min-h-11 flex-col items-center justify-center gap-1 rounded-sm px-0.5 py-2 text-center text-xs font-semibold leading-tight transition-colors sm:text-sm lg:h-11 lg:flex-row lg:justify-start lg:gap-2.5 lg:px-3 lg:text-left',
                       active ? 'bg-accent/10 text-accent' : 'text-ink hover:bg-line/60',
                     )}
                   >

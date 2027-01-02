@@ -2,13 +2,18 @@
 from typing import Literal
 from sqlalchemy.orm import Session
 from app.middlewares.errors import not_found
-from app.schemas.catalog import Availability, CategoryList, CouponOut, EventDetail, EventList, HomeOut
+from app.schemas.catalog import Availability, CategoryList, CouponList, CouponOut, EventDetail, EventList, HomeOut
 from app.services import catalog as svc
 
 
 def categories(db: Session) -> CategoryList:
     # GET /categories
     return CategoryList(categories=svc.list_categories(db))
+
+
+def coupons(db: Session) -> CouponList:
+    # GET /coupons
+    return CouponList(coupons=svc.list_coupons(db))
 
 
 def coupon(code: str, db: Session) -> CouponOut:

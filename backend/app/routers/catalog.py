@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 from app.config.database import get_db
 from app.middlewares.auth import current_user
 from app.models.users import User
-from app.schemas.catalog import Availability, CategoryList, CouponOut, EventDetail, EventList, HomeOut
+from app.schemas.catalog import Availability, CategoryList, CouponList, CouponOut, EventDetail, EventList, HomeOut
 from app.controllers import catalog_controller as ctrl
 
 router = APIRouter(tags=["Danh mục"])
@@ -15,6 +15,12 @@ router = APIRouter(tags=["Danh mục"])
 @router.get("/categories", response_model=CategoryList, response_model_by_alias=True)
 def categories(db: Session = Depends(get_db)) -> CategoryList:
     return ctrl.categories(db)
+
+
+@router.get("/coupons", response_model=CouponList, response_model_by_alias=True)
+def coupons(db: Session = Depends(get_db)) -> CouponList:
+    """Các mã giảm giá đang bật để khách chọn ở bước Thanh toán"""
+    return ctrl.coupons(db)
 
 
 @router.get("/coupons/{code}", response_model=CouponOut, response_model_by_alias=True)

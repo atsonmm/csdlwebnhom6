@@ -5,7 +5,7 @@ import Button from '@/components/common/Button'
 import { useEscapeKey, useLockBodyScroll } from '@/hooks'
 
 /**
- * Hộp gửi biểu mẫu về một sự kiện (hỏi Ban tổ chức, báo cáo). onSubmit ném lỗi → hiện câu lỗi, giữ nguyên nội dung đã nhập;
+ * Hộp gửi biểu mẫu về một sự kiện (hỏi Ban tổ chức, báo cáo, gửi lại vé). onSubmit ném lỗi → hiện câu lỗi, giữ nguyên nội dung đã nhập;
  * xong thì tự đóng. Đang gửi thì không đóng được.
  */
 export default function EventFormDialog({ title, event, ready, submitLabel, onSubmit, onClose, children }) {
@@ -45,7 +45,7 @@ export default function EventFormDialog({ title, event, ready, submitLabel, onSu
           </button>
         </div>
         <p className="text-sm text-muted">
-          {event.organizer.name} · <b className="text-ink">{event.title}</b>
+          {event.organizer && `${event.organizer.name} · `}<b className="text-ink">{event.title}</b>
         </p>
         {children}
         {error && (

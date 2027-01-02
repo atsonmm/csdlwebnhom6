@@ -1,6 +1,6 @@
 import { afterEach, expect, test, vi } from 'vitest'
 import { customerOrder } from '@/test/customerOrder'
-import { downloadTicketImage, drawTicket, savableTickets, wrapText } from './ticketImage'
+import { downloadTicketImage, drawTicket, savableTickets, savePaymentImage, wrapText } from './ticketImage'
 
 const t = (s) => s
 const k = customerOrder().tickets[0]
@@ -48,4 +48,31 @@ test('saves a PNG named after the ticket code; no picture → error', async () =
   expect(saved).toEqual([`ve-${k.code}.png`, 'blob:ve'])
   toBlob.mockImplementation((cb) => cb(null))
   await expect(downloadTicketImage(customerOrder(), k, t)).rejects.toThrow()
+})
+
+test('payment QR: downloaded normally, shared to the photo library on iPhone', async () => {
+  const ctx = fakeCtx()
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(ctx)
+  vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation((cb) => cb(new Blob(['x'])))
+  URL.createObjectURL = vi.fn(() => 'blob:qr')
+  URL.revokeObjectURL = vi.fn()
+  const saved = []
+  vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function click() {
+    saved.push(this.download)
+  })
+  const info = { memo: 'TN1', title: 'Chuyển khoản', rows: [['Số tiền', '5.000 ₫'], ['Nội dung', 'TN1']], qr: '000201', foot: 'Chuyển một lần' }
+  expect(await savePaymentImage(info)).toBe(true)
+  expect(saved).toEqual(['thanh-toan-TN1.png'])
+  const written = ctx.fillText.mock.calls.map((c) => c[0])
+  for (const s of ['Chuyển khoản', '5.000 ₫', 'TN1', 'Chuyển một lần']) expect(written).toContain(s)
+  expect(written).not.toContain('000201') // nội dung mã QR chỉ nằm trong hình
+
+  const share = vi.fn().mockResolvedValue()
+  vi.stubGlobal('navigator', { userAgent: 'iPhone', canShare: () => true, share })
+  expect(await savePaymentImage(info)).toBe(true)
+  expect(share.mock.calls[0][0].files[0].name).toBe('thanh-toan-TN1.png')
+  share.mockRejectedValue(Object.assign(new Error('x'), { name: 'AbortError' }))
+  expect(await savePaymentImage(info)).toBe(false) // khách đóng bảng chia sẻ: không phải lỗi
+  expect(saved).toHaveLength(1)
+  vi.unstubAllGlobals()
 })

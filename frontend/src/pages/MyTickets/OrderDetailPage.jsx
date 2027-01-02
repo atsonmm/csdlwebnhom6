@@ -1,6 +1,7 @@
 import { Printer } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import RefundOrder from '@/components/booking/RefundOrder'
 import Button from '@/components/common/Button'
 import { Stamp } from '@/components/common/widgets'
 import { PAYMENT_METHOD_LABEL } from '@/constants/rules'
@@ -118,7 +119,7 @@ function Invoice({ order }) {
           ]}
         />
         <Info
-          title={t('Người mua')}
+          title={order.kind === 'gift' ? t('Người nhận') : t('Người mua')}
           rows={[
             [t('Họ và tên'), order.buyer.name],
             ['Email', order.buyer.email],
@@ -129,8 +130,9 @@ function Invoice({ order }) {
           title={t('Thanh toán')}
           rows={[
             [t('Đặt lúc'), fullTime(order.createdAt)],
-            [t('Hình thức'), t(PAYMENT_METHOD_LABEL[order.method])],
-            [t('Loại đơn'), order.kind === 'resale' && t('Mua lại từ khách khác')],
+            [t('Hình thức'), order.kind !== 'gift' && t(PAYMENT_METHOD_LABEL[order.method])],
+            [t('Loại đơn'), order.kind === 'resale' ? t('Mua lại từ khách khác') : order.kind === 'gift' && t('Vé được tặng')],
+            [t('Người tặng'), order.giftFrom],
             [t('Hoàn tiền lúc'), order.refundedAt && fullTime(order.refundedAt)],
             [t('Lý do huỷ'), order.status !== 'paid' && order.cancelReason],
           ]}
@@ -155,7 +157,12 @@ export default function OrderDetailPage() {
       title={t('Đơn hàng {{id}}', { id: orderId })}
       action={() => <Button variant="light" onClick={() => window.print()}><Printer aria-hidden className="size-4" /> {t('In hoá đơn')}</Button>}
     >
-      {(order) => <Invoice order={order} />}
+      {(order) => (
+        <>
+          <RefundOrder order={order} />
+          <Invoice order={order} />
+        </>
+      )}
     </OrderGate>
   )
 }

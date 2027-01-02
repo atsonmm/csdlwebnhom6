@@ -184,3 +184,53 @@ test('cancel dialog warns when buyers are holding tickets of the listing', async
   await userEvent.click(screen.getByRole('button', { name: 'Gỡ tin RSL123456789' }))
   expect(screen.getByRole('alert')).toHaveTextContent('Đang có 2 vé được người mua giữ chỗ')
 })
+
+const openFrom = (ticket) => renderPage(<SellerResalePage />, { path: '/ban-lai-ve', route: { pathname: '/ban-lai-ve', state: { ticket } } })
+
+test('coming from a ticket: that ticket is already picked, nothing is posted yet', async () => {
+  openFrom('BBBB-2222')
+  const form = await screen.findByRole('form', { name: 'Đăng bán Vé thường · Đêm Nhạc' })
+  expect(within(form).getByRole('checkbox', { name: 'Chọn vé 1' })).not.toBeChecked()
+  expect(within(form).getByRole('checkbox', { name: 'Chọn vé 2' })).toBeChecked()
+  expect(within(form).getByRole('button', { name: 'Đăng bán 1 vé' })).toBeEnabled()
+  expect(screen.queryByRole('alert')).toBeNull()
+  expect(api.mock.calls.some(([p]) => p === '/resale/listings')).toBe(false)
+})
+
+test('coming from a ticket that can no longer be sold says so', async () => {
+  openFrom('ZZZZ-9999')
+  expect(await screen.findByRole('alert')).toHaveTextContent('hiện không bán lại được')
+})
+
+test('change the price of a live listing: checks it, shows what the seller gets, keeps the dialog on a server error', async () => {
+  renderPage(<SellerResalePage />)
+  await userEvent.click(await screen.findByRole('button', { name: 'Sửa giá tin RSL123456789' }))
+  const dialog = screen.getByRole('dialog', { name: 'Sửa giá' })
+  const input = within(dialog).getByLabelText('Giá mới mỗi vé')
+  const save = within(dialog).getByRole('button', { name: 'Lưu giá mới' })
+  expect(save).toBeDisabled() // chưa đổi gì
+  await userEvent.clear(input)
+  await userEvent.type(input, '950000')
+  expect(dialog).toHaveTextContent('không được cao hơn giá gốc')
+  expect(save).toBeDisabled()
+  await userEvent.clear(input)
+  await userEvent.type(input, '700000')
+  expect(dialog).toHaveTextContent(/Bạn nhận được mỗi vé: 700\.000/)
+
+  postResult = () => { throw new Error('Đang có người giữ chỗ') }
+  await userEvent.click(save)
+  expect(await within(dialog).findByRole('alert')).toHaveTextContent('Đang có người giữ chỗ')
+  postResult = () => ({ listing: { ...LISTING, price: 700000 } })
+  await userEvent.click(save)
+  await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+  expect(api).toHaveBeenCalledWith('/resale/listings/RSL123456789', { method: 'PATCH', body: { price: 700000 } })
+  expect(await screen.findByText('Đã đổi giá tin')).toBeInTheDocument()
+})
+
+test('sits in the account frame: the left menu stays and marks "Bán lại vé"', async () => {
+  renderPage(<SellerResalePage />, { path: '/ban-lai-ve', route: '/ban-lai-ve' })
+  const menu = await screen.findByRole('navigation', { name: 'Menu tài khoản' })
+  expect(within(menu).getByRole('link', { name: 'Bán lại vé' })).toHaveAttribute('aria-current', 'page')
+  expect(within(menu).getByRole('link', { name: 'Đơn hàng của tôi' })).not.toHaveAttribute('aria-current')
+  expect(screen.getAllByRole('heading', { level: 1 }).map((h) => h.textContent)).toEqual(['Bán lại vé'])
+})

@@ -90,7 +90,7 @@ test('partial buy of a standing listing holds the tickets and enters the normal 
   expect(within(dialog).getByText('4.400.000 ₫')).toBeInTheDocument()
   await userEvent.click(within(dialog).getByRole('button', { name: 'Bớt 1 vé GA Trái (Standing)' }))
   await userEvent.click(within(dialog).getByRole('button', { name: /^Tiếp tục/ }))
-  await waitFor(() => expect(api).toHaveBeenCalledWith('/resale/listings/RSL000000001/hold', { method: 'POST', body: { qty: 1 } }))
+  await waitFor(() => expect(api).toHaveBeenCalledWith('/resale/listings/RSL000000001/hold', { method: 'POST', body: { qty: 1, price: 2200000 } }))
   expect(await screen.findByText('TRANG CAU HOI')).toBeInTheDocument() // /dat-ve/:orderId/cau-hoi như đặt vé thường
   expect(window.sessionStorage.getItem('tn:pick:TNHOLD0001')).toBe('/su-kien/dem-nhac/ban-lai') // hết giờ → về danh sách bán lại
 })
@@ -101,7 +101,7 @@ test('seated listing: pick seats by seat id (never by ticket code)', async () =>
   const dialog = screen.getByRole('dialog', { name: 'Mua tin RSL000000002' })
   await userEvent.click(within(dialog).getByRole('checkbox', { name: 'Ghế A-1' }))
   await userEvent.click(within(dialog).getByRole('button', { name: /^Tiếp tục/ }))
-  await waitFor(() => expect(api).toHaveBeenCalledWith('/resale/listings/RSL000000002/hold', { method: 'POST', body: { seatIds: ['s1'] } }))
+  await waitFor(() => expect(api).toHaveBeenCalledWith('/resale/listings/RSL000000002/hold', { method: 'POST', body: { seatIds: ['s1'], price: 900000 } }))
 })
 
 test('whole-listing buy has no quantity choice; a failed hold (409) shows the message and reloads the list', async () => {
@@ -158,4 +158,13 @@ test('with no listings and no filter the page does not blame the filter', async 
   expect(await screen.findByText('Hiện chưa ai bán lại vé của sự kiện này.')).toBeInTheDocument()
   await userEvent.click(screen.getByRole('checkbox', { name: 'Chỉ tin cho mua lẻ' }))
   expect(await screen.findByText('Chưa có vé bán lại phù hợp.')).toBeInTheDocument()
+})
+
+test('breadcrumb leads to home, all resale tickets and the event', async () => {
+  open()
+  const nav = await screen.findByRole('navigation', { name: 'Breadcrumb' })
+  expect(within(nav).getAllByRole('link').map((a) => [a.textContent, a.getAttribute('href')])).toEqual([
+    ['Trang chủ', '/'], ['Vé đang bán lại', '/ve-ban-lai'], ['Đêm Nhạc', '/su-kien/dem-nhac'],
+  ])
+  expect(within(nav).getByText('Vé bán lại')).toHaveAttribute('aria-current', 'page')
 })
