@@ -53,25 +53,25 @@ def test_reset_token_stored_hashed_and_expires_in_15_minutes(c, registered, auth
 
 
 def test_reset_changes_password_and_logs_in(c, registered):
-    r = c.post(RESET, json={"token": reset_token(c), "password": "matkhaumoi"})
+    r = c.post(RESET, json={"token": reset_token(c), "password": "Mat-khau-moi-1"})
     assert r.status_code == 200 and r.json()["user"]["email"] == "an@x.vn"
     assert c.get("/api/auth/me").json()["user"]["email"] == "an@x.vn"
     other = TestClient(app)
-    assert other.post(LOGIN, json={"identifier": "an@x.vn", "password": "ve-thu-01"}).status_code == 401
-    assert other.post(LOGIN, json={"identifier": "an@x.vn", "password": "matkhaumoi"}).status_code == 200
+    assert other.post(LOGIN, json={"identifier": "an@x.vn", "password": "Ve-thu-01"}).status_code == 401
+    assert other.post(LOGIN, json={"identifier": "an@x.vn", "password": "Mat-khau-moi-1"}).status_code == 200
 
 
 def test_reset_invalidates_other_sessions(c, registered):
     other = TestClient(app)
-    other.post(LOGIN, json={"identifier": "an@x.vn", "password": "ve-thu-01"})
+    other.post(LOGIN, json={"identifier": "an@x.vn", "password": "Ve-thu-01"})
     assert other.get("/api/auth/me").json()["user"] is not None
-    c.post(RESET, json={"token": reset_token(c), "password": "matkhaumoi"})
+    c.post(RESET, json={"token": reset_token(c), "password": "Mat-khau-moi-1"})
     assert other.get("/api/auth/me").json() == {"user": None}
 
 
 def test_reset_token_single_use(c, registered):
     token = reset_token(c)
-    assert c.post(RESET, json={"token": token, "password": "matkhaumoi"}).status_code == 200
+    assert c.post(RESET, json={"token": token, "password": "Mat-khau-moi-1"}).status_code == 200
     r = c.post(RESET, json={"token": token, "password": "matkhaukhac"})
     assert r.status_code == 400 and r.json() == EXPIRED
 
@@ -81,21 +81,22 @@ def test_reset_token_expired(c, registered, auth_db):
     auth_db.execute(update(PasswordReset).where(PasswordReset.token_hash == sha256_hex(token))
                     .values(expires_at=datetime.now(timezone.utc) - timedelta(seconds=1)))
     auth_db.commit()
-    r = c.post(RESET, json={"token": token, "password": "matkhaumoi"})
+    r = c.post(RESET, json={"token": token, "password": "Mat-khau-moi-1"})
     assert r.status_code == 400 and r.json() == EXPIRED
 
 
 @pytest.mark.parametrize("token", ["", "khong-hop-le", None, 123])
 def test_reset_invalid_token(c, token):
-    r = c.post(RESET, json={"token": token, "password": "matkhaumoi"})
+    r = c.post(RESET, json={"token": token, "password": "Mat-khau-moi-1"})
     assert r.status_code == 400 and r.json() == EXPIRED
 
 
 def test_reset_short_password_400_and_token_still_usable(c, registered):
     token = reset_token(c)
-    r = c.post(RESET, json={"token": token, "password": "123"})
-    assert r.status_code == 400 and r.json() == {"error": "Mật khẩu tối thiểu 8 ký tự"}
-    assert c.post(RESET, json={"token": token, "password": "matkhaumoi"}).status_code == 200
+    for weak, error in (("123", "Mật khẩu tối thiểu 8 ký tự"), ("matkhaumoi", "Mật khẩu cần có ít nhất 1 chữ in hoa, 1 chữ số, 1 ký tự đặc biệt")):
+        r = c.post(RESET, json={"token": token, "password": weak})
+        assert r.status_code == 400 and r.json() == {"error": error}
+    assert c.post(RESET, json={"token": token, "password": "Mat-khau-moi-1"}).status_code == 200
 
 
 def test_parallel_resets_with_same_token_only_one_succeeds(c, registered):
@@ -105,7 +106,7 @@ def test_parallel_resets_with_same_token_only_one_succeeds(c, registered):
     token = reset_token(c)
 
     def attempt(i: int) -> int:
-        return TestClient(app).post(RESET, json={"token": token, "password": f"matkhau-moi-{i}"}).status_code
+        return TestClient(app).post(RESET, json={"token": token, "password": "Mat-khau-moi-1"}).status_code
 
     with ThreadPoolExecutor(max_workers=6) as pool:
         codes = list(pool.map(attempt, range(6)))

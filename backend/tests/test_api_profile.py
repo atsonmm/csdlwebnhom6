@@ -22,7 +22,7 @@ def me(c, tmp_path, monkeypatch):
 
 def save(c, **over):
     if "email" in over:
-        over = {"currentPassword": "ve-thu-01"} | over
+        over = {"currentPassword": "Ve-thu-01"} | over
     return c.patch("/api/auth/profile", json=BASE | over)
 
 

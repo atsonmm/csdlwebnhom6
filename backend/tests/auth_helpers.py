@@ -10,7 +10,7 @@ REGISTER = "/api/auth/register"
 CODE = "246810"
 
 
-def sign_up(client, identifier="an@x.vn", name="An", password="ve-thu-01", **extra):
+def sign_up(client, identifier="an@x.vn", name="An", password="Ve-thu-01", **extra):
     """→ response của bước tạo tài khoản. Bước xin mã luôn chạy ở chế độ dev nếu test chưa bật SMTP"""
     body = {"name": name, "identifier": identifier, "password": password, **extra}
     with patch.object(signup_codes, "new_code", return_value=CODE):

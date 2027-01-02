@@ -14,7 +14,7 @@ from app.models.users import User
 from app.utils.security import hash_password
 
 LEGACY = load_json(Path(__file__).resolve().parent / "fixtures/legacy_events.json")
-PASSWORD = "ve-thu-01"
+PASSWORD = "Ve-thu-01"
 _PW_HASH = hash_password(PASSWORD)
 _seq = itertools.count(1)
 

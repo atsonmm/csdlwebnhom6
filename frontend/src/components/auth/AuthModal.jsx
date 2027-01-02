@@ -7,7 +7,7 @@ import { cn } from '@/utils/utils'
 import { personError } from '@/utils/validators'
 import { useToast } from '@/components/common/Toast'
 import { CodeStep, useMoneyCode } from '@/components/common/MoneyCode'
-import { PasswordStrength, SubmitButton, TextField, validateIdentifier, validateNewEmail, validatePassword } from './fields'
+import { PasswordRules, SubmitButton, TextField, validateIdentifier, validateNewEmail, validatePassword } from './fields'
 import GoogleSignIn from './GoogleSignIn'
 import { SpamHint } from './MailNotice'
 import { useTranslation } from 'react-i18next'
@@ -291,8 +291,8 @@ function RegisterForm({ onViewChange, onSuccess, onPolicy }) {
           onBlur={blur('id')}
           error={touched.id && errors.id}
         />
-        <TextField label={tr('Mật khẩu (tối thiểu 8 ký tự)')} type="password" autoComplete="new-password" value={form.password} onChange={set('password')} onBlur={blur('password')} error={touched.password && errors.password} />
-        <PasswordStrength value={form.password} />
+        <TextField label={tr('Mật khẩu')} type="password" autoComplete="new-password" value={form.password} onChange={set('password')} onBlur={blur('password')} error={touched.password && errors.password} />
+        <PasswordRules value={form.password} />
         <TextField label={tr('Nhập lại mật khẩu')} type="password" autoComplete="new-password" value={form.confirm} onChange={set('confirm')} onBlur={blur('confirm')} error={touched.confirm && errors.confirm} />
 
         <label className="flex cursor-pointer items-start gap-2.5 text-sm">
@@ -418,7 +418,7 @@ function ResetForm({ token, onViewChange, onSuccess }) {
     <form onSubmit={submit} noValidate className="space-y-4">
       <FormError message={error} />
       <TextField label={tr('Mật khẩu mới')} type="password" autoComplete="new-password" autoFocus value={form.password} onChange={(e) => { setForm((f) => ({ ...f, password: e.target.value })); setError('') }} error={touched && errors.password} />
-      <PasswordStrength value={form.password} />
+      <PasswordRules value={form.password} />
       <TextField label={tr('Nhập lại mật khẩu mới')} type="password" autoComplete="new-password" value={form.confirm} onChange={(e) => setForm((f) => ({ ...f, confirm: e.target.value }))} error={touched && errors.confirm} />
       <SubmitButton disabled={!form.password || !form.confirm} loading={loading}>
         {loading ? tr('Đang lưu…') : tr('Lưu mật khẩu mới')}

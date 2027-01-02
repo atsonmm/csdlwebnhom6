@@ -28,8 +28,8 @@ const type = (label, value) => fireEvent.change(screen.getByLabelText(label), { 
 function fill(email = 'An@x.vn') {
   type(/^Họ và tên/, 'An Nguyễn')
   type(/^Email/, email)
-  type(/^Mật khẩu \(tối thiểu/, 'matkhau1')
-  type(/^Nhập lại mật khẩu/, 'matkhau1')
+  type('Mật khẩu', 'Matkhau-1')
+  type(/^Nhập lại mật khẩu/, 'Matkhau-1')
   if (!screen.getByRole('checkbox').checked) fireEvent.click(screen.getByRole('checkbox'))
   fireEvent.click(screen.getByRole('button', { name: 'Tạo tài khoản' }))
 }
@@ -40,7 +40,7 @@ test('phải nhập đúng mã gửi tới email mới tạo được tài kho�
   start(SENT, reply(400, { error: 'Mã xác nhận không đúng, còn 4 lần thử' }), reply(201, { user: { id: 1, name: 'An', email: 'an@x.vn' }, mailed: false }))
   fill()
   const code = await screen.findByLabelText(/^Mã xác nhận/)
-  expect(calls[0]).toEqual({ name: 'An Nguyễn', identifier: 'an@x.vn', password: 'matkhau1' })
+  expect(calls[0]).toEqual({ name: 'An Nguyễn', identifier: 'an@x.vn', password: 'Matkhau-1' })
   const confirm = screen.getByRole('button', { name: 'Xác nhận và tạo tài khoản' })
   expect(confirm).toBeDisabled()
   fireEvent.change(code, { target: { value: '11a1111' } })
@@ -71,4 +71,17 @@ test('email đã đăng ký: ở lại form và hiện lý do', async () => {
 test('quy tắc email khớp máy chủ', () => {
   for (const good of ['a@x.vn', 'nguyen.van-a_1+ve@x.vn', '21000001@hus.edu.vn', ' a@mail-1.x.com.vn ']) expect(validateNewEmail(good)).toBe('')
   for (const bad of ['', 'a..b@x.vn', '.a@x.vn', 'a@-x.vn', 'a@x.123', 'ă@x.vn', '😀@x.vn', 'a@x.v']) expect(validateNewEmail(bad)).not.toBe('')
+})
+
+test('mật khẩu thiếu chữ hoa, số hoặc ký tự đặc biệt thì báo ngay, không gửi đi', async () => {
+  start(SENT)
+  fill()
+  await screen.findByLabelText(/^Mã xác nhận/)
+  fireEvent.click(screen.getByRole('button', { name: 'Sửa thông tin đăng ký' }))
+  type('Mật khẩu', 'matkhau1')
+  type(/^Nhập lại mật khẩu/, 'matkhau1')
+  fireEvent.click(screen.getByRole('button', { name: 'Tạo tài khoản' }))
+  expect(screen.getByLabelText('Mật khẩu')).toHaveAccessibleDescription('Mật khẩu chưa đủ các yêu cầu bên dưới')
+  expect(screen.getByRole('list', { name: 'Yêu cầu mật khẩu' })).toHaveTextContent('đã đạt')
+  expect(calls).toHaveLength(1)
 })

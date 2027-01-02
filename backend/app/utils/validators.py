@@ -82,13 +82,12 @@ def check_password(pw: str) -> None:
 
 
 def check_new_password(pw: str) -> None:
-    """Đổi mật khẩu: thêm chữ hoa, số, ký tự đặc biệt. Cùng quy tắc với PASSWORD_RULES ở frontend/src/components/auth/fields.jsx"""
-    if len(pw) >= PASSWORD_MIN:
-        missing = [name for name, ok in (
-            ("1 chữ in hoa", any(c.isupper() for c in pw)),
-            ("1 chữ số", any(c in "0123456789" for c in pw)),
-            ("1 ký tự đặc biệt", any(not c.isalnum() and not c.isspace() for c in pw)),
-        ) if not ok]
-        if missing:
-            raise HTTPException(400, f"Mật khẩu mới cần có ít nhất {', '.join(missing)}")
+    """Đăng ký, đặt lại, đổi mật khẩu: thêm chữ hoa, số, ký tự đặc biệt. Cùng quy tắc với PASSWORD_RULES ở frontend/src/components/auth/fields.jsx"""
     check_password(pw)
+    missing = [name for name, ok in (
+        ("1 chữ in hoa", any(c.isupper() for c in pw)),
+        ("1 chữ số", any(c in "0123456789" for c in pw)),
+        ("1 ký tự đặc biệt", any(not c.isalnum() and not c.isspace() for c in pw)),
+    ) if not ok]
+    if missing:
+        raise HTTPException(400, f"Mật khẩu cần có ít nhất {', '.join(missing)}")

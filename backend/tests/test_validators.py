@@ -36,10 +36,11 @@ def test_check_password_accepts_8_to_128():
 
 
 @pytest.mark.parametrize("pw,msg", [
-    ("080223120605", "Mật khẩu mới cần có ít nhất 1 chữ in hoa, 1 ký tự đặc biệt"),
-    ("ve-thu-01", "Mật khẩu mới cần có ít nhất 1 chữ in hoa"),
-    ("Ve-thu-mot", "Mật khẩu mới cần có ít nhất 1 chữ số"),
-    ("Vethu2027", "Mật khẩu mới cần có ít nhất 1 ký tự đặc biệt"),
+    ("080223120605", "Mật khẩu này quá phổ biến, dễ bị đoán. Hãy chọn mật khẩu khác"),
+    ("vethu2027", "Mật khẩu cần có ít nhất 1 chữ in hoa, 1 ký tự đặc biệt"),
+    ("ve-thu-01", "Mật khẩu cần có ít nhất 1 chữ in hoa"),
+    ("Ve-thu-mot", "Mật khẩu cần có ít nhất 1 chữ số"),
+    ("Vethu2027", "Mật khẩu cần có ít nhất 1 ký tự đặc biệt"),
     ("Ve-1", "Mật khẩu tối thiểu 8 ký tự"),
     ("Password1!", "Mật khẩu này quá phổ biến, dễ bị đoán. Hãy chọn mật khẩu khác"),
 ])

@@ -13,7 +13,7 @@ from app.models.users import PasswordReset, User, UserSession
 from app.middlewares.ratelimit import LoginLimiter
 from app.services import google_auth, mailer, notify, signup_codes, totp
 from app.utils.security import NO_PASSWORD, hash_password, verify_password
-from app.utils.validators import as_str, check_password, is_phone, new_email, parse_identifier, person_error, person_name, raw_str
+from app.utils.validators import as_str, check_new_password, is_phone, new_email, parse_identifier, person_error, person_name, raw_str
 from app.schemas.auth import RegisterIn, LoginIn, GoogleIn, ForgotIn, ResetIn
 
 
@@ -60,7 +60,7 @@ def register(body: RegisterIn, response: Response, db: Session, tasks: Backgroun
     if email is None:
         raise HTTPException(400, NEED_EMAIL if is_phone(body.identifier) else BAD_EMAIL)
     password = raw_str(body.password)
-    check_password(password)
+    check_new_password(password)
     if find_user(db, {"email": email}):
         raise HTTPException(409, DUP_EMAIL)
     code = "".join(as_str(body.code).split())
@@ -247,7 +247,7 @@ def reset(body: ResetIn, response: Response, db: Session, tasks: BackgroundTasks
     if row is None or row.used or row.expires_at <= now:
         raise HTTPException(400, RESET_INVALID)
     password = raw_str(body.password)
-    check_password(password)  # mật khẩu sai quy tắc → token vẫn còn dùng được
+    check_new_password(password)  # mật khẩu sai quy tắc → token vẫn còn dùng được
 
     # Giành token NGUYÊN TỬ: chỉ một yêu cầu đổi được used false → true,
     # các yêu cầu song song khác nhận None → 400 (liên kết chỉ dùng 1 lần)
