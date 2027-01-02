@@ -60,6 +60,26 @@ Yêu cầu đặt lại mật khẩu.
 | `expires_at` | timestamptz | có |  | Hạn dùng liên kết. |
 | `used` | boolean | có |  | Đã dùng hay chưa. Mỗi liên kết dùng một lần. |
 
+### `notifications`
+
+Thông báo trên web của từng tài khoản (chuông thông báo).
+
+| Cột | Kiểu | Bắt buộc | Khoá | Ý nghĩa |
+|---|---|---|---|---|
+| `id` | integer | có | PK | Mã thông báo. |
+| `user_id` | integer | có | FK → `users` | Người nhận. |
+| `title` | text | có |  | Tiêu đề. |
+| `body` | text | có |  | Nội dung. |
+| `link` | text | có |  | Đường dẫn trang mở ra khi bấm vào. |
+| `dedup_key` | varchar(60) |  |  | Khoá chống gửi trùng. |
+| `created_at` | timestamptz | có |  | Lúc tạo. |
+| `read_at` | timestamptz |  |  | Lúc đọc. Trống là chưa đọc. |
+
+Quy tắc đáng chú ý:
+
+- Một tài khoản không nhận hai thông báo cùng `dedup_key`.
+- Thông báo quá 90 ngày được tự xoá.
+
 ## Ban tổ chức
 
 ### `organizers`
