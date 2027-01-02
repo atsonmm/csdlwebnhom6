@@ -702,6 +702,22 @@ Quy tắc đáng chú ý:
 - Mỗi đơn mua lại chỉ có một dòng.
 - `net = gross - fee`.
 
+### `seller_payout_accounts`
+
+Tài khoản ngân hàng nhận tiền bán lại vé, lưu một lần cho mỗi người bán.
+
+| Cột | Kiểu | Bắt buộc | Khoá | Ý nghĩa |
+|---|---|---|---|---|
+| `user_id` | integer | có | PK; FK → `users` | Người bán. |
+| `bank_name` | text | có |  | Tên ngân hàng. |
+| `bank_account_number` | text | có |  | Số tài khoản, 6 đến 20 chữ số. |
+| `bank_account_holder` | text | có |  | Tên chủ tài khoản. |
+| `updated_at` | timestamptz | có |  | Lần lưu gần nhất. |
+
+Quy tắc đáng chú ý:
+
+- Yêu cầu rút tiền chụp lại tài khoản lúc gửi, nên đổi tài khoản không làm đổi yêu cầu cũ.
+
 ### `resale_withdrawals`
 
 Yêu cầu rút tiền bán lại của khách.
