@@ -30,12 +30,14 @@ Mọi tài khoản: khách, Ban tổ chức và quản trị.
 | `totp_secret` | varchar(64) |  |  | Khoá xác thực 2 lớp của Quản trị. |
 | `totp_enabled_at` | timestamptz |  |  | Lúc bật xác thực 2 lớp. Trống là chưa bật, kể cả khi đã có khoá (đang cài dở). |
 | `totp_last_step` | bigint |  |  | Nhịp 30 giây của mã dùng gần nhất, để một mã không dùng được hai lần. |
+| `email_verified_at` | timestamptz |  |  | Lúc xác minh email. Trống là chưa xác minh. |
 
 Quy tắc đáng chú ý:
 
 - Phải có ít nhất email hoặc số điện thoại.
 - Chỉ được ghi lý do khoá khi tài khoản đang bị khoá.
 - Bật xác thực 2 lớp thì phải có khoá.
+- Chỉ tài khoản có email mới có thời điểm xác minh.
 
 ### `sessions`
 
@@ -144,12 +146,12 @@ Quy tắc đáng chú ý:
 
 ### `money_codes`
 
-Mã xác nhận gửi qua email trước khi thao tác với tiền.
+Mã xác nhận gửi qua email trước khi thao tác với tiền, hoặc để xác minh email.
 
 | Cột | Kiểu | Bắt buộc | Khoá | Ý nghĩa |
 |---|---|---|---|---|
 | `user_id` | integer | có | PK; FK → `users` | Người xin mã. |
-| `purpose` | varchar(20) | có | PK | `withdraw` rút tiền, `payout` đổi tài khoản nhận, `resale_withdraw` rút tiền bán lại. |
+| `purpose` | varchar(20) | có | PK | `withdraw` rút tiền, `payout` đổi tài khoản nhận, `resale_withdraw` rút tiền bán lại, `verify_email` xác minh email. |
 | `code_hash` | varchar(64) | có |  | Bản băm của mã. |
 | `payload_hash` | varchar(64) | có |  | Bản băm nội dung thao tác, đổi nội dung thì mã không còn dùng được. |
 | `attempts` | integer | có |  | Số lần đã nhập, tối đa 5. |
