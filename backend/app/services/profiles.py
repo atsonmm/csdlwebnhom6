@@ -18,7 +18,7 @@ from app.services import uploads
 from app.services.catalog import _cards, public_events_query
 from app.utils.security import NO_PASSWORD, hash_password, verify_password
 from app.utils.timefmt import VN, iso_vn
-from app.utils.validators import PHONE_RE, as_str, check_password, new_email, normalize_phone, person_error, person_name, raw_str
+from app.utils.validators import PHONE_RE, as_str, check_new_password, new_email, normalize_phone, person_error, person_name, raw_str
 
 GENDERS = ("male", "female", "other")
 
@@ -144,7 +144,7 @@ def change_password(db: Session, user: User, body: Any, limiter: LoginLimiter, k
         limiter.fail(key)
         raise HTTPException(400, "Mật khẩu hiện tại không đúng")
     new = raw_str(body.password)
-    check_password(new)
+    check_new_password(new)
     limiter.clear(key)
     user.password_hash = hash_password(new)
     db.execute(delete(UserSession).where(UserSession.user_id == user.id, UserSession.token_hash != keep_session))

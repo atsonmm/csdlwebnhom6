@@ -63,11 +63,26 @@ test('đổi mật khẩu: sai thì báo ngay dưới ô, không gửi lên máy
   type('Nhập lại mật khẩu mới', 'ngan')
   const submit = screen.getByRole('button', { name: 'Đổi mật khẩu' })
   fireEvent.click(submit)
-  expect(screen.getByLabelText('Mật khẩu mới')).toHaveAccessibleDescription('Tối thiểu 8 ký tự')
-  type('Mật khẩu mới', 'moi-123456')
+  expect(screen.getByLabelText('Mật khẩu mới')).toHaveAccessibleDescription('Mật khẩu mới chưa đủ các yêu cầu bên dưới')
+  type('Mật khẩu mới', '080223120605') // chỉ có số
+  fireEvent.click(submit)
+  expect(screen.getByLabelText('Mật khẩu mới')).toHaveAccessibleDescription('Mật khẩu mới chưa đủ các yêu cầu bên dưới')
+  type('Mật khẩu mới', 'Moi-123456')
   fireEvent.click(submit)
   expect(screen.getByLabelText('Nhập lại mật khẩu mới')).toHaveAccessibleDescription('Mật khẩu nhập lại không khớp')
   expect(api).not.toHaveBeenCalledWith('/auth/password', expect.anything())
+})
+
+test('đổi mật khẩu: đủ yêu cầu thì gửi, máy chủ từ chối thì báo dưới đúng ô', async () => {
+  await open()
+  const type = (label, value) => fireEvent.change(screen.getByLabelText(label), { target: { value } })
+  type('Mật khẩu hiện tại', 'sai-mat-khau')
+  type('Mật khẩu mới', 'Ve-thu-2027')
+  type('Nhập lại mật khẩu mới', 'Ve-thu-2027')
+  api.mockRejectedValueOnce(Object.assign(new Error('Mật khẩu hiện tại không đúng'), { status: 400 }))
+  fireEvent.click(screen.getByRole('button', { name: 'Đổi mật khẩu' }))
+  await waitFor(() => expect(screen.getByLabelText('Mật khẩu hiện tại')).toHaveAccessibleDescription('Mật khẩu hiện tại không đúng'))
+  expect(api).toHaveBeenCalledWith('/auth/password', { method: 'POST', body: { current: 'sai-mat-khau', password: 'Ve-thu-2027' } })
 })
 
 test('đổi email thì hỏi mật khẩu hiện tại, không đổi thì không hỏi', async () => {

@@ -79,3 +79,16 @@ def check_password(pw: str) -> None:
         raise HTTPException(400, f"Mật khẩu tối đa {PASSWORD_MAX} ký tự")
     if is_common(pw):
         raise HTTPException(400, "Mật khẩu này quá phổ biến, dễ bị đoán. Hãy chọn mật khẩu khác")
+
+
+def check_new_password(pw: str) -> None:
+    """Đổi mật khẩu: thêm chữ hoa, số, ký tự đặc biệt. Cùng quy tắc với PASSWORD_RULES ở frontend/src/components/auth/fields.jsx"""
+    if len(pw) >= PASSWORD_MIN:
+        missing = [name for name, ok in (
+            ("1 chữ in hoa", any(c.isupper() for c in pw)),
+            ("1 chữ số", any(c in "0123456789" for c in pw)),
+            ("1 ký tự đặc biệt", any(not c.isalnum() and not c.isspace() for c in pw)),
+        ) if not ok]
+        if missing:
+            raise HTTPException(400, f"Mật khẩu mới cần có ít nhất {', '.join(missing)}")
+    check_password(pw)
