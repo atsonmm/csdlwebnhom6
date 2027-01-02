@@ -52,9 +52,9 @@ function open({ hold, start = () => ({ payment: TRANSFER }), paid = () => false 
 }
 
 test('reloading the page brings the QR back and keeps the coupon stored on the order', async () => {
-  open({ hold: { coupon: 'NHIP50', discount: 50000, total: 670000 } })
+  open({ hold: { coupon: 'TICKETNOW88', discount: 50000, total: 670000 } })
   expect(await screen.findByRole('img', { name: 'Mã QR chuyển khoản' })).toHaveAttribute('data-qr-value', '000201QRTHAT')
-  expect(started).toEqual([{ coupon: 'NHIP50' }])
+  expect(started).toEqual([{ coupon: 'TICKETNOW88' }])
   expect(screen.getByText('Số tiền cần chuyển').parentElement).toHaveTextContent(/5\.000.*670\.000/)
   expect(screen.getByText('TNHOLD0001')).toBeInTheDocument()
   expect(screen.getByRole('timer')).toHaveTextContent(/14:/)

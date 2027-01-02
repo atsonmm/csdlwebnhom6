@@ -12,7 +12,7 @@ const row = (id, name, extra = {}) => ({
   description: 'Chuyên tổ chức hoà nhạc.', website: null, logoUrl: null, contactName: 'An', contactTitle: null, phone: '0912345678', email: 'an@x.vn',
   provinceCode: 1, provinceName: 'Thành phố Hà Nội', address: '1 Tràng Tiền',
   payout: { bankName: 'BIDV', accountNumber: '1234567890', accountHolder: 'CONG TY', branch: null }, rejectReason: null,
-  createdAt: '2026-12-30T10:00:00+07:00', decidedAt: null, account: { id: id, name: 'An', email: 'an@x.vn', phone: null, createdAt: '2026-12-01T10:00:00+07:00' },
+  createdAt: '2026-12-30T10:00:00+07:00', decidedAt: null, editedAt: null, version: 'v1', account: { id: id, name: 'An', email: 'an@x.vn', phone: null, createdAt: '2026-12-01T10:00:00+07:00' },
   attempts: 1, warnings: [], checks: [{ ok: true, text: 'Tên đơn vị chưa ai dùng' }, ...(extra.warnings || []).map((text) => ({ ok: false, text }))],
   history: [{ id, code: `HS-0000${id}`, status: 'pending', createdAt: '2026-12-30T10:00:00+07:00', decidedAt: null, decidedBy: null, rejectReason: null }], ...extra,
 })
@@ -45,7 +45,7 @@ test('open an application, see its warnings, approve it', async () => {
   expect(decided).toEqual([]) // còn một bước xác nhận
   await userEvent.click(screen.getByRole('button', { name: 'Xác nhận duyệt' }))
   await waitFor(() => expect(screen.queryByText('Công ty Một')).toBeNull())
-  expect(decided).toEqual([['/admin/organizer-applications/1/decide', { decision: 'approve', reason: '' }]])
+  expect(decided).toEqual([['/admin/organizer-applications/1/decide', { decision: 'approve', reason: '', version: 'v1' }]])
   expect(changed).toHaveBeenCalledOnce()
 })
 
@@ -66,7 +66,7 @@ test('returning an application needs a reason', async () => {
   expect(screen.getByRole('button', { name: 'Xác nhận trả lại' })).toBeDisabled()
   await userEvent.click(screen.getByRole('button', { name: 'Mã số thuế không khớp tên đơn vị' }))
   await userEvent.click(screen.getByRole('button', { name: 'Xác nhận trả lại' }))
-  await waitFor(() => expect(decided[0]?.[1]).toEqual({ decision: 'reject', reason: 'Mã số thuế không khớp tên đơn vị' }))
+  await waitFor(() => expect(decided[0]?.[1]).toEqual({ decision: 'reject', reason: 'Mã số thuế không khớp tên đơn vị', version: 'v1' }))
 })
 
 test('empty states differ by status', async () => {

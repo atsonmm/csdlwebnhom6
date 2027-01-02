@@ -57,10 +57,10 @@
           ]
         },
         {
-          "name": "Mã giảm giá NHIP50",
+          "name": "Mã giảm giá TICKETNOW88",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/coupons/NHIP50"
+            "url": "{{baseUrl}}/coupons/TICKETNOW88"
           },
           "event": [
             {
@@ -516,7 +516,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\"slug\": \"kich-hen-anh-o-ben-song\", \"items\": [{\"tierId\": \"vip\", \"qty\": 2}], \"buyer\": {\"name\": \"Nguyễn Minh Anh\", \"email\": \"khach1@demo.ticketnhip.vn\", \"phone\": \"0900000001\"}, \"method\": \"qr\", \"coupon\": \"NHIP50\"}",
+              "raw": "{\"slug\": \"kich-hen-anh-o-ben-song\", \"items\": [{\"tierId\": \"vip\", \"qty\": 2}], \"buyer\": {\"name\": \"Nguyễn Minh Anh\", \"email\": \"khach1@demo.ticketnhip.vn\", \"phone\": \"0900000001\"}, \"method\": \"qr\", \"coupon\": \"TICKETNOW88\"}",
               "options": {
                 "raw": {
                   "language": "json"

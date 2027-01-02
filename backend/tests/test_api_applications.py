@@ -199,3 +199,48 @@ def test_customer_may_upload_logo_only(c, logged_customer):
     f = {"file": ("a.jpg", b"khong-phai-anh")}
     assert c.post("/api/organizer/upload?kind=poster", files=f).status_code == 403
     assert c.post("/api/organizer/upload?kind=logo", files=f).status_code == 400
+
+
+# ------------------------------------------------------------------ sửa khi còn chờ duyệt
+def test_edit_while_pending_keeps_the_same_application(c, admin, logged_customer):
+    a = send(c)
+    assert a["editedAt"] is None
+    r = c.put(MINE, json=COMPANY | {"orgName": "Công ty XYZ", "payout": COMPANY["payout"] | {"accountNumber": "99998888"}})
+    assert r.status_code == 200, r.text
+    b = r.json()["application"]
+    assert (b["id"], b["status"], b["createdAt"]) == (a["id"], "pending", a["createdAt"])
+    assert b["orgName"] == "Công ty XYZ" and b["payout"]["accountNumber"] == "99998888" and b["editedAt"]
+    assert c.get(MINE).json()["application"] == b
+    row, = [x for x in admin.get(ADMIN).json()["applications"] if x["id"] == a["id"]]
+    assert row["orgName"] == "Công ty XYZ" and row["attempts"] == 1
+
+
+def test_bad_edit_changes_nothing(c, logged_customer):
+    a = send(c)
+    r = c.put(MINE, json=COMPANY | {"phone": "123"})
+    assert r.status_code == 400 and r.json() == {"error": "Số điện thoại liên hệ không hợp lệ"}
+    assert c.get(MINE).json()["application"] == a
+
+
+def test_cannot_edit_without_a_pending_application(c, admin, logged_customer):
+    assert c.put(MINE, json=COMPANY).status_code == 409  # chưa gửi
+    a = send(c)
+    assert decide(admin, a).status_code == 200
+    assert c.put(MINE, json=COMPANY | {"orgName": "Tên khác"}).status_code == 409  # đã duyệt
+    assert c.get(MINE).json()["application"]["orgName"] == "Công ty ABC"
+
+
+def test_admin_must_see_the_latest_edit_before_deciding(c, admin, logged_customer, api_db):
+    """Admin đang mở bản cũ thì khách đổi tài khoản nhận tiền: không được duyệt nhầm bản chưa xem"""
+    a = send(c)
+    b = c.put(MINE, json=COMPANY | {"payout": COMPANY["payout"] | {"accountNumber": "99998888"}}).json()["application"]
+    url = f"{ADMIN}/{a['id']}/decide"
+    for stale in (None, a["version"]):
+        r = admin.post(url, json={"decision": "approve", "version": stale})
+        assert r.status_code == 409 and "vừa sửa" in r.json()["error"]
+    assert api_db.get(Organizer, logged_customer.id) is None
+    assert admin.post(url, json={"decision": "approve", "version": b["version"]}).status_code == 200
+
+
+def test_edit_needs_login(api, c):
+    assert c.put(MINE, json=COMPANY).status_code == 401

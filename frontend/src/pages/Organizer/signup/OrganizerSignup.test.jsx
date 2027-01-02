@@ -34,7 +34,12 @@ beforeEach(() => {
   api.mockImplementation(fakeApi({
     '/auth/me': () => ({ user: { ...USER, role } }),
     '/orders': { orders: [] },
-    '/organizer/application': () => ({ application }),
+    '/organizer/application': (_p, { method, body } = {}) => {
+      if (method !== 'PUT') return { application }
+      sent = body
+      if (fail) throw Object.assign(new Error(fail), { status: 409 })
+      return { application: { ...application, ...body, editedAt: '2026-12-31T10:00:00+07:00' } }
+    },
     '/locations/provinces': { provinces: [{ code: 1, name: 'Thành phố Hà Nội', shortName: 'Hà Nội' }] },
     '/organizer/register': (_p, { body }) => {
       sent = body
@@ -136,4 +141,35 @@ test('validation rules match the server; its errors map to steps', () => {
   expect(stepOfError('Email liên hệ không hợp lệ')).toBe(1)
   expect(stepOfError('Vui lòng nhập tên ngân hàng')).toBe(2)
   expect(stepOfError('Vui lòng chọn lĩnh vực tổ chức chính')).toBe(0)
+})
+
+test('a waiting application can be edited in place, starting from the chosen section', async () => {
+  application = APP
+  open()
+  await userEvent.click(await screen.findByRole('button', { name: 'Chỉnh sửa hồ sơ' }))
+  const name = screen.getByLabelText(/Tên doanh nghiệp/)
+  expect(name).toHaveValue('Công ty ABC')
+  await userEvent.clear(name)
+  await userEvent.type(name, 'Công ty XYZ')
+  await userEvent.click(screen.getByRole('button', { name: /Xác nhận/ }))
+  await userEvent.click(screen.getByRole('checkbox'))
+  await userEvent.click(screen.getByRole('button', { name: 'Lưu thay đổi' }))
+  expect(sent).toMatchObject({ orgName: 'Công ty XYZ', taxCode: '0101234567', acceptTerms: true })
+  expect(await screen.findByRole('heading', { name: 'Hồ sơ đang chờ duyệt' })).toBeInTheDocument()
+  expect(screen.getByText('Công ty XYZ')).toBeInTheDocument()
+  expect(screen.getByText(/Bạn đã sửa lần cuối/)).toBeInTheDocument()
+})
+
+test('edit can be cancelled, and a decision made meanwhile sends the user back', async () => {
+  application = APP
+  open()
+  await userEvent.click(await screen.findByRole('button', { name: 'Chỉnh sửa hồ sơ' }))
+  await userEvent.click(screen.getByRole('button', { name: 'Huỷ' }))
+  await userEvent.click(await screen.findByRole('button', { name: 'Chỉnh sửa hồ sơ' }))
+  await userEvent.click(screen.getByRole('button', { name: /Xác nhận/ }))
+  await userEvent.click(screen.getByRole('checkbox'))
+  fail = 'Hồ sơ không còn chờ duyệt nên không sửa được nữa'
+  application = { ...APP, status: 'rejected', rejectReason: 'Sai mã số thuế' }
+  await userEvent.click(screen.getByRole('button', { name: 'Lưu thay đổi' }))
+  expect(await screen.findByRole('heading', { name: 'Hồ sơ cần bổ sung' })).toBeInTheDocument()
 })

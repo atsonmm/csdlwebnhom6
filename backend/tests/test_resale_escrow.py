@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 
 from app.config.rules import RESALE_FEE_PCT
 from app.models.catalog import Event
-from app.models.payouts import ResaleEarning, ResaleWithdrawal
+from app.models.payouts import ResaleEarning, ResaleWithdrawal, SellerPayoutAccount
 from app.models.sales import Order
 from app.models.users import User
 from app.services import manage, org_events, payments, payout_accounts, resale, resale_payouts
@@ -34,6 +34,13 @@ def sold_listing(db, seller_email, buyer_email, *, tickets=2, buy_qty=None):
     db.commit()
     net = (price - price * RESALE_FEE_PCT // 100) * qty
     return seller, buyer, lst, order, net
+
+
+def save_bank(db, user):
+    """Tài khoản nhận tiền đã lưu (điều kiện để gửi yêu cầu rút)"""
+    db.merge(SellerPayoutAccount(user_id=user.id, bank_name=BANK["bankName"], bank_account_number=BANK["accountNo"],
+                                 bank_account_holder=BANK["accountName"]))
+    db.commit()
 
 
 def after_event(monkeypatch, days=400):
@@ -86,28 +93,29 @@ def test_cancelled_event_voids_earnings_and_refunds_seller_in_full(api, api_db):
 
 def test_withdrawal_rules(api, api_db, monkeypatch):
     seller, *_ = sold_listing(api_db, "es-ban-5@x.vn", "es-mua-5@x.vn")
+    save_bank(api_db, seller)
     with pytest.raises(HTTPException) as e:  # sự kiện chưa diễn → chưa có gì để rút
-        resale_payouts.request(api_db, seller, {"amount": 50000, **BANK})
+        resale_payouts.request(api_db, seller, {"amount": 50000})
     assert e.value.status_code == 409 and e.value.detail == resale_payouts.NOT_ENOUGH
     api_db.rollback()
     after_event(monkeypatch)
     avail = resale_payouts.balance(api_db, seller.id)["available"]
     with pytest.raises(HTTPException) as e:
-        resale_payouts.request(api_db, seller, {"amount": 49999, **BANK})
+        resale_payouts.request(api_db, seller, {"amount": 49999})
     assert e.value.status_code == 400
     api_db.rollback()
-    w = resale_payouts.request(api_db, seller, {"amount": 50000, **BANK})
+    w = resale_payouts.request(api_db, seller, {"amount": 50000})
     api_db.commit()
     assert resale_payouts.balance(api_db, seller.id)["available"] == avail - 50000  # khoản chờ duyệt đã trừ
     with pytest.raises(HTTPException) as e:
-        resale_payouts.request(api_db, seller, {"amount": avail, **BANK})  # vượt phần còn lại
+        resale_payouts.request(api_db, seller, {"amount": avail})  # vượt phần còn lại
     assert e.value.status_code == 409
     api_db.rollback()
     admin = make_customer(api_db, "es-admin-1@x.vn")
     resale_payouts.decide(api_db, admin, w.id, "rejected", "Sai số tài khoản")
     api_db.commit()
     assert resale_payouts.balance(api_db, seller.id)["available"] == avail  # từ chối → tiền trả về số dư
-    w2 = resale_payouts.request(api_db, seller, {"amount": 50000, **BANK})
+    w2 = resale_payouts.request(api_db, seller, {"amount": 50000})
     api_db.commit()
     resale_payouts.decide(api_db, admin, w2.id, "paid", None)
     api_db.commit()
@@ -117,12 +125,13 @@ def test_withdrawal_rules(api, api_db, monkeypatch):
 
 def test_two_withdrawals_cannot_overdraw(api, api_db, engine, monkeypatch):
     seller, *_ = sold_listing(api_db, "es-ban-6@x.vn", "es-mua-6@x.vn")
+    save_bank(api_db, seller)
     after_event(monkeypatch)
     avail = resale_payouts.balance(api_db, seller.id)["available"]
     amount, uid = avail * 6 // 10, seller.id  # hai yêu cầu 60% số dư: chỉ một yêu cầu được qua
 
     def ask(s: Session):
-        return resale_payouts.request(s, s.get(User, uid), {"amount": amount, **BANK}).id
+        return resale_payouts.request(s, s.get(User, uid), {"amount": amount}).id
 
     outs = race(engine, ask, ask, module=resale_payouts, hold=HOLD, monkeypatch=monkeypatch)
     _win, lose = winner_loser(outs)
@@ -135,8 +144,9 @@ def test_two_withdrawals_cannot_overdraw(api, api_db, engine, monkeypatch):
 
 def test_decide_twice_409(api, api_db, monkeypatch):
     seller, *_ = sold_listing(api_db, "es-ban-7@x.vn", "es-mua-7@x.vn")
+    save_bank(api_db, seller)
     after_event(monkeypatch)
-    w = resale_payouts.request(api_db, seller, {"amount": 50000, **BANK})
+    w = resale_payouts.request(api_db, seller, {"amount": 50000})
     api_db.commit()
     admin = make_customer(api_db, "es-admin-2@x.vn")
     resale_payouts.decide(api_db, admin, w.id, "paid", None)
@@ -149,14 +159,15 @@ def test_decide_twice_409(api, api_db, monkeypatch):
 
 def test_http_earnings_withdraw_and_admin(c, api, api_db, auth_db, monkeypatch):
     seller, *_ = sold_listing(api_db, "es-ban-8@x.vn", "es-mua-8@x.vn")
+    save_bank(api_db, seller)
     net = resale_payouts.balance(api_db, seller.id)["held"]
     login(c, seller.email)
     r = c.get("/api/resale/earnings")
     assert r.status_code == 200 and r.json()["balance"]["held"] == net and r.json()["ledger"][0]["status"] == "held"
     assert c.get("/api/resale/mine").json()["balance"]["held"] == net
-    assert c.post("/api/resale/withdrawals", json={"amount": 50000, **BANK}).status_code == 409  # chưa diễn xong
+    assert c.post("/api/resale/withdrawals", json={"amount": 50000}).status_code == 409  # chưa diễn xong
     after_event(monkeypatch)
-    r = with_code(lambda body: c.post("/api/resale/withdrawals", json=body), {"amount": 50000, **BANK})
+    r = with_code(lambda body: c.post("/api/resale/withdrawals", json=body), {"amount": 50000})
     assert r.status_code == 201 and r.json()["balance"]["pending"] == 50000
     wid = r.json()["withdrawal"]["id"]
     assert c.get("/api/admin/resale-withdrawals").status_code == 403  # người bán không phải Admin

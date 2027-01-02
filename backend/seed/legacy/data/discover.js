@@ -99,7 +99,7 @@ export const blogPosts = [
     cat: 'uu-dai',
     kicker: 'ƯU ĐÃI',
     title: 'Quét QR thanh toán, giảm ngay 50K cho đơn từ 500K',
-    excerpt: 'Nhập mã NHIP50 khi thanh toán bằng QR của ngân hàng liên kết. Số lượng có hạn mỗi ngày…',
+    excerpt: 'Nhập mã TICKETNOW88 khi thanh toán bằng QR của ngân hàng liên kết. Số lượng có hạn mỗi ngày…',
   },
   {
     id: 'b6',

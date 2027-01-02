@@ -105,7 +105,7 @@ def test_duplicate_seat_ids_in_request_count_once(logged_in):
 def test_coupon_on_seat_order(logged_in):
     picked = free_seats(logged_in, 10, "diamond") or free_seats(logged_in, 10)
     picked = picked[: max(1, -(-500000 // TIER[SEAT_BY_ID[picked[0]]["group"]]["price"]))]
-    o = logged_in.post(ORDERS, json=body(picked, coupon="NHIP50")).json()["order"]
+    o = logged_in.post(ORDERS, json=body(picked, coupon="TICKETNOW88")).json()["order"]
     assert o["discount"] == 50000 and o["total"] == o["subtotal"] - 50000
 
 

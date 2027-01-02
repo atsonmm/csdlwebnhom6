@@ -261,11 +261,12 @@ def _hold_seats(db: Session, ev: Event, show: Show, order: Order, seats_by_tier:
         raise _seat_taken(db.get(MapSeat, (ev.map_id, lost)))
 
 
-def _discount(db: Session, raw_code: Any, subtotal: int) -> tuple[int, str | None]:
+def _discount(db: Session, raw_code: Any, subtotal: int, committed: str | None = None) -> tuple[int, str | None]:
+    """committed: mã đã chốt vào đơn, vẫn nhận dù mã vừa bị tắt (khách có thể đã chuyển đúng số tiền giảm)"""
     code = as_str(raw_code).strip().upper()
     if not code:
         return 0, None
-    c = db.scalar(select(Coupon).where(func.upper(Coupon.code) == code, Coupon.active))
+    c = db.scalar(select(Coupon).where(func.upper(Coupon.code) == code, or_(Coupon.active, Coupon.code == committed)))
     if c is None:
         raise HTTPException(400, "Mã giảm giá không tồn tại")
     if subtotal < c.min_order:
@@ -552,7 +553,7 @@ def order_discount(db: Session, order: Order, coupon: Any) -> tuple[int, str | N
         if isinstance(coupon, str) and coupon.strip():
             raise HTTPException(400, "Mã giảm giá không áp dụng cho vé bán lại")
         return 0, None
-    discount, code = _discount(db, coupon, order.subtotal)
+    discount, code = _discount(db, coupon, order.subtotal, order.coupon_code)
     if code is not None:
         lock_coupon_use(db, order.user_id)
         _check_coupon_unused(db, order, code)

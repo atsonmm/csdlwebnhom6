@@ -31,7 +31,7 @@ LAYOUT = [
     ("Bán vé", "#8f2f3b", ["coupons", "orders", "order_items", "tickets", "tier_stock", "seat_holds", "event_queue",
                            "bank_transactions"]),
     ("Bán lại · Câu hỏi · Quản trị", "#6b3f8f", ["resale_listings", "resale_listing_tickets", "resale_earnings",
-                                                 "resale_withdrawals", "event_questions", "order_answers",
+                                                 "seller_payout_accounts", "resale_withdrawals", "event_questions", "order_answers",
                                                  "admin_audit_log", "provinces", "wards"]),
 ]
 COL_W, ROW_H, HEAD_H, GAP_Y, GAP_X, MARGIN, TITLE_H = 330, 17, 40, 34, 120, 40, 90

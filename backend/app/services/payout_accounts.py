@@ -10,7 +10,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.middlewares.ratelimit import LoginLimiter
-from app.models.payouts import Withdrawal
+from app.models.payouts import ResaleWithdrawal, SellerPayoutAccount, Withdrawal
 from app.models.users import Organizer, User
 from app.services import payments
 from app.utils.security import NO_PASSWORD, verify_password
@@ -58,9 +58,8 @@ def view(db: Session, user: User) -> dict:
                         "accountHolder": org.bank_account_holder} if saved else None}
 
 
-def save(db: Session, user: User, body: Any, limiter: LoginLimiter) -> dict:
-    """Lưu / đổi tài khoản nhận tiền. Khoá dòng organizers (như withdrawals.request) rồi mới xem còn yêu cầu chờ: đổi tài khoản
-    và gửi yêu cầu rút cùng lúc thì xếp hàng. Người gọi commit."""
+def checked(user: User, body: Any, limiter: LoginLimiter) -> tuple[str, str, str]:
+    """(ngân hàng, số tài khoản, chủ tài khoản) đã kiểm + đúng mật khẩu. Dùng chung cho Ban tổ chức và người bán lại vé"""
     bank = as_str(body.bankName).strip()
     if bank not in BANKS:
         raise HTTPException(400, "Vui lòng chọn ngân hàng trong danh sách")
@@ -77,6 +76,13 @@ def save(db: Session, user: User, body: Any, limiter: LoginLimiter) -> dict:
             limiter.fail(key)
             raise HTTPException(400, "Mật khẩu không đúng")
         limiter.clear(key)
+    return bank, number, holder
+
+
+def save(db: Session, user: User, body: Any, limiter: LoginLimiter) -> dict:
+    """Lưu / đổi tài khoản nhận tiền. Khoá dòng organizers (như withdrawals.request) rồi mới xem còn yêu cầu chờ: đổi tài khoản
+    và gửi yêu cầu rút cùng lúc thì xếp hàng. Người gọi commit."""
+    bank, number, holder = checked(user, body, limiter)
     org = db.scalar(select(Organizer).where(Organizer.user_id == user.id).with_for_update()
                     .execution_options(populate_existing=True))
     if org is None:
@@ -86,3 +92,25 @@ def save(db: Session, user: User, body: Any, limiter: LoginLimiter) -> dict:
     org.bank_name, org.bank_account_number, org.bank_account_holder, org.bank_branch = bank, number, holder, None
     db.flush()
     return view(db, user)
+
+
+# ---------------------------------------------------------------- người bán lại vé (PUT /resale/payout)
+def seller_view(db: Session, user: User) -> dict:
+    """Như view() nhưng cho tài khoản nhận tiền bán lại vé"""
+    acc = db.get(SellerPayoutAccount, user.id)
+    return {"hasPassword": user.password_hash != NO_PASSWORD,
+            "account": {"bankName": acc.bank_name, "last4": acc.bank_account_number[-4:],
+                        "accountHolder": acc.bank_account_holder} if acc else None}
+
+
+def save_seller(db: Session, user: User, body: Any, limiter: LoginLimiter) -> SellerPayoutAccount:
+    """Lưu / đổi tài khoản nhận tiền bán lại. Khoá dòng users (như resale_payouts.request) rồi mới xem còn yêu cầu chờ"""
+    bank, number, holder = checked(user, body, limiter)
+    db.execute(select(User.id).where(User.id == user.id).with_for_update())
+    if db.scalar(select(ResaleWithdrawal.id).where(ResaleWithdrawal.user_id == user.id, ResaleWithdrawal.status == "pending").limit(1)):
+        raise HTTPException(409, PENDING_MSG)
+    acc = db.get(SellerPayoutAccount, user.id, populate_existing=True) or SellerPayoutAccount(user_id=user.id)
+    acc.bank_name, acc.bank_account_number, acc.bank_account_holder = bank, number, holder
+    db.add(acc)
+    db.flush()
+    return acc

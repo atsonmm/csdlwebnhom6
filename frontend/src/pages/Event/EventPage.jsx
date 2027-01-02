@@ -41,11 +41,11 @@ function Sidebar({ event }) {
   const [copied, setCopied] = useState(false)
   const copy = async () => {
     try {
-      await navigator.clipboard.writeText('NHIP50')
+      await navigator.clipboard.writeText('TICKETNOW88')
       setCopied(true)
-      toast(tr('Đã sao chép mã NHIP50'))
+      toast(tr('Đã sao chép mã TICKETNOW88'))
     } catch {
-      toast(tr('Không sao chép được, hãy tự nhập mã NHIP50 khi thanh toán'))
+      toast(tr('Không sao chép được, hãy tự nhập mã TICKETNOW88 khi thanh toán'))
     }
   }
 
@@ -62,7 +62,7 @@ function Sidebar({ event }) {
           onClick={copy}
           className="press mt-4 flex min-h-11 w-full items-center justify-between rounded-sm border border-line bg-surface px-3 py-2.5 text-sm font-semibold tracking-[0.1em] text-ink uppercase"
         >
-          NHIP50
+          TICKETNOW88
           <span className="font-sans text-xs tracking-normal text-ok">{copied ? tr('Đã chép ✓') : tr('Sao chép')}</span>
         </button>
         <ul aria-label={tr('Điều kiện dùng mã')} className="mt-4 list-disc space-y-1 pl-4 text-xs text-bg/80">

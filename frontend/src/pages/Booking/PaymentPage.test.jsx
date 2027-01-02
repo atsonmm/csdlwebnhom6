@@ -39,7 +39,7 @@ function serve({ confirm, eventTerms = null, termsQuestion = DEFAULT_TERMS, hold
     '/events/ev-1': { terms: eventTerms },
     '/events/ev-1/questions': { questions: [termsQuestion] },
     '/coupons': { coupons },
-    '/coupons/NHIP50': fixture('coupon-NHIP50'),
+    '/coupons/TICKETNOW88': fixture('coupon-TICKETNOW88'),
   }))
 }
 
@@ -74,10 +74,10 @@ beforeEach(() => {
 test('coupon: lowercase code is checked via the API and applied when the order is big enough (720.000 ≥ 500.000)', async () => {
   serve()
   open()
-  await userEvent.type(await screen.findByLabelText('Mã giảm giá'), 'nhip50')
+  await userEvent.type(await screen.findByLabelText('Mã giảm giá'), 'ticketnow88')
   await userEvent.click(screen.getByRole('button', { name: 'Áp dụng' }))
-  expect(await screen.findByText('✓ Đã áp dụng NHIP50')).toBeInTheDocument()
-  expect(api).toHaveBeenCalledWith('/coupons/NHIP50')
+  expect(await screen.findByText('✓ Đã áp dụng TICKETNOW88')).toBeInTheDocument()
+  expect(api).toHaveBeenCalledWith('/coupons/TICKETNOW88')
   expect(screen.getByText('Tổng tiền').parentElement).toHaveTextContent(/670\.000/) // 720.000 − 50.000
   expect(screen.getByRole('button', { name: 'Thanh Toán' })).toBeInTheDocument() // nút không ghi số tiền
 })
@@ -85,35 +85,35 @@ test('coupon: lowercase code is checked via the API and applied when the order i
 test('coupon: order below the minimum shows the minimum', async () => {
   serve({ hold: makeHold({ subtotal: 360000, total: 360000, answers: { terms: 'true' }, buyer: BUYER }) })
   open()
-  await userEvent.type(await screen.findByLabelText('Mã giảm giá'), 'NHIP50')
+  await userEvent.type(await screen.findByLabelText('Mã giảm giá'), 'TICKETNOW88')
   await userEvent.click(screen.getByRole('button', { name: 'Áp dụng' }))
-  expect(await screen.findByText(/Mã NHIP50 áp dụng cho đơn từ 500\.000/)).toBeInTheDocument()
+  expect(await screen.findByText(/Mã TICKETNOW88 áp dụng cho đơn từ 500\.000/)).toBeInTheDocument()
 })
 
 test('coupon list: best usable code first, one tap applies it, short orders see how much is missing', async () => {
-  const coupons = [{ code: 'NHO10', amount: 10000, minOrder: 0 }, { code: 'NHIP50', amount: 50000, minOrder: 500000 }, { code: 'TO200', amount: 200000, minOrder: 1000000 }]
+  const coupons = [{ code: 'NHO10', amount: 10000, minOrder: 0 }, { code: 'TICKETNOW88', amount: 50000, minOrder: 500000 }, { code: 'TO200', amount: 200000, minOrder: 1000000 }]
   serve({ coupons })
   open()
   const list = await screen.findByRole('list', { name: 'Mã đang có' })
-  expect(within(list).getAllByRole('listitem').map((li) => li.textContent.match(/^[A-Z0-9]+/)[0])).toEqual(['NHIP50', 'NHO10', 'TO200'])
+  expect(within(list).getAllByRole('listitem').map((li) => li.textContent.match(/^[A-Z0-9]+/)[0])).toEqual(['TICKETNOW88', 'NHO10', 'TO200'])
   expect(list).toHaveTextContent(/Mua thêm 280\.000/) // 1.000.000 − 720.000
   expect(screen.queryByRole('button', { name: 'Dùng mã TO200' })).toBeNull()
-  await userEvent.click(screen.getByRole('button', { name: 'Dùng mã NHIP50' }))
+  await userEvent.click(screen.getByRole('button', { name: 'Dùng mã TICKETNOW88' }))
   expect(await screen.findByText('Đang dùng')).toBeInTheDocument()
-  expect(screen.getByLabelText('Mã giảm giá')).toHaveValue('NHIP50')
+  expect(screen.getByLabelText('Mã giảm giá')).toHaveValue('TICKETNOW88')
   expect(screen.getByText('Tổng tiền').parentElement).toHaveTextContent(/670\.000/)
 })
 
 test('coupon: removed by the button or by applying an empty box, the full price comes back and no code is sent', async () => {
-  serve({ coupons: [fixture('coupon-NHIP50')] })
+  serve({ coupons: [fixture('coupon-TICKETNOW88')] })
   open()
   const total = async () => (await screen.findByText('Tổng tiền')).parentElement
-  await userEvent.click(await screen.findByRole('button', { name: 'Dùng mã NHIP50' }))
+  await userEvent.click(await screen.findByRole('button', { name: 'Dùng mã TICKETNOW88' }))
   await userEvent.click(await screen.findByRole('button', { name: 'Bỏ mã' }))
   expect(screen.getByLabelText('Mã giảm giá')).toHaveValue('')
-  expect(screen.queryByText(/Đã áp dụng NHIP50/)).toBeNull()
+  expect(screen.queryByText(/Đã áp dụng TICKETNOW88/)).toBeNull()
   expect(await total()).toHaveTextContent(/720\.000/)
-  await userEvent.click(screen.getByRole('button', { name: 'Dùng mã NHIP50' }))
+  await userEvent.click(screen.getByRole('button', { name: 'Dùng mã TICKETNOW88' }))
   await screen.findByRole('button', { name: 'Bỏ mã' })
   await userEvent.clear(screen.getByLabelText('Mã giảm giá'))
   await userEvent.click(screen.getByRole('button', { name: 'Áp dụng' }))
@@ -134,9 +134,9 @@ test('coupon: unknown code shows the API message', async () => {
 test('paying sends only the method and the coupon code (buyer and answers were saved on the previous step)', async () => {
   serve()
   open()
-  await userEvent.type(await screen.findByLabelText('Mã giảm giá'), 'nhip50')
+  await userEvent.type(await screen.findByLabelText('Mã giảm giá'), 'ticketnow88')
   await userEvent.click(screen.getByRole('button', { name: 'Áp dụng' }))
-  await screen.findByText('✓ Đã áp dụng NHIP50')
+  await screen.findByText('✓ Đã áp dụng TICKETNOW88')
   await userEvent.click(screen.getByRole('radio', { name: /Ví điện tử/ }))
   await userEvent.click(screen.getByRole('checkbox', { name: CONSENT }))
   await userEvent.click(screen.getByRole('button', { name: 'Thanh Toán' }))
@@ -144,7 +144,7 @@ test('paying sends only the method and the coupon code (buyer and answers were s
   expect(confirmed).toBeNull() // chưa xác nhận đã trả thì chưa gửi đơn
   await confirmTransfer()
   await waitFor(() => expect(confirmed).not.toBeNull())
-  expect(confirmed).toEqual({ method: 'wallet', coupon: 'NHIP50' })
+  expect(confirmed).toEqual({ method: 'wallet', coupon: 'TICKETNOW88' })
 })
 
 test('success: shows the e-ticket and the way to "Vé của tôi"; nothing asks before leaving any more', async () => {
@@ -379,25 +379,25 @@ test('no event terms link when the event has none', async () => {
 })
 
 test('coming back from the QR page: the coupon stored on the order is applied again and sent again', async () => {
-  serveBank({ hold: { coupon: 'NHIP50', discount: 50000, total: 670000 } })
+  serveBank({ hold: { coupon: 'TICKETNOW88', discount: 50000, total: 670000 } })
   open()
-  expect(await screen.findByText('✓ Đã áp dụng NHIP50')).toBeInTheDocument()
+  expect(await screen.findByText('✓ Đã áp dụng TICKETNOW88')).toBeInTheDocument()
   await openQr()
-  await waitFor(() => expect(api).toHaveBeenCalledWith('/orders/TNHOLD0001/payment', { method: 'POST', body: { coupon: 'NHIP50' } }))
+  await waitFor(() => expect(api).toHaveBeenCalledWith('/orders/TNHOLD0001/payment', { method: 'POST', body: { coupon: 'TICKETNOW88' } }))
 })
 
 test('coupon already used by this account: listed last as "Đã dùng", and typing it explains why', async () => {
-  const used = { ...fixture('coupon-NHIP50'), used: true }
+  const used = { ...fixture('coupon-TICKETNOW88'), used: true }
   serve({ coupons: [used, { code: 'NHO10', amount: 10000, minOrder: 0, used: false }] })
   const base = api.getMockImplementation()
-  api.mockImplementation((path, opts) => (path === '/coupons/NHIP50' ? Promise.resolve(used) : base(path, opts)))
+  api.mockImplementation((path, opts) => (path === '/coupons/TICKETNOW88' ? Promise.resolve(used) : base(path, opts)))
   open()
   const list = await screen.findByRole('list', { name: 'Mã đang có' })
-  expect(within(list).getAllByRole('listitem').map((li) => li.textContent.match(/^[A-Z0-9]+/)[0])).toEqual(['NHO10', 'NHIP50'])
+  expect(within(list).getAllByRole('listitem').map((li) => li.textContent.match(/^[A-Z0-9]+/)[0])).toEqual(['NHO10', 'TICKETNOW88'])
   expect(list).toHaveTextContent('Đã dùng')
-  expect(screen.queryByRole('button', { name: 'Dùng mã NHIP50' })).toBeNull()
-  await userEvent.type(screen.getByLabelText('Mã giảm giá'), 'NHIP50')
+  expect(screen.queryByRole('button', { name: 'Dùng mã TICKETNOW88' })).toBeNull()
+  await userEvent.type(screen.getByLabelText('Mã giảm giá'), 'TICKETNOW88')
   await userEvent.click(screen.getByRole('button', { name: 'Áp dụng' }))
-  expect(await screen.findByText('Bạn đã dùng mã NHIP50. Mỗi tài khoản chỉ dùng được một lần.')).toBeInTheDocument()
+  expect(await screen.findByText('Bạn đã dùng mã TICKETNOW88. Mỗi tài khoản chỉ dùng được một lần.')).toBeInTheDocument()
   expect(screen.getByText('Tổng tiền').parentElement).toHaveTextContent(/720\.000/)
 })

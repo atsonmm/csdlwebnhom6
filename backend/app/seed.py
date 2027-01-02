@@ -298,7 +298,7 @@ def load_demo(db: Session, *, days: int = 7, orders_per_day: tuple[int, int] = (
             show, tier = rng.choice(shows), rng.choice(tiers)
             qty = rng.randint(1, min(3, tier.max_per_order))
             buyer = rng.choice(customers)
-            coupon = "NHIP50" if tier.price * qty >= 500000 and rng.random() < 0.25 else ""
+            coupon = "TICKETNOW88" if tier.price * qty >= 500000 and rng.random() < 0.25 else ""
             if buyer.id in used_coupon:  # mỗi tài khoản dùng mã một lần
                 coupon = ""
             body = OrderIn(slug=ev.slug, showId=show.id, items=[{"tierId": tier.id, "qty": qty}], coupon=coupon,

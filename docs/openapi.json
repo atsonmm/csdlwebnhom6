@@ -271,6 +271,9 @@
           "reason": {
             "default": "",
             "title": "Reason"
+          },
+          "version": {
+            "title": "Version"
           }
         },
         "title": "DecideApplicationIn",
@@ -1278,17 +1281,8 @@
       },
       "ResaleWithdrawalIn": {
         "properties": {
-          "accountName": {
-            "title": "Accountname"
-          },
-          "accountNo": {
-            "title": "Accountno"
-          },
           "amount": {
             "title": "Amount"
-          },
-          "bankName": {
-            "title": "Bankname"
           },
           "code": {
             "title": "Code"
@@ -2428,7 +2422,7 @@
     },
     "/api/admin/organizer-applications/{application_id}/decide": {
       "post": {
-        "description": "Duyệt (approve) hoặc trả lại (reject, lý do 5–300 ký tự); chỉ xử lý được hồ sơ đang chờ",
+        "description": "Duyệt (approve) hoặc trả lại (reject, lý do 5–300 ký tự); chỉ xử lý được hồ sơ đang chờ. version: bản đang xem, 409 nếu khách vừa sửa",
         "operationId": "admin_decide_application_api_admin_organizer_applications__application_id__decide_post",
         "parameters": [
           {
@@ -5567,6 +5561,48 @@
         "tags": [
           "Đăng ký Ban tổ chức"
         ]
+      },
+      "put": {
+        "description": "Sửa hồ sơ của mình khi còn chờ duyệt (body như lúc gửi); 409 nếu sàn đã xử lý",
+        "operationId": "organizer_update_application_api_organizer_application_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApplicationIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Organizer Update Application Api Organizer Application Put",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Organizer Update Application",
+        "tags": [
+          "Đăng ký Ban tổ chức"
+        ]
       }
     },
     "/api/organizer/checkin": {
@@ -7240,9 +7276,53 @@
         ]
       }
     },
+    "/api/resale/payout": {
+      "put": {
+        "description": "Lưu / đổi tài khoản nhận tiền bán lại {bankName, accountNumber, accountHolder, password}. 409 nếu đang có yêu cầu rút chờ xử lý. Gọi lần đầu không kèm `code` → 202, gửi mã 6 số qua email; gọi lại kèm `code` mới lưu.",
+        "operationId": "save_payout_api_resale_payout_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PayoutAccountIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Save Payout Api Resale Payout Put",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Save Payout",
+        "tags": [
+          "Bán lại vé"
+        ]
+      }
+    },
     "/api/resale/withdrawals": {
       "post": {
-        "description": "Yêu cầu rút tiền bán lại {amount, bankName, accountNo, accountName}: tối thiểu 50.000 ₫, không quá số dư rút được. Gọi lần đầu không kèm `code` → 202, gửi mã 6 số qua email; gọi lại kèm `code` mới thực hiện.",
+        "description": "Yêu cầu rút tiền bán lại {amount} về tài khoản đã lưu (PUT /resale/payout): tối thiểu 50.000 ₫, không quá số dư rút được. Gọi lần đầu không kèm `code` → 202, gửi mã 6 số qua email; gọi lại kèm `code` mới thực hiện.",
         "operationId": "request_withdrawal_api_resale_withdrawals_post",
         "requestBody": {
           "content": {

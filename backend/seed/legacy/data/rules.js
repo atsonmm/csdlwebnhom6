@@ -8,7 +8,7 @@ export const HOLD_MINUTES = 15
 
 /** Mã giảm giá: amount = số tiền giảm, minOrder = giá trị đơn tối thiểu (VND) */
 export const COUPONS = {
-  NHIP50: { amount: 50000, minOrder: 500000 },
+  TICKETNOW88: { amount: 50000, minOrder: 500000 },
 }
 
 export const PAYMENT_METHODS = ['qr', 'wallet', 'card']

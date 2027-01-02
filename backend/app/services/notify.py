@@ -296,10 +296,10 @@ def event_reviewed(db: Session, event_id: int) -> list[EmailMessage]:
 
 
 @_notice
-def payout_account_changed(db: Session, email: str | None, account: dict) -> list[EmailMessage]:
-    return _mail(email, "Tài khoản nhận tiền của bạn vừa được thay đổi", "Tiền bán vé từ giờ sẽ được chuyển về tài khoản này khi bạn rút tiền.",
+def payout_account_changed(db: Session, email: str | None, account: dict, resale: bool = False) -> list[EmailMessage]:
+    return _mail(email, "Tài khoản nhận tiền của bạn vừa được thay đổi", f"Tiền {'bán lại vé' if resale else 'bán vé'} từ giờ sẽ được chuyển về tài khoản này khi bạn rút tiền.",
                  [("Ngân hàng", account["bankName"]), ("Tài khoản", f"•••• {account['last4']}"), ("Chủ tài khoản", account["accountHolder"])],
-                 link=("Xem tài khoản nhận tiền", "/ban-to-chuc?muc=withdrawals"),
+                 link=("Xem tài khoản nhận tiền", "/ban-lai-ve" if resale else "/ban-to-chuc?muc=withdrawals"),
                  note="Nếu không phải bạn thực hiện, hãy đổi mật khẩu ngay và liên hệ hỗ trợ.")
 
 

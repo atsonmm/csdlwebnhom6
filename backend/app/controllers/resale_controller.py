@@ -1,10 +1,13 @@
 """Controller — xử lý request/response cho routers/resale.py: chợ vé bán lại (đăng bán, gỡ tin, mua lại)"""
+from fastapi import BackgroundTasks
 from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
 
+from app.middlewares.ratelimit import LoginLimiter
 from app.models.users import User
+from app.schemas.organizer import PayoutAccountIn
 from app.schemas.resale import HoldIn, ListingIn, PriceIn, ResaleWithdrawalIn
-from app.services import booking, money_codes, resale, resale_payouts
+from app.services import booking, money_codes, notify, payout_accounts, resale, resale_payouts
 
 
 def _commit(db: Session, build):
@@ -57,7 +60,23 @@ def hold(listing_id: str, body: HoldIn, user: User, db: Session) -> dict:
 def earnings(user: User, db: Session) -> dict:
     # GET /resale/earnings
     return {"balance": resale_payouts.balance(db, user.id), "ledger": resale_payouts.ledger(db, user.id),
-            "withdrawals": [resale_payouts.to_json(w) for w in resale_payouts.list_for(db, user.id)]}
+            "withdrawals": [resale_payouts.to_json(w) for w in resale_payouts.list_for(db, user.id)],
+            **payout_accounts.seller_view(db, user)}
+
+
+def save_payout(body: PayoutAccountIn, user: User, db: Session, tasks: BackgroundTasks, limiter: LoginLimiter) -> dict | JSONResponse:
+    # PUT /resale/payout — khoá users + kiểm yêu cầu đang chờ + dùng mã trong MỘT transaction
+    email = user.email
+
+    def action() -> money_codes.Done:
+        acc = payout_accounts.save_seller(db, user, body, limiter)
+        return money_codes.Done(payout_accounts.seller_view(db, user), acc.bank_name, acc.bank_account_number, acc.bank_account_holder)
+
+    result, done = money_codes.guard(db, user, "payout", body.code, action)
+    if not done:
+        return JSONResponse(result, 202)
+    notify.payout_account_changed(tasks, db, email, result["account"], True)
+    return result
 
 
 def request_withdrawal(body: ResaleWithdrawalIn, user: User, db: Session) -> dict | JSONResponse:

@@ -126,3 +126,38 @@ def test_code_list_says_which_codes_this_account_has_used(api, api_db):
     login(api, "da-dung@hold.test")
     assert used() is True and api.get(f"/api/coupons/{CODE}").json()["used"] is True
     api.cookies.clear()
+
+
+def test_code_already_on_the_order_still_counts_after_it_is_switched_off(api, api_db):
+    """Khách đang mở trang QR lúc mã bị tắt / đổi tên: số tiền đã chuyển vẫn phải khớp; đơn khác thì không dùng được nữa"""
+    user, other = make_customer(api_db, "ma-tat@hold.test"), make_customer(api_db, "ma-tat-2@hold.test")
+    oid, late = hold(api_db, user), hold(api_db, other)
+    commit_code(api_db, oid)
+    api_db.execute(text("UPDATE coupons SET active = false WHERE code = :c"), {"c": CODE})
+    api_db.commit()
+    assert pay(api_db, user, oid).coupon_code == CODE
+    with pytest.raises(HTTPException) as e:
+        pay(api_db, other, late)
+    assert e.value.status_code == 400
+
+
+def test_rename_migration_survives_undo_and_redo(db):
+    """0043: nâng → hạ → nâng lại vẫn còn đúng một mã bật (trước đây cả hai mã cùng bị tắt)"""
+    import importlib.util
+    from pathlib import Path
+    from types import SimpleNamespace
+
+    path = next((Path(__file__).parents[1] / "alembic" / "versions").glob("0043_*.py"))
+    spec = importlib.util.spec_from_file_location("m0043", path)
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    m.op = SimpleNamespace(execute=lambda q: db.execute(text(q)))
+    active = lambda: dict(db.execute(text("SELECT code, active FROM coupons WHERE code IN ('NHIP50', 'TICKETNOW88')")).all())  # noqa: E731
+    db.execute(text("DELETE FROM coupons WHERE code = 'TICKETNOW88'"))
+    db.execute(text("INSERT INTO coupons (code, amount, min_order, active) VALUES ('NHIP50', 50000, 500000, true)"))
+    m.upgrade()
+    assert active() == {"NHIP50": False, "TICKETNOW88": True}
+    m.downgrade()
+    assert active() == {"NHIP50": True, "TICKETNOW88": False}
+    m.upgrade()
+    assert active() == {"NHIP50": False, "TICKETNOW88": True}

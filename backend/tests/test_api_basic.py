@@ -12,9 +12,9 @@ def test_categories_in_display_order(api):
 
 
 def test_coupon_lookup_is_case_insensitive(api):
-    r = api.get("/api/coupons/nhip50")
+    r = api.get("/api/coupons/ticketnow88")
     assert r.status_code == 200
-    assert r.json() == {"code": "NHIP50", "amount": 50000, "minOrder": 500000, "used": False}
+    assert r.json() == {"code": "TICKETNOW88", "amount": 50000, "minOrder": 500000, "used": False}
 
 
 def test_coupon_list_shows_only_active_codes(api, api_db):
@@ -22,7 +22,7 @@ def test_coupon_list_shows_only_active_codes(api, api_db):
     api_db.commit()
     try:
         assert api.get("/api/coupons").json() == {"coupons": [
-            {"code": "LISTNHO", "amount": 10000, "minOrder": 0, "used": False}, {"code": "NHIP50", "amount": 50000, "minOrder": 500000, "used": False}]}
+            {"code": "LISTNHO", "amount": 10000, "minOrder": 0, "used": False}, {"code": "TICKETNOW88", "amount": 50000, "minOrder": 500000, "used": False}]}
     finally:
         api_db.query(Coupon).filter(Coupon.code.in_(("LISTNHO", "LISTTAT"))).delete()
         api_db.commit()
@@ -33,7 +33,7 @@ def test_unknown_or_inactive_coupon_404(api, api_db):
     try:
         api_db.execute(update(Coupon).values(active=False))
         api_db.commit()
-        assert api.get("/api/coupons/NHIP50").status_code == 404
+        assert api.get("/api/coupons/TICKETNOW88").status_code == 404
     finally:
         api_db.execute(update(Coupon).values(active=True))
         api_db.commit()

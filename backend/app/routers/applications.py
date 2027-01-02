@@ -26,6 +26,12 @@ def organizer_application(user: User = Depends(require_user), db: Session = Depe
     return ctrl.mine(user, db)
 
 
+@router.put("/organizer/application")
+def organizer_update_application(body: ApplicationIn, user: User = Depends(require_user), db: Session = Depends(get_db)) -> dict:
+    """Sửa hồ sơ của mình khi còn chờ duyệt (body như lúc gửi); 409 nếu sàn đã xử lý"""
+    return ctrl.update(body, user, db)
+
+
 @router.get("/admin/organizer-applications")
 def admin_applications(status: str = "pending", q: str = "", _admin: User = Depends(ADMIN), db: Session = Depends(get_db)) -> dict:
     """Hồ sơ đăng ký theo trạng thái, kèm tài khoản gửi, số lần gửi và các điểm cần xem kỹ"""
@@ -35,5 +41,5 @@ def admin_applications(status: str = "pending", q: str = "", _admin: User = Depe
 @router.post("/admin/organizer-applications/{application_id}/decide")
 def admin_decide_application(application_id: str, body: DecideApplicationIn, tasks: BackgroundTasks, admin: User = Depends(ADMIN),
                              db: Session = Depends(get_db)) -> dict:
-    """Duyệt (approve) hoặc trả lại (reject, lý do 5–300 ký tự); chỉ xử lý được hồ sơ đang chờ"""
+    """Duyệt (approve) hoặc trả lại (reject, lý do 5–300 ký tự); chỉ xử lý được hồ sơ đang chờ. version: bản đang xem, 409 nếu khách vừa sửa"""
     return ctrl.decide(application_id, body, admin, db, tasks)

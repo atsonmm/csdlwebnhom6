@@ -83,7 +83,7 @@ try:
     who = {"name": "Lê Thu Hà", "email": "ha@fixture.vn", "phone": "0900000003"}
     o1 = ok(buyer.post("/api/orders", json={"slug": on_sale["slug"], "items": [{"tierId": "ve-1", "qty": 2}], "method": "qr", "buyer": who}))
     o2 = ok(buyer.post("/api/orders", json={"slug": on_sale["slug"], "items": [{"tierId": "ve-2", "qty": 1}], "method": "card",
-                                            "coupon": "NHIP50", "buyer": who}))
+                                            "coupon": "TICKETNOW88", "buyer": who}))
     with Session(engine) as db:  # rải đơn sang 2 ngày khác nhau (giờ VN)
         db.execute(update(Order).where(Order.id == o1["order"]["id"]).values(created_at=now - timedelta(days=1)))
         db.commit()

@@ -26,6 +26,7 @@ STATUSES = ("pending", "approved", "rejected")
 DESCRIPTION_MIN, DESCRIPTION_MAX = 30, 500
 LIST_MAX = 100
 NOT_FOUND = "Không tìm thấy hồ sơ đăng ký"
+EDITED = "Người đăng ký vừa sửa hồ sơ này, hãy xem lại trước khi quyết định"
 
 
 def _text(raw: dict, key: str, low: int, high: int, message: str) -> str:
@@ -95,6 +96,26 @@ def submit(db: Session, user: User, raw: dict) -> App:
     return row
 
 
+def update(db: Session, user: User, raw: dict) -> App:
+    """Khách sửa hồ sơ của mình khi còn chờ duyệt: giữ mã hồ sơ và thứ tự chờ. Khoá dòng hồ sơ như decide() nên
+    không thể sửa một hồ sơ vừa được duyệt"""
+    row = db.scalar(select(App).where(App.user_id == user.id, App.status == "pending").with_for_update()
+                    .execution_options(populate_existing=True))
+    if row is None:
+        raise HTTPException(409, "Hồ sơ không còn chờ duyệt nên không sửa được nữa")
+    for column, value in validated(db, raw).items():
+        setattr(row, column, value)
+    row.edited_at = func.clock_timestamp()
+    db.flush()
+    db.refresh(row)
+    return row
+
+
+def version(a: App) -> str:
+    """Đổi sau mỗi lần khách sửa"""
+    return (a.edited_at or a.created_at).isoformat()
+
+
 def to_json(db: Session, a: App) -> dict:
     return {"id": a.id, "code": f"HS-{a.id:05d}", "status": a.status, "kind": a.kind, "orgName": a.org_name, "taxCode": a.tax_code,
             "category": a.category_id, "categoryLabel": db.get(Category, a.category_id).label,
@@ -103,7 +124,8 @@ def to_json(db: Session, a: App) -> dict:
             "provinceName": db.get(Province, a.province_code).name, "address": a.address,
             "payout": {"bankName": a.bank_name, "accountNumber": a.bank_account_number,
                        "accountHolder": a.bank_account_holder, "branch": a.bank_branch},
-            "rejectReason": a.reject_reason, "createdAt": iso_vn(a.created_at), "decidedAt": iso_vn(a.decided_at)}
+            "rejectReason": a.reject_reason, "createdAt": iso_vn(a.created_at), "editedAt": iso_vn(a.edited_at),
+            "version": version(a), "decidedAt": iso_vn(a.decided_at)}
 
 
 def latest(db: Session, user: User) -> dict | None:
@@ -176,8 +198,9 @@ def admin_list(db: Session, status: str, q: str) -> dict:
     return {"pending": pending, "applications": out}
 
 
-def decide(db: Session, admin: User, application_id: int, decision: Any, reason: Any) -> App:
-    """Duyệt → ghi hồ sơ Ban tổ chức + đổi vai trò; trả lại → bắt buộc lý do. Ghi nhật ký cùng transaction"""
+def decide(db: Session, admin: User, application_id: int, decision: Any, reason: Any, seen: Any = None) -> App:
+    """Duyệt → ghi hồ sơ Ban tổ chức + đổi vai trò; trả lại → bắt buộc lý do. Ghi nhật ký cùng transaction.
+    seen: bản Admin đang xem. Khách đã sửa sau đó (có thể đổi cả tài khoản nhận tiền) → 409, bắt xem lại"""
     if decision not in ("approve", "reject"):
         raise HTTPException(400, "Quyết định không hợp lệ")
     a = db.scalar(select(App).where(App.id == application_id).with_for_update())
@@ -185,6 +208,8 @@ def decide(db: Session, admin: User, application_id: int, decision: Any, reason:
         raise HTTPException(404, NOT_FOUND)
     if a.status != "pending":
         raise HTTPException(409, "Hồ sơ này đã được xử lý")
+    if a.edited_at is not None and seen != version(a):
+        raise HTTPException(409, EDITED)
     if decision == "reject":
         note = " ".join(as_str(reason).split())
         if not 5 <= len(note) <= 300:

@@ -21,6 +21,17 @@ def submit(body: ApplicationIn, user: User, db: Session, tasks: BackgroundTasks)
     return result
 
 
+def update(body: ApplicationIn, user: User, db: Session) -> dict:
+    try:
+        row = applications.update(db, user, body.model_dump())
+        result = {"application": applications.to_json(db, row)}
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
+    return result
+
+
 def mine(user: User, db: Session) -> dict:
     return {"application": applications.latest(db, user)}
 
@@ -33,7 +44,7 @@ def decide(application_id: str, body: DecideApplicationIn, admin: User, db: Sess
     if not re.fullmatch(r"[0-9]{1,9}", application_id):
         raise HTTPException(404, applications.NOT_FOUND)
     try:
-        row = applications.decide(db, admin, int(application_id), body.decision, body.reason)
+        row = applications.decide(db, admin, int(application_id), body.decision, body.reason, body.version)
         result = {"ok": True, "status": row.status}
         db.commit()
     except Exception:

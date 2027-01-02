@@ -56,6 +56,18 @@ class ResaleEarning(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
+class SellerPayoutAccount(Base):
+    """Tài khoản nhận tiền bán lại vé (migration 0042): lưu một lần, mọi yêu cầu rút chụp lại từ đây, như organizers.bank_*"""
+    __tablename__ = "seller_payout_accounts"
+    __table_args__ = (CheckConstraint("bank_account_number ~ '^[0-9]{6,20}$'", name="ck_seller_payout_accounts_number"),)
+
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    bank_name: Mapped[str] = mapped_column(Text)
+    bank_account_number: Mapped[str] = mapped_column(Text)
+    bank_account_holder: Mapped[str] = mapped_column(Text)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+
+
 class ResaleWithdrawal(Base):
     """Yêu cầu rút tiền bán lại của người bán (khách thường, không phải BTC); Admin duyệt đã chuyển / từ chối"""
     __tablename__ = "resale_withdrawals"

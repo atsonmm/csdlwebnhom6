@@ -75,8 +75,10 @@ function EventStatement({ events }) {
   )
 }
 
-/** Một yêu cầu rút: mã, nơi nhận, các mốc thời gian, nội dung chuyển khoản để đối chiếu hoặc lý do từ chối */
-function Request({ w }) {
+const same = (s) => s
+
+/** Một yêu cầu rút: mã, nơi nhận, các mốc thời gian, nội dung chuyển khoản để đối chiếu hoặc lý do từ chối (trang Bán lại vé truyền t để dịch) */
+export function WithdrawRequest({ w, t = same }) {
   const st = withdrawStatus(w.status)
   return (
     <li className="flex flex-wrap items-start gap-3 py-4">
@@ -85,25 +87,25 @@ function Request({ w }) {
           {formatVND(w.amount)} <span className="ml-1 text-sm font-medium text-muted">{w.code}</span>
         </p>
         <p className="text-sm text-muted">
-          Đến {w.bankName} {masked(w.accountNo)} · {w.accountName}
+          {t('Đến')} {w.bankName} {masked(w.accountNo)} · {w.accountName}
         </p>
         <p className="text-xs text-muted">
-          Đã gửi {fmtTime(w.createdAt)}
-          {w.processedAt && ` → ${w.status === 'paid' ? 'Đã chuyển' : 'Bị từ chối'} ${fmtTime(w.processedAt)}`}
+          {t('Đã gửi')} {fmtTime(w.createdAt)}
+          {w.processedAt && ` → ${w.status === 'paid' ? t('Đã chuyển') : t('Bị từ chối')} ${fmtTime(w.processedAt)}`}
         </p>
         {w.status === 'paid' && (
           <p className="text-sm">
-            Nội dung chuyển khoản: <b className="tabular-nums">{w.code.replace('-', '')}</b>
+            {t('Nội dung chuyển khoản:')} <b className="tabular-nums">{w.code.replace('-', '')}</b>
           </p>
         )}
         {w.status === 'paid' && w.note && (
           <p className="text-sm">
-            Mã giao dịch ngân hàng: <b className="break-all tabular-nums">{w.note}</b>
+            {t('Mã giao dịch ngân hàng:')} <b className="break-all tabular-nums">{w.note}</b>
           </p>
         )}
-        {w.status === 'rejected' && w.note && <p className="text-sm font-semibold text-danger">Lý do: {w.note}</p>}
+        {w.status === 'rejected' && w.note && <p className="text-sm font-semibold text-danger">{t('Lý do:')} {w.note}</p>}
       </div>
-      <Stamp tone={st.tone}>{st.label}</Stamp>
+      <Stamp tone={st.tone}>{t(st.label)}</Stamp>
     </li>
   )
 }
@@ -151,7 +153,7 @@ export default function WithdrawalsView({ wd, onWithdraw, onEditAccount }) {
         ) : (
           <ul aria-label="Lịch sử rút tiền" className="divide-y divide-line border-y border-line">
             {data.withdrawals.map((w) => (
-              <Request key={w.id} w={w} />
+              <WithdrawRequest key={w.id} w={w} />
             ))}
           </ul>
         )}
