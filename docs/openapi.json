@@ -247,6 +247,11 @@
           "minOrder": {
             "title": "Minorder",
             "type": "integer"
+          },
+          "used": {
+            "default": false,
+            "title": "Used",
+            "type": "boolean"
           }
         },
         "required": [
@@ -3968,7 +3973,7 @@
     },
     "/api/coupons": {
       "get": {
-        "description": "Các mã giảm giá đang bật để khách chọn ở bước Thanh toán",
+        "description": "Các mã giảm giá đang bật để khách chọn ở bước Thanh toán; used = tài khoản này đã dùng",
         "operationId": "coupons_api_coupons_get",
         "responses": {
           "200": {

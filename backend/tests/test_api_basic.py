@@ -14,7 +14,7 @@ def test_categories_in_display_order(api):
 def test_coupon_lookup_is_case_insensitive(api):
     r = api.get("/api/coupons/nhip50")
     assert r.status_code == 200
-    assert r.json() == {"code": "NHIP50", "amount": 50000, "minOrder": 500000}
+    assert r.json() == {"code": "NHIP50", "amount": 50000, "minOrder": 500000, "used": False}
 
 
 def test_coupon_list_shows_only_active_codes(api, api_db):
@@ -22,7 +22,7 @@ def test_coupon_list_shows_only_active_codes(api, api_db):
     api_db.commit()
     try:
         assert api.get("/api/coupons").json() == {"coupons": [
-            {"code": "LISTNHO", "amount": 10000, "minOrder": 0}, {"code": "NHIP50", "amount": 50000, "minOrder": 500000}]}
+            {"code": "LISTNHO", "amount": 10000, "minOrder": 0, "used": False}, {"code": "NHIP50", "amount": 50000, "minOrder": 500000, "used": False}]}
     finally:
         api_db.query(Coupon).filter(Coupon.code.in_(("LISTNHO", "LISTTAT"))).delete()
         api_db.commit()

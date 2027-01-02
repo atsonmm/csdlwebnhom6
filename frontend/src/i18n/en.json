@@ -146,8 +146,6 @@
   "Chúng tôi đã dành một buổi sáng cùng những người hâm mộ kiên nhẫn nhất thành phố…": "We spent a morning with the most patient fans in the city…",
   "Chọn chỗ ngồi nhà hát: hàng nào nghe hay, nhìn rõ nhất?": "Choosing theatre seats: which row sounds and looks best?",
   "Không phải hàng đầu lúc nào cũng là lựa chọn tốt nhất. Đây là bí kíp từ các kỹ sư âm thanh…": "The front row isn't always the best choice. Here are tips from sound engineers…",
-  "Thẻ thành viên Trạm Âm Thanh: ưu tiên mua vé trước 48 giờ": "Trạm Âm Thanh membership: buy tickets 48 hours early",
-  "Chủ thẻ được vào hàng chờ sớm và nhận quà tặng độc quyền tại mỗi đêm diễn…": "Members join the queue early and get exclusive gifts at every show…",
   "Tài khoản": "Account",
   "Đã đăng xuất. Hẹn gặp lại!": "Signed out. See you again!",
   "Đăng nhập · Đăng ký": "Sign in · Sign up",
@@ -899,9 +897,7 @@
   "Hãy mang theo giấy tờ tuỳ thân trùng với thông tin người nhận vé, pin dự phòng và mở sẵn mã QR trong mục “Vé của tôi” trước khi tới cổng.": "Bring ID that matches the ticket holder's details and a power bank, and open your QR code under “My tickets” before you reach the gate.",
   "Nên có mặt trước giờ mở cửa 45–60 phút, đặc biệt với sự kiện đứng (khu vực không có ghế).": "Arrive 45–60 minutes before doors open, especially for standing events (areas without seats).",
   "Nhập mã NHIP50 ở bước thanh toán để được giảm 50.000 ₫ khi tổng tiền vé của đơn, tính trước khi giảm, từ 500.000 ₫ trở lên.": "Enter code NHIP50 at checkout to get 50,000 ₫ off when the ticket total of the order, before the discount, is 500,000 ₫ or more.",
-  "Mã dùng được cho mọi sự kiện đang bán trên TicketNow và mọi cách thanh toán. Mỗi đơn chỉ dùng được một mã. Mã không áp dụng cho vé bán lại và không quy đổi thành tiền mặt.": "The code works for every event on sale on TicketNow and with any payment method. Only one code per order. It does not apply to resale tickets and cannot be exchanged for cash.",
-  "Chủ thẻ thành viên được mua vé sớm 48 giờ trước giờ mở bán chung với các sự kiện tham gia chương trình.": "Membership card holders can buy tickets 48 hours before general sale for participating events.",
-  "Ngoài ra, chủ thẻ nhận quà tặng độc quyền tại quầy check-in của mỗi đêm diễn.": "Card holders also receive an exclusive gift at the check-in desk on every show night.",
+  "Mã dùng được cho mọi sự kiện đang bán trên TicketNow và mọi cách thanh toán. Mỗi tài khoản dùng mã này một lần, mỗi đơn chỉ dùng được một mã. Mã không áp dụng cho vé bán lại và không quy đổi thành tiền mặt.": "The code works for every event on sale on TicketNow and with any payment method. Each account can use it once, and only one code per order. It does not apply to resale tickets and cannot be exchanged for cash.",
   "Tên A → Z": "Name A → Z",
   "Không tải được": "Could not load",
   "TicketNow: mua vé concert, sân khấu và sự kiện": "TicketNow: tickets for concerts, theatre and events",
@@ -1194,7 +1190,9 @@
   "Email {{email}} chưa được xác minh. Vé và thông báo gửi tới email này, bạn kiểm tra giúp nhé.": "{{email}} isn't verified yet. Your tickets and notices go to this address, so please check it's right.",
   "Điều kiện dùng mã": "Code conditions",
   "Tính trên tổng tiền vé của một đơn, trước khi giảm.": "Based on the ticket total of one order, before the discount.",
-  "Mỗi đơn chỉ dùng được một mã.": "Only one code per order.",
+  "Mỗi tài khoản dùng mã này một lần, mỗi đơn chỉ dùng được một mã.": "Each account can use this code once, and only one code per order.",
   "Dùng được với mọi cách thanh toán.": "Works with any payment method.",
-  "Không áp dụng cho vé bán lại, không quy đổi thành tiền mặt.": "Not valid for resale tickets and cannot be exchanged for cash."
+  "Không áp dụng cho vé bán lại, không quy đổi thành tiền mặt.": "Not valid for resale tickets and cannot be exchanged for cash.",
+  "Bạn đã dùng mã {{code}}. Mỗi tài khoản chỉ dùng được một lần.": "You have already used code {{code}}. Each account can use it only once.",
+  "Đã dùng": "Used"
 }

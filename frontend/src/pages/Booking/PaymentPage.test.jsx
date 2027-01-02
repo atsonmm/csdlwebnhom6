@@ -385,3 +385,19 @@ test('coming back from the QR page: the coupon stored on the order is applied ag
   await openQr()
   await waitFor(() => expect(api).toHaveBeenCalledWith('/orders/TNHOLD0001/payment', { method: 'POST', body: { coupon: 'NHIP50' } }))
 })
+
+test('coupon already used by this account: listed last as "Đã dùng", and typing it explains why', async () => {
+  const used = { ...fixture('coupon-NHIP50'), used: true }
+  serve({ coupons: [used, { code: 'NHO10', amount: 10000, minOrder: 0, used: false }] })
+  const base = api.getMockImplementation()
+  api.mockImplementation((path, opts) => (path === '/coupons/NHIP50' ? Promise.resolve(used) : base(path, opts)))
+  open()
+  const list = await screen.findByRole('list', { name: 'Mã đang có' })
+  expect(within(list).getAllByRole('listitem').map((li) => li.textContent.match(/^[A-Z0-9]+/)[0])).toEqual(['NHO10', 'NHIP50'])
+  expect(list).toHaveTextContent('Đã dùng')
+  expect(screen.queryByRole('button', { name: 'Dùng mã NHIP50' })).toBeNull()
+  await userEvent.type(screen.getByLabelText('Mã giảm giá'), 'NHIP50')
+  await userEvent.click(screen.getByRole('button', { name: 'Áp dụng' }))
+  expect(await screen.findByText('Bạn đã dùng mã NHIP50. Mỗi tài khoản chỉ dùng được một lần.')).toBeInTheDocument()
+  expect(screen.getByText('Tổng tiền').parentElement).toHaveTextContent(/720\.000/)
+})

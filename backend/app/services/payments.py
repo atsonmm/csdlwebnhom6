@@ -91,6 +91,8 @@ def start(db: Session, user: User, order_id: str, coupon: Any) -> dict:
     receiver = bank()
     if receiver is None:
         raise HTTPException(409, "Chưa cấu hình tài khoản nhận chuyển khoản")
+    if coupon:
+        booking.lock_coupon_use(db, user.id)  # trước khoá dòng đơn, cùng thứ tự với confirm_order
     order = db.scalar(select(Order).where(Order.id == order_id, Order.user_id == user.id).with_for_update())
     if order is None:
         raise HTTPException(404, "Không tìm thấy đơn giữ chỗ")

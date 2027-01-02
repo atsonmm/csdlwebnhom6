@@ -18,14 +18,14 @@ def categories(db: Session = Depends(get_db)) -> CategoryList:
 
 
 @router.get("/coupons", response_model=CouponList, response_model_by_alias=True)
-def coupons(db: Session = Depends(get_db)) -> CouponList:
-    """Các mã giảm giá đang bật để khách chọn ở bước Thanh toán"""
-    return ctrl.coupons(db)
+def coupons(user: User | None = Depends(current_user), db: Session = Depends(get_db)) -> CouponList:
+    """Các mã giảm giá đang bật để khách chọn ở bước Thanh toán; used = tài khoản này đã dùng"""
+    return ctrl.coupons(user, db)
 
 
 @router.get("/coupons/{code}", response_model=CouponOut, response_model_by_alias=True)
-def coupon(code: str, db: Session = Depends(get_db)) -> CouponOut:
-    return ctrl.coupon(code, db)
+def coupon(code: str, user: User | None = Depends(current_user), db: Session = Depends(get_db)) -> CouponOut:
+    return ctrl.coupon(code, user, db)
 
 
 @router.get("/events", response_model=EventList, response_model_by_alias=True)

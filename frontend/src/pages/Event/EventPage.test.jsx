@@ -260,7 +260,7 @@ test('the discount box states the conditions the server really checks, and not "
   expect(await screen.findByText('Giảm 50.000 ₫')).toBeInTheDocument()
   expect(screen.getByText('Cho đơn từ 500.000 ₫. Nhập mã ở bước thanh toán.')).toBeInTheDocument()
   const terms = screen.getByRole('list', { name: 'Điều kiện dùng mã' })
-  expect(terms).toHaveTextContent('Mỗi đơn chỉ dùng được một mã.')
+  expect(terms).toHaveTextContent('Mỗi tài khoản dùng mã này một lần, mỗi đơn chỉ dùng được một mã.')
   expect(terms).toHaveTextContent('Không áp dụng cho vé bán lại')
   expect(screen.queryByText(/khi quét QR/)).toBeNull()
 })

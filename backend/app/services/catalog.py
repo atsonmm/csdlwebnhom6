@@ -10,7 +10,7 @@ from app.models.catalog import Category as CategoryRow
 from app.models.catalog import HOME_SECTIONS, Event, HomeSlot, MapGroup, MapSeat, MapZone, Show, TicketTier, VenueMap
 from app.models.sales import Coupon, Order, OrderItem, SeatHold
 from app.models.saved import SavedEvent
-from app.models.users import Organizer
+from app.models.users import Organizer, User
 from app.config.rules import MAX_PER_ORDER
 from app.services.stock import open_stock, show_stats, tier_stats
 from app.schemas.catalog import Availability, Category, CouponOut, EventCard, HomeCard, EventDetail, OrganizerOut, ShowOut, TierOut, TierRemaining
@@ -33,15 +33,26 @@ def list_categories(db: Session) -> list[Category]:
     return [Category(id=r.id, label=r.label, dot=r.dot) for r in rows]
 
 
-def list_coupons(db: Session) -> list[CouponOut]:
+def used_coupons(db: Session, user: User | None) -> set[str]:
+    """Mã tài khoản này đã dùng ở đơn đã thanh toán (khách chưa đăng nhập: rỗng)"""
+    if user is None:
+        return set()
+    return set(db.scalars(select(Order.coupon_code).where(Order.user_id == user.id, Order.status == "paid",
+                                                          Order.coupon_code.is_not(None)).distinct()))
+
+
+def list_coupons(db: Session, user: User | None = None) -> list[CouponOut]:
     """Mọi mã đang bật, hiện công khai ở bước Thanh toán"""
     rows = db.scalars(select(Coupon).where(Coupon.active).order_by(Coupon.min_order, Coupon.code))
-    return [CouponOut(code=c.code, amount=c.amount, min_order=c.min_order) for c in rows]
+    used = used_coupons(db, user)
+    return [CouponOut(code=c.code, amount=c.amount, min_order=c.min_order, used=c.code in used) for c in rows]
 
 
-def get_coupon(db: Session, code: str) -> CouponOut | None:
+def get_coupon(db: Session, code: str, user: User | None = None) -> CouponOut | None:
     row = db.scalar(select(Coupon).where(func.upper(Coupon.code) == code.upper(), Coupon.active))
-    return None if row is None else CouponOut(code=row.code, amount=row.amount, min_order=row.min_order)
+    if row is None:
+        return None
+    return CouponOut(code=row.code, amount=row.amount, min_order=row.min_order, used=row.code in used_coupons(db, user))
 
 
 # ---------------------------------------------------------------- sự kiện công khai

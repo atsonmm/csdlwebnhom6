@@ -289,6 +289,7 @@ def load_demo(db: Session, *, days: int = 7, orders_per_day: tuple[int, int] = (
         return 0
 
     today = now.astimezone(VN).date()
+    used_coupon: set[int] = set()
     created = 0
     for back in range(days - 1, -1, -1):
         day = today - timedelta(days=back)
@@ -298,6 +299,8 @@ def load_demo(db: Session, *, days: int = 7, orders_per_day: tuple[int, int] = (
             qty = rng.randint(1, min(3, tier.max_per_order))
             buyer = rng.choice(customers)
             coupon = "NHIP50" if tier.price * qty >= 500000 and rng.random() < 0.25 else ""
+            if buyer.id in used_coupon:  # mỗi tài khoản dùng mã một lần
+                coupon = ""
             body = OrderIn(slug=ev.slug, showId=show.id, items=[{"tierId": tier.id, "qty": qty}], coupon=coupon,
                            method=rng.choice(["qr", "wallet", "card"]),
                            buyer={"name": buyer.name, "email": buyer.email, "phone": buyer.phone})
@@ -308,6 +311,8 @@ def load_demo(db: Session, *, days: int = 7, orders_per_day: tuple[int, int] = (
                 nested.rollback()
                 continue
             nested.commit()
+            if coupon:
+                used_coupon.add(buyer.id)
             when = datetime.combine(day, datetime.min.time(), tzinfo=VN) + timedelta(
                 hours=rng.randint(8, 22), minutes=rng.randint(0, 59))
             order.created_at = min(when, now)

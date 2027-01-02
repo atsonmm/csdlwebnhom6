@@ -10,10 +10,10 @@ import { tx } from '@/i18n'
  * list: mã đang bật (GET /coupons), mã lợi nhất cho đơn này lên đầu; không tải được thì để trống, khách vẫn gõ mã được.
  * Trả { input, setInput, coupon, error, apply, pick, remove, list, discount } — discount = 0 nếu đơn chưa đủ mức tối thiểu của mã.
  */
-/** Mã dùng được trước (giảm nhiều nhất lên đầu), rồi tới mã còn thiếu ít tiền nhất */
+/** Mã dùng được trước (giảm nhiều nhất lên đầu), rồi tới mã còn thiếu ít tiền nhất, mã đã dùng nằm cuối */
 const sortFor = (list, subtotal) => {
   const ok = (c) => subtotal >= c.minOrder
-  return [...list].sort((a, b) => ok(b) - ok(a) || (ok(a) ? b.amount - a.amount : a.minOrder - b.minOrder))
+  return [...list].sort((a, b) => Boolean(a.used) - Boolean(b.used) || ok(b) - ok(a) || (ok(a) ? b.amount - a.amount : a.minOrder - b.minOrder))
 }
 
 export function useCoupon(subtotal, saved = null) {
@@ -59,6 +59,10 @@ export function useCoupon(subtotal, saved = null) {
     } catch (err) {
       setCoupon(null)
       return setError(err.message)
+    }
+    if (c.used) {
+      setCoupon(null)
+      return setError(tx('Bạn đã dùng mã {{code}}. Mỗi tài khoản chỉ dùng được một lần.', { code: c.code }))
     }
     if (subtotal < c.minOrder) {
       setCoupon(null)

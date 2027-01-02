@@ -20,13 +20,15 @@ function CouponList({ list, subtotal, current, onPick }) {
         const missing = c.minOrder - subtotal
         return (
           <li key={c.code} className="flex min-h-14 flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-2.5 text-sm">
-            <div className={cn('min-w-0', missing > 0 && 'opacity-60')}>
+            <div className={cn('min-w-0', (c.used || missing > 0) && 'opacity-60')}>
               <p className="break-words font-semibold">
                 <span className="tracking-[0.06em]">{c.code}</span> · {t('Giảm {{amount}}', { amount: formatVND(c.amount) })}
               </p>
               {c.minOrder > 0 && <p className="text-xs text-muted">{t('Cho đơn từ {{min}}', { min: formatVND(c.minOrder) })}</p>}
             </div>
-            {missing > 0 ? (
+            {c.used ? (
+              <span className="text-xs text-muted">{t('Đã dùng')}</span>
+            ) : missing > 0 ? (
               <span className="text-xs text-muted">{t('Mua thêm {{amount}} để dùng', { amount: formatVND(missing) })}</span>
             ) : current === c.code ? (
               <span className="text-sm font-semibold text-ok">{t('Đang dùng')}</span>
