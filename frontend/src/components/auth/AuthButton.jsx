@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom'
 import { useCallback, useRef, useState } from 'react'
-import { Heart, ChevronDown, CreditCard, LayoutDashboard, LogOut, Repeat, ShieldCheck, Ticket, User } from 'lucide-react'
+import { Heart, ChevronDown, LayoutDashboard, LogOut, Repeat, ShieldCheck, Ticket, User } from 'lucide-react'
 import { useClickOutside, useEscapeKey } from '@/hooks'
 import { cn } from '@/utils/utils'
 import Button from '@/components/common/Button'
@@ -14,7 +14,6 @@ const MENU = [
   { icon: Ticket, label: 'Vé của tôi', to: '/ve-cua-toi' },
   { icon: Repeat, label: 'Bán lại vé', to: '/ban-lai-ve' },
   { icon: Heart, label: 'Đã lưu', to: '/da-luu' },
-  { icon: CreditCard, label: 'Thẻ thành viên' },
   { icon: User, label: 'Trang cá nhân', to: '/tai-khoan' },
 ]
 
@@ -112,8 +111,7 @@ export default function AuthButton({ variant = 'inline', className, onAction }) 
               role="menuitem"
               onClick={() => {
                 setOpen(false)
-                if (to) navigate(to)
-                else toast(t('“{{label}}” sẽ có trong phiên bản sau', { label: t(label) }))
+                navigate(to)
               }}
               className="flex w-full items-center gap-2.5 px-3 py-2.5 text-left text-sm transition-colors hover:bg-line"
             >
