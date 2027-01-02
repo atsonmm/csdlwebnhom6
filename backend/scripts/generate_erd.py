@@ -25,15 +25,15 @@ OUT_DIR = BACKEND.parent / "database" / "docs"
 
 # Bố cục: nhiều cột theo miền nghiệp vụ (thứ tự từ trên xuống)
 LAYOUT = [
-    ("Tài khoản & Ban tổ chức", "#2f6f4f", ["users", "sessions", "password_resets", "organizers", "organizer_applications", "withdrawals", "money_codes", "signup_codes"]),
+    ("Tài khoản & Ban tổ chức", "#2f6f4f", ["users", "sessions", "password_resets", "organizers", "organizer_applications", "withdrawals", "money_codes", "signup_codes", "notifications"]),
     ("Danh mục sự kiện", "#8a4b12", ["categories", "events", "home_slots", "saved_events", "organizer_follows",
                                        "sale_reminders"]),
     ("Suất · hạng vé · sơ đồ", "#3b4f8f", ["shows", "ticket_tiers", "venue_maps", "map_groups", "map_zones", "map_seats"]),
-    ("Bán vé", "#8f2f3b", ["coupons", "orders", "order_items", "tickets", "tier_stock", "seat_holds", "event_queue",
+    ("Bán vé", "#8f2f3b", ["coupons", "orders", "order_items", "tickets", "ticket_gifts", "refund_requests", "tier_stock", "seat_holds", "event_queue",
                            "bank_transactions"]),
     ("Bán lại · Câu hỏi · Quản trị", "#6b3f8f", ["resale_listings", "resale_listing_tickets", "resale_earnings",
                                                  "seller_payout_accounts", "resale_withdrawals", "event_questions", "order_answers", "event_reports",
-                                                 "admin_audit_log", "provinces", "wards"]),
+                                                 "admin_audit_log", "rate_counters", "uploaded_files", "provinces", "wards"]),
 ]
 COL_W, ROW_H, HEAD_H, GAP_Y, GAP_X, MARGIN, TITLE_H = 330, 17, 40, 34, 120, 40, 90
 
