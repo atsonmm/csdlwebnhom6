@@ -1,5 +1,5 @@
 import { useId, useState } from 'react'
-import { Eye, EyeOff, Info, Loader2 } from 'lucide-react'
+import { Check, Circle, Eye, EyeOff, Info, Loader2 } from 'lucide-react'
 import { cn } from '@/utils/utils'
 import { useTranslation } from 'react-i18next'
 import { isEmail } from '@/utils/validators'
@@ -27,6 +27,15 @@ export const validatePassword = (v) => {
   if (v.length < 8) return 'Mật khẩu tối thiểu 8 ký tự'
   return ''
 }
+
+/** Quy tắc khi đổi mật khẩu — cùng quy tắc với check_new_password ở backend/app/utils/validators.py */
+export const PASSWORD_RULES = [
+  { label: 'Ít nhất 8 ký tự', ok: (v) => v.length >= 8 },
+  { label: 'Có ít nhất 1 chữ in hoa (A–Z)', ok: (v) => /\p{Lu}/u.test(v) },
+  { label: 'Có ít nhất 1 chữ số (0–9)', ok: (v) => /[0-9]/.test(v) },
+  { label: 'Có ít nhất 1 ký tự đặc biệt (VD: ! @ # $ %)', ok: (v) => /[^\p{L}\p{N}\s]/u.test(v) },
+]
+export const meetsPasswordRules = (v) => PASSWORD_RULES.every((r) => r.ok(v))
 
 /** 0–4 điểm độ mạnh mật khẩu */
 export const passwordScore = (v) =>
@@ -116,6 +125,26 @@ export function PasswordStrength({ value }) {
       </div>
       <span className="w-20 text-right tabular-nums text-[11px] font-semibold uppercase text-muted">{t(STRENGTH[score].label)}</span>
     </div>
+  )
+}
+
+/* ---------- Danh sách quy tắc mật khẩu, tự đánh dấu khi đang gõ ---------- */
+export function PasswordRules({ value }) {
+  const { t } = useTranslation()
+  return (
+    <ul aria-label={t('Yêu cầu mật khẩu mới')} className="space-y-1 text-xs">
+      {PASSWORD_RULES.map(({ label, ok }) => {
+        const done = ok(value)
+        const Icon = done ? Check : Circle
+        return (
+          <li key={label} className={cn('flex items-center gap-2', done ? 'font-semibold text-ok' : 'text-muted')}>
+            <Icon className="size-3.5 shrink-0" aria-hidden="true" />
+            {t(label)}
+            {done && <span className="sr-only">({t('đã đạt')})</span>}
+          </li>
+        )
+      })}
+    </ul>
   )
 }
 

@@ -142,7 +142,7 @@ def test_change_password_signs_out_other_devices(c, api_db, auth_db, limiter):
     u = make_customer(api_db, "doi-mk@x.vn")
     other = TestClient(app)
     login(c, u.email), login(other, u.email)
-    assert c.post("/api/auth/password", json={"current": PASSWORD, "password": "mat-khau-moi-9"}).status_code == 200
+    assert c.post("/api/auth/password", json={"current": PASSWORD, "password": "Mat-khau-moi-9"}).status_code == 200
     assert c.get("/api/auth/me").json()["user"] and other.get("/api/auth/me").json()["user"] is None
 
 

@@ -12,8 +12,8 @@ nằm trong ràng buộc và khoá của PostgreSQL. Giao diện được kiểm
 \begin{tabular}{|p{4.2cm}|p{3.6cm}|p{5.6cm}|}
 \hline
 \textbf{Bộ test} & \textbf{Kết quả} & \textbf{Lệnh}\\\hline
-Backend (API và CSDL thật) & 1\,658 passed, 0 lỗi & \code{cd backend \&\& pytest}\\\hline
-Giao diện (Vitest) & 648 passed, 0 lỗi (96 file) & \code{cd frontend \&\& npm test}\\\hline
+Backend (API và CSDL thật) & 1\,661 passed, 0 lỗi & \code{cd backend \&\& pytest}\\\hline
+Giao diện (Vitest) & 678 passed, 0 lỗi (99 file) & \code{cd frontend \&\& npm test}\\\hline
 \end{tabular}
 \end{table}
 
@@ -185,7 +185,7 @@ $\geq$ 8 truy vấn đủ kỹ thuật, $\geq$ 1 view dùng (M3) & 9 truy vấn,
 Transaction, rollback, đồng thời 2 kết nối (M4) & test rollback giữa chừng, 9 kịch bản hai kết nối -- Bảng~\ref{tab:tranhchap} & Đạt\\\hline
 Chỉ mục + EXPLAIN trước/sau (M4) & 2 chỉ mục, Q1 nhanh $\sim$180 lần -- Bảng~\ref{tab:explain} & Đạt\\\hline
 Migration có dữ liệu, sao lưu/khôi phục (M5) & 0006 có biên bản; khôi phục khớp số dòng và checksum & Đạt\\\hline
-Kiểm thử tự động (M5) & 1\,658 + 648 test -- Bảng~\ref{tab:kiemthu} & Đạt\\\hline
+Kiểm thử tự động (M5) & 1\,661 + 678 test -- Bảng~\ref{tab:kiemthu} & Đạt\\\hline
 3 VM + Docker (bắt buộc) & ba máy ảo Azure, CSDL không mở ra Internet -- Bảng~\ref{tab:bamay} & Đạt\\\hline
 Không dữ liệu giả trên giao diện & mọi màn hình đọc API & Đạt\\\hline
 Điểm cộng: LaTeX & báo cáo này (XeLaTeX, nộp kèm mã nguồn) & Đạt\\\hline

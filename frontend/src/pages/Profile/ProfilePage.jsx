@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import Avatar from '@/components/auth/Avatar'
 import TwoFactorBox from '@/components/auth/TwoFactorBox'
 import LoginGate from '@/components/auth/LoginGate'
-import { TextField } from '@/components/auth/fields'
+import { meetsPasswordRules, PasswordRules, TextField } from '@/components/auth/fields'
 import { useVerifyEmail } from '@/components/auth/VerifyEmail'
 import Button from '@/components/common/Button'
 import Container from '@/components/common/Container'
@@ -209,7 +209,7 @@ export default function ProfilePage() {
   }
   const changePw = async (e) => {
     e.preventDefault()
-    const wrong = pw.password.length < 8 ? { password: 'Tối thiểu 8 ký tự' } : pw.password !== pw.confirm ? { confirm: 'Mật khẩu nhập lại không khớp' } : {}
+    const wrong = !meetsPasswordRules(pw.password) ? { password: 'Mật khẩu mới chưa đủ các yêu cầu bên dưới' } : pw.password !== pw.confirm ? { confirm: 'Mật khẩu nhập lại không khớp' } : {}
     setPwError(wrong)
     if (Object.keys(wrong).length) return
     setBusy('pw')
@@ -218,7 +218,8 @@ export default function ProfilePage() {
       setPw({ current: '', password: '', confirm: '' })
       toast(t('Đã đổi mật khẩu'))
     } catch (err) {
-      toast(err.message)
+      if (err.status === 400) setPwError({ [err.message === 'Mật khẩu hiện tại không đúng' ? 'current' : 'password']: err.message })
+      else toast(err.message)
     } finally {
       setBusy('')
     }
@@ -266,10 +267,11 @@ export default function ProfilePage() {
             {data.user.hasPassword && (
               <Box title={t('Đổi mật khẩu')}>
                 <form onSubmit={changePw} className="max-w-sm space-y-4">
-                  <TextField showLabel label="Mật khẩu hiện tại" type="password" autoComplete="current-password" value={pw.current} onChange={(e) => setPw((p) => ({ ...p, current: e.target.value }))} />
+                  <TextField showLabel error={pwError.current} label="Mật khẩu hiện tại" type="password" autoComplete="current-password" value={pw.current} onChange={(e) => setPw((p) => ({ ...p, current: e.target.value }))} />
                   <TextField showLabel error={pwError.password} label="Mật khẩu mới" type="password" autoComplete="new-password" value={pw.password} onChange={(e) => setPw((p) => ({ ...p, password: e.target.value }))} />
+                  <PasswordRules value={pw.password} />
                   <TextField showLabel error={pwError.confirm} label="Nhập lại mật khẩu mới" type="password" autoComplete="new-password" value={pw.confirm} onChange={(e) => setPw((p) => ({ ...p, confirm: e.target.value }))} />
-                  <p className="text-xs text-muted">{t('Mật khẩu mới cần ít nhất 8 ký tự. Đổi xong, các thiết bị khác sẽ bị đăng xuất.')}</p>
+                  <p className="text-xs text-muted">{t('Đổi xong, các thiết bị khác sẽ bị đăng xuất.')}</p>
                   <Button type="submit" variant="dark" disabled={busy === 'pw' || !pw.current || !pw.password || !pw.confirm}>{busy === 'pw' ? t('Đang đổi…') : t('Đổi mật khẩu')}</Button>
                 </form>
               </Box>
