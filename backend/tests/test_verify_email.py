@@ -5,6 +5,8 @@ import pytest
 from sqlalchemy import select, update
 
 from app.config.settings import settings
+from app.main import app
+from app.middlewares.ratelimit import LoginLimiter, get_login_limiter
 from app.models.money_codes import MoneyCode
 from app.models.users import User
 from app.services import money_codes
@@ -18,6 +20,8 @@ URL = "/api/auth/verify-email"
 @pytest.fixture(autouse=True)
 def dev(monkeypatch):
     monkeypatch.setattr(settings, "env", "dev")  # chưa có SMTP: mã trả kèm trong devCode
+    fresh = LoginLimiter()  # test khác có thể đã nhập sai mật khẩu của cùng khách này tới mức bị khoá
+    monkeypatch.setitem(app.dependency_overrides, get_login_limiter, lambda: fresh)
 
 
 def ask(c):
