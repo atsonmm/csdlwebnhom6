@@ -27,6 +27,14 @@ import NotFoundPage from '../NotFound/NotFoundPage'
 import { useTranslation } from 'react-i18next'
 import { usePageTitle } from '@/hooks/usePageTitle'
 
+/** Điều kiện đúng như máy chủ kiểm tra (booking.order_discount): sửa luật ở máy chủ thì sửa cả ở đây */
+const VOUCHER_TERMS = [
+  'Tính trên tổng tiền vé của một đơn, trước khi giảm.',
+  'Mỗi đơn chỉ dùng được một mã.',
+  'Dùng được với mọi cách thanh toán.',
+  'Không áp dụng cho vé bán lại, không quy đổi thành tiền mặt.',
+]
+
 function Sidebar({ event }) {
   const { t: tr } = useTranslation()
   const toast = useToast()
@@ -46,9 +54,9 @@ function Sidebar({ event }) {
       <div className="rounded-sm border border-line bg-accent p-5 text-bg">
         <TicketPercent className="size-7 text-bg" />
         <p className="mt-2 font-display text-2xl font-medium leading-tight">
-          {tr('Giảm')} <span className="underline decoration-1 underline-offset-4">50K</span> {tr('khi quét QR')}
+          {tr('Giảm 50.000 ₫')}
         </p>
-        <p className="mt-1 text-xs text-bg/80">{tr('Áp dụng cho đơn từ 500K. Nhập mã ở bước thanh toán.')}</p>
+        <p className="mt-1 text-sm text-bg">{tr('Cho đơn từ 500.000 ₫. Nhập mã ở bước thanh toán.')}</p>
         <button
           type="button"
           onClick={copy}
@@ -57,6 +65,9 @@ function Sidebar({ event }) {
           NHIP50
           <span className="font-sans text-xs tracking-normal text-ok">{copied ? tr('Đã chép ✓') : tr('Sao chép')}</span>
         </button>
+        <ul aria-label={tr('Điều kiện dùng mã')} className="mt-4 list-disc space-y-1 pl-4 text-xs text-bg/80">
+          {VOUCHER_TERMS.map((term) => <li key={term}>{tr(term)}</li>)}
+        </ul>
       </div>
 
       {event.resaleCount > 0 && (
