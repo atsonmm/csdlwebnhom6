@@ -22,8 +22,10 @@ export const AUDIT_ACTIONS = {
   report_resolve: 'Xử lý báo cáo',
   totp_enable: 'Bật xác thực 2 lớp',
   totp_disable: 'Tắt xác thực 2 lớp',
+  order_refund: 'Hoàn tiền đơn',
+  order_refund_reject: 'Từ chối hoàn tiền',
 }
-const DANGER = new Set(['event_cancel', 'user_lock', 'listing_remove', 'event_reject', 'withdraw_reject', 'resale_withdraw_reject', 'organizer_reject', 'totp_disable'])
+const DANGER = new Set(['event_cancel', 'user_lock', 'listing_remove', 'event_reject', 'withdraw_reject', 'resale_withdraw_reject', 'organizer_reject', 'totp_disable', 'order_refund_reject'])
 
 /** Vài dòng mới nhất cho cột phải của Bàn làm việc */
 export function AuditFeed({ onMore, refresh }) {

@@ -26,5 +26,5 @@ class ChatIn(BaseModel):
 
 @router.post("", dependencies=[Depends(chatbot_quota)])
 def chat(body: ChatIn, user: User | None = Depends(current_user), db: Session = Depends(get_db)) -> dict:
-    """{reply, mode: "ai" | "offline", tools: [công cụ đã gọi]}"""
+    """{reply, mode: "ai" | "offline", tools: [công cụ đã gọi], events: [{slug, title, city, start, minPrice}] tối đa 3 thẻ}"""
     return chatbot.answer(db, user, body.message, [t.model_dump() for t in body.history])

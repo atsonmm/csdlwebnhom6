@@ -140,3 +140,39 @@ def test_checkin_rules_for_resale(c, logged_customer, api_db):
     finally:
         api_db.execute(update(Event).where(Event.id == ev.id).values(organizer_id=old))
         api_db.commit()
+
+
+def test_all_resale_events(c, logged_customer, api_db):
+    """GET /api/resale/events: gộp theo sự kiện, không cần đăng nhập, bỏ suất đã diễn và vé đang được giữ"""
+    def card():
+        body = c.get("/api/resale/events")
+        assert body.status_code == 200, body.text
+        return next((e for e in body.json()["events"] if e["slug"] == LIST_EVENT), None), body.text
+
+    seller = make_customer(api_db, "ban-chung@x.vn")
+    near, far = future_show(api_db, LIST_EVENT, 0), future_show(api_db, LIST_EVENT, 1)
+    before = card()[0]
+    had = before["resaleCount"] if before else 0
+    _o, two = buy(api_db, seller, n=2, show=near)
+    _o, one = buy(api_db, seller, n=1, show=far)
+    lst = list_as(c, "ban-chung@x.vn", two, 20000)
+    list_as(c, "ban-chung@x.vn", one, 11000)
+    c.post("/api/auth/logout", json={})
+    found, text = card()
+    assert found["resaleCount"] == had + 3 and found["minPrice"] == 11000
+    eid = event_id(api_db, LIST_EVENT)
+    assert found["startTime"] == browse(c, show=near)["listings"][0]["startTime"]
+    assert all(code not in text for code in two + one)  # không lộ mã vé
+
+    login(c, "khach@x.vn")
+    assert c.post(f"{URL}/{lst['id']}/hold", json={"qty": 1}).status_code == 201
+    assert card()[0]["resaleCount"] == had + 2
+
+    ev = api_db.get(Event, eid)
+    ev.active = False
+    api_db.commit()
+    try:
+        assert card()[0] is None  # sự kiện bị ẩn
+    finally:
+        ev.active = True
+        api_db.commit()

@@ -147,4 +147,7 @@ upload_quota = RequestQuota(60, timedelta(hours=1), name="upload")  # theo TÀI 
 money_code_quota = RequestQuota(10, timedelta(hours=1), name="money_code")  # theo TÀI KHOẢN: mỗi lần xin mã là một email
 contact_quota = RequestQuota(5, timedelta(hours=1), name="contact")  # theo TÀI KHOẢN: mỗi câu hỏi là một email tới Ban tổ chức
 report_quota = RequestQuota(10, timedelta(hours=1), name="report")  # theo TÀI KHOẢN: báo cáo hàng loạt sự kiện
-QUOTAS = (report_quota, contact_quota, signup_code_quota, money_code_quota, upload_quota, login_quota, forgot_quota, register_quota, chatbot_quota, chatbot_daily_quota)
+ticket_mail_quota = RequestQuota(5, timedelta(hours=1), name="ticket_mail")  # theo TÀI KHOẢN: mỗi lần gửi lại vé là một email
+gift_quota = RequestQuota(10, timedelta(hours=1), name="gift")  # theo TÀI KHOẢN: tặng vé; cũng chặn dò email nào đã có tài khoản
+refund_quota = RequestQuota(5, timedelta(hours=1), name="refund")  # theo TÀI KHOẢN: mỗi yêu cầu hoàn tiền là một việc cho Admin
+QUOTAS = (refund_quota, gift_quota, ticket_mail_quota, report_quota, contact_quota, signup_code_quota, money_code_quota, upload_quota, login_quota, forgot_quota, register_quota, chatbot_quota, chatbot_daily_quota)

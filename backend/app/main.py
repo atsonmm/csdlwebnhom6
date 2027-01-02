@@ -17,7 +17,7 @@ from app.middlewares.request_guard import install_request_guard
 from app.middlewares.security_headers import install_security_headers
 from app.middlewares.security_log import install_security_log
 from app.utils.spa import install_spa
-from app.routers import admin, applications, auth, catalog, chatbot, contact, locations, manage, orders, organizer, payments, profiles, questions, queue, reports, resale, saved, share, totp, uploads
+from app.routers import admin, applications, auth, catalog, chatbot, contact, locations, manage, notifications, orders, organizer, payments, profiles, questions, queue, reports, resale, saved, share, totp, uploads
 from app.services import hold_sweeper
 
 
@@ -76,6 +76,7 @@ app.include_router(share.router, prefix="/api")
 app.include_router(contact.router, prefix="/api")
 app.include_router(reports.router, prefix="/api")
 app.include_router(totp.router, prefix="/api")
+app.include_router(notifications.router, prefix="/api")
 
 
 DIST = Path(__file__).resolve().parents[2] / "frontend" / "dist"

@@ -175,7 +175,7 @@ export default function PaymentPage() {
       {stage === 'card' ? (
         <CardPayment amount={total} busy={paying} onConfirm={pay} onBack={() => setStage(null)} />
       ) : stage ? (
-        <QrPayment orderId={orderId} amount={total} wallet={stage === 'wallet'} busy={paying} onConfirm={pay} onBack={() => setStage(null)} />
+        <QrPayment orderId={orderId} amount={total} expiresAt={co.hold?.expiresAt} wallet={stage === 'wallet'} busy={paying} onConfirm={pay} onBack={() => setStage(null)} />
       ) : (
       <>
       <section className="mb-6 rounded-sm border border-line bg-surface p-5 sm:p-6">
@@ -211,6 +211,10 @@ export default function PaymentPage() {
         setCouponInput={cp.setInput}
         couponError={cp.error}
         onApplyCoupon={isResale ? undefined : cp.apply}
+        coupons={cp.list}
+        subtotal={co.hold?.subtotal}
+        onPickCoupon={cp.pick}
+        onRemoveCoupon={cp.remove}
         discount={isResale ? 0 : cp.discount}
       />
       </>

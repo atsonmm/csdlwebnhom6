@@ -35,7 +35,7 @@ def public_user(u: User | None) -> dict | None:
     if u is None:
         return None
     return {"id": u.id, "name": u.name, "email": u.email, "phone": u.phone, "role": u.role or "customer",
-            "avatarUrl": u.avatar_url}
+            "avatarUrl": u.avatar_url, "emailVerified": u.email_verified_at is not None}
 
 
 def _cookie_kwargs() -> dict:

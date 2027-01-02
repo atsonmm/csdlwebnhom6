@@ -10,6 +10,10 @@ class ListingIn(BaseModel):
     allowPartial: Any = True  # cho người mua mua lẻ
 
 
+class PriceIn(BaseModel):
+    price: Any = None  # giá mới mỗi vé, ≤ giá gốc
+
+
 class BuyIn(BaseModel):
     qty: Any = None  # mua lẻ vé khu đứng / loại vé: số vé
     seatIds: Any = None  # mua lẻ vé ghế: mã ghế (KHÔNG dùng mã vé — mã vé là mã check-in)
@@ -18,6 +22,7 @@ class BuyIn(BaseModel):
 
 
 class HoldIn(BaseModel):
+    price: Any = None  # giá mỗi vé người mua đang thấy; khác giá hiện tại của tin → 409 (không gửi = không kiểm)
     qty: Any = None  # mua lẻ vé khu đứng / loại vé: số vé
     seatIds: Any = None  # mua lẻ vé ghế: mã ghế
 

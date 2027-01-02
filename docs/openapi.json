@@ -190,6 +190,16 @@
         "title": "CheckinIn",
         "type": "object"
       },
+      "CodeIn": {
+        "properties": {
+          "code": {
+            "default": "",
+            "title": "Code"
+          }
+        },
+        "title": "CodeIn",
+        "type": "object"
+      },
       "ConfirmIn": {
         "description": "Thanh toán đơn đang giữ chỗ: người mua (bỏ trống = dùng người mua đã lưu ở bước câu hỏi), phương thức, mã giảm giá",
         "properties": {
@@ -206,6 +216,22 @@
           }
         },
         "title": "ConfirmIn",
+        "type": "object"
+      },
+      "CouponList": {
+        "properties": {
+          "coupons": {
+            "items": {
+              "$ref": "#/components/schemas/CouponOut"
+            },
+            "title": "Coupons",
+            "type": "array"
+          }
+        },
+        "required": [
+          "coupons"
+        ],
+        "title": "CouponList",
         "type": "object"
       },
       "CouponOut": {
@@ -614,6 +640,16 @@
         "title": "ForgotIn",
         "type": "object"
       },
+      "GiftIn": {
+        "properties": {
+          "email": {
+            "default": "",
+            "title": "Email"
+          }
+        },
+        "title": "GiftIn",
+        "type": "object"
+      },
       "GoogleIn": {
         "properties": {
           "credential": {
@@ -647,6 +683,9 @@
       },
       "HoldIn": {
         "properties": {
+          "price": {
+            "title": "Price"
+          },
           "qty": {
             "title": "Qty"
           },
@@ -1065,6 +1104,15 @@
         "title": "PayoutAccountIn",
         "type": "object"
       },
+      "PriceIn": {
+        "properties": {
+          "price": {
+            "title": "Price"
+          }
+        },
+        "title": "PriceIn",
+        "type": "object"
+      },
       "ProfileIn": {
         "properties": {
           "birthDate": {
@@ -1121,6 +1169,38 @@
         "title": "QueueLimitIn",
         "type": "object"
       },
+      "ReadIn": {
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "maximum": 2147483647.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "upTo": {
+            "anyOf": [
+              {
+                "maximum": 2147483647.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Upto"
+          }
+        },
+        "title": "ReadIn",
+        "type": "object"
+      },
       "ReasonIn": {
         "properties": {
           "reason": {
@@ -1128,6 +1208,30 @@
           }
         },
         "title": "ReasonIn",
+        "type": "object"
+      },
+      "RefundIn": {
+        "description": "Xin hoàn cả đơn: reason = date_changed | event_changed | payment_error | other, mô tả và tài khoản nhận tiền",
+        "properties": {
+          "accountName": {
+            "title": "Accountname"
+          },
+          "accountNo": {
+            "title": "Accountno"
+          },
+          "bankName": {
+            "title": "Bankname"
+          },
+          "detail": {
+            "default": "",
+            "title": "Detail"
+          },
+          "reason": {
+            "default": "",
+            "title": "Reason"
+          }
+        },
+        "title": "RefundIn",
         "type": "object"
       },
       "RegisterIn": {
@@ -1320,6 +1424,21 @@
           "closed"
         ],
         "title": "ShowOut",
+        "type": "object"
+      },
+      "TicketMailIn": {
+        "properties": {
+          "to": {
+            "default": "order",
+            "enum": [
+              "order",
+              "account"
+            ],
+            "title": "To",
+            "type": "string"
+          }
+        },
+        "title": "TicketMailIn",
         "type": "object"
       },
       "TierOut": {
@@ -2447,6 +2566,107 @@
         "summary": "Admin Overview",
         "tags": [
           "Ban tổ chức & Quản trị"
+        ]
+      }
+    },
+    "/api/admin/refund-requests": {
+      "get": {
+        "description": "Yêu cầu hoàn tiền đơn của khách: status = pending | paid | rejected | cancelled | all",
+        "operationId": "admin_refund_requests_api_admin_refund_requests_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "default": "pending",
+              "title": "Status",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Admin Refund Requests Api Admin Refund Requests Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Admin Refund Requests",
+        "tags": [
+          "Quản trị sàn — vận hành"
+        ]
+      }
+    },
+    "/api/admin/refund-requests/{request_id}/decide": {
+      "post": {
+        "description": "paid: Admin đã chuyển khoản → đơn hoàn, vé hết hiệu lực, chỗ mở bán lại. rejected (kèm lý do): vé dùng lại được",
+        "operationId": "admin_decide_refund_api_admin_refund_requests__request_id__decide_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "request_id",
+            "required": true,
+            "schema": {
+              "title": "Request Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DecideWithdrawalIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Admin Decide Refund Api Admin Refund Requests  Request Id  Decide Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Admin Decide Refund",
+        "tags": [
+          "Quản trị sàn — vận hành"
         ]
       }
     },
@@ -3641,6 +3861,46 @@
         ]
       }
     },
+    "/api/auth/verify-email": {
+      "post": {
+        "description": "Xác minh email: không kèm `code` → 202 {codeSent}, gửi mã 6 số (hạn 10 phút, 5 lần thử); kèm `code` đúng → {user}",
+        "operationId": "verify_email_api_auth_verify_email_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CodeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Verify Email",
+        "tags": [
+          "Trang cá nhân"
+        ]
+      }
+    },
     "/api/categories": {
       "get": {
         "operationId": "categories_api_categories_get",
@@ -3664,7 +3924,7 @@
     },
     "/api/chatbot": {
       "post": {
-        "description": "{reply, mode: \"ai\" | \"offline\", tools: [công cụ đã gọi]}",
+        "description": "{reply, mode: \"ai\" | \"offline\", tools: [công cụ đã gọi], events: [{slug, title, city, start, minPrice}] tối đa 3 thẻ}",
         "operationId": "chat_api_chatbot_post",
         "requestBody": {
           "content": {
@@ -3703,6 +3963,28 @@
         "summary": "Chat",
         "tags": [
           "Chatbot"
+        ]
+      }
+    },
+    "/api/coupons": {
+      "get": {
+        "description": "Các mã giảm giá đang bật để khách chọn ở bước Thanh toán",
+        "operationId": "coupons_api_coupons_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CouponList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Coupons",
+        "tags": [
+          "Danh mục"
         ]
       }
     },
@@ -4507,6 +4789,74 @@
         ]
       }
     },
+    "/api/notifications": {
+      "get": {
+        "description": "20 thông báo mới nhất {items, unread}; unread đếm mọi thông báo chưa đọc",
+        "operationId": "overview_api_notifications_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Overview Api Notifications Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Overview",
+        "tags": [
+          "Thông báo"
+        ]
+      }
+    },
+    "/api/notifications/read": {
+      "post": {
+        "description": "Đánh dấu đã đọc: {id} một thông báo, {upTo} mọi thông báo tới id đó → {unread}",
+        "operationId": "read_api_notifications_read_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReadIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Read Api Notifications Read Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Read",
+        "tags": [
+          "Thông báo"
+        ]
+      }
+    },
     "/api/orders": {
       "get": {
         "description": "Đơn của chính người dùng, mới nhất trước",
@@ -4796,6 +5146,61 @@
         ]
       }
     },
+    "/api/orders/{order_id}/email": {
+      "post": {
+        "description": "Gửi lại các vé còn dùng được tới email trên đơn (\"order\") hoặc email tài khoản (\"account\"); tối đa 5 lần mỗi giờ",
+        "operationId": "resend_tickets_api_orders__order_id__email_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "order_id",
+            "required": true,
+            "schema": {
+              "title": "Order Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TicketMailIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Resend Tickets Api Orders  Order Id  Email Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Resend Tickets",
+        "tags": [
+          "Đặt vé"
+        ]
+      }
+    },
     "/api/orders/{order_id}/hold": {
       "delete": {
         "description": "\"Chọn lại vé\" / \"Hủy đơn\": nhả kho và ghế ngay",
@@ -4968,6 +5373,168 @@
           }
         },
         "summary": "Start Payment",
+        "tags": [
+          "Đặt vé"
+        ]
+      }
+    },
+    "/api/orders/{order_id}/refund-request": {
+      "delete": {
+        "description": "Rút yêu cầu hoàn tiền đang chờ: vé dùng lại được ngay",
+        "operationId": "withdraw_refund_api_orders__order_id__refund_request_delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "order_id",
+            "required": true,
+            "schema": {
+              "title": "Order Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Withdraw Refund Api Orders  Order Id  Refund Request Delete",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Withdraw Refund",
+        "tags": [
+          "Đặt vé"
+        ]
+      },
+      "post": {
+        "description": "Xin hoàn tiền cả đơn, Admin xét duyệt. Trong lúc chờ, vé của đơn bị khoá; tối đa 5 lần mỗi giờ",
+        "operationId": "request_refund_api_orders__order_id__refund_request_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "order_id",
+            "required": true,
+            "schema": {
+              "title": "Order Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefundIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Request Refund Api Orders  Order Id  Refund Request Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Request Refund",
+        "tags": [
+          "Đặt vé"
+        ]
+      }
+    },
+    "/api/orders/{order_id}/tickets/{code}/gift": {
+      "post": {
+        "description": "Tặng một vé cho tài khoản có email này: mã cũ hết hiệu lực, người nhận có vé mã mới. Không tự lấy lại được.",
+        "operationId": "give_ticket_api_orders__order_id__tickets__code__gift_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "order_id",
+            "required": true,
+            "schema": {
+              "title": "Order Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "code",
+            "required": true,
+            "schema": {
+              "title": "Code",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GiftIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Give Ticket Api Orders  Order Id  Tickets  Code  Gift Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Give Ticket",
         "tags": [
           "Đặt vé"
         ]
@@ -6378,6 +6945,30 @@
         ]
       }
     },
+    "/api/resale/events": {
+      "get": {
+        "description": "Mọi sự kiện đang có vé bán lại (công khai): số vé, giá thấp nhất, suất gần nhất có vé",
+        "operationId": "events_api_resale_events_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Events Api Resale Events Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Events",
+        "tags": [
+          "Bán lại vé"
+        ]
+      }
+    },
     "/api/resale/listings": {
       "post": {
         "description": "Đăng bán {ticketCodes, price, allowPartial}: vé của mình, cùng suất + hạng, giá ≤ giá gốc",
@@ -6465,6 +7056,59 @@
         "tags": [
           "Bán lại vé"
         ]
+      },
+      "patch": {
+        "description": "Đổi giá tin đang bán {price} (chỉ người bán): giá ≤ giá gốc; 409 khi đang có người giữ chỗ mua",
+        "operationId": "update_price_api_resale_listings__listing_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "listing_id",
+            "required": true,
+            "schema": {
+              "title": "Listing Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PriceIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Update Price Api Resale Listings  Listing Id  Patch",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Update Price",
+        "tags": [
+          "Bán lại vé"
+        ]
       }
     },
     "/api/resale/listings/{listing_id}/buy": {
@@ -6514,7 +7158,7 @@
     },
     "/api/resale/listings/{listing_id}/hold": {
       "post": {
-        "description": "Giữ chỗ mua lại {qty? | seatIds?}: đơn 'pending' kind 'resale' hạn 15 phút, rồi thanh toán bằng /orders/{id}/confirm",
+        "description": "Giữ chỗ mua lại {qty? | seatIds?, price?}: đơn 'pending' kind 'resale' hạn 15 phút, rồi thanh toán bằng /orders/{id}/confirm",
         "operationId": "hold_api_resale_listings__listing_id__hold_post",
         "parameters": [
           {

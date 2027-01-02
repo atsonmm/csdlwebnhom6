@@ -18,6 +18,8 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.models.catalog import Event, MapGroup, MapSeat, Show, TicketTier
+from app.models.payouts import ResaleEarning
+from app.models.refunds import RefundRequest
 from app.models.resale import ResaleListing, ResaleListingTicket
 from app.models.sales import Order, OrderItem, SeatHold, Ticket
 from app.config.rules import RESALE_CUTOFF_HOURS, RESALE_FEE_PCT
@@ -31,6 +33,8 @@ PRICE_MIN = 10_000
 MAX_TICKETS = 10
 SOLD_TO_OTHER = "Vé vừa được người khác mua hoặc tin đã đóng"
 TICKET_USED = "Vé trong tin đã soát vào cổng hoặc đã chuyển nhượng, tin không còn bán được"
+PRICE_CHANGED = "Giá vé vừa thay đổi, bạn xem lại giá mới rồi mua nhé"
+PRICE_HELD = "Đang có người giữ chỗ để mua vé trong tin. Bạn chờ họ thanh toán xong (tối đa {n} phút) rồi đổi giá nhé"
 EVENT_CLOSED = "Sự kiện không còn mở bán"
 ALREADY_LISTED = "Vé đã nằm trong tin bán khác"
 NOT_FOUND = "Không tìm thấy tin bán lại"
@@ -79,13 +83,24 @@ def locked_codes(db: Session, codes: list[str]) -> dict[str, str]:
 
 
 # ------------------------------------------------------------------ đăng bán / gỡ tin
+def _check_price_type(price: Any) -> None:
+    if isinstance(price, bool) or not isinstance(price, int):
+        raise HTTPException(400, "Giá bán lại không hợp lệ")
+
+
+def _check_price_range(price: int, face: int) -> None:
+    if price < PRICE_MIN:
+        raise HTTPException(400, f"Giá bán lại tối thiểu {_vnd(PRICE_MIN)}")
+    if price > face:
+        raise HTTPException(400, f"Giá bán lại không được cao hơn giá gốc {_vnd(face)}")
+
+
 def create_listing(db: Session, user: User, ticket_codes: Any, price: Any, allow_partial: Any) -> ResaleListing:
     codes = ticket_codes if isinstance(ticket_codes, list) else []
     if not codes or not all(isinstance(c, str) for c in codes) or len(set(codes)) != len(codes) \
             or len(codes) > MAX_TICKETS:
         raise HTTPException(400, f"Chọn từ 1 đến {MAX_TICKETS} vé để đăng bán")
-    if isinstance(price, bool) or not isinstance(price, int):
-        raise HTTPException(400, "Giá bán lại không hợp lệ")
+    _check_price_type(price)
     now = manage.now_utc()
     rows = db.execute(
         select(Ticket, Order, Show, Event)
@@ -102,7 +117,9 @@ def create_listing(db: Session, user: User, ticket_codes: Any, price: Any, allow
         if o.status != "paid" or e.status == "cancelled":
             raise HTTPException(400, "Vé thuộc đơn đã hoàn tiền hoặc sự kiện đã huỷ")
         if t.transferred_at is not None:
-            raise HTTPException(400, "Vé đã được bán lại cho người khác")
+            raise HTTPException(400, "Vé đã được chuyển cho người khác")
+        if o.kind == "gift":
+            raise HTTPException(400, "Vé được tặng không bán lại được")
         if t.checked_in_at is not None:
             raise HTTPException(400, "Vé đã soát vào cổng, không bán lại được")
         if s.starts_at <= now:
@@ -112,12 +129,13 @@ def create_listing(db: Session, user: User, ticket_codes: Any, price: Any, allow
     if len({(t.event_id, o.show_id, t.tier_id) for t, o, _s, _e in rows}) != 1:
         raise HTTPException(400, "Các vé trong một tin phải cùng suất và cùng hạng vé")
     face = min(t.price for t, *_ in rows)
-    if price < PRICE_MIN:
-        raise HTTPException(400, f"Giá bán lại tối thiểu {_vnd(PRICE_MIN)}")
-    if price > face:
-        raise HTTPException(400, f"Giá bán lại không được cao hơn giá gốc {_vnd(face)}")
+    _check_price_range(price, face)
     if locked_codes(db, codes):
         raise HTTPException(409, ALREADY_LISTED)
+    from app.services import refunds  # import muộn: refunds dùng resale
+
+    if any(refunds.waiting(db, oid) for oid in {o.id for _t, o, _s, _e in rows}):
+        raise HTTPException(409, refunds.WAITING)
 
     t0, o0 = rows[0][0], rows[0][1]
     listing = ResaleListing(id=_new_listing_id(db), seller_id=user.id, event_id=t0.event_id, show_id=o0.show_id,
@@ -166,6 +184,29 @@ def cancel_listing(db: Session, user: User, listing_id: Any, *, as_admin: bool =
     return listing
 
 
+def update_price(db: Session, user: User, listing_id: Any, price: Any) -> ResaleListing:
+    """Đổi giá tin đang bán (chỉ người bán). Đang có người giữ chỗ → 409: đơn của họ theo giá cũ, mà lúc thanh toán sổ tiền
+    tính theo giá của tin. Khoá dòng tin như lúc mua → không ai giữ chỗ chen vào giữa chừng."""
+    from app.services import booking
+
+    _check_price_type(price)
+    listing = _lock_listing(db, listing_id)
+    if listing is None or listing.seller_id != user.id:
+        raise HTTPException(404, NOT_FOUND)
+    _after_lock()
+    if listing.status != "listed" or db.get(Show, (listing.event_id, listing.show_id)).starts_at <= manage.now_utc():
+        raise HTTPException(409, "Tin đã đóng, không đổi giá được nữa")
+    booking.release_expired(db, event_id=listing.event_id, show_id=listing.show_id)
+    if db.scalar(select(exists().where(ResaleListingTicket.listing_id == listing.id, ResaleListingTicket.status == "held"))):
+        raise HTTPException(409, PRICE_HELD.format(n=settings.hold_minutes))
+    face = db.scalar(select(func.min(Ticket.price)).join(ResaleListingTicket, ResaleListingTicket.ticket_code == Ticket.code)
+                     .where(ResaleListingTicket.listing_id == listing.id))
+    _check_price_range(price, face)
+    listing.price = price
+    db.flush()
+    return listing
+
+
 # ------------------------------------------------------------------ JSON
 def listing_json(db: Session, listings: list[ResaleListing], viewer_id: int | None) -> list[dict]:
     """Thẻ tin bán lại — dùng chung cho người mua và người bán (KHÔNG có mã vé)"""
@@ -191,6 +232,10 @@ def listing_json(db: Session, listings: list[ResaleListing], viewer_id: int | No
     ):
         lines[rlt.listing_id].append((rlt, t, seat))
 
+    # Tiền đã nhận lấy từ sổ: giá tin có thể đã đổi sau khi bán một phần
+    earned = dict(db.execute(select(ResaleEarning.listing_id, func.sum(ResaleEarning.net))
+                             .where(ResaleEarning.listing_id.in_(ids)).group_by(ResaleEarning.listing_id)).all())
+
     from app.services import booking  # import muộn
 
     held_cache: dict[tuple, dict[str, int]] = {}  # (sự kiện, suất) → vé người xem đang giữ theo hạng (cho maxBuy)
@@ -213,7 +258,7 @@ def listing_json(db: Session, listings: list[ResaleListing], viewer_id: int | No
             "discountPct": round((original - lst.price) * 100 / original) if original else 0,
             "status": "closed" if lst.status == "listed" and show.starts_at <= manage.now_utc() else lst.status,
             "feePct": lst.fee_pct, "netPrice": lst.price - fee_of(lst.price, lst.fee_pct),
-            "earned": len(sold) * (lst.price - fee_of(lst.price, lst.fee_pct)), "createdAt": iso_vn(lst.created_at),
+            "earned": int(earned.get(lst.id, 0)), "createdAt": iso_vn(lst.created_at),
             "mine": viewer_id is not None and lst.seller_id == viewer_id,
             "maxBuy": None,
         })
@@ -236,9 +281,10 @@ def mine(db: Session, user: User) -> dict:
         .join(TicketTier, (TicketTier.event_id == Ticket.event_id) & (TicketTier.id == Ticket.tier_id))
         .outerjoin(MapGroup, (MapGroup.map_id == Event.map_id) & (MapGroup.id == TicketTier.group_id))
         .outerjoin(seat_alias, (seat_alias.map_id == Event.map_id) & (seat_alias.id == Ticket.seat_id))
-        .where(Order.user_id == user.id, Order.status == "paid", Event.status != "cancelled",
+        .where(Order.user_id == user.id, Order.status == "paid", Order.kind != "gift", Event.status != "cancelled",
                Ticket.checked_in_at.is_(None), Ticket.transferred_at.is_(None),
-               Show.starts_at > func.now() + timedelta(hours=RESALE_CUTOFF_HOURS), ~_listed_ticket_exists())
+               Show.starts_at > func.now() + timedelta(hours=RESALE_CUTOFF_HOURS), ~_listed_ticket_exists(),
+               ~exists().where(RefundRequest.order_id == Order.id, RefundRequest.status == "pending"))
         .order_by(Show.starts_at, Event.id, TicketTier.sort_order, seat_alias.sort_order, Ticket.code)).all()
     groups: dict[tuple, dict] = {}
     for t, o, s, e, tier, color, seat in rows:
@@ -322,12 +368,14 @@ def _select(db: Session, user: User, listing_id: Any, qty: Any, seat_ids: Any):
     return listing, codes, len(open_rows)
 
 
-def hold(db: Session, user: User, listing_id: Any, qty: Any, seat_ids: Any) -> Order:
+def hold(db: Session, user: User, listing_id: Any, qty: Any, seat_ids: Any, seen_price: Any = None) -> Order:
     """Giữ chỗ mua lại (giống luồng đặt vé thường): đơn 'pending' kind 'resale' hạn hold_minutes, vé đã chọn → 'held'.
     KHÔNG đụng tier_stock / seat_holds (ghế vẫn thuộc đơn người bán tới lúc thanh toán xong)."""
     from app.services import booking
 
     listing, codes, _n_open = _select(db, user, listing_id, qty, seat_ids)
+    if seen_price is not None and seen_price != listing.price:  # người bán vừa đổi giá, trang người mua còn giá cũ
+        raise HTTPException(409, PRICE_CHANGED)
     n = len(codes)
     order = Order(id=booking.new_order_id(db), user_id=user.id, event_id=listing.event_id, show_id=listing.show_id,
                   subtotal=listing.price * n, discount=0, total=listing.price * n, status="pending", kind="resale",
@@ -435,6 +483,26 @@ def resale_counts(db: Session, event_ids: list[int]) -> dict[int, int]:
         .where(ResaleListing.event_id.in_(event_ids), ResaleListing.status == "listed", Show.starts_at > func.now())
         .group_by(ResaleListing.event_id))
     return {eid: int(n) for eid, n in rows}
+
+
+def resale_events(db: Session) -> list[dict]:
+    """Trang Vé đang bán lại (công khai): mỗi sự kiện còn vé bán lại một thẻ — số vé, giá thấp nhất, suất gần nhất có vé"""
+    from app.services import booking  # import muộn
+    from app.services.catalog import public_events_query
+
+    if booking.release_expired(db):  # nhả lười đơn giữ chỗ quá hạn → vé 'held' hiện lại
+        db.commit()
+    found = (select(ResaleListing.event_id, func.count().label("n"), func.min(ResaleListing.price).label("low"),
+                    func.min(Show.starts_at).label("start"))
+             .join(ResaleListingTicket, (ResaleListingTicket.listing_id == ResaleListing.id)
+                   & (ResaleListingTicket.status == "listed"))
+             .join(Show, (Show.event_id == ResaleListing.event_id) & (Show.id == ResaleListing.show_id))
+             .where(ResaleListing.status == "listed", Show.starts_at > func.now())
+             .group_by(ResaleListing.event_id).subquery())
+    rows = db.execute(public_events_query().join(found, found.c.event_id == Event.id)
+                      .add_columns(found.c.n, found.c.low, found.c.start).order_by(found.c.start, Event.id))
+    return [{"slug": e.slug, "title": e.title, "city": e.city, "venue": e.venue, "posterUrl": e.poster_url, "bannerUrl": e.banner_url,
+             "start": iso_vn(start), "startTime": hhmm(start), "resaleCount": int(n), "minPrice": int(low)} for e, n, low, start in rows]
 
 
 def event_listings(db: Session, slug: str, show: Any, tier: Any, sort: Any, partial: Any,

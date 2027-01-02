@@ -1,4 +1,4 @@
-import { act, screen, waitFor } from '@testing-library/react'
+import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, expect, test, vi } from 'vitest'
 import { api } from '@/services/api'
@@ -21,7 +21,7 @@ const PAID = {
   tickets: [{ code: 'AAAA-BBBB', name: 'Vé thường', price: 360000, seat: null }],
 }
 
-function serve({ confirm, eventTerms = null, termsQuestion = DEFAULT_TERMS, hold = makeHold({ buyer: BUYER, answers: { terms: 'true' } }) } = {}) {
+function serve({ confirm, eventTerms = null, termsQuestion = DEFAULT_TERMS, hold = makeHold({ buyer: BUYER, answers: { terms: 'true' } }), coupons = [] } = {}) {
   api.mockImplementation(fakeApi({
     '/auth/me': { user: USER },
     '/orders': { orders: [] },
@@ -38,6 +38,7 @@ function serve({ confirm, eventTerms = null, termsQuestion = DEFAULT_TERMS, hold
     },
     '/events/ev-1': { terms: eventTerms },
     '/events/ev-1/questions': { questions: [termsQuestion] },
+    '/coupons': { coupons },
     '/coupons/NHIP50': fixture('coupon-NHIP50'),
   }))
 }
@@ -87,6 +88,39 @@ test('coupon: order below the minimum shows the minimum', async () => {
   await userEvent.type(await screen.findByLabelText('Mã giảm giá'), 'NHIP50')
   await userEvent.click(screen.getByRole('button', { name: 'Áp dụng' }))
   expect(await screen.findByText(/Mã NHIP50 áp dụng cho đơn từ 500\.000/)).toBeInTheDocument()
+})
+
+test('coupon list: best usable code first, one tap applies it, short orders see how much is missing', async () => {
+  const coupons = [{ code: 'NHO10', amount: 10000, minOrder: 0 }, { code: 'NHIP50', amount: 50000, minOrder: 500000 }, { code: 'TO200', amount: 200000, minOrder: 1000000 }]
+  serve({ coupons })
+  open()
+  const list = await screen.findByRole('list', { name: 'Mã đang có' })
+  expect(within(list).getAllByRole('listitem').map((li) => li.textContent.match(/^[A-Z0-9]+/)[0])).toEqual(['NHIP50', 'NHO10', 'TO200'])
+  expect(list).toHaveTextContent(/Mua thêm 280\.000/) // 1.000.000 − 720.000
+  expect(screen.queryByRole('button', { name: 'Dùng mã TO200' })).toBeNull()
+  await userEvent.click(screen.getByRole('button', { name: 'Dùng mã NHIP50' }))
+  expect(await screen.findByText('Đang dùng')).toBeInTheDocument()
+  expect(screen.getByLabelText('Mã giảm giá')).toHaveValue('NHIP50')
+  expect(screen.getByText('Tổng tiền').parentElement).toHaveTextContent(/670\.000/)
+})
+
+test('coupon: removed by the button or by applying an empty box, the full price comes back and no code is sent', async () => {
+  serve({ coupons: [fixture('coupon-NHIP50')] })
+  open()
+  const total = async () => (await screen.findByText('Tổng tiền')).parentElement
+  await userEvent.click(await screen.findByRole('button', { name: 'Dùng mã NHIP50' }))
+  await userEvent.click(await screen.findByRole('button', { name: 'Bỏ mã' }))
+  expect(screen.getByLabelText('Mã giảm giá')).toHaveValue('')
+  expect(screen.queryByText(/Đã áp dụng NHIP50/)).toBeNull()
+  expect(await total()).toHaveTextContent(/720\.000/)
+  await userEvent.click(screen.getByRole('button', { name: 'Dùng mã NHIP50' }))
+  await screen.findByRole('button', { name: 'Bỏ mã' })
+  await userEvent.clear(screen.getByLabelText('Mã giảm giá'))
+  await userEvent.click(screen.getByRole('button', { name: 'Áp dụng' }))
+  expect(screen.queryByText('Vui lòng nhập mã giảm giá')).toBeNull()
+  expect(screen.queryByRole('button', { name: 'Bỏ mã' })).toBeNull()
+  await payNow()
+  await waitFor(() => expect(confirmed).toMatchObject({ coupon: '' }))
 })
 
 test('coupon: unknown code shows the API message', async () => {

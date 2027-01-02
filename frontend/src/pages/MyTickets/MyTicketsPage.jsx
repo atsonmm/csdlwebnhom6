@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import { useAuth } from '@/context/AuthProvider'
 import LoginGate from '@/components/auth/LoginGate'
 import ETicket from '@/components/booking/ETicket'
+import VerifyEmailNotice from '@/components/auth/VerifyEmail'
 import PendingOrders from '@/components/booking/PendingOrders'
 import { useOrders } from '@/context/OrdersProvider'
 import Button from '@/components/common/Button'
@@ -106,6 +107,7 @@ export default function MyTicketsPage() {
 
   return (
     <AccountLayout title={tr('Vé của tôi')}>
+      <VerifyEmailNotice />
       <PendingOrders onExpire={reload} />
       {orders.length > 0 && <OrderSearch value={query} onChange={setQuery} />}
       <div role="group" aria-label={tr('Trạng thái đơn')} className="grid grid-cols-3 gap-2 sm:gap-3">

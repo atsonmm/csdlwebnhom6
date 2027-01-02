@@ -7,6 +7,7 @@ import LeaveOrderDialog from '@/components/booking/LeaveOrderDialog'
 import OrderDone from '@/components/booking/OrderDone'
 import { CopyRow, SmallAmountNote } from '@/components/booking/PaymentGateway'
 import QrCode from '@/components/booking/QrCode'
+import SaveQrImage from '@/components/booking/SaveQrImage'
 import Button from '@/components/common/Button'
 import Container from '@/components/common/Container'
 import { useToast } from '@/components/common/Toast'
@@ -177,7 +178,8 @@ export default function QrPayPage() {
                 <QrCode value={transfer.qr} size={272} label={t('Mã QR chuyển khoản')} className="mx-auto h-auto w-full" />
                 <p className="mt-1 text-center text-xs font-semibold tracking-[0.1em] text-[#17201b]">VIETQR · NAPAS 247</p>
               </div>
-              <p className="mt-3 text-center text-xs text-muted">{t('Dùng được với ứng dụng ngân hàng hỗ trợ VietQR.')}</p>
+              <SaveQrImage transfer={transfer} expiresAt={hold.expiresAt} />
+              <p className="mt-1 text-center text-xs text-muted">{t('Dùng được với ứng dụng ngân hàng hỗ trợ VietQR.')}</p>
               <ol className="mt-4 w-full max-w-sm space-y-2 text-sm">
                 {steps.map((s, i) => (
                   <li key={s} className="flex items-start gap-2.5">
@@ -209,7 +211,7 @@ export default function QrPayPage() {
               </dl>
               <div className="mt-3 space-y-3">
                 <SmallAmountNote amount={transfer.amount} total={transfer.total} />
-                <p className="text-xs text-muted">{t('Đang dùng điện thoại? Chụp màn hình mã QR rồi chọn ảnh đó trong mục quét QR của ứng dụng ngân hàng.')}</p>
+                <p className="text-xs text-muted">{t('Đang dùng điện thoại? Lưu ảnh QR rồi chọn ảnh đó trong mục quét QR của ứng dụng ngân hàng.')}</p>
               </div>
             </div>
           </div>

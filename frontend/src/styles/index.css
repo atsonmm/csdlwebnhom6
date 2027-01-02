@@ -166,14 +166,58 @@
   padding-left: max(1rem, env(safe-area-inset-left));
   padding-right: max(1rem, env(safe-area-inset-right));
 }
+/* Cỡ của chatbot (đặt trước để trang có thanh nút dính đáy ghi đè được) */
+.chat-fab {
+  --chat-min: 1rem;
+  --chat-edge: 1rem;
+  --chat-head: 6rem;
+  transition-property: none; /* luật "giảm chuyển động" ở trên biến mọi thay đổi thành transition 0.01ms: vị trí đo lúc thả tay bị trễ một nhịp */
+}
+@media (width >= 40rem) {
+  .chat-fab {
+    --chat-min: 1.5rem;
+    --chat-edge: 1.5rem;
+  }
+}
+@media (width >= 40rem) and (height >= 50rem) {
+  .chat-fab {
+    --chat-head: 10.75rem;
+  }
+}
 /* Trang có thanh nút dính đáy (data-bottom-bar): nút chat đứng trên thanh, chân trang không bị che */
 @media (width < 64rem) {
   body:has([data-bottom-bar]) {
     padding-bottom: 4.5rem;
   }
   body:has([data-bottom-bar]) .chat-fab {
-    bottom: 5.5rem;
+    --chat-min: 5.5rem;
   }
+}
+/* Chatbot: --chat-bottom là độ cao khách đã kéo tới; luôn giữ trong màn hình, dưới header. --chat-head: phần robot ló trên khung chat */
+.chat-fab {
+  bottom: clamp(var(--chat-min), var(--chat-bottom, 1.5rem), calc(100dvh - 12rem));
+}
+.chat-fab[data-open] {
+  bottom: var(--chat-min);
+}
+.chat-eye {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: chat-blink 4s infinite;
+}
+.chat-bob {
+  animation: chat-bob 3s ease-in-out infinite;
+}
+@keyframes chat-blink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  96% { transform: scaleY(0.1); }
+}
+@keyframes chat-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chat-eye, .chat-bob { animation: none; }
 }
 @utility tap-44 {
   min-height: 44px;

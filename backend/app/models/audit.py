@@ -10,7 +10,7 @@ ACTIONS = ("event_approve", "event_reject", "event_cancel", "withdraw_paid", "wi
            "resale_withdraw_paid", "resale_withdraw_reject", "user_lock", "user_unlock", "listing_remove",
            "money_refund", "money_ignore",
            "organizer_approve", "organizer_reject",
-           "report_resolve", "totp_enable", "totp_disable")
+           "report_resolve", "totp_enable", "totp_disable", "order_refund", "order_refund_reject")
 
 
 class AdminAudit(Base):

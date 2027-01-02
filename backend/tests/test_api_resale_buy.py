@@ -157,7 +157,7 @@ def test_relist_bought_ticket_cap_is_face_price(c, logged_customer, api_db):
     assert c.post(URL, json={"ticketCodes": [new_code], "price": face, "allowPartial": True}).status_code == 201
     login(c, "ban-chuoi@x.vn")
     r = c.post(URL, json={"ticketCodes": codes, "price": 40000, "allowPartial": True})
-    assert r.json() == {"error": "Vé đã được bán lại cho người khác"}  # vé cũ hết hiệu lực
+    assert r.json() == {"error": "Vé đã được chuyển cho người khác"}  # vé cũ hết hiệu lực
 
 
 def test_my_orders_shows_resale_kind(c, logged_customer, api_db):

@@ -15,7 +15,7 @@ def test_register_email_creates_user_and_logs_in(c):
     r = sign_up(c, " An@X.VN ", " Nguyễn An ")
     assert r.status_code == 201
     user = r.json()["user"]
-    assert user | {"id": 0} == {"id": 0, "name": "Nguyễn An", "email": "an@x.vn", "phone": None, "role": "customer", "avatarUrl": None}
+    assert user | {"id": 0} == {"id": 0, "name": "Nguyễn An", "email": "an@x.vn", "phone": None, "role": "customer", "avatarUrl": None, "emailVerified": True}
     assert c.get("/api/auth/me").json()["user"]["email"] == "an@x.vn"
 
 

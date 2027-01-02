@@ -5,6 +5,7 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { customerOrder } from '@/test/customerOrder'
 import ETicket from './ETicket'
 
+vi.mock('@/context/AuthProvider', () => ({ useAuth: () => ({ user: null }) }))
 vi.mock('@/services/api', () => ({ api: vi.fn(async () => { throw new Error('no api') }) }))
 
 let release

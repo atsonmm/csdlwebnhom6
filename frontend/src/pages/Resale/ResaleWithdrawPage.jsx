@@ -8,6 +8,7 @@ import Button from '@/components/common/Button'
 import Container from '@/components/common/Container'
 import { CodeStep, Summary, useMoneyCode } from '@/components/common/MoneyCode'
 import { AsideBlock, ExitLink, MoneyFlow, MoneyResult, useFlowStep } from '@/components/common/MoneyFlow'
+import AccountLayout from '@/components/layout/AccountLayout'
 import { useAuth } from '@/context/AuthProvider'
 import { useResaleEarnings } from '@/hooks/useResale'
 import { usePageTitle } from '@/hooks/usePageTitle'
@@ -145,8 +146,7 @@ function Signed() {
   const { t } = useTranslation()
   const { data, error, reload } = useResaleEarnings()
   return (
-    <Container className="space-y-6 py-6 md:py-10">
-      <h1 className="font-display text-3xl font-medium tracking-tight md:text-4xl">{t('Rút tiền bán lại vé')}</h1>
+    <AccountLayout title={t('Rút tiền bán lại vé')}>
       {!data ? (
         error ? (
           <p className="text-sm font-semibold text-danger">
@@ -166,6 +166,6 @@ function Signed() {
       ) : (
         <Flow balance={data.balance} reload={reload} />
       )}
-    </Container>
+    </AccountLayout>
   )
 }

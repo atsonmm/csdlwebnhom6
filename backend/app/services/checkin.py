@@ -20,6 +20,7 @@ TICKET_NOT_FOUND = "Không tìm thấy vé"
 NOT_PAID = "Vé thuộc đơn đã hoàn tiền hoặc đã huỷ"
 TRANSFERRED = "Vé đã chuyển nhượng cho người khác"
 LISTED = "Vé đang được đăng bán lại"
+REFUNDING = "Khách đang xin hoàn tiền đơn này. Khách phải rút yêu cầu trong mục Chi tiết đơn rồi mới vào cổng được"
 
 
 def _after_lock() -> None:
@@ -77,6 +78,10 @@ def check_in(db: Session, organizer_id: int, raw_code: Any) -> dict:
 
     if locked_codes(db, [code]):
         raise HTTPException(409, LISTED)
+    from app.services import refunds  # import muộn: refunds dùng manage
+
+    if refunds.waiting(db, order.id):
+        raise HTTPException(409, REFUNDING)
     # Ghi có điều kiện: hai cổng quét cùng mã → chỉ một lần nhận checked-in, lần sau thấy giờ soát đầu
     first = db.execute(update(Ticket).where(Ticket.code == code, Ticket.checked_in_at.is_(None),
                                             Ticket.transferred_at.is_(None))

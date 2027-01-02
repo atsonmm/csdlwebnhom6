@@ -14,6 +14,7 @@ import PendingDot from '../PendingDot'
 import CategoryBar from './CategoryBar'
 import LanguageSwitcher from './LanguageSwitcher'
 import MobileMenu from './MobileMenu'
+import NotificationBell from './NotificationBell'
 import SearchBar from './SearchBar'
 
 /**
@@ -83,6 +84,8 @@ export default function Header({ lang, onLangChange, activeCategory, query, onCa
               </IconButton>
 
               <LanguageSwitcher value={lang} onChange={onLangChange} className="hidden sm:block" />
+
+              <NotificationBell />
 
               <div className="hidden md:block">
                 <AuthButton />

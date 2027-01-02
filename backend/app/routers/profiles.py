@@ -2,15 +2,16 @@
 from typing import Any
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 from starlette.concurrency import run_in_threadpool
 
 from app.config.database import get_db
-from app.middlewares.auth import COOKIE, current_user, require_role, sha256_hex
+from app.middlewares.auth import COOKIE, current_user, public_user, require_role, sha256_hex
 from app.middlewares.ratelimit import LoginLimiter, get_login_limiter, upload_quota
 from app.models.users import User
-from app.services import notify, profiles, uploads
+from app.services import money_codes, notify, profiles, uploads
 
 router = APIRouter(tags=["Trang cá nhân"])
 ADMIN = require_role("admin")
@@ -23,6 +24,10 @@ class ProfileIn(BaseModel):
     birthDate: Any = None  # "YYYY-MM-DD"; "" = xoá
     gender: Any = None  # male | female | other; "" = xoá
     currentPassword: Any = ""  # bắt buộc khi đổi email
+
+
+class CodeIn(BaseModel):
+    code: Any = ""  # mã 6 số; để trống = gửi mã
 
 
 class PasswordIn(BaseModel):
@@ -79,6 +84,16 @@ def post_password(body: PasswordIn, request: Request, tasks: BackgroundTasks, us
     db.commit()
     notify.password_changed(tasks, db, user.email)
     return out
+
+
+@router.post("/auth/verify-email", response_model=None)
+def verify_email(body: CodeIn, user: User | None = Depends(current_user), db: Session = Depends(get_db)) -> dict | JSONResponse:
+    """Xác minh email: không kèm `code` → 202 {codeSent}, gửi mã 6 số (hạn 10 phút, 5 lần thử); kèm `code` đúng → {user}"""
+    sent = money_codes.verify_email(db, _login(user), body.code)
+    if sent is not None:
+        return JSONResponse(sent, 202)
+    db.refresh(user)
+    return {"user": public_user(user)}
 
 
 @router.get("/organizers/{org_id}")
