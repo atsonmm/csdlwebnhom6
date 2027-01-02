@@ -1,5 +1,6 @@
 {
   "code": "NHIP50",
   "amount": 50000,
-  "minOrder": 500000
+  "minOrder": 500000,
+  "used": false
 }

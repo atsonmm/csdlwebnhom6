@@ -5,7 +5,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Any
 
 from fastapi import HTTPException
-from sqlalchemy import delete, func, or_, select, tuple_, update
+from sqlalchemy import and_, delete, func, or_, select, tuple_, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
@@ -552,7 +552,32 @@ def order_discount(db: Session, order: Order, coupon: Any) -> tuple[int, str | N
         if isinstance(coupon, str) and coupon.strip():
             raise HTTPException(400, "Mã giảm giá không áp dụng cho vé bán lại")
         return 0, None
-    return _discount(db, coupon, order.subtotal)
+    discount, code = _discount(db, coupon, order.subtotal)
+    if code is not None:
+        lock_coupon_use(db, order.user_id)
+        _check_coupon_unused(db, order, code)
+    return discount, code
+
+
+def lock_coupon_use(db: Session, user_id: int) -> None:
+    """Xếp hàng các lượt dùng mã của CÙNG một tài khoản tới hết transaction (hai đơn bấm cùng lúc không cùng qua được bước
+    kiểm tra). Luôn lấy khoá này TRƯỚC khoá dòng đơn để không deadlock."""
+    db.execute(select(func.pg_advisory_xact_lock(func.hashtextextended(f"coupon|{user_id}", 0))))
+
+
+def _check_coupon_unused(db: Session, order: Order, code: str) -> None:
+    """Mỗi tài khoản dùng mỗi mã một lần: đơn đã trả, hoặc đơn đang giữ đã chốt mã (khách có thể đang chuyển tiền), là đã
+    dùng. Đơn hết hạn / huỷ / hoàn tiền trả lại lượt. Mã đã chốt vào chính đơn này thì cho qua: khách đã chuyển số tiền đó."""
+    if db.scalar(select(Order.coupon_code).where(Order.id == order.id)) == code:
+        return
+    status = db.scalar(select(Order.status).where(
+        Order.user_id == order.user_id, Order.coupon_code == code, Order.id != order.id,
+        or_(Order.status == "paid", and_(Order.status == "pending", Order.expires_at > func.clock_timestamp())),
+    ).order_by(Order.status).limit(1))  # 'paid' đứng trước 'pending'
+    if status == "paid":
+        raise HTTPException(400, f"Bạn đã dùng mã {code}. Mỗi tài khoản chỉ dùng được một lần")
+    if status == "pending":
+        raise HTTPException(400, f"Mã {code} đang dùng ở một đơn chờ thanh toán khác của bạn. Hãy thanh toán hoặc huỷ đơn đó trước")
 
 
 def check_ready(db: Session, order: Order) -> None:

@@ -2,6 +2,7 @@
 from typing import Literal
 from sqlalchemy.orm import Session
 from app.middlewares.errors import not_found
+from app.models.users import User
 from app.schemas.catalog import Availability, CategoryList, CouponList, CouponOut, EventDetail, EventList, HomeOut
 from app.services import catalog as svc
 
@@ -11,14 +12,14 @@ def categories(db: Session) -> CategoryList:
     return CategoryList(categories=svc.list_categories(db))
 
 
-def coupons(db: Session) -> CouponList:
+def coupons(user: User | None, db: Session) -> CouponList:
     # GET /coupons
-    return CouponList(coupons=svc.list_coupons(db))
+    return CouponList(coupons=svc.list_coupons(db, user))
 
 
-def coupon(code: str, db: Session) -> CouponOut:
+def coupon(code: str, user: User | None, db: Session) -> CouponOut:
     # GET /coupons/{code}
-    found = svc.get_coupon(db, code)
+    found = svc.get_coupon(db, code, user)
     if found is None:
         raise not_found("Mã giảm giá không hợp lệ")
     return found

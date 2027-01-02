@@ -30,7 +30,7 @@ import { usePageTitle } from '@/hooks/usePageTitle'
 /** Điều kiện đúng như máy chủ kiểm tra (booking.order_discount): sửa luật ở máy chủ thì sửa cả ở đây */
 const VOUCHER_TERMS = [
   'Tính trên tổng tiền vé của một đơn, trước khi giảm.',
-  'Mỗi đơn chỉ dùng được một mã.',
+  'Mỗi tài khoản dùng mã này một lần, mỗi đơn chỉ dùng được một mã.',
   'Dùng được với mọi cách thanh toán.',
   'Không áp dụng cho vé bán lại, không quy đổi thành tiền mặt.',
 ]

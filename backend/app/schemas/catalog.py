@@ -21,6 +21,7 @@ class CouponOut(CamelModel):
     code: str
     amount: int
     min_order: int
+    used: bool = False  # tài khoản đang đăng nhập đã dùng mã này
 
 
 class CouponList(CamelModel):
