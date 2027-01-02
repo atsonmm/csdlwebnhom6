@@ -84,6 +84,7 @@ test('closing while it answers: thinking face, then a badge that clears on openi
   api.mockReturnValue(new Promise((r) => { answer = r }))
   show()
   await userEvent.click(robot())
+  await waitFor(() => expect(screen.getByRole('region')).toHaveFocus()) // khung chat nhận con trỏ rồi mới gõ, kẻo máy chậm bị cướp con trỏ giữa chừng
   await userEvent.type(screen.getByRole('textbox'), 'chào{Enter}')
   await userEvent.keyboard('{Escape}')
   expect(face()).toBe('thinking')
