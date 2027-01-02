@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict cqbLLUC7aO6ENoMBvFyKcb3UZtp0dVPGvu08WMB6Gyz0IMciG8n5kVdzeDeOLBk
+\restrict Ra15VUQhrcqDzc4qgB4DybrAlmjBvRoYrtyLP0zzLIx0uqTC0dv8qk2zLc0XRrp
 
 -- Dumped from database version 18.7
 -- Dumped by pg_dump version 18.7
@@ -49,7 +49,7 @@ CREATE TABLE public.admin_audit_log (
     target_id character varying(40) NOT NULL,
     summary text NOT NULL,
     created_at timestamp with time zone DEFAULT now() NOT NULL,
-    CONSTRAINT ck_admin_audit_action CHECK (((action)::text = ANY ((ARRAY['event_approve'::character varying, 'event_reject'::character varying, 'event_cancel'::character varying, 'withdraw_paid'::character varying, 'withdraw_reject'::character varying, 'resale_withdraw_paid'::character varying, 'resale_withdraw_reject'::character varying, 'user_lock'::character varying, 'user_unlock'::character varying, 'listing_remove'::character varying, 'money_refund'::character varying, 'money_ignore'::character varying, 'organizer_approve'::character varying, 'organizer_reject'::character varying, 'report_resolve'::character varying, 'totp_enable'::character varying, 'totp_disable'::character varying])::text[])))
+    CONSTRAINT ck_admin_audit_action CHECK (((action)::text = ANY ((ARRAY['event_approve'::character varying, 'event_reject'::character varying, 'event_cancel'::character varying, 'withdraw_paid'::character varying, 'withdraw_reject'::character varying, 'resale_withdraw_paid'::character varying, 'resale_withdraw_reject'::character varying, 'user_lock'::character varying, 'user_unlock'::character varying, 'listing_remove'::character varying, 'money_refund'::character varying, 'money_ignore'::character varying, 'organizer_approve'::character varying, 'organizer_reject'::character varying, 'report_resolve'::character varying, 'totp_enable'::character varying, 'totp_disable'::character varying, 'order_refund'::character varying, 'order_refund_reject'::character varying])::text[])))
 );
 
 
@@ -478,7 +478,7 @@ CREATE TABLE public.money_codes (
     attempts integer DEFAULT 0 NOT NULL,
     created_at timestamp with time zone DEFAULT now() NOT NULL,
     expires_at timestamp with time zone NOT NULL,
-    CONSTRAINT ck_money_codes_purpose CHECK (((purpose)::text = ANY ((ARRAY['withdraw'::character varying, 'payout'::character varying, 'resale_withdraw'::character varying])::text[])))
+    CONSTRAINT ck_money_codes_purpose CHECK (((purpose)::text = ANY ((ARRAY['withdraw'::character varying, 'payout'::character varying, 'resale_withdraw'::character varying, 'verify_email'::character varying])::text[])))
 );
 
 
@@ -487,6 +487,49 @@ CREATE TABLE public.money_codes (
 --
 
 COMMENT ON TABLE public.money_codes IS 'Mã xác nhận gửi qua email cho thao tác tiền (rút tiền, đổi tài khoản nhận tiền); chỉ lưu bản băm, dùng xong thì xoá';
+
+
+--
+-- Name: notifications; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.notifications (
+    id integer NOT NULL,
+    user_id integer NOT NULL,
+    title text NOT NULL,
+    body text NOT NULL,
+    link text NOT NULL,
+    dedup_key character varying(60),
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    read_at timestamp with time zone
+);
+
+
+--
+-- Name: TABLE notifications; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON TABLE public.notifications IS 'Thông báo trên web của từng tài khoản (chuông); read_at NULL là chưa đọc; quá 90 ngày tự xoá';
+
+
+--
+-- Name: notifications_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.notifications_id_seq
+    AS integer
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: notifications_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.notifications_id_seq OWNED BY public.notifications.id;
 
 
 --
@@ -555,7 +598,7 @@ CREATE TABLE public.orders (
     refund_amount integer,
     expires_at timestamp with time zone,
     CONSTRAINT ck_orders_buyer_known CHECK ((((status)::text = ANY ((ARRAY['pending'::character varying, 'expired'::character varying])::text[])) OR ((buyer_name IS NOT NULL) AND (buyer_email IS NOT NULL) AND (buyer_phone IS NOT NULL) AND (method IS NOT NULL)))),
-    CONSTRAINT ck_orders_kind CHECK (((kind)::text = ANY ((ARRAY['primary'::character varying, 'resale'::character varying])::text[]))),
+    CONSTRAINT ck_orders_kind CHECK (((kind)::text = ANY ((ARRAY['primary'::character varying, 'resale'::character varying, 'gift'::character varying])::text[]))),
     CONSTRAINT ck_orders_method CHECK (((method)::text = ANY ((ARRAY['qr'::character varying, 'wallet'::character varying, 'card'::character varying])::text[]))),
     CONSTRAINT ck_orders_pending_expiry CHECK ((((status)::text <> 'pending'::text) OR (expires_at IS NOT NULL))),
     CONSTRAINT ck_orders_refund_amount CHECK (((refund_amount IS NULL) OR (((status)::text = 'refunded'::text) AND ((refund_amount >= 0) AND (refund_amount <= total))))),
@@ -601,6 +644,7 @@ CREATE TABLE public.organizer_applications (
     created_at timestamp with time zone DEFAULT now() NOT NULL,
     decided_at timestamp with time zone,
     decided_by integer,
+    edited_at timestamp with time zone,
     CONSTRAINT ck_org_applications_bank_account CHECK ((bank_account_number ~ '^[0-9]{6,20}$'::text)),
     CONSTRAINT ck_org_applications_decided CHECK ((((status)::text = 'pending'::text) = (decided_at IS NULL))),
     CONSTRAINT ck_org_applications_kind CHECK (((kind)::text = ANY ((ARRAY['individual'::character varying, 'company'::character varying])::text[]))),
@@ -735,6 +779,59 @@ CREATE TABLE public.rate_counters (
 --
 
 COMMENT ON TABLE public.rate_counters IS 'Bộ đếm hạn mức gọi API và khoá đăng nhập, chung cho mọi tiến trình; key là SHA-256 nên không lộ IP hay email';
+
+
+--
+-- Name: refund_requests; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.refund_requests (
+    id integer NOT NULL,
+    order_id character varying(20) NOT NULL,
+    reason character varying(20) NOT NULL,
+    detail text,
+    amount integer NOT NULL,
+    bank_name text NOT NULL,
+    account_no character varying(20) NOT NULL,
+    account_name text NOT NULL,
+    status character varying(10) DEFAULT 'pending'::character varying NOT NULL,
+    note text,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    processed_at timestamp with time zone,
+    processed_by integer,
+    CONSTRAINT ck_refund_requests_amount CHECK ((amount > 0)),
+    CONSTRAINT ck_refund_requests_processed CHECK ((((status)::text = 'pending'::text) = (processed_at IS NULL))),
+    CONSTRAINT ck_refund_requests_reason CHECK (((reason)::text = ANY ((ARRAY['date_changed'::character varying, 'event_changed'::character varying, 'payment_error'::character varying, 'other'::character varying])::text[]))),
+    CONSTRAINT ck_refund_requests_reject_note CHECK ((((status)::text <> 'rejected'::text) OR (note IS NOT NULL))),
+    CONSTRAINT ck_refund_requests_status CHECK (((status)::text = ANY ((ARRAY['pending'::character varying, 'paid'::character varying, 'rejected'::character varying, 'cancelled'::character varying])::text[])))
+);
+
+
+--
+-- Name: TABLE refund_requests; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON TABLE public.refund_requests IS 'Khách xin hoàn tiền một đơn: chờ duyệt → Admin đã chuyển tiền (đơn hoàn) hoặc từ chối; cancelled = khách rút lại / sự kiện huỷ';
+
+
+--
+-- Name: refund_requests_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.refund_requests_id_seq
+    AS integer
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: refund_requests_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.refund_requests_id_seq OWNED BY public.refund_requests.id;
 
 
 --
@@ -945,6 +1042,27 @@ COMMENT ON TABLE public.seat_holds IS 'Ghế đã bán theo suất; order_id NUL
 
 
 --
+-- Name: seller_payout_accounts; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.seller_payout_accounts (
+    user_id integer NOT NULL,
+    bank_name text NOT NULL,
+    bank_account_number text NOT NULL,
+    bank_account_holder text NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT ck_seller_payout_accounts_number CHECK ((bank_account_number ~ '^[0-9]{6,20}$'::text))
+);
+
+
+--
+-- Name: TABLE seller_payout_accounts; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON TABLE public.seller_payout_accounts IS 'Tài khoản ngân hàng nhận tiền bán lại vé của người bán; mỗi người một tài khoản, yêu cầu rút chụp lại từ đây';
+
+
+--
 -- Name: sessions; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -1000,6 +1118,26 @@ CREATE TABLE public.signup_codes (
 --
 
 COMMENT ON TABLE public.signup_codes IS 'Mã xác nhận email khi đăng ký (chưa có tài khoản nên khoá theo email); chỉ lưu bản băm, dùng xong thì xoá';
+
+
+--
+-- Name: ticket_gifts; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.ticket_gifts (
+    ticket_code character varying(20) NOT NULL,
+    new_ticket_code character varying(20) NOT NULL,
+    from_contact character varying(254) NOT NULL,
+    to_email character varying(254) NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+
+--
+-- Name: TABLE ticket_gifts; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON TABLE public.ticket_gifts IS 'Vé đã tặng: mã cũ (hết hiệu lực) → mã mới trong đơn ''gift'' của người nhận; chụp lại email hai bên';
 
 
 --
@@ -1119,7 +1257,9 @@ CREATE TABLE public.users (
     totp_secret character varying(64),
     totp_enabled_at timestamp with time zone,
     totp_last_step bigint,
+    email_verified_at timestamp with time zone,
     CONSTRAINT ck_users_contact CHECK (((email IS NOT NULL) OR (phone IS NOT NULL))),
+    CONSTRAINT ck_users_email_verified CHECK (((email_verified_at IS NULL) OR (email IS NOT NULL))),
     CONSTRAINT ck_users_gender CHECK (((gender)::text = ANY ((ARRAY['male'::character varying, 'female'::character varying, 'other'::character varying])::text[]))),
     CONSTRAINT ck_users_locked_reason CHECK (((locked_at IS NOT NULL) OR (locked_reason IS NULL))),
     CONSTRAINT ck_users_role CHECK (((role)::text = ANY ((ARRAY['customer'::character varying, 'organizer'::character varying, 'admin'::character varying])::text[]))),
@@ -1324,10 +1464,24 @@ ALTER TABLE ONLY public.events ALTER COLUMN id SET DEFAULT nextval('public.event
 
 
 --
+-- Name: notifications id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.notifications ALTER COLUMN id SET DEFAULT nextval('public.notifications_id_seq'::regclass);
+
+
+--
 -- Name: organizer_applications id; Type: DEFAULT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.organizer_applications ALTER COLUMN id SET DEFAULT nextval('public.organizer_applications_id_seq'::regclass);
+
+
+--
+-- Name: refund_requests id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.refund_requests ALTER COLUMN id SET DEFAULT nextval('public.refund_requests_id_seq'::regclass);
 
 
 --
@@ -1487,6 +1641,14 @@ ALTER TABLE ONLY public.money_codes
 
 
 --
+-- Name: notifications notifications_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.notifications
+    ADD CONSTRAINT notifications_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: order_answers order_answers_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -1567,6 +1729,14 @@ ALTER TABLE ONLY public.rate_counters
 
 
 --
+-- Name: refund_requests refund_requests_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.refund_requests
+    ADD CONSTRAINT refund_requests_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: resale_earnings resale_earnings_order_id_key; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -1631,6 +1801,14 @@ ALTER TABLE ONLY public.seat_holds
 
 
 --
+-- Name: seller_payout_accounts seller_payout_accounts_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.seller_payout_accounts
+    ADD CONSTRAINT seller_payout_accounts_pkey PRIMARY KEY (user_id);
+
+
+--
 -- Name: sessions sessions_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -1652,6 +1830,14 @@ ALTER TABLE ONLY public.shows
 
 ALTER TABLE ONLY public.signup_codes
     ADD CONSTRAINT signup_codes_pkey PRIMARY KEY (email);
+
+
+--
+-- Name: ticket_gifts ticket_gifts_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.ticket_gifts
+    ADD CONSTRAINT ticket_gifts_pkey PRIMARY KEY (ticket_code);
 
 
 --
@@ -1703,11 +1889,27 @@ ALTER TABLE ONLY public.event_reports
 
 
 --
+-- Name: notifications uq_notifications_dedup; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.notifications
+    ADD CONSTRAINT uq_notifications_dedup UNIQUE (user_id, dedup_key);
+
+
+--
 -- Name: orders uq_orders_id_event; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.orders
     ADD CONSTRAINT uq_orders_id_event UNIQUE (id, event_id);
+
+
+--
+-- Name: ticket_gifts uq_ticket_gifts_new_code; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.ticket_gifts
+    ADD CONSTRAINT uq_ticket_gifts_new_code UNIQUE (new_ticket_code);
 
 
 --
@@ -1831,6 +2033,20 @@ CREATE INDEX ix_events_organizer_id ON public.events USING btree (organizer_id);
 
 
 --
+-- Name: ix_notifications_created; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_notifications_created ON public.notifications USING btree (created_at);
+
+
+--
+-- Name: ix_notifications_user; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_notifications_user ON public.notifications USING btree (user_id, id);
+
+
+--
 -- Name: ix_orders_buyer_trgm; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -1891,6 +2107,20 @@ CREATE INDEX ix_organizer_follows_organizer_id ON public.organizer_follows USING
 --
 
 CREATE INDEX ix_rate_counters_until ON public.rate_counters USING btree (until);
+
+
+--
+-- Name: ix_refund_requests_order; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_refund_requests_order ON public.refund_requests USING btree (order_id, id);
+
+
+--
+-- Name: ix_refund_requests_status_created; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_refund_requests_status_created ON public.refund_requests USING btree (status, created_at);
 
 
 --
@@ -1996,6 +2226,13 @@ CREATE INDEX ix_withdrawals_organizer_created ON public.withdrawals USING btree 
 --
 
 CREATE UNIQUE INDEX uq_org_applications_one_pending ON public.organizer_applications USING btree (user_id) WHERE ((status)::text = 'pending'::text);
+
+
+--
+-- Name: uq_refund_requests_one_pending; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX uq_refund_requests_one_pending ON public.refund_requests USING btree (order_id) WHERE ((status)::text = 'pending'::text);
 
 
 --
@@ -2238,6 +2475,14 @@ ALTER TABLE ONLY public.money_codes
 
 
 --
+-- Name: notifications notifications_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.notifications
+    ADD CONSTRAINT notifications_user_id_fkey FOREIGN KEY (user_id) REFERENCES public.users(id) ON DELETE CASCADE;
+
+
+--
 -- Name: order_items order_items_event_id_tier_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -2331,6 +2576,22 @@ ALTER TABLE ONLY public.organizers
 
 ALTER TABLE ONLY public.password_resets
     ADD CONSTRAINT password_resets_user_id_fkey FOREIGN KEY (user_id) REFERENCES public.users(id) ON DELETE CASCADE;
+
+
+--
+-- Name: refund_requests refund_requests_order_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.refund_requests
+    ADD CONSTRAINT refund_requests_order_id_fkey FOREIGN KEY (order_id) REFERENCES public.orders(id) ON DELETE CASCADE;
+
+
+--
+-- Name: refund_requests refund_requests_processed_by_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.refund_requests
+    ADD CONSTRAINT refund_requests_processed_by_fkey FOREIGN KEY (processed_by) REFERENCES public.users(id) ON DELETE SET NULL;
 
 
 --
@@ -2470,6 +2731,14 @@ ALTER TABLE ONLY public.seat_holds
 
 
 --
+-- Name: seller_payout_accounts seller_payout_accounts_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.seller_payout_accounts
+    ADD CONSTRAINT seller_payout_accounts_user_id_fkey FOREIGN KEY (user_id) REFERENCES public.users(id) ON DELETE CASCADE;
+
+
+--
 -- Name: sessions sessions_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -2483,6 +2752,22 @@ ALTER TABLE ONLY public.sessions
 
 ALTER TABLE ONLY public.shows
     ADD CONSTRAINT shows_event_id_fkey FOREIGN KEY (event_id) REFERENCES public.events(id) ON DELETE CASCADE;
+
+
+--
+-- Name: ticket_gifts ticket_gifts_new_ticket_code_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.ticket_gifts
+    ADD CONSTRAINT ticket_gifts_new_ticket_code_fkey FOREIGN KEY (new_ticket_code) REFERENCES public.tickets(code) ON DELETE CASCADE;
+
+
+--
+-- Name: ticket_gifts ticket_gifts_ticket_code_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.ticket_gifts
+    ADD CONSTRAINT ticket_gifts_ticket_code_fkey FOREIGN KEY (ticket_code) REFERENCES public.tickets(code) ON DELETE CASCADE;
 
 
 --
@@ -2553,5 +2838,5 @@ ALTER TABLE ONLY public.withdrawals
 -- PostgreSQL database dump complete
 --
 
-\unrestrict cqbLLUC7aO6ENoMBvFyKcb3UZtp0dVPGvu08WMB6Gyz0IMciG8n5kVdzeDeOLBk
+\unrestrict Ra15VUQhrcqDzc4qgB4DybrAlmjBvRoYrtyLP0zzLIx0uqTC0dv8qk2zLc0XRrp
 
