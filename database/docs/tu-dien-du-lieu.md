@@ -475,7 +475,7 @@ Mã giảm giá.
 | `status` | varchar(10) | có |  | `pending` giữ chỗ, `paid` đã trả, `refunded` đã hoàn, `cancelled` đã huỷ, `expired` hết hạn. |
 | `created_at` | timestamptz | có |  | Lúc đặt. |
 | `refunded_at` | timestamptz |  |  | Lúc hoàn tiền. |
-| `kind` | varchar(10) | có |  | `primary` mua từ Ban tổ chức, `resale` mua lại từ khách khác. |
+| `kind` | varchar(10) | có |  | `primary` mua từ Ban tổ chức, `resale` mua lại từ khách khác, `gift` đơn 0 đồng của người được tặng vé. |
 | `refund_amount` | integer |  |  | Số tiền thực hoàn, không vượt `total`. |
 | `expires_at` | timestamptz |  |  | Hạn giữ chỗ. |
 
@@ -515,6 +515,24 @@ Vé điện tử, mỗi vé một mã check-in.
 | `seat_id` | varchar(30) |  |  | Ghế, nếu bán theo ghế. |
 | `checked_in_at` | timestamptz |  |  | Lúc soát vé. Trống là chưa vào cổng. |
 | `transferred_at` | timestamptz |  |  | Lúc bán lại thành công, vé này hết hiệu lực. |
+
+### `ticket_gifts`
+
+Vé đã tặng: mã cũ hết hiệu lực, người nhận có mã mới trong đơn loại `gift`.
+
+| Cột | Kiểu | Bắt buộc | Khoá | Ý nghĩa |
+|---|---|---|---|---|
+| `ticket_code` | varchar(20) | có | PK; FK → `tickets` | Mã vé cũ của người tặng. |
+| `new_ticket_code` | varchar(20) | có | UNIQUE; FK → `tickets` | Mã vé mới của người nhận. |
+| `from_contact` | varchar(254) | có |  | Liên hệ của người tặng, chụp lại lúc tặng. |
+| `to_email` | varchar(254) | có |  | Email người nhận. |
+| `created_at` | timestamptz | có |  | Lúc tặng. |
+
+Quy tắc đáng chú ý:
+
+- Mỗi vé cũ chỉ tặng một lần, mỗi mã mới chỉ sinh từ một vé.
+- Xoá vé thì dòng tặng vé bị xoá theo.
+
 
 ## Giữ chỗ
 
