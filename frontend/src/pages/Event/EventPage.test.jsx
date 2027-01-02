@@ -253,3 +253,14 @@ test('when copying the discount code fails, the page does not claim it was copie
   expect(await screen.findByText('Không sao chép được, hãy tự nhập mã NHIP50 khi thanh toán')).toBeInTheDocument()
   expect(screen.queryByText('Đã chép ✓')).toBeNull()
 })
+
+test('the discount box states the conditions the server really checks, and not "only when paying by QR"', async () => {
+  serve(ORG, 5)
+  renderPage(<EventPage />, { path: '/su-kien/:slug', route: `/su-kien/${ORG.slug}` })
+  expect(await screen.findByText('Giảm 50.000 ₫')).toBeInTheDocument()
+  expect(screen.getByText('Cho đơn từ 500.000 ₫. Nhập mã ở bước thanh toán.')).toBeInTheDocument()
+  const terms = screen.getByRole('list', { name: 'Điều kiện dùng mã' })
+  expect(terms).toHaveTextContent('Mỗi đơn chỉ dùng được một mã.')
+  expect(terms).toHaveTextContent('Không áp dụng cho vé bán lại')
+  expect(screen.queryByText(/khi quét QR/)).toBeNull()
+})

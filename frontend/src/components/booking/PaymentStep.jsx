@@ -6,7 +6,7 @@ import Button from '@/components/common/Button'
 import { useTranslation } from 'react-i18next'
 
 const METHODS = [
-  { id: 'qr', label: 'QR ngân hàng', desc: 'Quét mã bằng app ngân hàng, giảm thêm với mã NHIP50', icon: QrIcon },
+  { id: 'qr', label: 'QR ngân hàng', desc: 'Quét mã bằng app ngân hàng', icon: QrIcon },
   { id: 'wallet', label: 'Ví điện tử', desc: 'Thanh toán bằng ứng dụng ví điện tử', icon: Wallet },
   { id: 'card', label: 'Thẻ ATM / Visa / Mastercard', desc: 'Thẻ nội địa và quốc tế', icon: CreditCard },
 ]
