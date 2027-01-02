@@ -15,7 +15,7 @@ from fastapi.testclient import TestClient
 from tests.auth_helpers import REGISTER, add_phone_user, sign_up
 from tests.test_mailer import smtp  # noqa: F401  (fixture SMTP giả)
 
-BODY = {"name": "An", "identifier": "an@x.vn", "password": "ve-thu-01"}
+BODY = {"name": "An", "identifier": "an@x.vn", "password": "Ve-thu-01"}
 
 
 def ask(c, **over):

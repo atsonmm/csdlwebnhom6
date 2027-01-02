@@ -57,7 +57,7 @@ with Session(engine) as db:
     db.commit()
 try:
     org, buyer = TestClient(app), TestClient(app)
-    ok(org.post("/api/auth/register", json={"name": "BTC Fixture", "identifier": "btc@fixture.vn", "password": "ve-thu-123"}))
+    ok(org.post("/api/auth/register", json={"name": "BTC Fixture", "identifier": "btc@fixture.vn", "password": "Ve-thu-123"}))
     with Session(engine) as db:  # Ban tổ chức đã được duyệt (luồng gửi hồ sơ: tests/test_api_applications.py)
         user = db.scalar(select(User).where(User.email == "btc@fixture.vn"))
         db.add(Organizer(user_id=user.id, org_name="Công ty Fixture", phone="0912000999", description=""))
@@ -79,7 +79,7 @@ try:
         db.execute(update(Event).where(Event.id == rejected["id"])
                    .values(status="rejected", reject_reason="Thiếu ảnh bìa và giấy phép biểu diễn.", reviewed_at=now))
         db.commit()
-    ok(buyer.post("/api/auth/register", json={"name": "Lê Thu Hà", "identifier": "ha@fixture.vn", "password": "ve-thu-123"}))
+    ok(buyer.post("/api/auth/register", json={"name": "Lê Thu Hà", "identifier": "ha@fixture.vn", "password": "Ve-thu-123"}))
     who = {"name": "Lê Thu Hà", "email": "ha@fixture.vn", "phone": "0900000003"}
     o1 = ok(buyer.post("/api/orders", json={"slug": on_sale["slug"], "items": [{"tierId": "ve-1", "qty": 2}], "method": "qr", "buyer": who}))
     o2 = ok(buyer.post("/api/orders", json={"slug": on_sale["slug"], "items": [{"tierId": "ve-2", "qty": 1}], "method": "card",

@@ -8,7 +8,7 @@ from app.utils.security import verify_password
 from tests.auth_helpers import sign_up
 
 REG = "/api/auth/register"
-OK = {"name": " Nguyễn An ", "identifier": " An@X.VN ", "password": "ve-thu-01"}
+OK = {"name": " Nguyễn An ", "identifier": " An@X.VN ", "password": "Ve-thu-01"}
 
 
 def test_register_email_creates_user_and_logs_in(c):
@@ -32,6 +32,7 @@ def test_register_duplicate_email_case_insensitive_409(c):
     ({"identifier": "abc"}, "Email không hợp lệ"),
     ({"identifier": None}, "Email không hợp lệ"),
     ({"password": "123"}, "Mật khẩu tối thiểu 8 ký tự"),
+    ({"password": "ve-thu-01"}, "Mật khẩu cần có ít nhất 1 chữ in hoa"),
     ({"password": 12345678}, "Mật khẩu tối thiểu 8 ký tự"),
 ])
 def test_register_validation_messages(c, patch, msg):
@@ -47,7 +48,7 @@ def test_register_empty_body_object(c):
 def test_password_stored_as_scrypt(c, auth_db):
     sign_up(c)
     h = auth_db.scalar(select(User.password_hash).where(User.email == "an@x.vn"))
-    assert h.startswith("scrypt$") and verify_password("ve-thu-01", h)
+    assert h.startswith("scrypt$") and verify_password("Ve-thu-01", h)
 
 
 def test_me_anonymous_is_null(c):

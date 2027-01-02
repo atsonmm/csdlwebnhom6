@@ -16,7 +16,7 @@ URL = "/api/auth/google"
 CLIENT_ID = "thu.apps.googleusercontent.com"
 KEY = rsa.generate_private_key(public_exponent=65537, key_size=2048)
 OTHER_KEY = rsa.generate_private_key(public_exponent=65537, key_size=2048)
-PASSWORD = "ve-thu-01"
+PASSWORD = "Ve-thu-01"
 
 
 @pytest.fixture(autouse=True)

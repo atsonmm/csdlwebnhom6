@@ -22,13 +22,7 @@ export const validateNewEmail = (v) => {
   return isEmail(s) ? '' : 'Email không hợp lệ'
 }
 
-export const validatePassword = (v) => {
-  if (!v) return 'Vui lòng nhập mật khẩu'
-  if (v.length < 8) return 'Mật khẩu tối thiểu 8 ký tự'
-  return ''
-}
-
-/** Quy tắc khi đổi mật khẩu — cùng quy tắc với check_new_password ở backend/app/utils/validators.py */
+/** Quy tắc khi đăng ký, đặt lại và đổi mật khẩu — cùng quy tắc với check_new_password ở backend/app/utils/validators.py */
 export const PASSWORD_RULES = [
   { label: 'Ít nhất 8 ký tự', ok: (v) => v.length >= 8 },
   { label: 'Có ít nhất 1 chữ in hoa (A–Z)', ok: (v) => /\p{Lu}/u.test(v) },
@@ -37,9 +31,10 @@ export const PASSWORD_RULES = [
 ]
 export const meetsPasswordRules = (v) => PASSWORD_RULES.every((r) => r.ok(v))
 
-/** 0–4 điểm độ mạnh mật khẩu */
-export const passwordScore = (v) =>
-  [v.length >= 8, /[A-Z]/.test(v) && /[a-z]/.test(v), /\d/.test(v), /[^A-Za-z0-9]/.test(v)].filter(Boolean).length
+export const validatePassword = (v) => {
+  if (!v) return 'Vui lòng nhập mật khẩu'
+  return meetsPasswordRules(v) ? '' : 'Mật khẩu chưa đủ các yêu cầu bên dưới'
+}
 
 /* ---------- Ô nhập ---------- */
 /** showLabel: nhãn nằm trên ô (vẫn thấy sau khi đã điền); mặc định nhãn chỉ là chữ gợi ý trong ô */
@@ -104,35 +99,11 @@ export function TextField({ label, showLabel = false, error, hint, type = 'text'
   )
 }
 
-/* ---------- Thanh độ mạnh mật khẩu ---------- */
-const STRENGTH = [
-  { label: 'Rất yếu', color: 'bg-danger' },
-  { label: 'Yếu', color: 'bg-danger' },
-  { label: 'Trung bình', color: 'bg-accent' },
-  { label: 'Khá mạnh', color: 'bg-ok' },
-  { label: 'Mạnh', color: 'bg-ok' },
-]
-export function PasswordStrength({ value }) {
-  const { t } = useTranslation()
-  if (!value) return null
-  const score = passwordScore(value)
-  return (
-    <div className="-mt-1.5 flex items-center gap-2">
-      <div className="flex flex-1 gap-1">
-        {[1, 2, 3, 4].map((i) => (
-          <span key={i} className={cn('h-1.5 flex-1 rounded-full transition-colors', i <= score ? STRENGTH[score].color : 'bg-ink/10')} />
-        ))}
-      </div>
-      <span className="w-20 text-right tabular-nums text-[11px] font-semibold uppercase text-muted">{t(STRENGTH[score].label)}</span>
-    </div>
-  )
-}
-
 /* ---------- Danh sách quy tắc mật khẩu, tự đánh dấu khi đang gõ ---------- */
 export function PasswordRules({ value }) {
   const { t } = useTranslation()
   return (
-    <ul aria-label={t('Yêu cầu mật khẩu mới')} className="space-y-1 text-xs">
+    <ul aria-label={t('Yêu cầu mật khẩu')} className="space-y-1 text-xs">
       {PASSWORD_RULES.map(({ label, ok }) => {
         const done = ok(value)
         const Icon = done ? Check : Circle

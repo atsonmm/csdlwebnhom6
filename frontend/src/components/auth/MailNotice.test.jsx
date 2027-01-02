@@ -21,8 +21,8 @@ function register() {
   const type = (label, value) => fireEvent.change(screen.getByLabelText(label), { target: { value } })
   type(/^Họ và tên/, 'An Nguyễn')
   type(/^Email/, 'an@x.vn')
-  type(/^Mật khẩu \(tối thiểu/, 'matkhau1')
-  type(/^Nhập lại mật khẩu/, 'matkhau1')
+  type('Mật khẩu', 'Matkhau-1')
+  type(/^Nhập lại mật khẩu/, 'Matkhau-1')
   fireEvent.click(screen.getByRole('checkbox'))
   fireEvent.click(screen.getByRole('button', { name: 'Tạo tài khoản' }))
 }

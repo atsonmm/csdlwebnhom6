@@ -92,7 +92,7 @@ cd frontend && npm audit && npm test
 |---|---|---|
 | Authentication Bypass | Đạt | `test_private_route_needs_login` |
 | Brute Force / Rate Limiting | Đã sửa | `test_fifth_failure_locks_for_15_minutes`, `test_password_spraying_across_accounts_is_limited`, `test_login_lock_is_shared_and_clears`, `test_wrong_codes_lock_the_login` |
-| Weak Password Policy | Đã sửa | Tối thiểu 8 ký tự và không thuộc nhóm phổ biến: `test_register_validation_messages`, `test_common_passwords_are_refused` |
+| Weak Password Policy | Đã sửa | Tối thiểu 8 ký tự, có chữ in hoa, chữ số, ký tự đặc biệt và không thuộc nhóm phổ biến: `test_register_validation_messages`, `test_common_passwords_are_refused` |
 | Password Reset | Đã sửa | `test_reset_link_uses_configured_site_not_host_header`, `test_reset_token_single_use`, `test_reset_token_expired`, `test_prod_never_returns_dev_reset_url` |
 | IDOR / BOLA | Đạt | `test_get_hold_of_other_user_404`, `test_confirm_other_user_404`, `test_cancel_other_users_listing_404`, `test_other_organizer_map_404`, `test_other_org_404`, `test_other_org_ticket_404` |
 | Privilege Escalation | Đạt | `test_organizer_cannot_call_admin_routes`, `test_register_ignores_role_and_id` |

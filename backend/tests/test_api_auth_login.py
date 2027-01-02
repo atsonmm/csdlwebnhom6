@@ -7,7 +7,7 @@ from app.middlewares.ratelimit import LoginLimiter, get_login_limiter
 from tests.auth_helpers import add_phone_user, sign_up
 
 LOGIN = "/api/auth/login"
-RIGHT = {"identifier": "an@x.vn", "password": "ve-thu-01"}
+RIGHT = {"identifier": "an@x.vn", "password": "Ve-thu-01"}
 WRONG = {"identifier": "an@x.vn", "password": "sai-mat-khau"}
 BAD_CREDENTIALS = {"error": "Email/số điện thoại hoặc mật khẩu không đúng"}
 
@@ -41,7 +41,7 @@ def registered(c, auth_db):
 
 
 def test_login_with_email_any_case(c, clock, registered):
-    r = c.post(LOGIN, json={"identifier": " AN@X.VN ", "password": "ve-thu-01"})
+    r = c.post(LOGIN, json={"identifier": " AN@X.VN ", "password": "Ve-thu-01"})
     assert r.status_code == 200 and r.json()["user"]["email"] == "an@x.vn"
     assert c.get("/api/auth/me").json()["user"]["email"] == "an@x.vn"
 
@@ -105,5 +105,5 @@ def test_unknown_user_still_runs_scrypt(c, clock, monkeypatch):
     calls = []
     real = auth_controller.verify_password
     monkeypatch.setattr(auth_controller, "verify_password", lambda pw, h: calls.append(h) or real(pw, h))
-    c.post(LOGIN, json={"identifier": "khongco@x.vn", "password": "ve-thu-01"})
+    c.post(LOGIN, json={"identifier": "khongco@x.vn", "password": "Ve-thu-01"})
     assert len(calls) == 1 and calls[0].startswith("scrypt$")

@@ -111,7 +111,7 @@ def test_password_reset_does_not_bypass_second_factor(c, admin, api_db):
                              expires_at=datetime.now(timezone.utc) + timedelta(minutes=5)))
     api_db.commit()
     thief = TestClient(app)
-    r = thief.post("/api/auth/reset", json={"token": "tok", "password": "mat-khau-moi-9"})
+    r = thief.post("/api/auth/reset", json={"token": "tok", "password": "Mat-khau-moi-9"})
     assert r.status_code == 200 and r.json() == {"user": None, "otpRequired": True}
     assert thief.get("/api/auth/me").json()["user"] is None
 

@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import Avatar from '@/components/auth/Avatar'
 import TwoFactorBox from '@/components/auth/TwoFactorBox'
 import LoginGate from '@/components/auth/LoginGate'
-import { meetsPasswordRules, PasswordRules, TextField } from '@/components/auth/fields'
+import { PasswordRules, TextField, validatePassword } from '@/components/auth/fields'
 import { useVerifyEmail } from '@/components/auth/VerifyEmail'
 import Button from '@/components/common/Button'
 import Container from '@/components/common/Container'
@@ -209,7 +209,8 @@ export default function ProfilePage() {
   }
   const changePw = async (e) => {
     e.preventDefault()
-    const wrong = !meetsPasswordRules(pw.password) ? { password: 'Mật khẩu mới chưa đủ các yêu cầu bên dưới' } : pw.password !== pw.confirm ? { confirm: 'Mật khẩu nhập lại không khớp' } : {}
+    const weak = validatePassword(pw.password)
+    const wrong = weak ? { password: weak } : pw.password !== pw.confirm ? { confirm: 'Mật khẩu nhập lại không khớp' } : {}
     setPwError(wrong)
     if (Object.keys(wrong).length) return
     setBusy('pw')

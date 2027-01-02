@@ -54,7 +54,7 @@ const stamp = Date.now().toString(36)
 const org = client()
 const admin = client()
 const buyer = client()
-await org('/auth/register', { method: 'POST', body: { name: 'BTC Fixture', identifier: `fixture-${stamp}@ticketnow.vn`, password: 'matkhau123' } })
+await org('/auth/register', { method: 'POST', body: { name: 'BTC Fixture', identifier: `fixture-${stamp}@ticketnow.vn`, password: 'Matkhau-123' } })
 await org('/organizer/register', { method: 'POST', body: { orgName: 'Công ty Fixture', phone: '0912000999', description: '' } })
 const created = await org('/organizer/events', {
   method: 'POST',

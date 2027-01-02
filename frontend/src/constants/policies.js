@@ -31,7 +31,7 @@ export const POLICIES = {
         heading: '2. Tài khoản',
         list: [
           'Bạn đăng ký bằng email hoặc số điện thoại chính chủ và chịu trách nhiệm về tính chính xác của thông tin cung cấp.',
-          'Mật khẩu cần tối thiểu 8 ký tự. Bạn có trách nhiệm giữ bí mật mật khẩu; mọi giao dịch phát sinh từ tài khoản được xem là do bạn thực hiện.',
+          'Mật khẩu cần tối thiểu 8 ký tự, có chữ in hoa, chữ số và ký tự đặc biệt. Bạn có trách nhiệm giữ bí mật mật khẩu; mọi giao dịch phát sinh từ tài khoản được xem là do bạn thực hiện.',
           'Để bảo vệ tài khoản, hệ thống tạm khoá đăng nhập 15 phút sau 5 lần nhập sai mật khẩu liên tiếp.',
           'Khi đặt lại mật khẩu, liên kết khôi phục chỉ có hiệu lực 15 phút và dùng được một lần; mọi phiên đăng nhập cũ trên các thiết bị khác sẽ bị đăng xuất.',
           'Chúng tôi có quyền tạm khoá hoặc chấm dứt tài khoản vi phạm điều khoản này, gian lận hoặc gây ảnh hưởng đến người dùng khác.',

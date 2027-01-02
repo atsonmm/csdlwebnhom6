@@ -63,10 +63,10 @@ test('đổi mật khẩu: sai thì báo ngay dưới ô, không gửi lên máy
   type('Nhập lại mật khẩu mới', 'ngan')
   const submit = screen.getByRole('button', { name: 'Đổi mật khẩu' })
   fireEvent.click(submit)
-  expect(screen.getByLabelText('Mật khẩu mới')).toHaveAccessibleDescription('Mật khẩu mới chưa đủ các yêu cầu bên dưới')
+  expect(screen.getByLabelText('Mật khẩu mới')).toHaveAccessibleDescription('Mật khẩu chưa đủ các yêu cầu bên dưới')
   type('Mật khẩu mới', '080223120605') // chỉ có số
   fireEvent.click(submit)
-  expect(screen.getByLabelText('Mật khẩu mới')).toHaveAccessibleDescription('Mật khẩu mới chưa đủ các yêu cầu bên dưới')
+  expect(screen.getByLabelText('Mật khẩu mới')).toHaveAccessibleDescription('Mật khẩu chưa đủ các yêu cầu bên dưới')
   type('Mật khẩu mới', 'Moi-123456')
   fireEvent.click(submit)
   expect(screen.getByLabelText('Nhập lại mật khẩu mới')).toHaveAccessibleDescription('Mật khẩu nhập lại không khớp')

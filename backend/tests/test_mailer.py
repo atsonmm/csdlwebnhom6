@@ -66,7 +66,7 @@ def test_reset_link_is_emailed_over_tls_and_works(c, registered, smtp, caplog):
     assert f'href="{link}"' in html and "cid:logo@ticketnow" in html
     token = link.split("reset=")[1]
     assert token not in caplog.text and SECRET not in caplog.text  # log không được chứa liên kết
-    assert c.post("/api/auth/reset", json={"token": token, "password": "matkhaumoi"}).status_code == 200
+    assert c.post("/api/auth/reset", json={"token": token, "password": "Mat-khau-moi-1"}).status_code == 200
 
 
 def test_unknown_or_phone_only_account_same_answer_no_email(c, registered, smtp):
