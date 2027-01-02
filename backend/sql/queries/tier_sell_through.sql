@@ -4,7 +4,7 @@
 --            stock.tier_stats (một nguồn số liệu kho cho cả khán giả, BTC, Admin).
 -- Đầu vào  : :t0 / :t1, :org, :event.
 -- Dùng ở   : byTier[*] của /organizer/reports, /admin/reports.
--- Người phụ trách: (nhóm điền)
+-- Người phụ trách: Nguyễn Đăng Vinh
 WITH sold AS (
     SELECT i.event_id, i.tier_id, sum(i.qty) AS qty, sum(i.qty * i.price) AS revenue
     FROM order_items i

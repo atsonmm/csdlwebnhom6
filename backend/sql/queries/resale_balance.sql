@@ -6,7 +6,7 @@
 --            bị huỷ thì dòng sổ không được tính (người mua cuối được hoàn, người bán không nhận).
 -- Đầu vào  : :users (mảng mã người bán, NULL = mọi người bán), :now.
 -- Dùng ở   : resale_payouts.balances → GET /api/resale/mine, /api/resale/earnings, POST /api/resale/withdrawals, /api/admin/resale-withdrawals.
--- Người phụ trách: (nhóm điền)
+-- Người phụ trách: Nguyễn Quang Tùng
 WITH counted AS (
     SELECT re.seller_id, re.net,
            (timezone('Asia/Ho_Chi_Minh', (SELECT max(s.starts_at) FROM shows s WHERE s.event_id = re.event_id))::date

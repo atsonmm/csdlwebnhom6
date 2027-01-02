@@ -3,7 +3,7 @@
 -- Đầu vào  : :unit ('day' | 'week' | 'month'), :d0 / :d1 (ngày đầu / cuối, giờ VN), :t0 / :t1 (cùng khoảng, timestamptz),
 --            :org (NULL = toàn sàn), :event (NULL = mọi sự kiện).
 -- Dùng ở   : GET /api/organizer/reports, GET /api/admin/reports → series[*] (org_reports.report).
--- Người phụ trách: (nhóm điền)
+-- Người phụ trách: Nguyễn Khắc Thái
 WITH buckets AS (
     SELECT generate_series(date_trunc(:unit, CAST(:d0 AS timestamp)), CAST(:d1 AS timestamp),
                            CAST('1 ' || :unit AS interval))::date AS bucket

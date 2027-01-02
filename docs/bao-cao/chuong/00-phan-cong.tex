@@ -14,17 +14,17 @@ mình làm; người kiểm tra được xếp vòng tròn nên không ai tự k
 \hline
 \textbf{Họ tên / GitHub} & \textbf{Vai trò} & \textbf{Hạng mục phụ trách} & \textbf{Người kiểm tra} & \textbf{Sản phẩm bàn giao} & \textbf{Minh chứng}\\\hline
 Nguyễn Thanh Tùng (nhóm trưởng) \newline \code{Atsonmm2005} & Trưởng nhóm, frontend &
-Giao diện cho ba nhóm quyền (khách, ban tổ chức, Admin); giao diện dùng được trên máy tính và điện thoại, quét QR check-in bằng camera; trạng thái tải, rỗng, lỗi; tổng hợp tính năng cả nhóm, kiến trúc, repository &
-Nguyễn Khắc Thái & Mã nguồn frontend, bản phác giao diện, ảnh màn hình thật & \todo{Issue/PR}\\\hline
+Giao diện cho ba nhóm quyền (khách, ban tổ chức, Admin); giao diện dùng được trên máy tính và điện thoại, quét QR check-in bằng camera; trạng thái tải, rỗng, lỗi; tổng hợp tính năng cả nhóm, kiến trúc, repository. SQL: truy vấn Q1, Q6 &
+Nguyễn Khắc Thái & Mã nguồn frontend, bản phác giao diện, ảnh màn hình thật & \href{https://github.com/atsonmm/csdlwebnhom6/pull/5}{PR \#5} \newline \href{https://github.com/atsonmm/csdlwebnhom6/pull/6}{PR \#6} \newline \href{https://github.com/atsonmm/csdlwebnhom6/commit/432444f}{\code{432444f}} \newline \href{https://github.com/atsonmm/csdlwebnhom6/commit/443a44a}{\code{443a44a}} \newline \href{https://github.com/atsonmm/csdlwebnhom6/commit/0a600b4}{\code{0a600b4}}\\\hline
 Nguyễn Quang Tùng \newline \code{qtunggg} & Backend: khách và người mua &
-Đăng ký, đăng nhập, phân quyền; tìm sự kiện; chọn ghế, thanh toán, voucher; vé của tôi, đánh giá; nối API cho Admin. SQL: giao dịch đồng thời (giữ ghế, chống bán trùng) &
+Đăng ký, đăng nhập, phân quyền; tìm sự kiện; chọn ghế, thanh toán, voucher; vé của tôi, đánh giá; nối API cho Admin. SQL: giao dịch đồng thời (giữ ghế, chống bán trùng), truy vấn Q8, Q9 &
 Nguyễn Đăng Vinh & API luồng mua vé, kiểm thử giao dịch đồng thời & \href{https://github.com/atsonmm/csdlwebnhom6/pull/7}{PR \#7} \newline \href{https://github.com/atsonmm/csdlwebnhom6/commit/8395606}{\code{8395606}} \newline \href{https://github.com/atsonmm/csdlwebnhom6/commit/685277d}{\code{685277d}} \newline \href{https://github.com/atsonmm/csdlwebnhom6/commit/744ecb2}{\code{744ecb2}} \newline \href{https://github.com/atsonmm/csdlwebnhom6/commit/5659a88}{\code{5659a88}}\\\hline
 Nguyễn Khắc Thái \newline \code{khacthai88} & Backend: ban tổ chức và quản trị (Admin) &
-Tạo, sửa sự kiện, suất diễn, hạng vé; đơn hàng của ban tổ chức; báo cáo doanh thu; API check-in (quét QR đổi trạng thái vé). Phân hệ quản trị: xét duyệt hồ sơ Ban tổ chức, đối soát giao dịch, sổ đơn hàng, doanh thu và phí theo sự kiện, xử lý yêu cầu rút tiền. SQL: truy vấn báo cáo doanh thu, check-in và chỉ mục tương ứng &
-Nguyễn Quang Tùng & API ban tổ chức và check-in, truy vấn báo cáo & \todo{Issue/PR}\\\hline
+Tạo, sửa sự kiện, suất diễn, hạng vé; đơn hàng của ban tổ chức; báo cáo doanh thu; API check-in (quét QR đổi trạng thái vé). Phân hệ quản trị: xét duyệt hồ sơ Ban tổ chức, đối soát giao dịch, sổ đơn hàng, doanh thu và phí theo sự kiện, xử lý yêu cầu rút tiền. SQL: truy vấn báo cáo doanh thu (Q2, Q3), check-in và chỉ mục tương ứng &
+Nguyễn Quang Tùng & API ban tổ chức và check-in, truy vấn báo cáo & \href{https://github.com/atsonmm/csdlwebnhom6/commit/a63d1a5}{\code{a63d1a5}} \newline \href{https://github.com/atsonmm/csdlwebnhom6/commit/0d02b12}{\code{0d02b12}} \newline \href{https://github.com/atsonmm/csdlwebnhom6/commit/f702ab3}{\code{f702ab3}} \newline \href{https://github.com/atsonmm/csdlwebnhom6/commit/315cedd}{\code{315cedd}}\\\hline
 Nguyễn Đăng Vinh \newline \code{dangvinh06} & Cơ sở dữ liệu &
-Thiết kế ER, lược đồ, migration; dữ liệu mẫu lớn; chỉ mục, EXPLAIN trước và sau, hiệu năng; phân tích yêu cầu và đề xuất chức năng cho phân hệ quản trị (Admin); truy vấn thống kê toàn sàn; sao lưu và khôi phục &
-Nguyễn Thanh Tùng & Lược đồ và migration, ERD, bộ dữ liệu lớn, bảng EXPLAIN, quy trình sao lưu & \todo{Issue/PR}\\\hline
+Thiết kế ER, lược đồ, migration; dữ liệu mẫu lớn; chỉ mục, EXPLAIN trước và sau, hiệu năng; phân tích yêu cầu và đề xuất chức năng cho phân hệ quản trị (Admin); truy vấn thống kê (Q4, Q5, Q7); sao lưu và khôi phục &
+Nguyễn Thanh Tùng & Lược đồ và migration, ERD, bộ dữ liệu lớn, bảng EXPLAIN, quy trình sao lưu & \href{https://github.com/atsonmm/csdlwebnhom6/commit/d451999}{\code{d451999}} \newline \href{https://github.com/atsonmm/csdlwebnhom6/commit/027ae24}{\code{027ae24}} \newline \href{https://github.com/atsonmm/csdlwebnhom6/commit/4331533}{\code{4331533}} \newline \href{https://github.com/atsonmm/csdlwebnhom6/commit/ee62ca3}{\code{ee62ca3}}\\\hline
 Hoàn thiện báo cáo LaTeX & \multicolumn{5}{l|}{Nguyễn Khắc Thái (ghép nội dung từng chương do các thành viên cung cấp)}\\\hline
 \end{tabular}
 \end{center}
@@ -38,4 +38,36 @@ Hoàn thiện báo cáo LaTeX & \multicolumn{5}{l|}{Nguyễn Khắc Thái (ghép
 \item Gửi vé kèm mã QR qua email: \href{https://github.com/atsonmm/csdlwebnhom6/commit/c108294}{\code{c108294}}.
 \item Kiểm thử đồng thời trên 2 kết nối (yêu cầu rút tiền), minh chứng transaction: \href{https://github.com/atsonmm/csdlwebnhom6/commit/5659a88}{\code{5659a88}}, \href{https://github.com/atsonmm/csdlwebnhom6/commit/efc56fa}{\code{efc56fa}}.
 \item Lọc ký tự rác, từ chối ảnh giả hoặc hỏng: \href{https://github.com/atsonmm/csdlwebnhom6/commit/e1f9384}{\code{e1f9384}}, \href{https://github.com/atsonmm/csdlwebnhom6/commit/a1d5e85}{\code{a1d5e85}}.
+\end{itemize}
+
+\noindent\textbf{Minh chứng của Nguyễn Khắc Thái}:
+\begin{itemize}
+\item Đăng ký Ban tổ chức bằng hồ sơ bốn bước, màn hình duyệt hồ sơ cho Admin: \href{https://github.com/atsonmm/csdlwebnhom6/commit/a63d1a5}{\code{a63d1a5}}, \href{https://github.com/atsonmm/csdlwebnhom6/commit/61db24f}{\code{61db24f}}.
+\item Quản trị: tiền theo từng sự kiện, sổ đơn, đối soát chuyển khoản: \href{https://github.com/atsonmm/csdlwebnhom6/commit/0d02b12}{\code{0d02b12}}, \href{https://github.com/atsonmm/csdlwebnhom6/commit/a7a694e}{\code{a7a694e}}, \href{https://github.com/atsonmm/csdlwebnhom6/commit/f702ab3}{\code{f702ab3}}.
+\item Rút tiền: phiếu chi cho Admin, mã xác nhận qua email: \href{https://github.com/atsonmm/csdlwebnhom6/commit/6142aca}{\code{6142aca}}, \href{https://github.com/atsonmm/csdlwebnhom6/commit/92011b6}{\code{92011b6}}.
+\item Phòng chờ theo từng sự kiện; báo bận sớm khi quá tải: \href{https://github.com/atsonmm/csdlwebnhom6/commit/315cedd}{\code{315cedd}}, \href{https://github.com/atsonmm/csdlwebnhom6/commit/4576e2b}{\code{4576e2b}}.
+\item Lưu sự kiện, theo dõi Ban tổ chức, email nhắc mở bán: \href{https://github.com/atsonmm/csdlwebnhom6/commit/0b6a826}{\code{0b6a826}}.
+\item Phí bán lại trong tổng quan và báo cáo Admin: \href{https://github.com/atsonmm/csdlwebnhom6/commit/17ef10a}{\code{17ef10a}}.
+\end{itemize}
+
+\noindent\textbf{Minh chứng của Nguyễn Thanh Tùng}:
+\begin{itemize}
+\item Hướng dẫn làm việc trên repository và sơ đồ: \href{https://github.com/atsonmm/csdlwebnhom6/pull/3}{PR \#3}, \href{https://github.com/atsonmm/csdlwebnhom6/pull/5}{PR \#5}, \href{https://github.com/atsonmm/csdlwebnhom6/pull/6}{PR \#6}.
+\item Trang danh sách sự kiện: đường dẫn riêng, bộ lọc, sắp xếp: \href{https://github.com/atsonmm/csdlwebnhom6/commit/c1bab2a}{\code{c1bab2a}}, \href{https://github.com/atsonmm/csdlwebnhom6/commit/432444f}{\code{432444f}}, \href{https://github.com/atsonmm/csdlwebnhom6/commit/abeb149}{\code{abeb149}}.
+\item Trạng thái đang tải, rỗng, lỗi và nút thử lại: \href{https://github.com/atsonmm/csdlwebnhom6/commit/443a44a}{\code{443a44a}}, \href{https://github.com/atsonmm/csdlwebnhom6/commit/a4258a2}{\code{a4258a2}}, \href{https://github.com/atsonmm/csdlwebnhom6/commit/2d4d41e}{\code{2d4d41e}}.
+\item Bản đồ, chỉ đường và chia sẻ sự kiện: \href{https://github.com/atsonmm/csdlwebnhom6/commit/b236e1d}{\code{b236e1d}}, \href{https://github.com/atsonmm/csdlwebnhom6/commit/18cea00}{\code{18cea00}}.
+\item Chi tiết đơn, in hoá đơn, tải ảnh vé và in vé: \href{https://github.com/atsonmm/csdlwebnhom6/commit/0a600b4}{\code{0a600b4}}, \href{https://github.com/atsonmm/csdlwebnhom6/commit/f4fc947}{\code{f4fc947}}.
+\item Hoàn tiền từng đơn, tặng vé, trung tâm thông báo: \href{https://github.com/atsonmm/csdlwebnhom6/commit/083a53a}{\code{083a53a}}, \href{https://github.com/atsonmm/csdlwebnhom6/commit/c2b375d}{\code{c2b375d}}, \href{https://github.com/atsonmm/csdlwebnhom6/commit/5f6b9e2}{\code{5f6b9e2}}.
+\item Giao diện chatbot robot kéo thả được: \href{https://github.com/atsonmm/csdlwebnhom6/commit/dad6572}{\code{dad6572}}.
+\end{itemize}
+
+\noindent\textbf{Minh chứng của Nguyễn Đăng Vinh}:
+\begin{itemize}
+\item Model và migration lược đồ lõi: \href{https://github.com/atsonmm/csdlwebnhom6/commit/2470469}{\code{2470469}}, \href{https://github.com/atsonmm/csdlwebnhom6/commit/d451999}{\code{d451999}}, \href{https://github.com/atsonmm/csdlwebnhom6/commit/9bbd5f1}{\code{9bbd5f1}}.
+\item Xuất \code{schema.sql}, ERD; vẽ lại ERD khi lược đồ đổi: \href{https://github.com/atsonmm/csdlwebnhom6/commit/92a2a06}{\code{92a2a06}}, \href{https://github.com/atsonmm/csdlwebnhom6/commit/7f5ecfc}{\code{7f5ecfc}}.
+\item Các truy vấn SQL và runner: \href{https://github.com/atsonmm/csdlwebnhom6/commit/027ae24}{\code{027ae24}}.
+\item Dữ liệu lớn, chỉ mục và EXPLAIN trước/sau: \href{https://github.com/atsonmm/csdlwebnhom6/commit/4331533}{\code{4331533}}, \href{https://github.com/atsonmm/csdlwebnhom6/commit/ee9f912}{\code{ee9f912}}, \href{https://github.com/atsonmm/csdlwebnhom6/commit/be84c44}{\code{be84c44}}.
+\item Sao lưu, khôi phục và chạy migration có biên bản: \href{https://github.com/atsonmm/csdlwebnhom6/commit/ee62ca3}{\code{ee62ca3}}, \href{https://github.com/atsonmm/csdlwebnhom6/commit/fdd5b2a}{\code{fdd5b2a}}.
+\item Test lược đồ, migration, đồng thời: \href{https://github.com/atsonmm/csdlwebnhom6/commit/599054f}{\code{599054f}}.
+\item Từ điển dữ liệu: \href{https://github.com/atsonmm/csdlwebnhom6/commit/1e796ab}{\code{1e796ab}}, \href{https://github.com/atsonmm/csdlwebnhom6/commit/6ecce69}{\code{6ecce69}}.
 \end{itemize}

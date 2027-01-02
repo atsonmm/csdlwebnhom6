@@ -50,18 +50,18 @@ Mỗi truy vấn là một file trong \code{backend/sql/queries/}, chạy qua \c
 \centering\footnotesize
 \caption{Chín truy vấn, kỹ thuật SQL và nơi sử dụng}\label{tab:truyvan}
 \renewcommand{\arraystretch}{1.3}
-\begin{tabular}{|p{0.6cm}|p{2.7cm}|p{4.2cm}|p{4.1cm}|p{1.6cm}|}
+\begin{tabular}{|p{0.6cm}|p{3.3cm}|p{3.9cm}|p{3.7cm}|p{1.7cm}|}
 \hline
 \textbf{\#} & \textbf{File} & \textbf{Kỹ thuật} & \textbf{API / màn hình} & \textbf{Phụ trách}\\\hline
-Q1 & \code{order\_ledger} & JOIN 5 bảng, lọc động, \code{LIMIT/OFFSET}, đếm tổng, \code{LATERAL} & sổ đơn \code{/organizer/orders}, \code{/admin/orders} & \todo{tên}\\\hline
-Q2 & \code{revenue\_series} & CTE \code{generate\_series} lấp mốc trống, \code{LEFT JOIN}, \code{date\_trunc} giờ VN & biểu đồ doanh thu \code{/organizer/reports} & \todo{tên}\\\hline
-Q3 & \code{revenue\_running} & \code{SUM() OVER}, \code{LAG()} & luỹ kế, \% so kỳ trước & \todo{tên}\\\hline
-Q4 & \code{event\_ranking} & CTE, \code{RANK()}, \code{PERCENT\_RANK()} & xếp hạng sự kiện & \todo{tên}\\\hline
-Q5 & \code{tier\_sell\_through} & CTE, \code{EXISTS}, \code{SUM() OVER (PARTITION BY)} & tỉ trọng doanh thu, tỉ lệ lấp đầy theo hạng & \todo{tên}\\\hline
-Q6 & \code{top\_customers} & \code{DENSE\_RANK() OVER (PARTITION BY)} & top khách hàng của Ban tổ chức & \todo{tên}\\\hline
-Q7 & \code{events\_without\_sales} & \code{NOT EXISTS}, truy vấn con tương quan & sự kiện đang bán nhưng ``đứng'' (Admin) & \todo{tên}\\\hline
-Q8 & \code{withdrawal\_balance} & CTE, \code{SUM() FILTER (WHERE)}, \code{FULL JOIN} & số dư rút tiền Ban tổ chức & \todo{tên}\\\hline
-Q9 & \code{resale\_balance} & CTE, \code{FILTER}, \code{FULL JOIN}, JOIN 3 bảng, lọc theo mảng & số dư người bán lại & \todo{tên}\\\hline
+Q1 & \code{order\_ledger} & JOIN 5 bảng, lọc động, \code{LIMIT/OFFSET}, đếm tổng, \code{LATERAL} & sổ đơn \code{/organizer/orders}, \code{/admin/orders} & Thanh Tùng\\\hline
+Q2 & \code{revenue\_series} & CTE \code{generate\_series} lấp mốc trống, \code{LEFT JOIN}, \code{date\_trunc} giờ VN & biểu đồ doanh thu \code{/organizer/reports} & Khắc Thái\\\hline
+Q3 & \code{revenue\_running} & \code{SUM() OVER}, \code{LAG()} & luỹ kế, \% so kỳ trước & Khắc Thái\\\hline
+Q4 & \code{event\_ranking} & CTE, \code{RANK()}, \code{PERCENT\_RANK()} & xếp hạng sự kiện & Đăng Vinh\\\hline
+Q5 & \code{tier\_sell\_through} & CTE, \code{EXISTS}, \code{SUM() OVER (PARTITION BY)} & tỉ trọng doanh thu, tỉ lệ lấp đầy theo hạng & Đăng Vinh\\\hline
+Q6 & \code{top\_customers} & \code{DENSE\_RANK() OVER (PARTITION BY)} & top khách hàng của Ban tổ chức & Thanh Tùng\\\hline
+Q7 & \code{events\_without\_sales} & \code{NOT EXISTS}, truy vấn con tương quan & sự kiện đang bán nhưng ``đứng'' (Admin) & Đăng Vinh\\\hline
+Q8 & \code{withdrawal\_balance} & CTE, \code{SUM() FILTER (WHERE)}, \code{FULL JOIN} & số dư rút tiền Ban tổ chức & Quang Tùng\\\hline
+Q9 & \code{resale\_balance} & CTE, \code{FILTER}, \code{FULL JOIN}, JOIN 3 bảng, lọc theo mảng & số dư người bán lại & Quang Tùng\\\hline
 \end{tabular}
 \end{table}
 

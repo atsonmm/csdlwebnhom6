@@ -2,7 +2,7 @@
 -- Mục đích : top :top hạng khách của MỖI Ban tổ chức (DENSE_RANK: khách chi bằng nhau cùng hạng, không nhảy hạng).
 -- Đầu vào  : :t0 / :t1, :org (NULL = mọi BTC, mỗi BTC một bảng xếp hạng riêng), :top.
 -- Dùng ở   : GET /api/organizer/top-customers (org_reports.top_customers).
--- Người phụ trách: (nhóm điền)
+-- Người phụ trách: Nguyễn Thanh Tùng
 WITH spent AS (
     SELECT e.organizer_id, o.user_id, count(*) AS orders, sum(o.total) AS spent,
            sum((SELECT count(*) FROM tickets t WHERE t.order_id = o.id)) AS tickets,

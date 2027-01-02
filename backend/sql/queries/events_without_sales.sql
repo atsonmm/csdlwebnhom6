@@ -3,7 +3,7 @@
 --            được vé nào trong :days ngày qua — có thể cần hỗ trợ quảng bá hoặc kiểm tra.
 -- Đầu vào  : :days, :now (thời điểm hiện tại — truyền từ ứng dụng để khớp quy tắc phase).
 -- Dùng ở   : GET /api/admin/events/stale?days=7 (manage.stale_events).
--- Người phụ trách: (nhóm điền)
+-- Người phụ trách: Nguyễn Đăng Vinh
 SELECT e.id, e.slug, e.title, e.organizer_id, org.org_name,
        coalesce(e.sale_start, e.reviewed_at) AS sale_opens_at,
        sh.last_start,

@@ -6,15 +6,15 @@ Kết quả mẫu: chạy chỉ-đọc trên CSDL demo `ticketnow` ngày 2026-11
 
 | # | File | Kỹ thuật | API / màn hình | Người phụ trách |
 |---|---|---|---|---|
-| Q1 | `order_ledger.sql` | JOIN 5 bảng, lọc động, phân trang LIMIT/OFFSET, đếm tổng | GET /api/organizer/orders, /api/admin/orders | |
-| Q2 | `revenue_series.sql` | CTE generate_series lấp mốc trống, LEFT JOIN, date_trunc giờ VN | series của /organizer/reports, /admin/reports | |
-| Q3 | `revenue_running.sql` | SUM() OVER, LAG() | series[*].cumulative, changePct | |
-| Q4 | `event_ranking.sql` | CTE + RANK(), PERCENT_RANK() | byEvent[*].rank / percentRank | |
-| Q5 | `tier_sell_through.sql` | CTE + EXISTS + SUM() OVER (PARTITION BY) | byTier[*].revenueShare (+ fillRate) | |
-| Q6 | `top_customers.sql` | DENSE_RANK() OVER (PARTITION BY organizer_id) | GET /api/organizer/top-customers | |
-| Q7 | `events_without_sales.sql` | NOT EXISTS + truy vấn con tương quan | GET /api/admin/events/stale | |
-| Q8 | `withdrawal_balance.sql` | CTE + SUM() FILTER (WHERE …) + FULL JOIN | GET/POST /api/organizer/withdrawals, /api/admin/organizers | |
-| Q9 | `resale_balance.sql` | CTE + SUM() FILTER (WHERE …) + FULL JOIN, JOIN 3 bảng, lọc theo mảng bind | GET /api/resale/mine, /api/resale/earnings, POST /api/resale/withdrawals, /api/admin/resale-withdrawals | |
+| Q1 | `order_ledger.sql` | JOIN 5 bảng, lọc động, phân trang LIMIT/OFFSET, đếm tổng | GET /api/organizer/orders, /api/admin/orders | Nguyễn Thanh Tùng |
+| Q2 | `revenue_series.sql` | CTE generate_series lấp mốc trống, LEFT JOIN, date_trunc giờ VN | series của /organizer/reports, /admin/reports | Nguyễn Khắc Thái |
+| Q3 | `revenue_running.sql` | SUM() OVER, LAG() | series[*].cumulative, changePct | Nguyễn Khắc Thái |
+| Q4 | `event_ranking.sql` | CTE + RANK(), PERCENT_RANK() | byEvent[*].rank / percentRank | Nguyễn Đăng Vinh |
+| Q5 | `tier_sell_through.sql` | CTE + EXISTS + SUM() OVER (PARTITION BY) | byTier[*].revenueShare (+ fillRate) | Nguyễn Đăng Vinh |
+| Q6 | `top_customers.sql` | DENSE_RANK() OVER (PARTITION BY organizer_id) | GET /api/organizer/top-customers | Nguyễn Thanh Tùng |
+| Q7 | `events_without_sales.sql` | NOT EXISTS + truy vấn con tương quan | GET /api/admin/events/stale | Nguyễn Đăng Vinh |
+| Q8 | `withdrawal_balance.sql` | CTE + SUM() FILTER (WHERE …) + FULL JOIN | GET/POST /api/organizer/withdrawals, /api/admin/organizers | Nguyễn Quang Tùng |
+| Q9 | `resale_balance.sql` | CTE + SUM() FILTER (WHERE …) + FULL JOIN, JOIN 3 bảng, lọc theo mảng bind | GET /api/resale/mine, /api/resale/earnings, POST /api/resale/withdrawals, /api/admin/resale-withdrawals | Nguyễn Quang Tùng |
 
 ## Q1 · Sổ đơn — JOIN 5 bảng, lọc động, phân trang LIMIT/OFFSET, đếm tổng
 
@@ -27,7 +27,7 @@ Kết quả mẫu: chạy chỉ-đọc trên CSDL demo `ticketnow` ngày 2026-11
 -- Dùng ở   : GET /api/organizer/orders, GET /api/admin/orders (org_orders.list_orders).
 -- Tìm kiếm : điều kiện trên biểu thức gộp (có chỉ mục GIN trigram ix_orders_buyer_trgm, migration 0008) để thu hẹp,
 --            rồi điều kiện chính xác: mã đơn khớp tiền tố, tên / email / SĐT chứa từ khoá.
--- Người phụ trách: (nhóm điền)
+-- Người phụ trách: Nguyễn Thanh Tùng
 WITH f AS (
     SELECT o.id, o.created_at, o.event_id, o.show_id, o.buyer_name, o.buyer_email, o.buyer_phone,
            o.subtotal, o.discount, o.total, o.method, o.status, o.kind, o.refunded_at,
@@ -85,7 +85,7 @@ Tham số mẫu: `org=NULL, event=NULL, status=all, t0=NULL, t1=NULL, pat=NULL, 
 -- Đầu vào  : :unit ('day' | 'week' | 'month'), :d0 / :d1 (ngày đầu / cuối, giờ VN), :t0 / :t1 (cùng khoảng, timestamptz),
 --            :org (NULL = toàn sàn), :event (NULL = mọi sự kiện).
 -- Dùng ở   : GET /api/organizer/reports, GET /api/admin/reports → series[*] (org_reports.report).
--- Người phụ trách: (nhóm điền)
+-- Người phụ trách: Nguyễn Khắc Thái
 WITH buckets AS (
     SELECT generate_series(date_trunc(:unit, CAST(:d0 AS timestamp)), CAST(:d1 AS timestamp),
                            CAST('1 ' || :unit AS interval))::date AS bucket
@@ -127,7 +127,7 @@ Tham số mẫu: `unit=week, d0=2026-10-10, d1=2026-11-08, org=NULL, event=NULL,
 --            (NULL khi mốc trước bằng 0 — không chia cho 0).
 -- Đầu vào  : giống Q2 (:unit, :d0, :d1, :t0, :t1, :org, :event).
 -- Dùng ở   : series[*].cumulative, series[*].changePct của /organizer/reports, /admin/reports.
--- Người phụ trách: (nhóm điền)
+-- Người phụ trách: Nguyễn Khắc Thái
 WITH buckets AS (
     SELECT generate_series(date_trunc(:unit, CAST(:d0 AS timestamp)), CAST(:d1 AS timestamp),
                            CAST('1 ' || :unit AS interval))::date AS bucket
@@ -173,7 +173,7 @@ Tham số mẫu: `unit=week, d0=2026-10-10, d1=2026-11-08, org=NULL, event=NULL,
 -- Mục đích : bảng "Theo sự kiện" của báo cáo + bục vinh danh; RANK để hai sự kiện bằng doanh thu cùng hạng (hạng sau nhảy).
 -- Đầu vào  : :t0 / :t1, :org (NULL = toàn sàn), :event.
 -- Dùng ở   : byEvent[*] (kèm rank, percentRank) của /organizer/reports, /admin/reports.
--- Người phụ trách: (nhóm điền)
+-- Người phụ trách: Nguyễn Đăng Vinh
 WITH per_event AS (
     SELECT e.id AS event_id, e.title, e.organizer_id,
            sum(o.subtotal) AS gross, sum(o.discount) AS discount, sum(o.total) AS revenue, count(*) AS orders,
@@ -212,7 +212,7 @@ Tham số mẫu: `org=NULL, event=NULL, t0=2026-10-10 00:00, t1=2026-11-09 00:00
 --            stock.tier_stats (một nguồn số liệu kho cho cả khán giả, BTC, Admin).
 -- Đầu vào  : :t0 / :t1, :org, :event.
 -- Dùng ở   : byTier[*] của /organizer/reports, /admin/reports.
--- Người phụ trách: (nhóm điền)
+-- Người phụ trách: Nguyễn Đăng Vinh
 WITH sold AS (
     SELECT i.event_id, i.tier_id, sum(i.qty) AS qty, sum(i.qty * i.price) AS revenue
     FROM order_items i
@@ -257,7 +257,7 @@ Tham số mẫu: `org=NULL, event=NULL, t0=2026-10-10 00:00, t1=2026-11-09 00:00
 -- Mục đích : top :top hạng khách của MỖI Ban tổ chức (DENSE_RANK: khách chi bằng nhau cùng hạng, không nhảy hạng).
 -- Đầu vào  : :t0 / :t1, :org (NULL = mọi BTC, mỗi BTC một bảng xếp hạng riêng), :top.
 -- Dùng ở   : GET /api/organizer/top-customers (org_reports.top_customers).
--- Người phụ trách: (nhóm điền)
+-- Người phụ trách: Nguyễn Thanh Tùng
 WITH spent AS (
     SELECT e.organizer_id, o.user_id, count(*) AS orders, sum(o.total) AS spent,
            sum((SELECT count(*) FROM tickets t WHERE t.order_id = o.id)) AS tickets,
@@ -292,7 +292,7 @@ Tham số mẫu: `org=NULL, top=3, t0=2026-10-10 00:00, t1=2026-11-09 00:00`
 --            được vé nào trong :days ngày qua — có thể cần hỗ trợ quảng bá hoặc kiểm tra.
 -- Đầu vào  : :days, :now (thời điểm hiện tại — truyền từ ứng dụng để khớp quy tắc phase).
 -- Dùng ở   : GET /api/admin/events/stale?days=7 (manage.stale_events).
--- Người phụ trách: (nhóm điền)
+-- Người phụ trách: Nguyễn Đăng Vinh
 SELECT e.id, e.slug, e.title, e.organizer_id, org.org_name,
        coalesce(e.sale_start, e.reviewed_at) AS sale_opens_at,
        sh.last_start,
@@ -331,7 +331,7 @@ Tham số mẫu: `days=7, now=2026-11-08 16:54`
 --            pending / paid = tổng yêu cầu rút đang chờ / đã chuyển. available = settled − pending − paid (tính ở ứng dụng).
 -- Đầu vào  : :orgs (mảng mã BTC, NULL = mọi BTC), :fee_rate (% phí sàn), :now.
 -- Dùng ở   : withdrawals.balances → GET/POST /api/organizer/withdrawals, /api/admin/organizers, /api/admin/withdrawals.
--- Người phụ trách: (nhóm điền)
+-- Người phụ trách: Nguyễn Quang Tùng
 WITH per_event AS (
     SELECT e.organizer_id, e.id, e.status, sum(o.total) AS revenue,
            (SELECT max(s.starts_at) FROM shows s WHERE s.event_id = e.id) AS last_start
@@ -393,7 +393,7 @@ Bộ demo không có sự kiện của Ban tổ chức nên câu này trả về
 --            bị huỷ thì dòng sổ không được tính (người mua cuối được hoàn, người bán không nhận).
 -- Đầu vào  : :users (mảng mã người bán, NULL = mọi người bán), :now.
 -- Dùng ở   : resale_payouts.balances → GET /api/resale/mine, /api/resale/earnings, POST /api/resale/withdrawals, /api/admin/resale-withdrawals.
--- Người phụ trách: (nhóm điền)
+-- Người phụ trách: Nguyễn Quang Tùng
 WITH counted AS (
     SELECT re.seller_id, re.net,
            (timezone('Asia/Ho_Chi_Minh', (SELECT max(s.starts_at) FROM shows s WHERE s.event_id = re.event_id))::date
