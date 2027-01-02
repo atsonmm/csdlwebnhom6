@@ -7,8 +7,13 @@ import { AsideBlock, ExitLink, MoneyFlow, MoneyResult, useFlowStep } from '@/com
 import { Field, inputCls } from '@/pages/Organizer/create/ui'
 import { masked } from './PayoutAccount'
 
-/** Trang thêm / đổi tài khoản nhận tiền: tài khoản → kiểm tra + mật khẩu → mã gửi qua email → kết quả */
-export default function PayoutFlow({ account, hasPassword, pending, canWithdraw, onExit, onWithdraw, onSaved }) {
+const same = (s) => s
+
+/**
+ * Trang thêm / đổi tài khoản nhận tiền: tài khoản → kiểm tra + mật khẩu → mã gửi qua email → kết quả.
+ * Dùng cho Ban tổ chức (mặc định) và người bán lại vé (truyền endpoint, back, scope, t để dịch).
+ */
+export default function PayoutFlow({ account, hasPassword, pending, canWithdraw, onExit, onWithdraw, onSaved, endpoint = '/organizer/payout', back = 'Về trang Rút tiền', scope = 'Tài khoản này nhận tiền của tất cả sự kiện.', t = same }) {
   const [old] = useState(account) // tài khoản lúc mở trang: lưu xong vẫn nói được đã thay cho tài khoản nào
   const [f, setF] = useState({ bankName: '', number: '', again: '', holder: account?.accountHolder || '' })
   const [password, setPassword] = useState('')
@@ -18,7 +23,7 @@ export default function PayoutFlow({ account, hasPassword, pending, canWithdraw,
   const accountHolder = cleanHolder(f.holder)
   const money = useMoneyCode({
     key: `${f.bankName}|${accountNumber}|${accountHolder}`,
-    send: (extra) => api('/organizer/payout', { method: 'PUT', body: { bankName: f.bankName, accountNumber, accountHolder, ...(hasPassword && { password }), ...extra } }),
+    send: (extra) => api(endpoint, { method: 'PUT', body: { bankName: f.bankName, accountNumber, accountHolder, ...(hasPassword && { password }), ...extra } }),
     onSent: () => step.go(2),
     onDone: (r) => {
       setResult(r)
@@ -31,23 +36,23 @@ export default function PayoutFlow({ account, hasPassword, pending, canWithdraw,
     },
   })
   const step = useFlowStep(Object.keys(bankErrors(f)).length ? 0 : money.live ? 2 : 1)
-  const exit = { onClick: onExit, label: 'Về trang Rút tiền' }
+  const exit = { onClick: onExit, label: back }
 
   if (result)
     return (
       <MoneyResult
-        title={old ? 'Đã đổi tài khoản nhận tiền' : 'Đã lưu tài khoản nhận tiền'}
-        rows={[['Ngân hàng', result.account.bankName], ['Số tài khoản', masked(result.account.last4)], ['Chủ tài khoản', result.account.accountHolder], ...(old ? [['Thay cho', `${old.bankName} ${masked(old.last4)}`]] : [])]}
-        next={['Mọi khoản rút từ giờ sẽ chuyển về tài khoản này.', 'TicketNow gửi thêm một email báo thay đổi. Nếu không phải bạn làm, hãy đổi mật khẩu ngay.']}
+        title={old ? t('Đã đổi tài khoản nhận tiền') : t('Đã lưu tài khoản nhận tiền')}
+        rows={[[t('Ngân hàng'), result.account.bankName], [t('Số tài khoản'), masked(result.account.last4)], [t('Chủ tài khoản'), result.account.accountHolder], ...(old ? [[t('Thay cho'), `${old.bankName} ${masked(old.last4)}`]] : [])]}
+        next={[t('Mọi khoản rút từ giờ sẽ chuyển về tài khoản này.'), t('TicketNow gửi thêm một email báo thay đổi. Nếu không phải bạn làm, hãy đổi mật khẩu ngay.')]}
         actions={
           <>
             {canWithdraw && (
               <Button variant="accent" size="lg" onClick={onWithdraw}>
-                Rút tiền ngay
+                {t('Rút tiền ngay')}
               </Button>
             )}
             <Button variant={canWithdraw ? 'light' : 'accent'} size="lg" onClick={onExit}>
-              Về trang Rút tiền
+              {back}
             </Button>
           </>
         }
@@ -58,8 +63,8 @@ export default function PayoutFlow({ account, hasPassword, pending, canWithdraw,
       <div className="space-y-5">
         <ExitLink {...exit} />
         <div className="max-w-[640px] space-y-2 rounded-sm border border-line bg-surface p-5 sm:p-8">
-          <h2 className="font-display text-2xl font-medium">Chưa đổi được tài khoản lúc này</h2>
-          <p className="text-sm">Bạn đang có yêu cầu rút chờ xử lý. Khi yêu cầu đó được chuyển hoặc bị từ chối, bạn đổi được ngay.</p>
+          <h2 className="font-display text-2xl font-medium">{t('Chưa đổi được tài khoản lúc này')}</h2>
+          <p className="text-sm">{t('Bạn đang có yêu cầu rút chờ xử lý. Khi yêu cầu đó được chuyển hoặc bị từ chối, bạn đổi được ngay.')}</p>
         </div>
       </div>
     )
@@ -75,27 +80,27 @@ export default function PayoutFlow({ account, hasPassword, pending, canWithdraw,
   }
   return (
     <MoneyFlow
-      label={old ? 'Đổi tài khoản nhận tiền' : 'Thêm tài khoản nhận tiền'}
+      label={old ? t('Đổi tài khoản nhận tiền') : t('Thêm tài khoản nhận tiền')}
       exit={exit}
-      steps={['Tài khoản', 'Kiểm tra', 'Mã xác nhận']}
+      steps={[t('Tài khoản'), t('Kiểm tra'), t('Mã xác nhận')]}
       at={at}
-      title={[old ? 'Tài khoản mới' : 'Tài khoản của bạn', 'Kiểm tra tài khoản mới', 'Nhập mã xác nhận'][at]}
-      intro={at === 1 ? 'So lại từng số với ứng dụng ngân hàng của bạn trước khi gửi mã.' : ''}
+      title={[old ? t('Tài khoản mới') : t('Tài khoản của bạn'), t('Kiểm tra tài khoản mới'), t('Nhập mã xác nhận')][at]}
+      intro={at === 1 ? t('So lại từng số với ứng dụng ngân hàng của bạn trước khi gửi mã.') : ''}
       error={errors.form}
       busy={money.busy}
       onSubmit={submit}
       onBack={at ? step.back : onExit}
       submitDisabled={at === 2 && !money.ready}
-      submit={at === 0 ? 'Tiếp tục' : at === 1 ? (money.busy ? 'Đang gửi mã…' : 'Gửi mã xác nhận') : money.busy ? 'Đang lưu…' : 'Lưu tài khoản'}
+      submit={at === 0 ? t('Tiếp tục') : at === 1 ? (money.busy ? t('Đang gửi mã…') : t('Gửi mã xác nhận')) : money.busy ? t('Đang lưu…') : t('Lưu tài khoản')}
       aside={
         <>
-          {old && <AsideBlock title="Tài khoản đang dùng" rows={[['Ngân hàng', old.bankName], ['Số tài khoản', masked(old.last4)], ['Chủ tài khoản', old.accountHolder]]} />}
-          {at === 2 && <AsideBlock title="Đổi thành" rows={[['Ngân hàng', f.bankName], ['Số tài khoản', masked(accountNumber)], ['Chủ tài khoản', accountHolder]]} />}
-          <AsideBlock title="Lưu ý">
+          {old && <AsideBlock title={t('Tài khoản đang dùng')} rows={[[t('Ngân hàng'), old.bankName], [t('Số tài khoản'), masked(old.last4)], [t('Chủ tài khoản'), old.accountHolder]]} />}
+          {at === 2 && <AsideBlock title={t('Đổi thành')} rows={[[t('Ngân hàng'), f.bankName], [t('Số tài khoản'), masked(accountNumber)], [t('Chủ tài khoản'), accountHolder]]} />}
+          <AsideBlock title={t('Lưu ý')}>
             <ul className="list-disc space-y-1.5 pl-5 text-sm">
-              <li>Sai một số là tiền có thể về tài khoản của người khác.</li>
-              <li>Tài khoản này nhận tiền của tất cả sự kiện.</li>
-              <li>Khi có yêu cầu rút đang chờ thì chưa đổi được.</li>
+              <li>{t('Sai một số là tiền có thể về tài khoản của người khác.')}</li>
+              <li>{scope}</li>
+              <li>{t('Khi có yêu cầu rút đang chờ thì chưa đổi được.')}</li>
             </ul>
           </AsideBlock>
         </>
@@ -113,9 +118,9 @@ export default function PayoutFlow({ account, hasPassword, pending, canWithdraw,
       )}
       {at === 1 && (
         <>
-          <Summary rows={[['Ngân hàng', f.bankName], ['Số tài khoản', <b key="n" className="text-xl">{spaced(accountNumber)}</b>], ['Chủ tài khoản', accountHolder]]} />
+          <Summary rows={[[t('Ngân hàng'), f.bankName], [t('Số tài khoản'), <b key="n" className="text-xl">{spaced(accountNumber)}</b>], [t('Chủ tài khoản'), accountHolder]]} />
           {hasPassword && (
-            <Field label="Mật khẩu TicketNow" error={errors.password} hint="Để chắc chắn chính bạn đang thay đổi nơi nhận tiền.">
+            <Field label={t('Mật khẩu TicketNow')} error={errors.password && t(errors.password)} hint={t('Để chắc chắn chính bạn đang thay đổi nơi nhận tiền.')}>
               <input
                 className={inputCls}
                 type="password"

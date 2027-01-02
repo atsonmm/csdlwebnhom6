@@ -127,15 +127,15 @@ def test_client_prices_are_ignored(logged_in):
 def test_coupon_lowercase_applies(logged_in):
     tier = max(LIST["tiers"], key=lambda t: t["price"])
     qty = -(-500000 // tier["price"])  # đủ ≥ 500.000 ₫
-    o = logged_in.post(ORDERS, json=order(LIST, items=[{"tierId": tier["id"], "qty": qty}], coupon=" nhip50 ")).json()["order"]
-    assert o["coupon"] == "NHIP50" and o["discount"] == 50000 and o["total"] == o["subtotal"] - 50000
+    o = logged_in.post(ORDERS, json=order(LIST, items=[{"tierId": tier["id"], "qty": qty}], coupon=" ticketnow88 ")).json()["order"]
+    assert o["coupon"] == "TICKETNOW88" and o["discount"] == 50000 and o["total"] == o["subtotal"] - 50000
 
 
 def test_coupon_min_order_400(logged_in):
     cheap = min(LIST["tiers"], key=lambda t: t["price"])
     assert cheap["price"] < 500000
-    r = logged_in.post(ORDERS, json=order(LIST, items=[{"tierId": cheap["id"], "qty": 1}], coupon="NHIP50"))
-    assert r.status_code == 400 and r.json() == {"error": "Mã NHIP50 chỉ áp dụng cho đơn từ 500.000 ₫"}
+    r = logged_in.post(ORDERS, json=order(LIST, items=[{"tierId": cheap["id"], "qty": 1}], coupon="TICKETNOW88"))
+    assert r.status_code == 400 and r.json() == {"error": "Mã TICKETNOW88 chỉ áp dụng cho đơn từ 500.000 ₫"}
 
 
 def test_unknown_coupon_400(logged_in):

@@ -1,7 +1,8 @@
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useResaleEarnings } from '@/hooks/useResale'
-import { MIN_WITHDRAW, fmtTime, withdrawStatus } from '@/pages/Organizer/components/WithdrawalsView'
+import PayoutAccount from '@/pages/Organizer/components/PayoutAccount'
+import { MIN_WITHDRAW, WithdrawRequest, fmtTime } from '@/pages/Organizer/components/WithdrawalsView'
 import { Stamp } from '@/components/common/widgets'
 import Button from '@/components/common/Button'
 import { formatVND } from '@/utils/format'
@@ -23,13 +24,16 @@ function Stat({ label, value, note, dark }) {
 }
 
 /**
- * Tiền bán lại vé (escrow): sàn giữ tiền người mua lại tới khi sự kiện diễn xong, rồi người bán rút về ngân hàng.
- * GET /resale/earnings → { balance:{held,settled,pending,paid,available}, ledger, withdrawals }; POST /resale/withdrawals.
+ * Tiền bán lại vé (escrow): sàn giữ tiền người mua lại tới khi sự kiện diễn xong, rồi người bán rút về tài khoản đã lưu (cùng cách với Ban tổ chức).
+ * GET /resale/earnings → { balance:{held,settled,pending,paid,available}, ledger, withdrawals, account, hasPassword }; PUT /resale/payout; POST /resale/withdrawals.
  */
 export default function ResaleEarnings() {
   const { t: tr } = useTranslation()
   const { data, loading, error, reload } = useResaleEarnings()
+  const navigate = useNavigate()
   const b = data?.balance
+  // Như trang Rút tiền của Ban tổ chức: có tài khoản nhận tiền và đủ mức tối thiểu mới rút được
+  const why = !b ? '' : !data.account ? tr('Thêm tài khoản nhận tiền trước khi rút.') : b.available < MIN_WITHDRAW ? tr('Cần tối thiểu {{min}} có thể rút.', { min: formatVND(MIN_WITHDRAW) }) : ''
 
   if (error && !data) {
     return (
@@ -56,7 +60,7 @@ export default function ResaleEarnings() {
         <Stat label={tr('Đã chuyển')} value={b?.paid ?? 0} note={tr('đã về ngân hàng của bạn')} />
       </div>
       <div>
-        {b?.available >= MIN_WITHDRAW ? (
+        {b && !why ? (
           <Button as={Link} to="/ban-lai-ve/rut-tien" variant="accent">
             {tr('Rút về ngân hàng')}
           </Button>
@@ -65,10 +69,10 @@ export default function ResaleEarnings() {
             {tr('Rút về ngân hàng')}
           </Button>
         )}
-        {b && b.available < MIN_WITHDRAW && (
-          <p className="mt-2 text-xs text-muted">{tr('Cần tối thiểu {{min}} có thể rút.', { min: formatVND(MIN_WITHDRAW) })}</p>
-        )}
+        {why && <p className="mt-2 text-xs text-muted">{why}</p>}
       </div>
+
+      <PayoutAccount account={data?.account} pending={b?.pending > 0} onEdit={() => navigate('/ban-lai-ve/tai-khoan')} t={tr} />
 
       <div className="grid gap-6 lg:grid-cols-2">
         <div>
@@ -101,21 +105,7 @@ export default function ResaleEarnings() {
             <p className="rounded-sm border border-dashed border-line py-6 text-center text-sm text-muted">{tr('Chưa có yêu cầu rút tiền nào.')}</p>
           ) : (
             <ul aria-label={tr('Lịch sử rút tiền')} className="divide-y divide-ink/10 border-y border-line">
-              {data.withdrawals.map((w) => {
-                const st = withdrawStatus(w.status)
-                return (
-                  <li key={w.id} className="flex flex-wrap items-center gap-3 py-3">
-                    <div className="min-w-0 flex-1">
-                      <p className="tabular-nums text-sm font-semibold">{formatVND(w.amount)}</p>
-                      <p className="text-xs text-muted">
-                        {w.bankName} · {w.accountNo} · {fmtTime(w.createdAt)}
-                      </p>
-                      {w.status === 'rejected' && w.note && <p className="text-xs font-semibold text-danger">{tr('Lý do:')} {w.note}</p>}
-                    </div>
-                    <Stamp tone={st.tone}>{tr(st.label)}</Stamp>
-                  </li>
-                )
-              })}
+              {data.withdrawals.map((w) => <WithdrawRequest key={w.id} w={w} t={tr} />)}
             </ul>
           )}
         </div>

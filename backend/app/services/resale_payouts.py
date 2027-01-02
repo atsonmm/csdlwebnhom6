@@ -4,7 +4,7 @@ Dòng tiền (thanh toán là mô phỏng, nhưng sổ ghi đúng như thật):
 1. Người mua lại thanh toán → sàn GIỮ tiền; cùng transaction ghi một dòng resale_earnings (gross, fee, net) cho người bán.
 2. Tiền ở trạng thái GIỮ (held) tới khi sự kiện diễn xong (ngày VN của suất cuối < hôm nay), rồi thành RÚT ĐƯỢC (settled).
 3. Đơn mua lại bị hoàn hoặc sự kiện bị huỷ → dòng sổ không còn tính (xem sql/queries/resale_balance.sql).
-4. Người bán gửi yêu cầu rút (ngân hàng nhập trên từng yêu cầu), Admin duyệt đã chuyển / từ chối.
+4. Người bán gửi yêu cầu rút về tài khoản ĐÃ LƯU (payout_accounts.save_seller, chụp lại vào yêu cầu), Admin duyệt đã chuyển / từ chối.
 available = settled − pending − paid; yêu cầu rút khoá dòng users FOR UPDATE trước khi đọc số dư → không rút quá.
 """
 from typing import Any
@@ -14,7 +14,7 @@ from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
 from app.models.catalog import Event, Show
-from app.models.payouts import ResaleEarning, ResaleWithdrawal
+from app.models.payouts import ResaleEarning, ResaleWithdrawal, SellerPayoutAccount
 from app.models.resale import ResaleListing
 from app.models.sales import Order
 from app.models.users import User
@@ -119,15 +119,20 @@ def list_for(db: Session, user_id: int) -> list[ResaleWithdrawal]:
 
 
 def request(db: Session, user: User, body: Any) -> ResaleWithdrawal:
-    """Tạo yêu cầu rút. Khoá dòng users FOR UPDATE TRƯỚC khi tính số dư: hai yêu cầu của cùng người xếp hàng, bên sau
+    """Tạo yêu cầu rút về tài khoản đã lưu (số tài khoản gửi kèm bị bỏ qua).
+    Khoá dòng users FOR UPDATE TRƯỚC khi tính số dư: hai yêu cầu của cùng người xếp hàng, bên sau
     thấy khoản 'pending' của bên trước → không rút quá số dư. Người gọi commit (lỗi → rollback)."""
     data = body if isinstance(body, dict) else body.model_dump()
-    v = withdrawals._validate(data)
+    amount = withdrawals._amount(data)
     db.execute(select(User.id).where(User.id == user.id).with_for_update())
     _after_lock()
-    if v["amount"] > balance(db, user.id)["available"]:
+    acc = db.get(SellerPayoutAccount, user.id, populate_existing=True)
+    if acc is None:
+        raise HTTPException(409, withdrawals.NO_ACCOUNT_MSG)
+    if amount > balance(db, user.id)["available"]:
         raise HTTPException(409, NOT_ENOUGH)
-    w = ResaleWithdrawal(user_id=user.id, **v)
+    w = ResaleWithdrawal(user_id=user.id, amount=amount, bank_name=acc.bank_name, account_no=acc.bank_account_number,
+                         account_name=acc.bank_account_holder)
     db.add(w)
     db.flush()
     db.refresh(w)

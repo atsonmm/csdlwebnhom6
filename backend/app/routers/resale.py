@@ -1,12 +1,14 @@
 """API chợ vé bán lại (migration 0016) — khách đăng bán vé của mình, khách khác mua lại với vé mã mới.
 Router chỉ khai báo đường dẫn + quyền; xử lý nằm ở app/controllers/resale_controller.py"""
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from app.config.database import get_db
 from app.controllers import resale_controller as ctrl
 from app.middlewares.auth import require_user
+from app.middlewares.ratelimit import LoginLimiter, get_login_limiter
 from app.models.users import User
+from app.schemas.organizer import PayoutAccountIn
 from app.schemas.resale import HoldIn, ListingIn, PriceIn, ResaleWithdrawalIn
 
 router = APIRouter(prefix="/resale", tags=["Bán lại vé"])
@@ -60,7 +62,14 @@ def earnings(user: User = Depends(require_user), db: Session = Depends(get_db)) 
     return ctrl.earnings(user, db)
 
 
+@router.put("/payout")
+def save_payout(body: PayoutAccountIn, tasks: BackgroundTasks, user: User = Depends(require_user), db: Session = Depends(get_db),
+                limiter: LoginLimiter = Depends(get_login_limiter)) -> dict:
+    """Lưu / đổi tài khoản nhận tiền bán lại {bankName, accountNumber, accountHolder, password}. 409 nếu đang có yêu cầu rút chờ xử lý. Gọi lần đầu không kèm `code` → 202, gửi mã 6 số qua email; gọi lại kèm `code` mới lưu."""
+    return ctrl.save_payout(body, user, db, tasks, limiter)
+
+
 @router.post("/withdrawals", status_code=201)
 def request_withdrawal(body: ResaleWithdrawalIn, user: User = Depends(require_user), db: Session = Depends(get_db)) -> dict:
-    """Yêu cầu rút tiền bán lại {amount, bankName, accountNo, accountName}: tối thiểu 50.000 ₫, không quá số dư rút được. Gọi lần đầu không kèm `code` → 202, gửi mã 6 số qua email; gọi lại kèm `code` mới thực hiện."""
+    """Yêu cầu rút tiền bán lại {amount} về tài khoản đã lưu (PUT /resale/payout): tối thiểu 50.000 ₫, không quá số dư rút được. Gọi lần đầu không kèm `code` → 202, gửi mã 6 số qua email; gọi lại kèm `code` mới thực hiện."""
     return ctrl.request_withdrawal(body, user, db)

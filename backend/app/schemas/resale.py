@@ -29,7 +29,4 @@ class HoldIn(BaseModel):
 
 class ResaleWithdrawalIn(BaseModel):
     amount: Any = None
-    bankName: Any = None
-    accountNo: Any = None
-    accountName: Any = None
     code: Any = None  # mã xác nhận gửi qua email; không có = xin mã

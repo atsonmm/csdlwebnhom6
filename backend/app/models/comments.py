@@ -35,6 +35,7 @@ TABLE_COMMENTS = {
     "resale_listing_tickets": "Từng vé trong tin bán lại: đang bán / đã bán (đơn + vé mới của người mua) / đã gỡ",
     "admin_audit_log": "Nhật ký thao tác của Admin: duyệt / huỷ sự kiện, chuyển tiền, khoá tài khoản, gỡ tin bán lại — ghi cùng transaction với thao tác",
     "resale_earnings": "Sổ tiền bán lại (escrow): mỗi đơn mua lại đã trả một dòng gross / phí / net cho người bán; sàn giữ tới khi sự kiện diễn xong",
+    "seller_payout_accounts": "Tài khoản ngân hàng nhận tiền bán lại vé của người bán; mỗi người một tài khoản, yêu cầu rút chụp lại từ đây",
     "resale_withdrawals": "Yêu cầu rút tiền bán lại của người bán (khách thường): chờ xử lý → Admin đánh dấu đã chuyển hoặc từ chối",
     "bank_transactions": "Tiền chuyển khoản SePay báo về: khớp đơn nào, hay cần đối soát (thiếu tiền, trễ hạn, trùng, không rõ)",
     "rate_counters": "Bộ đếm hạn mức gọi API và khoá đăng nhập, chung cho mọi tiến trình; key là SHA-256 nên không lộ IP hay email",

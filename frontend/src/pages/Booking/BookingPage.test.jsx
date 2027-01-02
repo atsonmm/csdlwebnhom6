@@ -37,7 +37,7 @@ beforeEach(() => {
     [`/maps/${ZONES.map}`]: fixture('map-zones'),
     [`/events/${LIST.slug}`]: LIST,
     [`/events/${LIST.slug}/availability*`]: listAvailability,
-    '/coupons/NHIP50': fixture('coupon-NHIP50'),
+    '/coupons/TICKETNOW88': fixture('coupon-TICKETNOW88'),
   }))
 })
 

@@ -25,7 +25,7 @@ import ImageCreditsPage from '@/pages/Policy/ImageCreditsPage'
 import PolicyPage from '@/pages/Policy/PolicyPage'
 import EventResalePage from '@/pages/Resale/EventResalePage'
 import ResaleMarketPage from '@/pages/Resale/ResaleMarketPage'
-import ResaleWithdrawPage from '@/pages/Resale/ResaleWithdrawPage'
+import ResaleWithdrawPage, { ResalePayoutPage } from '@/pages/Resale/ResaleWithdrawPage'
 import SellerResalePage from '@/pages/Resale/SellerResalePage'
 import SavedPage from '@/pages/Saved/SavedPage'
 import EventListPage from '@/pages/Search/EventListPage'
@@ -66,6 +66,7 @@ function PublicSite() {
         <Route path="/ve-ban-lai" element={<ResaleMarketPage />} />
         <Route path="/ban-lai-ve" element={<SellerResalePage />} />
         <Route path="/ban-lai-ve/rut-tien" element={<ResaleWithdrawPage />} />
+        <Route path="/ban-lai-ve/tai-khoan" element={<ResalePayoutPage />} />
         <Route path="/tai-khoan" element={<ProfilePage />} />
         <Route path="/da-luu" element={<SavedPage />} />
         <Route path="/ban-to-chuc/ho-so/:id" element={<OrganizerProfilePage />} />

@@ -99,7 +99,7 @@ export default function PaymentStep({ hold, showBuyer = true, buyer, setBuyer, e
               maxLength={40}
               onChange={(e) => setCouponInput(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && onApplyCoupon()}
-              placeholder="VD: NHIP50"
+              placeholder="VD: TICKETNOW88"
               aria-label={t('Mã giảm giá')}
               className="h-11 min-w-0 flex-1 rounded-sm border border-line bg-white px-4 text-sm uppercase tracking-[0.1em] outline-none focus:border-accent"
             />

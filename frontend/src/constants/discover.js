@@ -120,10 +120,10 @@ export const blogPosts = [
     cat: 'uu-dai',
     date: '01.11.2026',
     kicker: 'ƯU ĐÃI',
-    title: 'Mã NHIP50: giảm 50.000 ₫ cho đơn từ 500.000 ₫',
+    title: 'Mã TICKETNOW88: giảm 50.000 ₫ cho đơn từ 500.000 ₫',
     excerpt: 'Nhập mã ở bước thanh toán, dùng được với mọi cách thanh toán. Xem điều kiện trước khi đặt vé…',
     body: [
-      'Nhập mã NHIP50 ở bước thanh toán để được giảm 50.000 ₫ khi tổng tiền vé của đơn, tính trước khi giảm, từ 500.000 ₫ trở lên.',
+      'Nhập mã TICKETNOW88 ở bước thanh toán để được giảm 50.000 ₫ khi tổng tiền vé của đơn, tính trước khi giảm, từ 500.000 ₫ trở lên.',
       'Mã dùng được cho mọi sự kiện đang bán trên TicketNow và mọi cách thanh toán. Mỗi tài khoản dùng mã này một lần, mỗi đơn chỉ dùng được một mã. Mã không áp dụng cho vé bán lại và không quy đổi thành tiền mặt.',
     ],
   },

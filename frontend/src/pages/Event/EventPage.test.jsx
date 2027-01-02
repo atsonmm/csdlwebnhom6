@@ -249,8 +249,8 @@ test('when copying the discount code fails, the page does not claim it was copie
   const user = userEvent.setup()
   vi.spyOn(navigator.clipboard, 'writeText').mockRejectedValue(new Error('blocked'))
   renderPage(<EventPage />, { path: '/su-kien/:slug', route: `/su-kien/${ORG.slug}` })
-  await user.click(await screen.findByRole('button', { name: /NHIP50/ }))
-  expect(await screen.findByText('Không sao chép được, hãy tự nhập mã NHIP50 khi thanh toán')).toBeInTheDocument()
+  await user.click(await screen.findByRole('button', { name: /TICKETNOW88/ }))
+  expect(await screen.findByText('Không sao chép được, hãy tự nhập mã TICKETNOW88 khi thanh toán')).toBeInTheDocument()
   expect(screen.queryByText('Đã chép ✓')).toBeNull()
 })
 

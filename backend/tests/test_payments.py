@@ -139,11 +139,11 @@ def test_money_arrives_gives_tickets_once(api, api_db):
 
 def test_coupon_is_kept_when_money_arrives(api, api_db):
     oid = held(api, api_db)
-    p = api.post(f"/api/orders/{oid}/payment", json={"coupon": "nhip50"}).json()["payment"]
+    p = api.post(f"/api/orders/{oid}/payment", json={"coupon": "ticketnow88"}).json()["payment"]
     hook(api, oid)
     api_db.rollback()
     order = api_db.get(Order, oid)
-    assert order.status == "paid" and order.coupon_code == "NHIP50" and order.total == p["total"] == order.subtotal - 50000
+    assert order.status == "paid" and order.coupon_code == "TICKETNOW88" and order.total == p["total"] == order.subtotal - 50000
 
 
 @pytest.mark.parametrize("amount,content,expected", [(4999, None, "short"), (5000, "chuyen tien an trua", "unknown")])

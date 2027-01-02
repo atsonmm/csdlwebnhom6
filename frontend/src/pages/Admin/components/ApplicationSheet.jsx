@@ -57,12 +57,12 @@ function Decision({ a, onDecided }) {
     setBusy(true)
     setError('')
     try {
-      await api(`/admin/organizer-applications/${a.id}/decide`, { method: 'POST', body: { decision, reason } })
+      await api(`/admin/organizer-applications/${a.id}/decide`, { method: 'POST', body: { decision, reason, version: a.version } })
       toast(decision === 'approve' ? `${a.orgName} đã là Ban tổ chức` : `Đã trả lại hồ sơ của ${a.orgName}`)
       onDecided()
     } catch (err) {
       if (err.status === 409 || err.status === 404) {
-        toast(err.message) // Quản trị khác vừa xử lý, hoặc tài khoản vừa bị khoá → tải lại danh sách
+        toast(err.message) // Quản trị khác vừa xử lý, tài khoản vừa bị khoá, hoặc khách vừa sửa hồ sơ → tải lại danh sách
         onDecided()
       } else setError(err.message)
       setBusy(false)
@@ -212,6 +212,7 @@ export default function ApplicationSheet({ a, onClose, onDecided }) {
         <StatusTag status={a.status} />
         <p className="text-muted">
           Gửi {when(a.createdAt)}, {a.attempts > 1 ? `lần thứ ${a.attempts}` : 'lần đầu'}
+          {a.editedAt && `, sửa lúc ${when(a.editedAt)}`}
         </p>
         <button type="button" onClick={onClose} className="-mr-2 ml-auto inline-flex min-h-11 items-center gap-1 px-2 text-sm font-semibold text-muted hover:text-ink">
           Thu gọn <ChevronUp className="size-4" />

@@ -110,13 +110,8 @@ def _amount(body: dict) -> int:
     return amount
 
 
-def _validate(body: dict) -> dict:
-    """Số tiền + tài khoản gõ tay — chỉ còn dùng cho rút tiền BÁN LẠI VÉ (resale_payouts)"""
-    return {"amount": _amount(body), **bank_account(body)}
-
-
 def bank_account(body: dict) -> dict:
-    """Tài khoản nhận tiền gõ tay: rút tiền bán lại và hoàn tiền đơn"""
+    """Tài khoản nhận tiền gõ tay: hoàn tiền đơn"""
     bank = _text(body.get("bankName"), 2, 60)
     if bank is None:
         raise HTTPException(400, BANK_MSG)

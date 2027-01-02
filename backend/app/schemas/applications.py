@@ -25,3 +25,4 @@ class ApplicationIn(BaseModel):
 class DecideApplicationIn(BaseModel):
     decision: Any = ""  # approve | reject
     reason: Any = ""
+    version: Any = None  # bản Admin đang xem; khách sửa sau đó thì phải xem lại

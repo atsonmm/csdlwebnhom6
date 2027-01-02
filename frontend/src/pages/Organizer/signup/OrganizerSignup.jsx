@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { ArrowLeft, ArrowRight, Check, ChevronDown, Clock3, RotateCw } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Check, ChevronDown, Clock3, PencilLine, RotateCw } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { api } from '@/services/api'
 import { useAuth } from '@/context/AuthProvider'
@@ -117,8 +117,13 @@ function Progress({ step, maxSeen, onPick }) {
   )
 }
 
-function SignupForm({ user, rejected, onSent }) {
-  const draft = useDraftState(`org-signup-${user.id}`, () => ({ step: 0, maxSeen: rejected ? STEPS.length - 1 : 0, d: emptyForm(user, rejected) }))
+/**
+ * rejected: hồ sơ bị trả, điền sẵn để gửi lại. editing: hồ sơ đang chờ duyệt, sửa tại chỗ từ bước startAt
+ * (không lưu nháp: bản đúng đang ở máy chủ); onStale: sàn vừa xử lý xong trong lúc đang sửa.
+ */
+function SignupForm({ user, rejected, editing, startAt = 0, onSent, onCancel, onStale }) {
+  const old = editing || rejected
+  const draft = useDraftState(editing ? null : `org-signup-${user.id}`, () => ({ step: startAt, maxSeen: old ? STEPS.length - 1 : 0, d: emptyForm(user, old) }))
   const { step, maxSeen, d } = draft.value
   const { provinces } = useProvinces()
   const [errors, setErrors] = useState({})
@@ -158,10 +163,11 @@ function SignupForm({ user, rejected, onSent }) {
     }
     setBusy(true)
     try {
-      const { application } = await api('/organizer/register', { method: 'POST', body: toBody(d, agree) })
+      const { application } = await api(editing ? '/organizer/application' : '/organizer/register', { method: editing ? 'PUT' : 'POST', body: toBody(d, agree) })
       draft.clear()
       onSent(application)
     } catch (err) {
+      if (editing && err.status === 409) return onStale(err.message)
       setServerError(err.message)
       show(stepOfError(err.message))
       setBusy(false)
@@ -174,7 +180,7 @@ function SignupForm({ user, rejected, onSent }) {
     <form
       ref={panel}
       noValidate
-      aria-label="Hồ sơ đăng ký Ban tổ chức"
+      aria-label={editing ? 'Chỉnh sửa hồ sơ Ban tổ chức' : 'Hồ sơ đăng ký Ban tổ chức'}
       onSubmit={(e) => {
         e.preventDefault()
         if (!last) go(step + 1)
@@ -216,18 +222,22 @@ function SignupForm({ user, rejected, onSent }) {
           <Button variant="light" onClick={() => go(step - 1)}>
             <ArrowLeft className="size-4" /> Quay lại
           </Button>
+        ) : editing ? (
+          <Button variant="light" onClick={onCancel}>
+            Huỷ
+          </Button>
         ) : (
           <span className="text-xs text-muted">Phần đã điền được giữ lại trên máy này.</span>
         )}
         <Button type="submit" variant="accent" disabled={last && (!agree || busy)}>
-          {last ? (busy ? 'Đang gửi…' : 'Gửi hồ sơ') : <>Tiếp tục <ArrowRight className="size-4" /></>}
+          {last ? (editing ? (busy ? 'Đang lưu…' : 'Lưu thay đổi') : busy ? 'Đang gửi…' : 'Gửi hồ sơ') : <>Tiếp tục <ArrowRight className="size-4" /></>}
         </Button>
       </div>
     </form>
   )
 }
 
-function Waiting({ a, onCheck }) {
+function Waiting({ a, onCheck, onEdit }) {
   const [busy, setBusy] = useState(false)
   return (
     <div className="mx-auto max-w-3xl">
@@ -239,6 +249,9 @@ function Waiting({ a, onCheck }) {
           <h1 className="font-display text-3xl font-medium tracking-tight sm:text-4xl">Hồ sơ đang chờ duyệt</h1>
           <p className="mt-2 text-muted">
             TicketNow đã nhận hồ sơ <b className="font-semibold text-ink">{a.code}</b> lúc {new Date(a.createdAt).toLocaleString('vi-VN', { dateStyle: 'short', timeStyle: 'short' })}. Kết quả sẽ hiện tại trang này và gửi qua email.
+          </p>
+          <p className="mt-1 text-muted">
+            {a.editedAt ? `Bạn đã sửa lần cuối lúc ${new Date(a.editedAt).toLocaleString('vi-VN', { dateStyle: 'short', timeStyle: 'short' })}. ` : ''}Bạn vẫn sửa được cho tới khi hồ sơ được xử lý.
           </p>
         </div>
       </div>
@@ -254,12 +267,15 @@ function Waiting({ a, onCheck }) {
         >
           <RotateCw className={cn('size-4', busy && 'animate-spin')} /> Kiểm tra kết quả
         </Button>
+        <Button variant="light" onClick={() => onEdit(0)}>
+          <PencilLine className="size-4" /> Chỉnh sửa hồ sơ
+        </Button>
         <Button as={Link} to="/" variant="light">
           Về trang chủ
         </Button>
       </div>
       <section aria-label="Hồ sơ đã gửi" className="mt-9 rounded-sm border border-line bg-surface p-5 sm:p-8">
-        <ApplicationSummary a={a} />
+        <ApplicationSummary a={a} onEdit={onEdit} />
       </section>
     </div>
   )
@@ -271,6 +287,7 @@ export default function OrganizerSignup() {
   const toast = useToast()
   const [app, setApp] = useState(undefined) // undefined: đang tải · null: chưa gửi
   const [error, setError] = useState('')
+  const [editAt, setEditAt] = useState(null) // đang sửa hồ sơ chờ duyệt, bắt đầu từ bước nào
 
   const load = useCallback(async () => {
     setError('')
@@ -306,12 +323,46 @@ export default function OrganizerSignup() {
         </div>
       </Shell>
     )
+  const top = () => window.scrollTo?.(0, 0)
+  if (app?.status === 'pending' && editAt !== null)
+    return (
+      <Shell user={user}>
+        <div className="mx-auto max-w-3xl">
+          <h1 className="font-display text-3xl font-medium tracking-tight sm:text-4xl">Chỉnh sửa hồ sơ {app.code}</h1>
+          <p className="mt-2 mb-7 text-muted">Hồ sơ giữ nguyên thứ tự chờ duyệt. Thay đổi chỉ có hiệu lực khi bạn bấm Lưu thay đổi ở bước cuối.</p>
+          <SignupForm
+            user={user}
+            editing={app}
+            startAt={editAt}
+            onCancel={() => {
+              setEditAt(null)
+              top()
+            }}
+            onSent={(a) => {
+              setApp(a)
+              setEditAt(null)
+              toast('Đã lưu thay đổi hồ sơ')
+              top()
+            }}
+            onStale={(message) => {
+              toast(message)
+              setEditAt(null)
+              load()
+            }}
+          />
+        </div>
+      </Shell>
+    )
   if (app?.status === 'pending')
     return (
       <Shell user={user}>
         <ErrorBox message={error} />
         <Waiting
           a={app}
+          onEdit={(i) => {
+            setEditAt(i)
+            top()
+          }}
           onCheck={async () => {
             const next = await load()
             if (next?.status === 'pending') toast('Hồ sơ vẫn đang chờ duyệt')
@@ -338,7 +389,7 @@ export default function OrganizerSignup() {
           <Guide />
         </div>
         <div className="order-1 min-w-0 lg:order-2">
-          <SignupForm key={rejected?.id ?? 'new'} user={user} rejected={rejected} onSent={(a) => { setApp(a); window.scrollTo?.(0, 0) }} />
+          <SignupForm key={rejected?.id ?? 'new'} user={user} rejected={rejected} onSent={(a) => { setApp(a); top() }} />
         </div>
       </div>
     </Shell>

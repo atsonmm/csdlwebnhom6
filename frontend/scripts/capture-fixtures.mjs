@@ -37,7 +37,7 @@ save('home', await anon('/home'))
 save('categories', await anon('/categories'))
 save('event-list', await anon('/events?limit=12'))
 save('search-da-lat', await anon('/events?q=da%20lat'))
-save('coupon-NHIP50', await anon('/coupons/NHIP50'))
+save('coupon-TICKETNOW88', await anon('/coupons/TICKETNOW88'))
 const zones = await anon('/events/concert-dem-4-hen-giua-tinh-ha')
 const seats = await anon('/events/anh-kim-reunion')
 const listEv = await anon('/events/kich-hen-anh-o-ben-song')
@@ -70,7 +70,7 @@ await admin(`/admin/events/${created.event.id}/review`, { method: 'POST', body: 
 await buyer('/auth/login', { method: 'POST', body: { identifier: 'khach3@demo.ticketnow.vn', password: 'demo123456' } })
 await buyer('/orders', {
   method: 'POST',
-  body: { slug: created.event.slug, items: [{ tierId: 've-2', qty: 1 }], method: 'qr', coupon: 'NHIP50',
+  body: { slug: created.event.slug, items: [{ tierId: 've-2', qty: 1 }], method: 'qr', coupon: 'TICKETNOW88',
           buyer: { name: 'Lê Thu Hà', email: 'khach3@demo.ticketnow.vn', phone: '0900000003' } },
 })
 save('org-me', await org('/organizer/me'))
