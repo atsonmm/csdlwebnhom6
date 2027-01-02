@@ -170,7 +170,7 @@ def test_resale_withdrawal_emails_seller(c, logged_admin, api_db, smtp):
 def test_account_emails(c, smtp):
     reg = sign_up(c, name="Trúng Thưởng Lớn", password=PASSWORD)
     assert reg.status_code == 201
-    assert c.post("/api/auth/password", json={"current": PASSWORD, "password": "matkhaumoi1"}).status_code == 200
+    assert c.post("/api/auth/password", json={"current": PASSWORD, "password": "Mat-khau-moi-1"}).status_code == 200
     _code, welcome, changed = smtp.sent
     assert welcome["To"] == changed["To"] == "an@x.vn" and "Trúng Thưởng" not in text_of(welcome)
     assert "vừa được thay đổi" in text_of(changed) and "matkhaumoi1" not in changed.as_string()
