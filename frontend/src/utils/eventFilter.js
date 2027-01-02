@@ -48,7 +48,7 @@ export function eventListPath(filter = {}) {
 }
 
 const known = (list, id) => (list.some((x) => x.id === id) ? id : '')
-const date = (s) => (/^\d{4}-\d{2}-\d{2}$/.test(s || '') ? s : '')
+const date = (s) => (/^(19|[2-9]\d)\d{2}-\d{2}-\d{2}$/.test(s || '') ? s : '') // năm 0002 là link lưu lúc gõ dở
 
 /** Địa chỉ → bộ lọc. Giá trị lạ (gõ tay, link hỏng) coi như không chọn */
 export function readEventFilter(params) {

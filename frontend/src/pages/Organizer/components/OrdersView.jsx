@@ -5,6 +5,7 @@ import { formatVND } from '@/utils/format'
 import { orderStatus } from '@/utils/status'
 import { Panel, StatCard, Stamp, Toggle } from '@/components/common/widgets'
 import Button from '@/components/common/Button'
+import DateInput from '@/components/common/DateInput'
 
 const STATUS_TABS = [
   { id: 'all', label: 'Tất cả' },
@@ -97,11 +98,11 @@ export default function OrdersView({ events = [], scope = 'organizer', extraFilt
             <Toggle items={STATUS_TABS} value={filters.status} onChange={(v) => setFilter('status', v)} />
             <label className="flex items-center gap-2 text-sm font-semibold sm:ml-auto">
               Từ
-              <input type="date" aria-label="Từ ngày" value={filters.from} onChange={(e) => setFilter('from', e.target.value)} className={input} />
+              <DateInput aria-label="Từ ngày" value={filters.from} onChange={(v) => setFilter('from', v)} className={input} />
             </label>
             <label className="flex items-center gap-2 text-sm font-semibold">
               đến
-              <input type="date" aria-label="Đến ngày" value={filters.to} onChange={(e) => setFilter('to', e.target.value)} className={input} />
+              <DateInput aria-label="Đến ngày" value={filters.to} onChange={(v) => setFilter('to', v)} className={input} />
             </label>
           </div>
         </div>
