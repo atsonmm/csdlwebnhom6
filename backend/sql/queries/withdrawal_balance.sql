@@ -4,7 +4,7 @@
 --            pending / paid = tổng yêu cầu rút đang chờ / đã chuyển. available = settled − pending − paid (tính ở ứng dụng).
 -- Đầu vào  : :orgs (mảng mã BTC, NULL = mọi BTC), :fee_rate (% phí sàn), :now.
 -- Dùng ở   : withdrawals.balances → GET/POST /api/organizer/withdrawals, /api/admin/organizers, /api/admin/withdrawals.
--- Người phụ trách: (nhóm điền)
+-- Người phụ trách: Nguyễn Quang Tùng
 WITH per_event AS (
     SELECT e.organizer_id, e.id, e.status, sum(o.total) AS revenue,
            (SELECT max(s.starts_at) FROM shows s WHERE s.event_id = e.id) AS last_start

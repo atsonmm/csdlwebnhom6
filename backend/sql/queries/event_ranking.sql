@@ -2,7 +2,7 @@
 -- Mục đích : bảng "Theo sự kiện" của báo cáo + bục vinh danh; RANK để hai sự kiện bằng doanh thu cùng hạng (hạng sau nhảy).
 -- Đầu vào  : :t0 / :t1, :org (NULL = toàn sàn), :event.
 -- Dùng ở   : byEvent[*] (kèm rank, percentRank) của /organizer/reports, /admin/reports.
--- Người phụ trách: (nhóm điền)
+-- Người phụ trách: Nguyễn Đăng Vinh
 WITH per_event AS (
     SELECT e.id AS event_id, e.title, e.organizer_id,
            sum(o.subtotal) AS gross, sum(o.discount) AS discount, sum(o.total) AS revenue, count(*) AS orders,

@@ -3,7 +3,7 @@
 --            (NULL khi mốc trước bằng 0 — không chia cho 0).
 -- Đầu vào  : giống Q2 (:unit, :d0, :d1, :t0, :t1, :org, :event).
 -- Dùng ở   : series[*].cumulative, series[*].changePct của /organizer/reports, /admin/reports.
--- Người phụ trách: (nhóm điền)
+-- Người phụ trách: Nguyễn Khắc Thái
 WITH buckets AS (
     SELECT generate_series(date_trunc(:unit, CAST(:d0 AS timestamp)), CAST(:d1 AS timestamp),
                            CAST('1 ' || :unit AS interval))::date AS bucket

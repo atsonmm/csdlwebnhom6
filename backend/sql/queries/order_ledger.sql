@@ -6,7 +6,7 @@
 -- Dùng ở   : GET /api/organizer/orders, GET /api/admin/orders (org_orders.list_orders).
 -- Tìm kiếm : điều kiện trên biểu thức gộp (có chỉ mục GIN trigram ix_orders_buyer_trgm, migration 0008) để thu hẹp,
 --            rồi điều kiện chính xác: mã đơn khớp tiền tố, tên / email / SĐT chứa từ khoá.
--- Người phụ trách: (nhóm điền)
+-- Người phụ trách: Nguyễn Thanh Tùng
 WITH f AS (
     SELECT o.id, o.created_at, o.event_id, o.show_id, o.buyer_name, o.buyer_email, o.buyer_phone,
            o.subtotal, o.discount, o.total, o.method, o.status, o.kind, o.refunded_at,
